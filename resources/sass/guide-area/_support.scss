@@ -1,0 +1,141 @@
+// Support tickets (/profile/support): ticket list, thread, reply form.
+
+.ga-note--success {
+    background: rgba($cag-success, 0.1);
+    color: darken($cag-success, 22%);
+}
+
+.ga-support {
+    &__form {
+        margin-bottom: $cag-space-4;
+    }
+
+    &__tickets {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li + li {
+            border-top: 1px solid $cag-border;
+        }
+    }
+
+    &__ticket {
+        display: flex;
+        align-items: center;
+        gap: $cag-space-3;
+        padding: $cag-space-3 0;
+        color: $cag-slate;
+        text-decoration: none;
+
+        &:hover &-subject {
+            text-decoration: underline;
+        }
+    }
+
+    &__ticket-main {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+        gap: 2px;
+        font-size: $cag-fs-caption;
+    }
+
+    &__ticket-subject {
+        overflow: hidden;
+        font-size: $cag-fs-small;
+        font-weight: $cag-fw-medium;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__thread {
+        display: flex;
+        flex-direction: column;
+        gap: $cag-space-3;
+        margin: 0 0 $cag-space-4;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__msg {
+        max-width: 85%;
+        padding: $cag-space-3 $cag-space-4;
+        border: 1px solid $cag-border;
+        border-radius: $cag-radius-lg;
+        background: $cag-white;
+
+        // CaG's answers sit on the other side, on the warm surface.
+        &--staff {
+            align-self: flex-end;
+            background: $cag-sand;
+        }
+    }
+
+    &__msg-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: $cag-space-2;
+        margin-bottom: $cag-space-2;
+        font-size: $cag-fs-caption;
+        color: $cag-slate;
+    }
+
+    &__msg-body {
+        font-size: $cag-fs-small;
+        line-height: 1.6;
+        color: $cag-slate;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    &__files {
+        display: flex;
+        flex-direction: column;
+        gap: $cag-space-1;
+        margin: $cag-space-2 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: $cag-fs-caption;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: $cag-space-2;
+        }
+
+        button {
+            padding: 0 $cag-space-1;
+            border: 0;
+            background: none;
+            color: $cag-gray;
+            cursor: pointer;
+
+            &:hover {
+                color: $cag-danger;
+            }
+        }
+    }
+
+    &__file-name {
+        overflow: hidden;
+        max-width: 280px;
+        color: $cag-slate;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &__attach {
+        align-self: flex-start;
+        margin-top: $cag-space-1;
+        cursor: pointer;
+    }
+
+    @media (max-width: 575px) {
+        &__msg {
+            max-width: 100%;
+        }
+    }
+}

@@ -48,6 +48,54 @@ final class BlockedDateRanges
         return $merged;
     }
 
+    /**
+     * Cuts single days out of blocked events, splitting a range where a day falls inside it.
+     * Other keys of an event (e.g. its calendar_schedule id) stay on every piece.
+     *
+     * @param  list<array<string, mixed>>  $events  [from, due] Y-m-d
+     * @param  list<string>  $dates  Y-m-d days to free
+     * @return list<array<string, mixed>>
+     */
+    public static function withoutDates(array $events, array $dates): array
+    {
+        if ($dates === []) {
+            return $events;
+        }
+
+        sort($dates);
+        $out = [];
+        foreach ($events as $event) {
+            $from = self::date($event['from'] ?? null);
+            $due = self::date($event['due'] ?? null);
+            if ($from === null || $due === null) {
+                $out[] = $event;
+
+                continue;
+            }
+
+            $cursor = $from;
+            foreach ($dates as $day) {
+                if ($day < $cursor || $day > $due) {
+                    continue;
+                }
+                if ($day > $cursor) {
+                    $out[] = ['from' => $cursor, 'due' => self::previousDay($day)] + $event;
+                }
+                $cursor = self::nextDay($day);
+            }
+            if ($cursor <= $due) {
+                $out[] = ['from' => $cursor, 'due' => $due] + $event;
+            }
+        }
+
+        return $out;
+    }
+
+    private static function previousDay(string $date): string
+    {
+        return CarbonImmutable::createFromFormat('!Y-m-d', $date)->subDay()->format('Y-m-d');
+    }
+
     private static function date(mixed $value): ?string
     {
         if (! is_string($value) || ! preg_match('/^\d{4}-\d{2}-\d{2}/', $value)) {
