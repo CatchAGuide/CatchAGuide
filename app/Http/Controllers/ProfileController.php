@@ -535,7 +535,8 @@ class ProfileController extends Controller
         }
 
         return view('pages.profile.favoriteguides',[
-            'wishlist_items' => auth()->user()->wishlist_items
+            // The old page shows tours only (camps/trips are on the new Favourites page).
+            'wishlist_items' => auth()->user()->wishlist_items()->whereHas('guiding')->with('guiding')->get(),
         ]);
     }
 

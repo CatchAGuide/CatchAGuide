@@ -42844,3 +42844,68 @@ html.booking-assistant-modal-open body {
     opacity: 1;
   }
 }
+.cag-fav-heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #313041;
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.18);
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.cag-fav-heart svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+.cag-fav-heart:hover {
+  transform: scale(1.08);
+  background: #ffffff;
+}
+.cag-fav-heart:focus-visible {
+  outline: 2px solid #e8604c;
+  outline-offset: 2px;
+}
+.cag-fav-heart.is-saved {
+  color: #e8604c;
+}
+.cag-fav-heart.is-saved svg path {
+  fill: currentColor;
+}
+.cag-fav-heart.is-busy {
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.cag-home-offer {
+  position: relative;
+}
+
+.offers-card__gallery:has(> .cag-fav-heart) .offers-card__ribbon,
+.offers-card__gallery:has(> .cag-fav-heart) .offers-card__rating-badge {
+  right: 54px;
+}
+
+.vacation-product-card__media:has(> .cag-fav-heart) .vacation-pillar-badge,
+.vacation-slider-card__media:has(> .cag-fav-heart) .vacation-pillar-badge,
+.vacation-camp-list-card__gallery:has(> .cag-fav-heart) .vacation-pillar-badge,
+.vacation-trip-list-card__gallery:has(> .cag-fav-heart) .vacation-pillar-badge {
+  top: 17px;
+  right: 54px;
+}
+
+.cag-home-offer:has(> .cag-fav-heart) .cag-home-offer__rating-badge,
+.cag-home-offer:has(> .cag-fav-heart) .cag-home-offer__new-badge {
+  right: 54px;
+}

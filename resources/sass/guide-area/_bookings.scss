@@ -397,6 +397,12 @@
         margin: $cag-space-2 0 0;
         font-size: $cag-fs-small;
         color: $cag-gray;
+
+        // "Day no longer available": the open request can only be declined.
+        &--alert {
+            color: $cag-danger;
+            font-weight: $cag-fw-medium;
+        }
     }
 
     &__actions {
@@ -551,4 +557,30 @@
     i {
         color: $cag-white;
     }
+}
+
+// Tour name that opens the public product page (booking cards, request rows, upcoming tours).
+.ga-tour-link {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        color: $cag-coral-hover;
+        text-decoration: underline;
+    }
+}
+
+// Booking ID badge coloured by product type (customer My bookings: tours, and camps and trips
+// side by side under Vacations). Colours from settings/_category-colors.scss (design system).
+.ga-id--tour {
+    background: $category-tour;
+}
+
+.ga-id--camp {
+    background: $category-camp;
+}
+
+.ga-id--trip {
+    background: $category-trip;
 }

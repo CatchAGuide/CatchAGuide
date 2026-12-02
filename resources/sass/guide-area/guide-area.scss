@@ -2,6 +2,7 @@
 // layout and should not grow the public site's app.css. Built on the design-system tokens.
 @import "../settings/fonts";
 @import "../settings/tokens";
+@import "../settings/category-colors";
 
 @import "layout";
 @import "components";
@@ -14,3 +15,5 @@
 @import "customer";
 @import "account";
 @import "guest-booking";
+@import "onboarding";
+@import "support";

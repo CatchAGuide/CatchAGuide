@@ -3,16 +3,14 @@
 namespace App\Http\Livewire\Guide;
 
 use App\Models\Booking;
-use App\Models\Guiding;
 use App\Models\VoucherOrder;
 use App\Presenters\Booking\GuideBookingPresenter;
+use App\Presenters\Guide\GuideReviewPresenter;
 use App\Presenters\Guiding\GuidePublicProfilePresenter;
 use App\Presenters\Voucher\GuideVoucherOrderPresenter;
 use App\Services\Guide\Area\GuideBookingActionException;
 use App\Services\Guide\Area\GuideBookingService;
-use App\Services\Guide\Area\GuideOptimizationService;
-use App\Services\Guide\Area\GuideReviewService;
-use App\Services\Guide\Area\GuideVoucherService;
+use App\Services\Guide\Area\GuideOverviewService;
 use App\Support\GuideAreaNav;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
@@ -41,40 +39,29 @@ class Overview extends Component
     }
 
     public function render(
-        GuideBookingService $bookings,
-        GuideVoucherService $vouchers,
-        GuideOptimizationService $optimization,
-        GuideReviewService $reviews,
+        GuideOverviewService $overview,
         GuideBookingPresenter $bookingPresenter,
         GuideVoucherOrderPresenter $voucherPresenter,
+        GuideReviewPresenter $reviewPresenter,
         GuidePublicProfilePresenter $profile,
     ) {
         $guide = auth()->user();
-        $score = $optimization->evaluate($guide);
-        $hour = (int) Carbon::now(config('guide_area.timezone', 'Europe/Berlin'))->hour;
-        $latest = $reviews->latest($guide);
-        $tourCounts = Guiding::query()->where('user_id', $guide->id)
-            ->selectRaw('COUNT(*) AS total, SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) AS live')
-            ->toBase()->first();
+        $data = $overview->summary($guide);
+        $now = Carbon::now(config('guide_area.timezone', 'Europe/Berlin'));
+        $hour = (int) $now->hour;
 
         return view('livewire.guide.overview', [
             'greeting' => __('guide_area.overview.greeting.'.($hour < 12 ? 'morning' : ($hour < 18 ? 'afternoon' : 'evening')), ['name' => $profile->name($guide)]),
-            'today' => Carbon::now(config('guide_area.timezone', 'Europe/Berlin'))->translatedFormat('l, j F'),
-            'openCount' => $bookings->openCount($guide),
-            'requests' => $bookings->openRequests($guide, 3)->map(fn (Booking $b) => $bookingPresenter->present($b)),
-            'vouchers' => $vouchers->open($guide, 2)->map(fn (VoucherOrder $o) => $voucherPresenter->present($o)),
-            'upcoming' => $bookings->upcoming($guide, 5)->map(fn (Booking $b) => $bookingPresenter->present($b)),
-            'score' => $score,
-            'topTodos' => $optimization->openChecks($score, 3),
-            'liveTours' => (int) ($tourCounts->live ?? 0),
-            'totalTours' => (int) ($tourCounts->total ?? 0),
-            'latest' => $latest ? [
-                'score' => (float) $latest->overall_score,
-                'guest' => $reviews->guestName($latest),
-                'tour' => (string) ($latest->guiding?->title ?? ''),
-                'date' => $latest->created_at?->translatedFormat('M j'),
-                'comment' => trim((string) $latest->comment),
-            ] : null,
+            'today' => $now->translatedFormat('l, j F'),
+            'openCount' => $data['open_count'],
+            'requests' => $data['requests']->map(fn (Booking $b) => $bookingPresenter->present($b)),
+            'vouchers' => $data['vouchers']->map(fn (VoucherOrder $o) => $voucherPresenter->present($o)),
+            'upcoming' => $data['upcoming']->map(fn (Booking $b) => $bookingPresenter->present($b)),
+            'score' => $data['score'],
+            'topTodos' => $data['top_todos'],
+            'liveTours' => $data['live_tours'],
+            'totalTours' => $data['total_tours'],
+            'latest' => $data['latest_review'] ? $reviewPresenter->present($data['latest_review']) : null,
         ])->title(__('guide_area.overview.title'));
     }
 }

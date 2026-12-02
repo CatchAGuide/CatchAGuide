@@ -203,7 +203,7 @@ class FindMyBookingTest extends TestCase
             ->assertSee($guestTour->guiding->title)
             ->assertSee($accountTour->guiding->title)
             ->assertDontSee($other->guiding->title);
-        $this->withSignIn($link)->get(route('guest-bookings.list', ['tab' => 'camps']))->assertOk()->assertSee('Camp for two');
+        $this->withSignIn($link)->get(route('guest-bookings.list', ['tab' => 'vacations']))->assertOk()->assertSee('Camp for two');
         $this->withSignIn($link)->get(route('guest-bookings.list', ['tab' => 'vouchers']))->assertOk()->assertSee($voucherTour->title);
     }
 
@@ -235,7 +235,7 @@ class FindMyBookingTest extends TestCase
         // Livewire's own update requests carry the cookie, never the email.
         Livewire::withCookies([GuestBookingEmailSession::COOKIE => (string) $link->id])
             ->test(GuestBookings::class)
-            ->call('setTab', 'camps')
+            ->call('setTab', 'vacations')
             ->assertSee('Lake camp please')
             ->assertDontSee('Someone elses camp')
             ->assertSee(__('guest_bookings.find.open_booking'));

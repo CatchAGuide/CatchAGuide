@@ -11,8 +11,10 @@ use App\Models\CalendarSchedule;
 use App\Models\FishingType;
 use App\Models\Guiding;
 use App\Models\User;
+use App\Presenters\Booking\GuideBookingPresenter;
 use App\Services\Guide\Area\GuideBookingActionException;
 use App\Services\Guide\Area\GuideBookingService;
+use App\Services\HelperService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
@@ -126,6 +128,60 @@ class GuideBookingsTest extends TestCase
         $this->assertSame(['completed'], $component->viewData('bookings')->getCollection()->pluck('status')->all());
         // Clicking the selected tile again resets the filter.
         $component->call('setStatus', 'completed')->assertSet('status', 'all');
+    }
+
+    public function test_commission_rate_is_not_rounded_to_a_whole_number(): void
+    {
+        $guide = $this->guide();
+        // 7.5% of 400 = 30: used to show as "8%".
+        $booking = $this->booking($this->tour($guide), 'accepted', $this->day(10), ['price' => 400, 'cag_percent' => 30]);
+
+        app()->setLocale('en');
+        $item = app(GuideBookingPresenter::class)->present($booking->fresh());
+        $this->assertSame(7.5, $item['commission_percent']);
+        $this->assertSame('7.5', $item['commission_percent_label']);
+
+        app()->setLocale('de');
+        $this->assertSame('7,5', app(GuideBookingPresenter::class)->present($booking->fresh())['commission_percent_label']);
+        app()->setLocale('en');
+    }
+
+    public function test_cancelled_and_declined_bookings_hide_the_guest_contact(): void
+    {
+        $guide = $this->guide();
+        $tour = $this->tour($guide);
+        $presenter = app(GuideBookingPresenter::class);
+
+        foreach (['cancelled', 'rejected'] as $status) {
+            $item = $presenter->present($this->booking($tour, $status, $this->day(10), ['expires_at' => null]));
+            $this->assertNull($item['guest']['email'], $status);
+            $this->assertNull($item['guest']['phone'], $status);
+            $this->assertSame(__('guide_area.bookings.contact_closed'), $item['guest']['contact_note'], $status);
+        }
+
+        $confirmed = $presenter->present($this->booking($tour, 'accepted', $this->day(12)));
+        $this->assertNotNull($confirmed['guest']['email']);
+    }
+
+    public function test_tour_name_links_to_the_product_page(): void
+    {
+        $guide = $this->guide();
+        $tour = $this->tour($guide);
+        $this->booking($tour, 'accepted', $this->day(10));
+
+        Livewire::actingAs($guide)->test(Bookings::class)
+            ->assertSeeHtml('class="ga-tour-link"')
+            ->assertSeeHtml('href="'.e($tour->publicShowUrl()).'"');
+    }
+
+    public function test_fee_above_1500_defaults_to_three_percent(): void
+    {
+        // The default in config/cag.php (an .env PRICE_CAT_2_FEE overrides it; it used to say 0.003 = 0.3%).
+        $this->assertStringContainsString("env('PRICE_CAT_2_FEE', 0.03)", file_get_contents(base_path('config/cag.php')));
+
+        config(['cag.pricing.cat_2_fee' => 0.03]);
+        $this->assertEqualsWithDelta(60.0, app(HelperService::class)->calculateRates(2000), 0.001);
+        $this->assertEqualsWithDelta(30.0, app(HelperService::class)->calculateRates(400), 0.001);
     }
 
     public function test_expired_requests_show_as_expired(): void

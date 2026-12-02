@@ -1,5 +1,10 @@
 <div class="ga-page"
-     x-data="{ tab: @js($tab), urls: @js($tabUrls), go(t) { this.tab = t; try { history.replaceState(history.state, '', this.urls[t]); } catch (e) {} } }">
+     {{-- The sidebar's Personal details / Password & security items follow the open tab, and switch it (layouts.guide-area). --}}
+     x-data="{ tab: @js($tab), urls: @js($tabUrls),
+               go(t) { this.tab = t; try { history.replaceState(history.state, '', this.urls[t]); } catch (e) {} this.syncNav(); },
+               syncNav() { document.querySelectorAll('[data-ga-tabs]').forEach(a => { const on = a.dataset.gaTabs.split(',').includes(this.tab); a.classList.toggle('is-active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }); } }"
+     x-init="window.gaAccountTabs = true; syncNav()"
+     x-on:ga-account-go.window="go($event.detail.tab)">
     <header class="ga-page__header">
         <div>
             <h1 class="ga-page__title">{{ __('guide_area.customer.account.title') }}</h1>

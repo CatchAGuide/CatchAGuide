@@ -16,6 +16,7 @@ use App\Models\TripBooking;
 use App\Models\User;
 use App\Models\VoucherOrder;
 use App\Models\WishlistItem;
+use App\Services\Customer\CustomerBookingService;
 use App\Support\CustomerAreaNav;
 use App\Support\SitePrimaryNav;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -129,9 +130,14 @@ class CustomerAreaTest extends TestCase
             ->assertSee('#'.$mine->id)
             ->assertDontSee('#'.$notMine->id)
             ->assertDontSee('#'.$guestCollision->id)
-            ->assertViewHas('tabCounts', fn (array $c) => $c === ['tours' => 1, 'camps' => 1, 'trips' => 1, 'vouchers' => 1])
-            ->call('setTab', 'camps')->assertSee(__('guide_area.customer.status.request_open'))
-            ->call('setTab', 'trips')->assertSee(__('guide_area.customer.status.request_in_process'))
+            ->assertViewHas('tabCounts', fn (array $c) => $c === ['tours' => 1, 'vacations' => 2, 'vouchers' => 1])
+            // Camps and trips share the Vacations tab, told apart by the coloured ID badge.
+            ->call('setTab', 'vacations')
+            ->assertSee(__('guide_area.customer.status.request_open'))
+            ->assertSee(__('guide_area.customer.status.request_in_process'))
+            ->assertSeeHtml('ga-id ga-id--camp')
+            ->assertSeeHtml('ga-id ga-id--trip')
+            ->assertSee(__('guide_area.customer.bookings.type_badge.trip'))
             ->call('setTab', 'vouchers')->assertSee($tour->title)->assertSee(__('guide_area.customer.status.voucher_open'));
     }
 
@@ -154,6 +160,85 @@ class CustomerAreaTest extends TestCase
             ->assertSee($guide->email)
             ->assertSee('+49 1701234567')
             ->assertSee('Harbour gate 3');
+    }
+
+    public function test_vacations_list_camps_and_trips_newest_first_and_old_tab_links_still_work(): void
+    {
+        $customer = $this->customer();
+        $base = ['source_id' => 0, 'user_id' => $customer->id, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'email' => $customer->email, 'number_of_persons' => 2, 'status' => 'open', 'preferred_date' => now()->addMonth()->toDateString()];
+        $oldCamp = CampVacationBooking::create($base + ['source_type' => 'camp', 'message' => 'old camp']);
+        $oldCamp->forceFill(['created_at' => now()->subDays(3)])->save();
+        $trip = TripBooking::create($base + ['source_type' => 'trip', 'message' => 'trip']);
+        $trip->forceFill(['created_at' => now()->subDay()])->save();
+        $newCamp = CampVacationBooking::create($base + ['source_type' => 'camp', 'message' => 'new camp']);
+
+        $page = app(CustomerBookingService::class)->paginateVacations($customer);
+        $this->assertSame(
+            [[CampVacationBooking::class, $newCamp->id], [TripBooking::class, $trip->id], [CampVacationBooking::class, $oldCamp->id]],
+            $page->getCollection()->map(fn ($row) => [$row::class, $row->id])->all(),
+        );
+        $this->assertSame(3, $page->total());
+
+        $this->actingAs($customer);
+        foreach (['camps', 'trips'] as $legacy) {
+            Livewire::withQueryParams(['tab' => $legacy])->test(Bookings::class)->assertSet('tab', 'vacations');
+        }
+    }
+
+    public function test_become_a_guide_form_uses_the_customer_area_design(): void
+    {
+        config(['guide_onboarding.new_onboarding_enabled' => true]);
+        $customer = $this->customer();
+
+        $this->actingAs($customer)->get(route('guide.onboarding'))
+            ->assertOk()
+            ->assertSee('ga-sidebar', false)
+            ->assertSee('id="guide-onboarding-form"', false)
+            ->assertSee('guide-type-card', false)
+            ->assertDontSee('data-site-page-header-search', false)
+            // No "Become a guide" box on the form itself.
+            ->assertDontSee('become-guide-link', false);
+
+        auth()->logout();
+        $this->get(route('guide.onboarding'))
+            ->assertOk()
+            ->assertSee('id="guide-onboarding-form"', false)
+            ->assertSee('data-step-id="account"', false)
+            ->assertDontSee('ga-sidebar', false);
+    }
+
+    public function test_guide_contact_disappears_again_once_the_booking_is_cancelled(): void
+    {
+        $customer = $this->customer();
+        $guide = $this->guide();
+        $guide->forceFill(['phone' => '1701234567', 'phone_country_code' => '+49'])->save();
+        $this->booking($this->tour($guide), $customer, 'cancelled', now()->addDays(5)->toDateString());
+
+        $this->actingAs($customer);
+        Livewire::test(Bookings::class)
+            ->assertDontSee($guide->email)
+            ->assertDontSee('+49 1701234567')
+            ->assertDontSee('Harbour gate 3')
+            ->assertSee(__('guide_area.customer.bookings.contact_closed'));
+    }
+
+    public function test_account_sidebar_items_follow_the_open_tab(): void
+    {
+        $active = function (string $url): array {
+            $this->get($url); // binds the request the nav reads
+            $items = collect(CustomerAreaNav::sections())->pluck('items')->flatten(1)->keyBy('key');
+
+            return ['details' => $items['details']['active'], 'password' => $items['password']['active']];
+        };
+
+        $this->actingAs($this->customer());
+        $this->assertSame(['details' => true, 'password' => false], $active(route('profile.settings')));
+        $this->assertSame(['details' => false, 'password' => true], $active(route('profile.password')));
+        $this->assertSame(['details' => false, 'password' => true], $active(route('profile.settings', ['tab' => 'privacy'])));
+
+        $this->get(route('profile.settings'))
+            ->assertSee('data-ga-tabs="details"', false)
+            ->assertSee('data-ga-tabs="password,privacy"', false);
     }
 
     public function test_declined_request_shows_suggested_dates_and_the_reschedule_link(): void
@@ -199,7 +284,7 @@ class CustomerAreaTest extends TestCase
         Livewire::test(Favourites::class)
             ->assertSee($tour->title)
             ->assertDontSee($hidden->title)
-            ->call('remove', $tour->id)
+            ->call('remove', $tour->id, 'tour')
             ->assertDispatched('guide-area-toast')
             ->assertDontSee($tour->title);
 

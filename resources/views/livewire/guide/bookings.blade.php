@@ -30,11 +30,16 @@
                                     · <span @class(['ga-urgent' => $item['reply_urgent']])>{{ $item['reply_label'] }}</span>
                                 @endif
                             </p>
-                            <p class="ga-action-row__title">{{ $item['tour']['title'] }}</p>
+                            <p class="ga-action-row__title">@include('livewire.guide.partials.tour-link', ['tour' => $item['tour']])</p>
                             <p class="ga-action-row__meta">{{ $item['date_label'] }} · {{ trans_choice('guide_area.bookings.people', $item['guests'], ['count' => $item['guests']]) }} · {{ $item['price_label'] }} · {{ $item['guest']['name'] }}</p>
+                            @if ($item['day_unavailable'])
+                                <p class="ga-action-row__meta ga-urgent"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ __('guide_area.bookings.status.day_unavailable') }} · {{ __('guide_area.bookings.day_unavailable_short') }}</p>
+                            @endif
                         </div>
                         <div class="ga-action-row__actions">
-                            <button type="button" class="ga-btn ga-btn--success ga-btn--sm" wire:click="accept({{ $item['id'] }})" wire:loading.attr="disabled">{{ __('guide_area.bookings.accept') }}</button>
+                            @if ($item['can_accept'])
+                                <button type="button" class="ga-btn ga-btn--success ga-btn--sm" wire:click="accept({{ $item['id'] }})" wire:loading.attr="disabled">{{ __('guide_area.bookings.accept') }}</button>
+                            @endif
                             <button type="button" class="ga-btn ga-btn--outline ga-btn--sm" wire:click="focus({{ $item['id'] }}, true)">{{ __('guide_area.bookings.decline_short') }}</button>
                             <button type="button" class="ga-link" wire:click="focus({{ $item['id'] }})">{{ __('guide_area.bookings.details') }}</button>
                         </div>

@@ -84,9 +84,19 @@ enum BookingStatus: string
         return in_array($this, [self::Declined, self::Cancelled, self::Completed, self::Expired], true);
     }
 
-    /** The guest's phone and email are shown only once the guide has accepted (spec BK-08). */
+    /**
+     * The guest's phone and email are shown only once the guide has accepted (spec BK-08), and hidden
+     * again once the booking is declined, cancelled or expired, whoever cancelled. The guest side follows
+     * the same rule for the guide's details (CustomerBookingPresenter).
+     */
     public function showsGuestContact(): bool
     {
-        return in_array($this, [self::Confirmed, self::Completed, self::Cancelled], true);
+        return in_array($this, [self::Confirmed, self::Completed], true);
+    }
+
+    /** Declined, cancelled or expired: the tour won't happen, so contact details stay hidden on both sides. */
+    public function endedWithoutTour(): bool
+    {
+        return in_array($this, [self::Declined, self::Cancelled, self::Expired], true);
     }
 }

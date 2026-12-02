@@ -146,6 +146,31 @@
         }
     }
 
+    // From / For / message etc.: what the guide puts on their own voucher.
+    &__details {
+        margin-top: $cag-space-3;
+        padding: $cag-space-3;
+        border-radius: $cag-radius-md;
+        background: $cag-sand;
+
+        .ga-details__head {
+            margin: 0;
+        }
+    }
+
+    &__details-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: $cag-space-2;
+        margin-bottom: $cag-space-2;
+    }
+
+    &__message {
+        white-space: pre-line;
+    }
+
     &__actions {
         display: flex;
         flex-direction: column;

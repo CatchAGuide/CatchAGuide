@@ -239,6 +239,19 @@ $ga-cal-orange: rgba($cag-coral, 0.14);
         display: flex;
         align-items: center;
         gap: $cag-space-3;
+
+        // Opened for this date only (against the tour's rules or a block).
+        &.is-opened {
+            margin: 0 (-$cag-space-2);
+            padding: $cag-space-1 $cag-space-2;
+            border-radius: $cag-radius-md;
+            background: $cag-sand;
+        }
+    }
+
+    &__opened {
+        font-weight: $cag-fw-medium;
+        color: $cag-slate;
     }
 }
 

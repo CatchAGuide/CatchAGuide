@@ -39,8 +39,8 @@
         <div class="ga-empty">
             <i class="fas {{ $tab === 'vouchers' ? 'fa-ticket-alt' : 'fa-suitcase-rolling' }}" aria-hidden="true"></i>
             <p>{{ $tab === 'tours' && $status !== 'all' ? __('guide_area.customer.bookings.empty_filtered') : __('guide_area.customer.bookings.empty.'.$tab) }}</p>
-            <a href="{{ $tab === 'camps' || $tab === 'trips' ? route('vacations.index') : route('guidings.index') }}" class="ga-btn ga-btn--outline ga-btn--sm">
-                {{ $tab === 'camps' || $tab === 'trips' ? __('guide_area.customer.overview.find_vacation') : __('guide_area.customer.overview.find_tour') }}
+            <a href="{{ $tab === 'vacations' ? route('vacations.index') : route('guidings.index') }}" class="ga-btn ga-btn--outline ga-btn--sm">
+                {{ $tab === 'vacations' ? __('guide_area.customer.overview.find_vacation') : __('guide_area.customer.overview.find_tour') }}
             </a>
         </div>
     @else

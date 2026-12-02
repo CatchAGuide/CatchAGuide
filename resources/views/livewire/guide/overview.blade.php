@@ -32,10 +32,15 @@
                             <p class="ga-eyebrow ga-eyebrow--warning">{{ __('guide_area.overview.new_request') }} · #{{ $item['id'] }}
                                 @if ($item['reply_label']) · <span @class(['ga-urgent' => $item['reply_urgent']])><i class="far fa-clock" aria-hidden="true"></i> {{ $item['reply_label'] }}</span>@endif
                             </p>
-                            <p class="ga-action-row__title">{{ $item['tour']['title'] }}</p>
+                            <p class="ga-action-row__title">@include('livewire.guide.partials.tour-link', ['tour' => $item['tour']])</p>
                             <p class="ga-action-row__meta">{{ $item['date_label'] }} · {{ trans_choice('guide_area.overview.anglers', $item['guests'], ['count' => $item['guests']]) }} · <strong>{{ $item['price_label'] }}</strong></p>
+                            @if ($item['day_unavailable'])
+                                <p class="ga-action-row__meta ga-urgent"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ __('guide_area.bookings.status.day_unavailable') }} · {{ __('guide_area.bookings.day_unavailable_short') }}</p>
+                            @endif
                             <div class="ga-action-row__buttons">
-                                <button type="button" class="ga-btn ga-btn--success ga-btn--sm" wire:click="accept({{ $item['id'] }})" wire:loading.attr="disabled">{{ __('guide_area.bookings.accept') }}</button>
+                                @if ($item['can_accept'])
+                                    <button type="button" class="ga-btn ga-btn--success ga-btn--sm" wire:click="accept({{ $item['id'] }})" wire:loading.attr="disabled">{{ __('guide_area.bookings.accept') }}</button>
+                                @endif
                                 <a href="{{ route('guide.area.bookings', ['booking' => $item['id'], 'decline' => 1]) }}" class="ga-btn ga-btn--outline ga-btn--sm">{{ __('guide_area.bookings.decline') }}</a>
                             </div>
                         </div>
@@ -79,7 +84,7 @@
                     </span>
                 @endif
                 <div>
-                    <p class="ga-upcoming__tour">{{ $item['tour']['title'] }}</p>
+                    <p class="ga-upcoming__tour">@include('livewire.guide.partials.tour-link', ['tour' => $item['tour']])</p>
                     <p class="ga-upcoming__meta">{{ trans_choice('guide_area.overview.anglers', $item['guests'], ['count' => $item['guests']]) }}</p>
                     <p class="ga-upcoming__guest">
                         <strong>{{ $item['guest']['name'] }}</strong>
@@ -145,11 +150,11 @@
             <a href="{{ route('guide.area.reviews') }}" class="ga-card__link">{{ __('guide_area.overview.all_reviews') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
         @if ($latest)
-            <span class="ga-score-pill">{{ number_format($latest['score'], 1) }}<small>/10</small></span>
+            <span class="ga-score-pill">{{ number_format($latest['overall'], 1) }}<small>/10</small></span>
             @if ($latest['comment'] !== '')
                 <p class="ga-quote">“{{ str($latest['comment'])->limit(220) }}”</p>
             @endif
-            <p class="ga-muted ga-small">{{ $latest['guest'] }}@if ($latest['tour']) · {{ $latest['tour'] }}@endif @if ($latest['date']) · {{ $latest['date'] }}@endif</p>
+            <p class="ga-muted ga-small">{{ $latest['guest'] }}@if ($latest['tour']) · {{ $latest['tour'] }}@endif @if ($latest['date_short']) · {{ $latest['date_short'] }}@endif</p>
         @else
             <p class="ga-empty ga-empty--inline">{{ __('guide_area.overview.no_reviews') }}</p>
         @endif

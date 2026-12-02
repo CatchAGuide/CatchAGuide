@@ -20,7 +20,7 @@
     ])
 
     <section class="offers-page-header" data-site-page-header>
-        <div @class(['offers-page-header__hero', 'offers-page-header__hero--compact' => ! $hasPageTitle]) data-site-page-hero>
+        <div @class(['offers-page-header__hero', 'offers-page-header__hero--compact' => ! $hasPageTitle, 'offers-page-header__hero--bare' => ! $hasPageTitle && ! $showSearch]) data-site-page-hero>
             @if($hasPageTitle)
                 <div class="offers-page-header__inner offers-page-header__inner--hero">
                     <div class="offers-page-header__copy">

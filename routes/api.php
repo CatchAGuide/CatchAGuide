@@ -2,6 +2,11 @@
 
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\Guide\AccountController as GuideAccountController;
+use App\Http\Controllers\Api\Guide\BookingsController as GuideBookingsController;
+use App\Http\Controllers\Api\Guide\CalendarController as GuideCalendarController;
+use App\Http\Controllers\Api\Guide\InvoicesController as GuideInvoicesController;
+use App\Http\Controllers\Api\Guide\OverviewController as GuideOverviewController;
+use App\Http\Controllers\Api\Guide\ReviewsController as GuideReviewsController;
 use App\Http\Controllers\Api\Guide\TokensController as GuideTokensController;
 use App\Http\Controllers\Api\Guide\ToursController as GuideToursController;
 use App\Http\Controllers\Api\Guide\VoucherOrdersController as GuideVoucherOrdersController;
@@ -37,6 +42,33 @@ Route::prefix('guide')
     ->middleware([EnsureFrontendRequestsAreStateful::class, SetLocale::class, 'auth:sanctum', 'guide.area', 'throttle:120,1'])
     ->group(function () {
         Route::delete('/tokens/current', [GuideTokensController::class, 'destroy'])->name('tokens.destroy');
+
+        Route::get('/overview', [GuideOverviewController::class, 'overview'])->name('overview');
+        Route::get('/optimization', [GuideOverviewController::class, 'optimization'])->name('optimization');
+
+        Route::get('/bookings', [GuideBookingsController::class, 'index'])->name('bookings.index');
+        Route::get('/bookings/{booking}', [GuideBookingsController::class, 'show'])->whereNumber('booking')->name('bookings.show');
+        Route::post('/bookings/{booking}/accept', [GuideBookingsController::class, 'accept'])->whereNumber('booking')->name('bookings.accept');
+        Route::post('/bookings/{booking}/decline', [GuideBookingsController::class, 'decline'])->whereNumber('booking')->name('bookings.decline');
+        Route::post('/bookings/{booking}/cancel', [GuideBookingsController::class, 'cancel'])->whereNumber('booking')->name('bookings.cancel');
+
+        Route::get('/calendar', [GuideCalendarController::class, 'index'])->name('calendar.index');
+        Route::post('/calendar/blocks', [GuideCalendarController::class, 'block'])->name('calendar.block');
+        Route::post('/calendar/unblock', [GuideCalendarController::class, 'unblock'])->name('calendar.unblock');
+        Route::put('/tours/{guiding}/date-overrides/{date}', [GuideCalendarController::class, 'dateOverride'])
+            ->whereNumber('guiding')->where('date', '\d{4}-\d{2}-\d{2}')->name('calendar.date-override');
+        Route::get('/calendar/connections', [GuideCalendarController::class, 'connections'])->name('calendar.connections');
+        // Adding and syncing fetch the guide's calendar URL, so they are throttled harder.
+        Route::post('/calendar/connections', [GuideCalendarController::class, 'addConnection'])->middleware('throttle:10,1')->name('calendar.connections.store');
+        Route::post('/calendar/connections/{feed}/sync', [GuideCalendarController::class, 'syncConnection'])->whereNumber('feed')->middleware('throttle:10,1')->name('calendar.connections.sync');
+        Route::delete('/calendar/connections/{feed}', [GuideCalendarController::class, 'disconnect'])->whereNumber('feed')->name('calendar.connections.destroy');
+        Route::put('/calendar/export', [GuideCalendarController::class, 'exportOptions'])->name('calendar.export');
+        Route::post('/calendar/export-token', [GuideCalendarController::class, 'exportToken'])->name('calendar.export-token');
+
+        Route::get('/reviews', [GuideReviewsController::class, 'index'])->name('reviews.index');
+        Route::post('/reviews/seen', [GuideReviewsController::class, 'seen'])->name('reviews.seen');
+
+        Route::get('/invoices', [GuideInvoicesController::class, 'index'])->name('invoices.index');
 
         Route::get('/tours',[GuideToursController::class, 'index'])->name('tours.index');
         Route::post('/tours/{guiding}/go-live', [GuideToursController::class, 'goLive'])->whereNumber('guiding')->name('tours.go-live');

@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Guide;
 
 use App\Models\Review;
+use App\Presenters\Guide\GuideReviewPresenter;
 use App\Services\Guide\Area\GuideReviewService;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -17,24 +18,12 @@ class Reviews extends Component
 {
     use WithPagination;
 
-    public function render(GuideReviewService $reviews)
+    public function render(GuideReviewService $reviews, GuideReviewPresenter $presenter)
     {
         $guide = auth()->user();
         $page = $reviews->paginate($guide);
 
-        $items = $page->getCollection()->map(fn (Review $r) => [
-            'id' => (int) $r->id,
-            'guest' => $reviews->guestName($r),
-            'initial' => mb_strtoupper(mb_substr($reviews->guestName($r), 0, 1)),
-            'tour' => (string) ($r->guiding?->title ?? ''),
-            'date' => $r->created_at?->translatedFormat('M j, Y'),
-            'overall' => (float) $r->overall_score,
-            'guide' => (float) $r->guide_score,
-            'region' => (float) $r->region_water_score,
-            'comment' => trim((string) $r->comment),
-            'is_automatic' => (bool) $r->is_automatic,
-            'is_new' => $r->seen_by_guide_at === null,
-        ]);
+        $items = $page->getCollection()->map(fn (Review $r) => $presenter->present($r));
 
         // Marked after reading, so this render still shows NEW (spec RV-04).
         $reviews->markSeen($guide, $items->where('is_new', true)->pluck('id')->all());

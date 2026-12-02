@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\User;
+use Closure;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -25,12 +26,12 @@ class CustomerAreaNav
      */
     public static function sections(): array
     {
-        $item = fn (string $key, string $icon, string $route, array $active = []) => [
+        $item = fn (string $key, string $icon, string $route, array|Closure $active = []) => [
             'key' => $key,
             'label' => __('guide_area.customer.nav.'.$key),
             'url' => Route::has($route) ? route($route) : '#',
             'icon' => $icon,
-            'active' => request()->routeIs($active !== [] ? $active : [$route]),
+            'active' => $active instanceof Closure ? (bool) $active() : request()->routeIs($active !== [] ? $active : [$route]),
             'badge' => null,
             'badge_tone' => 'neutral',
             'dot' => false,
@@ -43,8 +44,9 @@ class CustomerAreaNav
                 $item('favourites', 'fa-heart', 'profile.favoriteguides'),
             ]],
             ['section' => __('guide_area.nav.section_account'), 'items' => [
-                $item('details', 'fa-user', 'profile.settings'),
-                $item('password', 'fa-lock', 'profile.password'),
+                // One account page with tabs: each item opens (and highlights with) its own tabs.
+                ['tabs' => ['details']] + $item('details', 'fa-user', 'profile.settings', fn () => request()->routeIs('profile.settings') && request()->query('tab') !== 'privacy'),
+                ['tabs' => ['password', 'privacy']] + $item('password', 'fa-lock', 'profile.password', fn () => request()->routeIs('profile.password') || (request()->routeIs('profile.settings') && request()->query('tab') === 'privacy')),
             ]],
         ];
     }
@@ -54,7 +56,8 @@ class CustomerAreaNav
     {
         $user ??= auth('web')->user();
 
-        if (! $user || $user->usesGuideArea() || ! $user->canApplyAsGuide()) {
+        // Not on the application form itself.
+        if (! $user || $user->usesGuideArea() || ! $user->canApplyAsGuide() || request()->routeIs('guide.onboarding')) {
             return null;
         }
 

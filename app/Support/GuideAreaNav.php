@@ -54,6 +54,7 @@ class GuideAreaNav
                 $item('profile', 'fa-user', 'guide.area.profile'),
                 // The guide's own bookings as a guest (customer page, same design).
                 $item('my_bookings', 'fa-suitcase-rolling', 'profile.my-bookings'),
+                $item('favourites', 'fa-heart', 'profile.favoriteguides'),
                 $item('account', 'fa-lock', 'profile.settings', ['profile.settings', 'profile.password']),
             ]],
         ];

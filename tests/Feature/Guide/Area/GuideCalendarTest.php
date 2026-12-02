@@ -134,6 +134,78 @@ class GuideCalendarTest extends TestCase
         $this->assertSame('rules', collect($day['tours'])->firstWhere('id', $tour->id)['reason']);
     }
 
+    public function test_a_tour_opened_on_a_blocked_day_is_bookable_that_day_only(): void
+    {
+        $guide = $this->guide();
+        $boat = $this->tour($guide);
+        $shore = $this->tour($guide);
+        $service = app(GuideCalendarService::class);
+        $date = $this->day(50);
+
+        $service->block($guide, $date, $date);
+        $this->assertSame('blocked', $this->state($guide, $date)['state']);
+        $boatState = collect($this->state($guide, $date)['tours'])->firstWhere('id', $boat->id);
+        $this->assertSame('whole_day', $boatState['reason']);
+        $this->assertTrue($boatState['can_open']);
+
+        // Sudden change: open one tour despite the whole-day block.
+        $this->assertTrue($service->setTourOpen($guide, $boat->id, $date, true));
+        $day = $this->state($guide, $date);
+        $this->assertSame('partial', $day['state']);
+        $this->assertTrue(collect($day['tours'])->firstWhere('id', $boat->id)['opened']);
+        $this->assertFalse($boat->fresh()->isDateBlocked($date->toDateString()));
+        $this->assertTrue($shore->fresh()->isDateBlocked($date->toDateString()));
+        // The block itself stays.
+        $this->assertTrue(CalendarSchedule::query()->where('user_id', $guide->id)->whereNull('guiding_id')->whereDate('date', $date)->exists());
+
+        // Switching it off again closes it; blocking the whole day again clears any opening.
+        $service->setTourOpen($guide, $boat->id, $date, true);
+        $service->block($guide, $date, $date);
+        $this->assertSame('blocked', $this->state($guide, $date)['state']);
+        $this->assertTrue($boat->fresh()->isDateBlocked($date->toDateString()));
+    }
+
+    public function test_a_tour_opened_against_its_weekday_rule_keeps_its_settings(): void
+    {
+        $guide = $this->guide();
+        $date = $this->day(40);
+        $weekdays = array_values(array_diff(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], [strtolower($date->format('l'))]));
+        $tour = $this->tour($guide, ['weekdays' => json_encode($weekdays)]);
+        $service = app(GuideCalendarService::class);
+
+        $this->assertTrue($service->setTourOpen($guide, $tour->id, $date, true));
+
+        $this->assertFalse($tour->fresh()->isDateBlocked($date->toDateString()));
+        // Same weekday a week later: still closed by the rule, which is unchanged.
+        $this->assertTrue($tour->fresh()->isDateBlocked($date->addWeek()->toDateString()));
+        $this->assertSame(json_encode($weekdays), $tour->fresh()->getRawOriginal('weekdays'));
+        $this->assertSame('available', $this->state($guide, $date)['state']);
+    }
+
+    public function test_bookings_and_private_calendar_days_cannot_be_opened(): void
+    {
+        $guide = $this->guide();
+        $boat = $this->tour($guide);
+        $shore = $this->tour($guide);
+        $service = app(GuideCalendarService::class);
+
+        // One tour per guide per day: a booking on the boat keeps the shore tour closed too.
+        $this->booking($boat, 'accepted', $this->day(60)->toDateString());
+        $this->assertFalse($service->setTourOpen($guide, $shore->id, $this->day(60), true));
+        $this->assertTrue($shore->fresh()->isDateBlocked($this->day(60)->toDateString()));
+
+        CalendarSchedule::create(['type' => 'custom_schedule', 'source' => CalendarSchedule::SOURCE_ICAL, 'date' => $this->day(61)->toDateString(), 'user_id' => $guide->id]);
+        $state = collect($this->state($guide, $this->day(61))['tours'])->firstWhere('id', $shore->id);
+        $this->assertFalse($state['can_open']);
+        $this->assertSame('private', $state['reason']);
+        $this->assertFalse($service->setTourOpen($guide, $shore->id, $this->day(61), true));
+
+        Livewire::actingAs($guide)->test(Calendar::class)
+            ->set('selected', $this->day(61)->toDateString())
+            ->call('setTour', $shore->id, true)
+            ->assertDispatched('guide-area-toast', message: __('guide_area.calendar.tour_not_openable'), type: 'error');
+    }
+
     public function test_block_period_skips_booked_days_and_unblock_reopens(): void
     {
         $guide = $this->guide();

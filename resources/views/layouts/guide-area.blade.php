@@ -4,6 +4,7 @@
 @extends('layouts.app-v2-1')
 
 @use('App\Support\CustomerAreaNav')
+@use('App\Services\Support\SupportTicketService')
 
 @section('title', $title ?? (auth('web')->user()?->usesGuideArea() ? __('guide_area.title') : __('guide_area.customer.title')))
 
@@ -23,6 +24,8 @@
     $gaInitials = mb_strtoupper(mb_substr((string) $gaUser?->firstname, 0, 1).mb_substr((string) $gaUser?->lastname, 0, 1));
     $gaSections = CustomerAreaNav::forUser($gaUser);
     $gaBecomeGuideUrl = CustomerAreaNav::becomeGuideUrl($gaUser);
+    // Tickets CaG answered that wait for the user (badge on "Contact support").
+    $gaSupportAnswered = $gaUser ? app(SupportTicketService::class)->answeredCount($gaUser) : 0;
     $gaNavLabel = $gaUser?->usesGuideArea() ? __('guide_area.title') : __('guide_area.customer.title');
 @endphp
 
@@ -49,7 +52,12 @@
                 <ul class="ga-sidebar__list">
                     @foreach ($section['items'] as $navItem)
                         <li>
-                            <a href="{{ $navItem['url'] }}" @class(['ga-sidebar__link', 'is-active' => $navItem['active']]) @if ($navItem['active']) aria-current="page" @endif>
+                            <a href="{{ $navItem['url'] }}" @class(['ga-sidebar__link', 'is-active' => $navItem['active']]) @if ($navItem['active']) aria-current="page" @endif
+                               @if (! empty($navItem['tabs']))
+                                   {{-- Account page tabs: switch the tab in place when that page is open (it sets window.gaAccountTabs). --}}
+                                   data-ga-tabs="{{ implode(',', $navItem['tabs']) }}"
+                                   @click="if (window.gaAccountTabs) { $event.preventDefault(); $dispatch('ga-account-go', { tab: @js($navItem['tabs'][0]) }); navOpen = false }"
+                               @endif>
                                 <i class="fas {{ $navItem['icon'] }}" aria-hidden="true"></i>
                                 <span>{{ $navItem['label'] }}</span>
                                 @if (in_array($navItem['key'], ['bookings', 'todos', 'reviews'], true))
@@ -78,8 +86,11 @@
         <div class="ga-sidebar__help">
             <div class="ga-sidebar__help-title">{{ __('guide_area.help.title') }}</div>
             <p>{{ __('guide_area.help.body') }}</p>
-            <a href="{{ route('additional.contact') }}" class="ga-btn ga-btn--outline ga-btn--block">
+            <a href="{{ route('profile.support') }}" @class(['ga-btn ga-btn--outline ga-btn--block', 'is-active' => request()->routeIs('profile.support*')])>
                 <i class="far fa-comment" aria-hidden="true"></i> {{ __('guide_area.help.cta') }}
+                @if ($gaSupportAnswered > 0)
+                    <span class="ga-sidebar__badge ga-sidebar__badge--warning" title="{{ trans_choice('guide_area.support.answered_badge', $gaSupportAnswered, ['count' => $gaSupportAnswered]) }}">{{ $gaSupportAnswered }}</span>
+                @endif
             </a>
         </div>
     </aside>

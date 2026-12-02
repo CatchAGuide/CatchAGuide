@@ -63,17 +63,43 @@
                                     @if ($order['buyer']['phone']) · <a href="tel:{{ preg_replace('/[^0-9+]/', '', $order['buyer']['phone']) }}">{{ $order['buyer']['phone'] }}</a>@endif
                                 </dd>
                             </div>
-                            @if ($order['recipient_names'])
-                                <div>
-                                    <dt>{{ __('guide_area.vouchers.recipient') }}</dt>
-                                    <dd>{{ $order['recipient_names'] }}</dd>
-                                </div>
-                            @endif
-                            <div>
-                                <dt>{{ __('guide_area.vouchers.code') }}</dt>
-                                <dd><code>{{ $order['voucher_code'] }}</code></dd>
-                            </div>
                         </dl>
+
+                        {{-- What goes on the voucher, so guides with their own template have everything in one place. --}}
+                        @php
+                            $copyLines = array_filter([
+                                __('guide_area.vouchers.d_tour').': '.$order['tour_title'],
+                                $order['sender_name'] ? __('guide_area.vouchers.d_from').': '.$order['sender_name'] : null,
+                                $order['recipient_names'] ? __('guide_area.vouchers.recipient').': '.$order['recipient_names'] : null,
+                                $order['personal_message'] ? __('guide_area.vouchers.d_message').': '.$order['personal_message'] : null,
+                                __('guide_area.bookings.guests').': '.$order['number_of_guests'],
+                                $order['price_label'] ? __('guide_area.vouchers.d_value').': '.$order['price_label'] : null,
+                                $order['valid_until_label'] ? __('guide_area.vouchers.d_valid_until').': '.$order['valid_until_label'] : null,
+                                __('guide_area.vouchers.code').': '.$order['voucher_code'],
+                            ]);
+                        @endphp
+                        <div class="ga-voucher__details" x-data="{ copied: false }">
+                            <div class="ga-voucher__details-head">
+                                <p class="ga-details__head">{{ __('guide_area.vouchers.details_title') }}</p>
+                                <button type="button" class="ga-link"
+                                        @click="navigator.clipboard.writeText(@js(implode("\n", $copyLines))).then(() => { copied = true; setTimeout(() => copied = false, 2000) })">
+                                    <i class="far fa-copy" aria-hidden="true"></i>
+                                    <span x-text="copied ? @js(__('guide_area.vouchers.copied')) : @js(__('guide_area.vouchers.copy_details'))">{{ __('guide_area.vouchers.copy_details') }}</span>
+                                </button>
+                            </div>
+                            <dl class="ga-voucher__people">
+                                <div><dt>{{ __('guide_area.vouchers.d_from') }}</dt><dd>{{ $order['sender_name'] ?? '—' }}</dd></div>
+                                <div><dt>{{ __('guide_area.vouchers.recipient') }}</dt><dd>{{ $order['recipient_names'] ?: '—' }}</dd></div>
+                                <div><dt>{{ __('guide_area.vouchers.d_message') }}</dt><dd class="ga-voucher__message">{{ $order['personal_message'] ?? '—' }}</dd></div>
+                                <div><dt>{{ __('guide_area.vouchers.d_value') }}</dt><dd>{{ trans_choice('guide_area.vouchers.guests', $order['number_of_guests'], ['count' => $order['number_of_guests']]) }}@if ($order['price_label']) · {{ $order['price_label'] }}@endif</dd></div>
+                                <div><dt>{{ __('guide_area.vouchers.d_valid_until') }}</dt><dd>{{ $order['valid_until_label'] ?? '—' }}</dd></div>
+                                <div><dt>{{ __('guide_area.vouchers.code') }}</dt><dd><code>{{ $order['voucher_code'] }}</code></dd></div>
+                                <div><dt>{{ __('guide_area.vouchers.d_language') }}</dt><dd>{{ $order['voucher_language_label'] }}</dd></div>
+                                @if ($order['design_label'])
+                                    <div><dt>{{ __('guide_area.vouchers.d_design') }}</dt><dd>{{ $order['design_label'] }}</dd></div>
+                                @endif
+                            </dl>
+                        </div>
                     </div>
                     <div class="ga-voucher__actions">
                         <label class="ga-switch">

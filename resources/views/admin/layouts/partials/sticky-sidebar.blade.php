@@ -1,4 +1,6 @@
 <!--APP-SIDEBAR-->
+@use('App\Models\SupportTicket')
+@use('App\Enums\SupportTicketStatus')
 @php
     $listingsActive = request()->routeIs(
         'admin.guidings.*',
@@ -115,6 +117,12 @@
                         <li><a href="{{ route('admin.vacation-reviews.index', ['tab' => 'open']) }}" class="slide-item {{ request()->routeIs('admin.vacation-reviews.index') && request('tab') === 'open' ? 'active' : '' }}">{{ __('admin.vacation_reviews.tab_open') }}</a></li>
                         <li><a href="{{ route('admin.vacation-testimonials.index') }}" class="slide-item {{ request()->routeIs('admin.vacation-testimonials.*') ? 'active' : '' }}">{{ __('admin.vacation_testimonials.nav') }}</a></li>
                     </ul>
+                </li>
+                <li class="slide">
+                    @php
+                        $openSupportTickets = SupportTicket::query()->where('status', SupportTicketStatus::Open)->count();
+                    @endphp
+                    <a class="side-menu__item {{ request()->routeIs('admin.support-tickets.*') ? 'active' : '' }}" data-bs-toggle="slide" href="{{ route('admin.support-tickets.index') }}"><i class="side-menu__icon fe fe-life-buoy"></i><span class="side-menu__label">{{ __('guide_area.support.admin.title') }}</span>@if ($openSupportTickets > 0)<span class="badge bg-warning text-dark ms-auto">{{ $openSupportTickets }}</span>@endif</a>
                 </li>
                 <li class="slide">
                     <a class="side-menu__item {{ request()->routeIs('admin.contact-requests.*') ? 'active' : '' }}" data-bs-toggle="slide" href="{{ route('admin.contact-requests.index') }}"><i class="side-menu__icon fe fe-inbox"></i><span class="side-menu__label">Contact requests</span></a>

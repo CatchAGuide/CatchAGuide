@@ -17,8 +17,9 @@ use Livewire\WithPagination;
 
 /**
  * Customer area › My bookings (/profile/bookings, and /profile/my-bookings for guides):
- * tour bookings with status tiles, then camp requests, trip requests and bought vouchers in
- * their own tabs. Read-only, like the old page: the guest answers a declined request through
+ * tour bookings with status tiles, then camp and trip requests together (Vacations, the ID badge
+ * coloured by type) and bought vouchers, each in
+ * its own tab. Read-only, like the old page: the guest answers a declined request through
  * the reschedule link and rates a finished trip through the rating page.
  */
 class Bookings extends Component
@@ -74,8 +75,7 @@ class Bookings extends Component
         $user = $this->owner();
 
         $page = match ($this->tab) {
-            CustomerBookingService::TAB_CAMPS => $bookings->paginateCamps($user),
-            CustomerBookingService::TAB_TRIPS => $bookings->paginateTrips($user),
+            CustomerBookingService::TAB_VACATIONS => $bookings->paginateVacations($user),
             CustomerBookingService::TAB_VOUCHERS => $bookings->paginateVouchers($user),
             default => $bookings->paginateTours($user, $this->status),
         };
@@ -116,6 +116,8 @@ class Bookings extends Component
 
     private function normalize(): void
     {
+        // ?tab=camps / ?tab=trips from older links open the merged Vacations tab.
+        $this->tab = CustomerBookingService::LEGACY_TABS[$this->tab] ?? $this->tab;
         if (! in_array($this->tab, CustomerBookingService::TABS, true)) {
             $this->tab = CustomerBookingService::TAB_TOURS;
         }

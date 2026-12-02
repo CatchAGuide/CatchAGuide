@@ -69,7 +69,7 @@
                             </p>
                         </div>
                         <div class="ga-action-row__actions">
-                            <a href="{{ $item['type'] === 'tour' ? route('profile.bookings', ['booking' => $item['id']]) : route('profile.bookings', ['tab' => $item['type'].'s']) }}" class="ga-link">{{ __('guide_area.bookings.details') }}</a>
+                            <a href="{{ $item['type'] === 'tour' ? route('profile.bookings', ['booking' => $item['id']]) : route('profile.bookings', ['tab' => 'vacations']) }}" class="ga-link">{{ __('guide_area.bookings.details') }}</a>
                         </div>
                     </li>
                 @endforeach
@@ -108,7 +108,7 @@
             <h2 class="ga-card__title">{{ __('guide_area.customer.nav.bookings') }}</h2>
             <a href="{{ route('profile.bookings') }}" class="ga-card__link">{{ __('guide_area.customer.overview.all_bookings') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
-        <div class="ga-tiles ga-tiles--4">
+        <div class="ga-tiles ga-tiles--3">
             @foreach ($tabCounts as $tab => $count)
                 <a href="{{ route('profile.bookings', $tab === 'tours' ? [] : ['tab' => $tab]) }}" class="ga-tile">
                     <span class="ga-tile__value">{{ $count }}</span>

@@ -16,7 +16,7 @@
         @endif
     </div>
 
-    <h3 class="ga-booking__title">{{ $item['tour']['title'] }}</h3>
+    <h3 class="ga-booking__title">@include('livewire.guide.partials.tour-link', ['tour' => $item['tour']])</h3>
     @if ($item['tour']['location'] !== '')
         <p class="ga-booking__location"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> {{ $item['tour']['location'] }}</p>
     @endif
@@ -38,6 +38,9 @@
         @endif
     </p>
 
+    @if ($item['day_unavailable'])
+        <p class="ga-booking__note ga-booking__note--alert"><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ __('guide_area.bookings.day_unavailable_hint') }}</p>
+    @endif
     @if ($item['status'] === 'declined' && $item['alternative_labels'] !== [])
         <p class="ga-booking__note">{{ __('guide_area.bookings.suggested', ['dates' => implode(', ', $item['alternative_labels'])]) }}</p>
     @endif
@@ -75,14 +78,14 @@
             <p class="ga-details__head">{{ __('guide_area.bookings.d_guest') }}</p>
             <dl>
             <div><dt>{{ __('guide_area.bookings.d_name') }}</dt><dd>{{ $item['guest']['name'] }}</dd></div>
-            <div><dt>{{ __('guide_area.bookings.d_email') }}</dt><dd>{{ $item['guest']['email'] ?? __('guide_area.bookings.after_accept') }}</dd></div>
-            <div><dt>{{ __('guide_area.bookings.d_phone') }}</dt><dd>{{ $item['guest']['phone'] ?? __('guide_area.bookings.after_accept') }}</dd></div>
+            <div><dt>{{ __('guide_area.bookings.d_email') }}</dt><dd>{{ $item['guest']['email'] ?? $item['guest']['contact_note'] }}</dd></div>
+            <div><dt>{{ __('guide_area.bookings.d_phone') }}</dt><dd>{{ $item['guest']['phone'] ?? $item['guest']['contact_note'] }}</dd></div>
         </dl></div>
         <div class="ga-details__col">
             <p class="ga-details__head">{{ __('guide_area.bookings.d_price') }}</p>
             <dl>
             <div><dt>{{ __('guide_area.bookings.d_total') }}</dt><dd class="ga-amount">{{ $item['price_label'] }}</dd></div>
-            <div><dt>{{ $item['commission_percent'] !== null ? __('guide_area.bookings.d_commission_pct', ['percent' => $item['commission_percent']]) : __('guide_area.bookings.d_commission') }}</dt><dd class="ga-amount">− {{ $item['commission_label'] }}</dd></div>
+            <div><dt>{{ $item['commission_percent'] !== null ? __('guide_area.bookings.d_commission_pct', ['percent' => $item['commission_percent_label']]) : __('guide_area.bookings.d_commission') }}</dt><dd class="ga-amount">− {{ $item['commission_label'] }}</dd></div>
             <div><dt>{{ __('guide_area.bookings.d_you_receive') }}</dt><dd class="ga-positive ga-amount">{{ $item['guide_amount_label'] }}</dd></div>
         </dl></div>
     </div>
@@ -136,10 +139,12 @@
         </form>
     @endif
 
-    @if (($item['can_accept'] && $declining !== $item['id']) || ($item['status'] === 'confirmed' && ($cancelling !== $item['id'] || $item['guest']['phone'] || $item['guest']['email'])))
+    @if (($item['can_decline'] && $declining !== $item['id']) || ($item['status'] === 'confirmed' && ($cancelling !== $item['id'] || $item['guest']['phone'] || $item['guest']['email'])))
         <div class="ga-booking__actions">
-            @if ($item['can_accept'] && $declining !== $item['id'])
-                <button type="button" class="ga-btn ga-btn--success" wire:click="accept({{ $item['id'] }})" wire:loading.attr="disabled">{{ __('guide_area.bookings.accept') }}</button>
+            @if ($item['can_decline'] && $declining !== $item['id'])
+                @if ($item['can_accept'])
+                    <button type="button" class="ga-btn ga-btn--success" wire:click="accept({{ $item['id'] }})" wire:loading.attr="disabled">{{ __('guide_area.bookings.accept') }}</button>
+                @endif
                 <button type="button" class="ga-btn ga-btn--outline" wire:click="openDecline({{ $item['id'] }})">{{ __('guide_area.bookings.decline') }}</button>
             @elseif ($item['status'] === 'confirmed')
                 @if ($item['guest']['phone'])

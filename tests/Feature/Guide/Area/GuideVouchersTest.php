@@ -113,6 +113,21 @@ class GuideVouchersTest extends TestCase
             ->assertDontSee('theirs@example.com');
     }
 
+    public function test_cards_show_what_goes_on_the_voucher(): void
+    {
+        $guide = $this->guide();
+        $order = $this->order($guide, 'Mine');
+        $order->update(['sender_name' => 'Anna and Tom', 'personal_message' => 'Happy birthday, tight lines!']);
+
+        $this->actingAs($guide)->get(route('guide.area.bookings', ['tab' => 'vouchers']))
+            ->assertOk()
+            ->assertSee(__('guide_area.vouchers.details_title'))
+            ->assertSee('Anna and Tom')
+            ->assertSee('Happy birthday, tight lines!')
+            ->assertSee(__('guide_area.vouchers.languages.en'))
+            ->assertSee(__('guide_area.vouchers.designs.guide_own'));
+    }
+
     public function test_paid_and_sent_move_the_admin_status_along(): void
     {
         $guide = $this->guide();

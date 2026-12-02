@@ -5,6 +5,7 @@ namespace App\Services\Guide\Area;
 use App\Models\Booking;
 use App\Models\CalendarSchedule;
 use App\Models\Guiding;
+use App\Models\TourDateOpening;
 use App\Models\User;
 use App\Services\Checkout\BlockedDateRanges;
 use Carbon\CarbonImmutable;
@@ -89,8 +90,25 @@ class GuideCalendarService
         $fromDate = $from->toDateString();
         $toDate = $to->toDateString();
 
-        // Per tour: the public calendar's blocked ranges.
-        $blockedByTour = $tours->mapWithKeys(fn (Guiding $tour) => [$tour->id => BlockedDateRanges::merge($tour->getBlockedEvents())]);
+        // Per tour: what guests can't book (the public calendar, so including the guide's per-date
+        // openings) and what an opening can't lift (bookings, requests, private calendar, booking
+        // window, advance notice). Same sources as Guiding::getBlockedEvents, read once per tour.
+        $openings = TourDateOpening::query()
+            ->where('user_id', $guide->id)
+            ->whereBetween('date', [$fromDate, $toDate])
+            ->get(['guiding_id', 'date'])
+            ->groupBy(fn (TourDateOpening $o) => (int) $o->guiding_id)
+            ->map(fn ($rows) => $rows->map(fn (TourDateOpening $o) => $o->date->toDateString())->all());
+        $blockedByTour = [];
+        $fixedByTour = [];
+        foreach ($tours as $tour) {
+            $sources = $tour->blockedEventSources();
+            $blockedByTour[$tour->id] = BlockedDateRanges::merge(array_merge(
+                $sources['fixed'],
+                BlockedDateRanges::withoutDates($sources['overridable'], $openings->get((int) $tour->id, [])),
+            ));
+            $fixedByTour[$tour->id] = BlockedDateRanges::merge($sources['fixed']);
+        }
 
         $bookings = Booking::query()
             ->with(['guiding:id,title', 'registeredUser:id,firstname,lastname', 'guestUser:id,firstname,lastname'])
@@ -130,13 +148,17 @@ class GuideCalendarService
 
             $declinedTours = $declined->get($key, []);
 
-            $tourStates = $tours->map(function (Guiding $tour) use ($key, $blockedByTour, $dayBlocks, $declinedTours) {
+            $wholeDayManual = $wholeDay->contains(fn (CalendarSchedule $s) => $s->source !== CalendarSchedule::SOURCE_ICAL);
+
+            $tourStates = $tours->map(function (Guiding $tour) use ($key, $blockedByTour, $fixedByTour, $openings, $dayBlocks, $declinedTours, $wholeDay, $wholeDayManual) {
                 $bookable = ! $this->inRanges($key, $blockedByTour[$tour->id]);
                 $manual = $dayBlocks->where('guiding_id', $tour->id)->isNotEmpty();
                 $reason = match (true) {
                     $bookable => null,
                     $manual => 'manual',
                     in_array((int) $tour->id, $declinedTours, true) => 'declined',
+                    $wholeDayManual => 'whole_day',
+                    $wholeDay->isNotEmpty() => 'private',
                     default => 'rules',
                 };
 
@@ -147,6 +169,10 @@ class GuideCalendarService
                     // Off because the guide switched it off (can be switched on again here), or
                     // because of something else (tour rules, a booking, a whole-day block).
                     'reason' => $reason,
+                    // Opened by the guide for this date only, against its rules or a block.
+                    'opened' => in_array($key, $openings->get((int) $tour->id, []), true),
+                    // Closed, but only by things a per-date opening lifts (rules, the guide's blocks).
+                    'can_open' => ! $bookable && ! $this->inRanges($key, $fixedByTour[$tour->id]),
                 ];
             })->values()->all();
 
@@ -156,7 +182,9 @@ class GuideCalendarService
                 $date->lt($today) => self::STATE_PAST,
                 $confirmed !== null => self::STATE_BOOKED,
                 $pending !== null => self::STATE_PENDING,
-                $wholeDay->isNotEmpty() => self::STATE_BLOCKED,
+                // A blocked day where the guide opened a tour again reads as partly bookable.
+                $wholeDay->isNotEmpty() && $bookableCount === 0 => self::STATE_BLOCKED,
+                $wholeDay->isNotEmpty() => self::STATE_PARTIAL,
                 $tours->isEmpty() => self::STATE_AVAILABLE,
                 $bookableCount === count($tourStates) => self::STATE_AVAILABLE,
                 $bookableCount === 0 => self::STATE_CLOSED,
@@ -228,6 +256,13 @@ class GuideCalendarService
                     ->where(fn (Builder $q) => $tourId === null ? $q->whereNull('guiding_id') : $q->where('guiding_id', $tourId))
                     ->exists();
 
+                // A new block closes what was opened that day: all tours for a whole-day block.
+                TourDateOpening::query()
+                    ->where('user_id', $guide->id)
+                    ->whereDate('date', $date)
+                    ->when($tourId !== null, fn (Builder $q) => $q->where('guiding_id', $tourId))
+                    ->delete();
+
                 if (! $exists) {
                     CalendarSchedule::create([
                         'type' => 'custom_schedule',
@@ -263,25 +298,43 @@ class GuideCalendarService
     }
 
     /**
-     * The per-tour switch on a day (spec CA-04): off = "can't be booked on this day" for that
-     * tour only; on = removes the guide's block for that tour on that day.
+     * The per-tour switch on a day (spec CA-04). Off = "can't be booked on this day" for that tour
+     * only. On = removes the guide's block for that tour; if a whole-day block or the tour's
+     * season/weekday rules still close it, opens the tour for this date only (TourDateOpening;
+     * the tour's settings and the other tours stay as they are).
+     *
+     * @return bool Whether the tour can be booked that day now (false: a booking, request,
+     *              private-calendar busy day or the booking window / advance notice keeps it closed).
      */
-    public function setTourOpen(User $guide, int $tourId, CarbonImmutable $date, bool $open): void
+    public function setTourOpen(User $guide, int $tourId, CarbonImmutable $date, bool $open): bool
     {
         $this->ownTour($guide, $tourId);
+        $day = $date->toDateString();
 
-        if ($open) {
-            CalendarSchedule::query()
-                ->where('user_id', $guide->id)
-                ->where('type', 'custom_schedule')
-                ->where('guiding_id', $tourId)
-                ->whereDate('date', $date->toDateString())
-                ->delete();
+        if (! $open) {
+            $this->block($guide, $date, $date, $tourId);
 
-            return;
+            return false;
         }
 
-        $this->block($guide, $date, $date, $tourId);
+        CalendarSchedule::query()
+            ->where('user_id', $guide->id)
+            ->where('type', 'custom_schedule')
+            ->where('guiding_id', $tourId)
+            ->whereDate('date', $day)
+            ->delete();
+
+        $state = collect($this->day($guide, $date)['tours'])->firstWhere('id', $tourId);
+        if ($state === null || $state['bookable']) {
+            return $state !== null;
+        }
+        if (! $state['can_open'] || $date->lt(CarbonImmutable::today())) {
+            return false;
+        }
+
+        TourDateOpening::query()->firstOrCreate(['guiding_id' => $tourId, 'date' => $day], ['user_id' => $guide->id]);
+
+        return true;
     }
 
     private function ownTour(User $guide, int $tourId): Guiding

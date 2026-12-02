@@ -110,17 +110,17 @@
                                 <td><code>{{ $invoice['number'] }}</code></td>
                                 <td>
                                     <a href="{{ route('guide.area.bookings', ['booking' => $invoice['booking_id']]) }}">{{ $invoice['tour'] ?: '#'.$invoice['booking_id'] }}</a>
-                                    @if ($invoice['tour_date'])<br><span class="ga-muted">{{ $invoice['tour_date'] }}</span>@endif
+                                    @if ($invoice['tour_date_label'])<br><span class="ga-muted">{{ $invoice['tour_date_label'] }}</span>@endif
                                 </td>
-                                <td>{{ $invoice['sent'] }}</td>
-                                <td class="is-num">{{ $invoice['value'] }}</td>
-                                <td class="is-num"><strong>{{ $invoice['commission'] }}</strong></td>
+                                <td>{{ $invoice['sent_label'] }}</td>
+                                <td class="is-num">{{ $invoice['gross_label'] }}</td>
+                                <td class="is-num"><strong>{{ $invoice['commission_label'] }}</strong></td>
                                 <td>
                                     <span class="ga-status ga-status--{{ ['paid' => 'success', 'open' => 'warning', 'overdue' => 'danger'][$invoice['status']] }}">
-                                        {{ __('guide_area.invoices.status.'.$invoice['status']) }}@if ($invoice['status'] !== 'paid' && $invoice['due']) · {{ __('guide_area.invoices.due', ['date' => $invoice['due']]) }}@endif
+                                        {{ __('guide_area.invoices.status.'.$invoice['status']) }}@if ($invoice['status'] !== 'paid' && $invoice['due_label']) · {{ __('guide_area.invoices.due', ['date' => $invoice['due_label']]) }}@endif
                                     </span>
                                 </td>
-                                <td class="is-num"><a href="{{ route('guide.area.invoices.show', $invoice['id']) }}" class="ga-btn ga-btn--outline ga-btn--sm" target="_blank" rel="noopener">{{ __('guide_area.invoices.view') }}</a></td>
+                                <td class="is-num"><a href="{{ $invoice['view_url'] }}" class="ga-btn ga-btn--outline ga-btn--sm" target="_blank" rel="noopener">{{ __('guide_area.invoices.view') }}</a></td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -26,7 +26,7 @@ class CustomerBookingPresenter
         $guiding = $booking->guiding;
         $guide = $guiding?->user;
         $date = $booking->getBookingDate();
-        $showContact = in_array($status, [BookingStatus::Confirmed, BookingStatus::Completed], true);
+        $showContact = $status->showsGuestContact();
         $alternatives = $status === BookingStatus::Declined ? $this->alternativeDates($booking) : [];
         $extras = collect($booking->extrasList())
             ->filter(fn ($extra) => is_array($extra))
@@ -54,6 +54,8 @@ class CustomerBookingPresenter
                 'phone' => $showContact ? ($this->guidePhone($guide) ?: null) : null,
             ],
             'contact_after_accept' => $status === BookingStatus::Open,
+            // Declined, cancelled or expired: the details are gone for good, not "after confirmation".
+            'contact_placeholder' => $status->endedWithoutTour() ? __('guide_area.customer.bookings.contact_closed') : null,
             'date_label' => $date ? $this->day($date) : '—',
             'date_short' => $date ? ['weekday' => $date->translatedFormat('D'), 'day' => $date->format('j'), 'month' => $date->translatedFormat('M')] : null,
             'requested_label' => $booking->created_at ? $this->day($booking->created_at) : null,

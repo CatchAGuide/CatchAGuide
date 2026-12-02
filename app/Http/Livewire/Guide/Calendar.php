@@ -117,7 +117,14 @@ class Calendar extends Component
 
     public function setTour(int $tourId, bool $open, GuideCalendarService $calendar): void
     {
-        $calendar->setTourOpen(auth()->user(), $tourId, $this->validDay($this->selected), $open);
+        $bookable = $calendar->setTourOpen(auth()->user(), $tourId, $this->validDay($this->selected), $open);
+
+        if ($open && ! $bookable) {
+            $this->toast(__('guide_area.calendar.tour_not_openable'), 'error');
+
+            return;
+        }
+
         $this->toast($open ? __('guide_area.calendar.tour_opened') : __('guide_area.calendar.tour_closed'));
     }
 

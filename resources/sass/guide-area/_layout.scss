@@ -108,14 +108,28 @@ $ga-sidebar-bp: 992px;
         }
     }
 
+    // Group titles (Account, My offers): a divider above, dark text and a coral marker, so the
+    // groups read as groups and not as one long list (feedback Dec 2026: titles were too faint).
     &__section {
-        margin: $cag-space-2 0 $cag-space-1;
-        padding: 0 $cag-space-3;
+        display: flex;
+        align-items: center;
+        gap: $cag-space-2;
+        margin: $cag-space-4 0 $cag-space-2;
+        padding: $cag-space-4 $cag-space-3 0;
+        border-top: 1px solid $cag-border;
         font-size: $cag-fs-caption;
         font-weight: $cag-fw-bold;
-        letter-spacing: $cag-ls-caps;
+        letter-spacing: $cag-ls-eyebrow;
         text-transform: uppercase;
-        color: $cag-gray;
+        color: $cag-slate;
+
+        &::before {
+            content: "";
+            width: 3px;
+            height: 0.9em;
+            border-radius: $cag-radius-pill;
+            background: $cag-coral;
+        }
     }
 
     &__list {
@@ -266,4 +280,18 @@ $ga-site-bottom-nav: calc(4rem + env(safe-area-inset-bottom, 0px));
             bottom: calc(#{$ga-site-bottom-nav} + #{$cag-space-4});
         }
     }
+}
+
+// Site header on Guide Area / customer / guest booking pages. They have no search band, so the
+// dark strip under the header was empty: the see-through overlay header over it read as two
+// different dark tones (feedback Dec 2026, "discoloration on the navbar"). One opaque slate
+// band instead. The strip keeps some height so the scroll script (site-page-header) still sees
+// it below the header and only turns the header white once the page scrolls.
+// guide-area.css loads after app.css, so this wins over the compact hero's padding at every width.
+.offers-page-header__hero--bare {
+    padding-bottom: $cag-space-4;
+}
+
+.cag-site-nav-shell:has(.offers-page-header__hero--bare) .cag-site-nav:not(.is-solid) {
+    background: $cag-slate;
 }

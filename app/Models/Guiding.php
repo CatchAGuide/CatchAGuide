@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\TourExtraUnit;
+use App\Services\Checkout\BlockedDateRanges;
 use Akuechler\Geoly;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -781,7 +783,39 @@ class Guiding extends Model
         return (int) round((float) $this->price / $maxGuests);
     }
 
+    /**
+     * Days guests can't book this tour on, as [from, due] ranges. The guide's per-date openings
+     * (Guide Area › Calendar, tour_date_openings) lift the tour's season/weekday rules and the
+     * guide's manual blocks for that date; bookings, requests, private-calendar busy days and the
+     * booking window / advance notice stay (see blockedEventSources()).
+     */
     public function getBlockedEvents(?int $excludeCalendarScheduleId = null)
+    {
+        $sources = $this->blockedEventSources($excludeCalendarScheduleId);
+
+        return array_merge($sources['fixed'], BlockedDateRanges::withoutDates($sources['overridable'], $this->openedDates()));
+    }
+
+    /** Dates from today on that the guide opened this tour on (TourDateOpening). @return list<string> */
+    public function openedDates(): array
+    {
+        return TourDateOpening::query()
+            ->where('guiding_id', $this->id)
+            ->whereDate('date', '>=', now()->toDateString())
+            ->pluck('date')
+            ->map(fn ($date) => Carbon::parse($date)->toDateString())
+            ->all();
+    }
+
+    /**
+     * The blocked events split by whether a per-date opening may lift them:
+     * - overridable: the tour's season/weekday rules (tour_schedule rows and the derived ranges)
+     *   and the guide's manual blocks (custom/vacation schedules not imported from iCal);
+     * - fixed: bookings and requests, private-calendar (iCal) busy days, booking window, advance notice.
+     *
+     * @return array{fixed: list<array<string, mixed>>, overridable: list<array<string, mixed>>}
+     */
+    public function blockedEventSources(?int $excludeCalendarScheduleId = null): array
     {
         // IMPORTANT:
         // CalendarSchedule rows are shared across multiple guidings of the same guide user.
@@ -814,7 +848,7 @@ class Guiding extends Model
         // Don't load all $this->user->calendar_schedules (could be large).
         // Fetch only rows relevant for this PDP calendar.
         $scheduleQuery = CalendarSchedule::query()
-            ->select(['id', 'date', 'type', 'guiding_id', 'user_id'])
+            ->select(['id', 'date', 'type', 'source', 'guiding_id', 'user_id'])
             ->where('user_id', $this->user_id)
             ->where(function ($q) use ($bookingBlockedEventIdsInt) {
                 $q->whereIn('type', ['vacation_schedule', 'vacation_request']);
@@ -839,26 +873,31 @@ class Guiding extends Model
                 }
             });
 
-        $blocked_events = $scheduleQuery
-            ->get()
-            ->map(function ($blocked) {
-                return [
-                    'from' => date('Y-m-d', strtotime($blocked->date)),
-                    'due' => date('Y-m-d', strtotime($blocked->date)),
-                    'id' => $blocked->id,
-                ];
-            })
-            ->toArray();
+        $fixed = [];
+        $overridable = [];
+        foreach ($scheduleQuery->get() as $blocked) {
+            $day = date('Y-m-d', strtotime($blocked->date));
+            $event = ['from' => $day, 'due' => $day, 'id' => $blocked->id];
+
+            // A per-date opening lifts the tour's rules and the guide's own blocks, never a booking,
+            // a request or a busy day from the guide's private calendar.
+            $liftable = in_array($blocked->type, ['tour_schedule', 'vacation_schedule'], true)
+                || ($blocked->type === 'custom_schedule' && $blocked->source !== CalendarSchedule::SOURCE_ICAL);
+
+            if ($liftable) {
+                $overridable[] = $event;
+            } else {
+                $fixed[] = $event;
+            }
+        }
 
         // Safety net:
         // The PDP calendar must always reflect *this guiding's* weekday/month availability even if
         // calendar_schedule generation is missing/outdated. We therefore derive additional blocked
         // ranges directly from the guiding settings and merge them in.
         foreach ($this->getAvailabilityDerivedBlockedRanges(12) as $range) {
-            $blocked_events[] = $range;
+            $overridable[] = $range;
         }
-
-        // dd($blocked_events);
 
         $today = now();
 
@@ -872,8 +911,8 @@ class Guiding extends Model
 
             if (isset($bookingWindowMonths[$this->booking_window])) {
                 $blockFrom = $today->copy()->addMonths($bookingWindowMonths[$this->booking_window])->addDay();
-                
-                $blocked_events[] = [
+
+                $fixed[] = [
                     "from" => $blockFrom->format('Y-m-d'),
                     "due" => $blockFrom->copy()->addYears(10)->format('Y-m-d')
                 ];
@@ -883,28 +922,27 @@ class Guiding extends Model
         // Add advance booking restrictions
         $advanceBookingPeriods = [
             'same_day' => fn($date) => $date->endOfDay(),
-            'three_days' => fn($date) => $date->addDays(3), 
+            'three_days' => fn($date) => $date->addDays(3),
             'one_week' => fn($date) => $date->addWeek(),
             'one_month' => fn($date) => $date->addMonth()
         ];
 
         if (isset($advanceBookingPeriods[$this->allowed_booking_advance])) {
             $blockUntil = $advanceBookingPeriods[$this->allowed_booking_advance]($today->copy());
-            
-            $blocked_events[] = [
+
+            $fixed[] = [
                 "from" => $today->format('Y-m-d'),
                 "due" => $blockUntil->format('Y-m-d')
             ];
         }
 
         if ($excludeCalendarScheduleId !== null) {
-            $blocked_events = array_values(array_filter(
-                $blocked_events,
-                fn (array $range) => (int) ($range['id'] ?? 0) !== $excludeCalendarScheduleId
-            ));
+            $keep = fn (array $range) => (int) ($range['id'] ?? 0) !== $excludeCalendarScheduleId;
+            $fixed = array_values(array_filter($fixed, $keep));
+            $overridable = array_values(array_filter($overridable, $keep));
         }
 
-        return $blocked_events;
+        return ['fixed' => $fixed, 'overridable' => $overridable];
     }
 
     public function isDateBlocked(string $date, ?int $excludeCalendarScheduleId = null): bool

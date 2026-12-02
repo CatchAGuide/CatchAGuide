@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Everything a customer booked: tour bookings, camp and trip requests and tour vouchers they
@@ -26,11 +27,13 @@ use Illuminate\Support\Collection;
 class CustomerBookingService
 {
     public const TAB_TOURS = 'tours';
-    public const TAB_CAMPS = 'camps';
-    public const TAB_TRIPS = 'trips';
+    public const TAB_VACATIONS = 'vacations';
     public const TAB_VOUCHERS = 'vouchers';
 
-    public const TABS = [self::TAB_TOURS, self::TAB_CAMPS, self::TAB_TRIPS, self::TAB_VOUCHERS];
+    public const TABS = [self::TAB_TOURS, self::TAB_VACATIONS, self::TAB_VOUCHERS];
+
+    /** Old tab names (links in emails, bookmarks) and the tab they open now. */
+    public const LEGACY_TABS = ['camps' => self::TAB_VACATIONS, 'trips' => self::TAB_VACATIONS];
 
     public const FILTER_ALL = 'all';
     public const FILTER_OPEN = 'open';
@@ -86,26 +89,36 @@ class CustomerBookingService
     {
         return [
             self::TAB_TOURS => $this->tourScope($owner)->count(),
-            self::TAB_CAMPS => $this->camps($owner)->count(),
-            self::TAB_TRIPS => $this->trips($owner)->count(),
+            self::TAB_VACATIONS => $this->camps($owner)->count() + $this->trips($owner)->count(),
             self::TAB_VOUCHERS => $this->vouchers($owner)->count(),
         ];
     }
 
-    public function paginateCamps(User|BookingOwner $owner, ?int $perPage = null): LengthAwarePaginator
+    /**
+     * Camp and trip requests in one list (tab "Vacations"), newest request first. They live in
+     * two tables, so the page is cut from a union of (type, id, created_at) and the rows are
+     * loaded per type afterwards, in the page's order.
+     */
+    public function paginateVacations(User|BookingOwner $owner, ?int $perPage = null): LengthAwarePaginator
     {
-        return $this->camps($owner)
-            ->with(['camp', 'accommodation', 'rentalBoat', 'guiding'])
-            ->orderByDesc('created_at')->orderByDesc('id')
-            ->paginate($perPage ?? $this->perPage())->withQueryString();
-    }
+        $camps = $this->camps($owner)->toBase()->select([DB::raw("'camp' as vacation_type"), 'id', 'created_at']);
+        $trips = $this->trips($owner)->toBase()->select([DB::raw("'trip' as vacation_type"), 'id', 'created_at']);
 
-    public function paginateTrips(User|BookingOwner $owner, ?int $perPage = null): LengthAwarePaginator
-    {
-        return $this->trips($owner)
-            ->with('trip')
+        $page = DB::query()->fromSub($camps->unionAll($trips), 'vacations')
             ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate($perPage ?? $this->perPage())->withQueryString();
+
+        $keys = collect($page->items());
+        $loaded = [
+            'camp' => CampVacationBooking::query()->with(['camp', 'accommodation', 'rentalBoat', 'guiding'])
+                ->whereIn('id', $keys->where('vacation_type', 'camp')->pluck('id'))->get()->keyBy('id'),
+            'trip' => TripBooking::query()->with('trip')
+                ->whereIn('id', $keys->where('vacation_type', 'trip')->pluck('id'))->get()->keyBy('id'),
+        ];
+
+        $page->setCollection($keys->map(fn (object $key) => $loaded[$key->vacation_type][$key->id] ?? null)->filter()->values());
+
+        return $page;
     }
 
     public function paginateVouchers(User|BookingOwner $owner, ?int $perPage = null): LengthAwarePaginator

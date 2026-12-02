@@ -47,6 +47,10 @@
 }
 
 .ga-field {
+    // Fields are <label>s; the site's Bootstrap makes labels inline-block, which shrank them (and their
+    // 100%-wide inputs) to the content width.
+    display: block;
+    width: 100%;
     margin-bottom: $cag-space-4;
 }
 

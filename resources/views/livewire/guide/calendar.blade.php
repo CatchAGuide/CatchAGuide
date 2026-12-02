@@ -67,7 +67,7 @@
                         <label @class(['is-active' => $blockMode === 'single'])><input type="radio" value="single" wire:model.live="blockMode"> {{ __('guide_area.calendar.block.single') }}</label>
                         <label @class(['is-active' => $blockMode === 'period'])><input type="radio" value="period" wire:model.live="blockMode"> {{ __('guide_area.calendar.block.period') }}</label>
                     </div>
-                    <div @class(['ga-grid-2' => $blockMode === 'period'])>
+                    <div>
                         <label class="ga-field">
                             <span class="ga-label">{{ $blockMode === 'period' ? __('guide_area.calendar.block.from') : __('guide_area.calendar.block.date') }}</span>
                             <input type="date" class="ga-input" min="{{ $today }}" wire:model="blockFrom">
@@ -141,12 +141,25 @@
                         <p class="ga-day-panel__subhead">{{ __('guide_area.calendar.panel.tours') }}</p>
                         <ul class="ga-toggle-list">
                             @foreach ($day['tours'] as $tour)
-                                @php $locked = in_array($day['state'], ['booked', 'pending', 'blocked'], true) || in_array($tour['reason'], ['rules', 'declined'], true); @endphp
-                                <li class="ga-toggle-list__item" wire:key="day-tour-{{ $tour['id'] }}">
+                                @php
+                                    $dayTaken = in_array($day['state'], ['booked', 'pending'], true);
+                                    // Closed tours can be switched on where only rules or the guide's own blocks close them
+                                    // (opens them for this date only); bookings, requests etc. keep them locked.
+                                    $locked = $dayTaken || (! $tour['bookable'] && ! $tour['can_open']);
+                                    $note = match (true) {
+                                        $dayTaken => null,
+                                        $tour['opened'] && $tour['bookable'] => __('guide_area.calendar.panel.opened_once'),
+                                        $tour['bookable'] => null,
+                                        in_array($tour['reason'], ['rules', 'whole_day'], true) && $tour['can_open'] => __('guide_area.calendar.panel.can_open_'.$tour['reason']),
+                                        in_array($tour['reason'], ['rules', 'declined', 'private'], true) => __('guide_area.calendar.panel.closed_by_'.$tour['reason']),
+                                        default => null,
+                                    };
+                                @endphp
+                                <li @class(['ga-toggle-list__item', 'is-opened' => $tour['opened'] && $tour['bookable']]) wire:key="day-tour-{{ $tour['id'] }}">
                                     <span class="ga-day-panel__tour">
                                         {{ $tour['title'] }}
-                                        @if (in_array($tour['reason'], ['rules', 'declined'], true) && ! in_array($day['state'], ['booked', 'pending', 'blocked'], true))
-                                            <small class="ga-muted">{{ __('guide_area.calendar.panel.closed_by_'.$tour['reason']) }}</small>
+                                        @if ($note)
+                                            <small @class(['ga-muted', 'ga-day-panel__opened' => $tour['opened'] && $tour['bookable']])>{{ $note }}</small>
                                         @endif
                                     </span>
                                     <span @class(['ga-day-panel__state', 'is-off' => ! $tour['bookable']])>{{ $tour['bookable'] ? __('guide_area.calendar.panel.bookable') : __('guide_area.calendar.panel.not_bookable') }}</span>

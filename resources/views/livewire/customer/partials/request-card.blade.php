@@ -2,7 +2,7 @@
 <li class="ga-booking" wire:key="c-{{ $item['type'] }}-{{ $item['id'] }}">
     <div class="ga-booking__head">
         <div class="ga-booking__badges">
-            <span class="ga-id">#{{ $item['id'] }}</span>
+            <span class="ga-id ga-id--{{ $item['type'] }}">{{ __('guide_area.customer.bookings.type_badge.'.$item['type']) }} #{{ $item['id'] }}</span>
             <span class="ga-status ga-status--{{ $item['status_tone'] }}">{{ $item['status_label'] }}</span>
         </div>
     </div>

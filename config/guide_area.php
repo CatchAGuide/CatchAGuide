@@ -111,6 +111,14 @@ return [
         ],
     ],
 
+    // Support tickets (guides and customers): files per message, on media_storage.private_disk.
+    'support' => [
+        'max_files' => 3,
+        'max_kb' => 10240,
+        'mimes' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+        'folder' => 'support-tickets',
+    ],
+
     'certificates' => [
         // Shown as rows even before anything is uploaded ("Not added").
         'recommended' => ['boat_licence', 'first_aid', 'liability_insurance'],

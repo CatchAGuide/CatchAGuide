@@ -239,11 +239,24 @@ class GuideBookingService
             ->exists();
     }
 
-    /** Bookings of the guide's tours, with what the cards need. */
+    /**
+     * Bookings of the guide's tours, with what the cards need. `day_taken`: another confirmed
+     * booking of the guide on the same day, so an open request on it can only be declined
+     * ("Day no longer available", spec 4.5 / 5.6). One correlated subquery instead of a check
+     * per card; Eloquent has no relation for "same guide, same day".
+     */
     public function base(User $guide): Builder
     {
         return $this->scope($guide)
             ->select('bookings.*')
+            ->addSelect(['day_taken' => DB::table('bookings as taken')
+                ->selectRaw('1')
+                ->join('guidings as taken_tour', 'taken_tour.id', '=', 'taken.guiding_id')
+                ->where('taken_tour.user_id', $guide->id)
+                ->where('taken.status', 'accepted')
+                ->whereColumn('taken.id', '!=', 'bookings.id')
+                ->whereRaw('DATE(taken.book_date) = DATE(bookings.book_date)')
+                ->limit(1)])
             ->with(['guiding', 'registeredUser', 'guestUser', 'calendar_schedule', 'blocked_event'])
             ->withExists(['statusChanges as expired_by_job' => fn (Builder $q) => $q
                 ->whereIn('to_status', BookingStatus::CANCELLED_STORED)

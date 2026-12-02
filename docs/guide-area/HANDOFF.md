@@ -42,6 +42,7 @@ Commits, oldest first:
 | 76b48fe0 | Fixes from the hands-on local test |
 | 18cd3136 | Customer pages of `/profile/*` in the Guide Area design |
 | (23 Nov) | Account & security for guides (see below) |
+| (25 Nov) | REST endpoints for the six newer pages; "Day no longer available" state |
 
 ## Access and layout
 
@@ -251,11 +252,93 @@ booking; nothing here creates an account, and the copy says "your booking", neve
   `^/my-bookings` (optional, no token reaches a URL).
 - **Tests:** `tests/Feature/GuestBooking/FindMyBookingTest.php` (12). Checked on a local server with curl (sign-in, list, open, sign out); the browser extension was blocked, so no screenshot or phone-width check.
 
+## Feedback round (2 Dec 2026)
+
+User list of profile/Guide Area fixes; decisions in memory `profile-feedback-dec-2026`. Agreed order: quick fixes →
+customer bookings tabs + Become a guide → per-date tour opening → favourites for camps/trips → ticketing.
+
+Done (batches 1–2):
+- **Commission:** the booking card shows the exact rate (7.5 / 7,5 %, `commission_percent_label`), not a rounded 8 %.
+  Fee above €1,500 defaults to 3 % (`config/cag.php` said 0.003). **An `.env` `PRICE_CAT_2_FEE` overrides it: local
+  had 0.003 (now 0.03); production's `.env` must be checked and changed too.** Stored `cag_percent` of old bookings
+  is unchanged.
+- **Contact details:** declined, cancelled and expired hide them on both sides (`BookingStatus::showsGuestContact`,
+  `endedWithoutTour`): the guest's on the guide card, the guide's on the customer/guest page, whoever cancelled.
+- **Tour name** links to the product page (booking cards, request rows, Overview), `partials/tour-link`.
+- **Vouchers:** cards show what goes on the voucher (From, For, message, value, valid until, code, language,
+  design) with "Copy details" for guides who use their own template; API adds `sender_name`, `personal_message`,
+  `voucher_language`.
+- **Account page:** the sidebar's Personal details / Password & security follow the open tab and switch it in place
+  (`CustomerAreaNav` `tabs`, `window.gaAccountTabs`).
+- **Header "discoloration":** with no search band, the see-through header sat on an empty slate strip (two dark
+  tones). `offers-page-header__hero--bare` + an opaque slate header, in `guide-area.css` only.
+- **Sidebar group titles** (My offers, Account): divider, dark text, coral marker.
+- **Calendar block form:** `.ga-field` is a `<label>` and Bootstrap made it inline-block, so inputs shrank; now block
+  and full width. From/To stack in the side column.
+- **Customer My bookings:** tabs Tours / Vacations (camps + trips, `paginateVacations` over a union) / Vouchers;
+  `?tab=camps|trips` still works. Booking-ID badge coloured by type with the design-system category colours and the
+  type name in it.
+- **Become a guide** (`/guide/onboarding`, the live form): Guide Area components; signed-in users get the customer
+  sidebar and no search band; visitors the same page without sidebar. Script hooks and field names unchanged.
+
+Done (batch 3, per-date tour opening):
+- **`tour_date_openings`** (migration `2026_12_02_100000`, model `TourDateOpening`): a tour opened on one date. Own
+  table, not a `calendar_schedule` type (DB enum; those rows are blocks and the iCal export reads them).
+- **`Guiding::getBlockedEvents`** = `blockedEventSources()['fixed']` + `['overridable']` minus `openedDates()`
+  (`BlockedDateRanges::withoutDates`). Overridable: season/weekday rules (`tour_schedule` rows + derived ranges)
+  and the guide's manual blocks (custom/vacation schedules not from iCal). Fixed: bookings and requests (one tour per
+  guide per day), declined requests, iCal busy days, booking window, advance notice. Checkout and the PDP follow.
+- **Calendar day panel:** a closed tour's switch is enabled when only overridable things close it (`can_open`); on
+  = removes that tour's block, then opens it for the date if a whole-day block or its rules still close it. The row
+  says "Opened for this date only". A blocked day with an opened tour shows as partial. Blocking a day (whole day or
+  that tour) deletes the openings on it. Reasons now include `whole_day` and `private`.
+- **API:** `PUT /tours/{id}/date-overrides/{date}` `open` answers `409 not_openable` when it can't open; each tour in
+  a day has `opened` and `can_open`.
+- **Migration to run on production** with the rest of the branch.
+
+Done (batch 4, favourites):
+- **`wishlist_items`** saves tours, camps and trips: `camp_id`/`trip_id` added, `guiding_id` nullable (migration
+  `2026_12_02_120000`); exactly one is set (`WishlistItem::TYPES`). Old rows unchanged.
+- **Heart on listing cards** (`<x-favourite-heart type id>`, top right of the image): `x-offers.list-row`,
+  `x-vacation.product-card`, the hub slider card, `camp-list-row`/`trip-list-row` and the home/landing
+  `offer-card`. Clicks are handled once per page by `layouts/partials/favourite-hearts-script` (in
+  `layouts.includes.scripts`): `POST /favourites/{tour|camp|trip}/{id}` (`favourites.toggle`, auth, throttled)
+  → `{saved, count, message}`; guests get the login modal (401). Badges that used the top-right corner move left
+  of the heart (`components/_favourite-heart.scss`, in app.css). Saved state is rendered server-side, one query
+  per request (`CustomerFavouriteService` is scoped); no card HTML is cached, so this is safe.
+- Only live listings can be saved; the Favourites page lists tours, camps and trips with a type badge, Remove works
+  per type. Old `/profile/favoriteguides` page (kill switch) shows tours only. The old GET heart link on tour pages
+  goes through the same service.
+- **Guide sidebar:** Favourites in the Account section.
+- Not added: a GA4 event for saving (GTM only forwards `homepage_`/`guidings_landing_`/`magazine_` events).
+
+Done (batch 5, support tickets):
+- **Tables** (migration `2026_12_02_140000`): `support_tickets` (number `CAG-00042`, user, topic, subject, status
+  open/answered/closed, language), `support_ticket_messages` (author = `user_id` or `employee_id`),
+  `support_ticket_attachments` (private disk, `support-tickets/{ticket}/uuid.ext`). Enum `SupportTicketStatus`.
+- **Users (guides and customers):** `/profile/support` (list + new request: topic, subject, message, up to 3 files
+  JPG/PNG/WEBP/PDF ≤ 10 MB, `config('guide_area.support')`) and `/profile/support/{id}` (thread, reply, close; a reply
+  opens a closed ticket again). Livewire `Customer\Support` / `Customer\SupportTicket`, controller
+  `SupportTicketsController`; always in the Guide Area design. Files only through `profile.support.file` (owner).
+  The sidebar's "Contact support" button now opens it, with a badge for tickets CaG answered.
+- **Status:** user writes → open (waiting for CaG); CaG writes → answered; either side closes.
+- **Admin › Support tickets** (`admin.support-tickets.*`, sidebar with open count): filter by status, search by
+  number/subject/email/last name, thread with files, reply with files (optionally closing), close/reopen. Each new
+  ticket and user reply also creates an admin notification.
+- **Emails** (`SupportTicketMailer`, queued, failures logged): user gets a confirmation and every CaG answer (link to
+  the ticket, user's language); `mail.admin_email` gets each new ticket and user reply (Reply-To the user, German).
+  Users are asked to answer through the link; replying to the email does not reach the ticket.
+- Not done: email replies into the ticket, assigning tickets to staff, internal notes, file previews.
+
+Not reproduced: "Block whole day blocks only one tour". On guide 574 (42 live tours) a whole-day block closed every
+tour in the Guide Area and on every public tour page. Waiting for the user's steps.
+
 ## Decisions
 
 - **D-2:** the new pages are used on every screen size.
-- **D-3:** REST API now. `/api/guide/*` covers the profile, tours, vouchers and tokens; the six newer pages have no
-  endpoints yet.
+- **D-3:** REST API now. `/api/guide/*` covers every page: overview, optimization (to-dos), bookings, calendar,
+  reviews, invoices, tours, vouchers, account and tokens (`docs/api/guide-area.md`). The pages and the API share
+  services and presenters (`GuideOverviewService`, `GuideReviewPresenter`, `GuideInvoicePresenter`).
 - **Bookings:** today's rules stay. They are extended only where the spec says so.
 - **Invoices:** read-only from today's data, because D-1 (monthly vs per-booking invoices, Finance) is still open.
 - **Calendar:** reuses today's logic, extended per the spec.
@@ -285,10 +368,13 @@ booking; nothing here creates an account, and the copy says "your booking", neve
 - `2026_11_23_100000`: account verification columns (Account & security)
 - `2026_11_23_120000`: `booking_access_tokens`, `booking_access_events` (guest booking links)
 - `2026_11_25_120000`: `guest_login_links` ("Find my booking")
+- `2026_12_02_100000`: `tour_date_openings` (per-date tour opening)
+- `2026_12_02_120000`: `wishlist_items.camp_id` / `trip_id` (favourites for camps and trips)
+- `2026_12_02_140000`: `support_tickets`, `support_ticket_messages`, `support_ticket_attachments`
 
 ## Testing
 
-- **Tests:** `tests/Feature/Guide/Area/*`, including Bookings (11), Calendar (8), DashboardPages (7), Profile,
+- **Tests:** `tests/Feature/Guide/Area/*`, including Bookings (11), Calendar (8), DashboardPages (7), AreaApi (11, the six newer pages over REST), Profile,
   Tours, Vouchers, ApiTokens and EntryPoints.
   - Tests for the old pages set `config(['guide_area.enabled' => false])`.
   - Tests run against the dev database, so they must `use DatabaseTransactions`.
@@ -311,8 +397,9 @@ booking; nothing here creates an account, and the copy says "your booking", neve
 ## Known limitations of what's built
 
 - The tours' Fix links on To-dos open the tour editor's first step, not the exact field.
-- When accepting fails because the day is taken, the card still shows Accept. There is no "Day no longer available"
-  state yet; only an error toast.
+- ~~"Day no longer available"~~: done 25 Nov. An open request on a day the guide already confirmed shows that label
+  and only Decline, on Bookings (card and New & open) and Overview; the API answers `409 day_taken`. It is computed
+  per list (`day_taken` subquery in `GuideBookingService::base`), so it also shows before anyone clicks Accept.
 - The 2025 invoice list is empty locally, because every existing invoice was emailed in May 2026.
 - To-do checks not implemented:
   - "Excluded services": no field exists;
@@ -336,7 +423,8 @@ booking; nothing here creates an account, and the copy says "your booking", neve
   `ical:sync-feeds`. Check each against J-01 … J-06 before adding new ones.
 - Calendar "tour rules" drawer and per-date rule overrides.
 - Conflict flag when an imported busy day hits a confirmed booking (J-06 / N-27, N-28).
-- REST endpoints for bookings, calendar, overview, to-dos, reviews and invoices (D-3).
+- ~~REST endpoints for bookings, calendar, overview, to-dos, reviews and invoices (D-3)~~: done 25 Nov. Not built:
+  tour availability rules, Google/Outlook connections, invoice PDF/ZIP (D-1), voucher PDF endpoint.
 
 **Phase 2, vouchers and tours**
 - Voucher PDF emailed on ticking "Sent" (Q-11, N-17), and notifications N-13, N-14 and N-16.
@@ -373,6 +461,6 @@ contact details stay visible), Q-15, Q-17. D-1 needs Finance.
 
 Possible work that isn't blocked:
 Agreed order (23 Nov): ~~Account & security~~ (done) → ~~guest booking access Phase 1~~ (done) → ~~Phase 2 "Find my booking"~~ (done) →
-REST endpoints for the six newer pages and the "Day no longer available" state → Contact support, once Q-13 is
+~~REST endpoints for the six newer pages and the "Day no longer available" state~~ (done) → Contact support, once Q-13 is
 answered. Still unblocked too: the calendar tour-rules drawer and a notification dedupe log.
 

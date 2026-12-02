@@ -3,6 +3,7 @@
 namespace App\Presenters\Voucher;
 
 use App\Models\VoucherOrder;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * One gift voucher order as the guide sees it (Guide Area › Vouchers page and
@@ -23,6 +24,10 @@ class GuideVoucherOrderPresenter
             'price_total' => $order->price_total !== null ? (float) $order->price_total : null,
             'currency' => $order->currency ?: 'EUR',
             'recipient_names' => $order->recipient_names,
+            // What goes on the voucher itself ("From", "For", the message), for the guide's own template.
+            'sender_name' => filled($order->sender_name) ? (string) $order->sender_name : null,
+            'personal_message' => filled($order->personal_message) ? (string) $order->personal_message : null,
+            'voucher_language' => $order->voucherLocale(),
             'buyer' => [
                 'name' => $order->buyerName(),
                 'email' => $order->buyer_email,
@@ -39,6 +44,10 @@ class GuideVoucherOrderPresenter
             // Display strings in the current locale (page only; API clients format themselves).
             'created_label' => $order->created_at?->translatedFormat('j M Y'),
             'valid_until_label' => $order->valid_until?->translatedFormat('j M Y'),
+            'voucher_language_label' => Lang::has('guide_area.vouchers.languages.'.$order->voucherLocale())
+                ? __('guide_area.vouchers.languages.'.$order->voucherLocale())
+                : strtoupper($order->voucherLocale()),
+            'design_label' => $order->design_type ? __('guide_area.vouchers.designs.'.$order->design_type->value) : null,
             'price_label' => $order->price_total !== null ? $this->money((float) $order->price_total, $order->currency ?: 'EUR') : null,
         ];
     }

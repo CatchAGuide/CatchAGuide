@@ -26,12 +26,15 @@ class GuideBookingPresenter
         $phone = $showContact ? $this->phone($booking) : '';
         $email = $showContact ? $booking->customerEmail() : null;
         $alternatives = $this->alternativeDates($booking);
+        // Open, but the guide already has a confirmed booking that day (GuideBookingService::base).
+        $dayTaken = $status === BookingStatus::Open && (bool) ($booking->getAttribute('day_taken') ?? false);
 
         return [
             'id' => (int) $booking->id,
             'status' => $status->key(),
-            'status_label' => $status->label(),
-            'status_tone' => $status->tone(),
+            'status_label' => $dayTaken ? __('guide_area.bookings.status.day_unavailable') : $status->label(),
+            'status_tone' => $dayTaken ? 'danger' : $status->tone(),
+            'day_unavailable' => $dayTaken,
             'tour' => [
                 'id' => $guiding?->id ? (int) $guiding->id : null,
                 'title' => (string) ($guiding?->title ?? __('guide_area.bookings.unknown_tour')),
@@ -50,15 +53,17 @@ class GuideBookingPresenter
             'price' => round($price, 2),
             'commission' => round($commission, 2),
             'guide_amount' => round(max(0, $price - $commission), 2),
-            'commission_percent' => $price > 0 ? (int) round($commission / $price * 100) : null,
+            'commission_percent' => $price > 0 ? round($commission / $price * 100, 1) : null,
             'guest' => [
                 'name' => $this->guestName($customer, $showContact),
                 'phone' => $phone !== '' ? $phone : null,
                 'email' => $email,
+                // What shows in place of hidden details: "once you accept" while open, "hidden" once it ended without a tour.
+                'contact_note' => $status->endedWithoutTour() ? __('guide_area.bookings.contact_closed') : __('guide_area.bookings.after_accept'),
             ],
             'alternative_dates' => $alternatives,
             'cancel_reason' => $booking->cancel_reason,
-            'can_accept' => $status === BookingStatus::Open,
+            'can_accept' => $status === BookingStatus::Open && ! $dayTaken,
             'can_decline' => $status === BookingStatus::Open,
             'can_cancel' => $status === BookingStatus::Confirmed,
             // Display strings in the current locale (page only).
@@ -69,10 +74,20 @@ class GuideBookingPresenter
             'reply_urgent' => $status === BookingStatus::Open && $booking->expires_at && Carbon::parse($booking->expires_at)->lt(now()->addDay()),
             'price_label' => $this->money($price),
             'commission_label' => $this->money($commission),
+            'commission_percent_label' => $price > 0 ? $this->percent($commission / $price * 100) : null,
             'guide_amount_label' => $this->money(max(0, $price - $commission)),
             'alternative_labels' => array_map(fn (string $d) => $this->day(Carbon::parse($d)), $alternatives),
             'cancel_reason_label' => $booking->cancel_reason ? __('guide_area.bookings.cancel_reasons.'.$booking->cancel_reason) : null,
         ];
+    }
+
+    /** 7.5 → "7.5" (en) / "7,5" (de), 10.0 → "10". Not rounded to a whole number: 7.5% used to show as 8%. */
+    public function percent(float $value): string
+    {
+        $value = round($value, 1);
+        $decimals = fmod($value, 1.0) === 0.0 ? 0 : 1;
+
+        return number_format($value, $decimals, app()->getLocale() === 'de' ? ',' : '.', '');
     }
 
     public function money(float $amount): string

@@ -19,6 +19,7 @@ use App\Http\Livewire\Guide\VoucherSettings as GuideAreaVoucherSettings;
 use App\Http\Controllers\GuideVoucherSettingsController;
 use App\Http\Controllers\GuidingsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SupportTicketsController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,10 @@ Route::prefix('profile')->name('profile.')->middleware('auth:web')->group(functi
     Route::get('/vouchers/orders/{voucherOrder}/pdf', [GuideVoucherSettingsController::class, 'orderPdf'])->name('vouchers.orders.pdf')->whereNumber('voucherOrder')->middleware('throttle:30,1');
     Route::put('/account', [ProfileController::class, 'accountUpdate'])->name('account');
     Route::get('/favoriteguides', [ProfileController::class, 'favoriteguides'])->name('favoriteguides');
+    // Support tickets (guides and customers).
+    Route::get('/support', [SupportTicketsController::class, 'index'])->name('support');
+    Route::get('/support/{ticket}', [SupportTicketsController::class, 'show'])->whereNumber('ticket')->name('support.show');
+    Route::get('/support/files/{attachment}', [SupportTicketsController::class, 'file'])->whereNumber('attachment')->middleware('throttle:60,1')->name('support.file');
     Route::get('/myguidings', [ProfileController::class, 'myguidings'])->name('myguidings');
 
     Route::get('/myguidings/activate/{guiding}', [ProfileController::class, 'activate'])->name('guiding.activate');
@@ -115,6 +120,9 @@ Route::middleware('auth:web')->group(function () {
     })->name('chat.create');
 
     Route::get('wishlist/add-or-remove/{guiding}', [WishlistController::class, 'addOrRemove'])->name('wishlist.add-or-remove');
+    // The heart on listing cards (AJAX): saves or un-saves a tour, camp or trip.
+    Route::post('favourites/{type}/{id}', [WishlistController::class, 'toggle'])
+        ->whereIn('type', ['tour', 'camp', 'trip'])->whereNumber('id')->middleware('throttle:60,1')->name('favourites.toggle');
 
     Route::post('delete-image/{id}', [GuidingsController::class, 'deleteimage'])->name('delete-image');
 

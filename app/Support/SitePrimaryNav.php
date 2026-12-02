@@ -270,7 +270,13 @@ final class SitePrimaryNav
         $request ??= request();
 
         // The guest booking pages (one booking, "Find my booking") aren't a place to search from.
-        if ($request->routeIs('guide.area.*', 'guest-booking.*', 'guest-bookings.*')) {
+        // Support tickets always use the Guide Area design.
+        if ($request->routeIs('guide.area.*', 'guest-booking.*', 'guest-bookings.*', 'profile.support', 'profile.support.show')) {
+            return false;
+        }
+
+        // Become a guide inside the customer area (signed in); visitors get the public page with search.
+        if ($request->routeIs('guide.onboarding') && $request->user('web')) {
             return false;
         }
 
