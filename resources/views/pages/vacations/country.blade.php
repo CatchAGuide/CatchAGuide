@@ -14,12 +14,18 @@
     $breadcrumbLabel = $isAllOffers
         ? __('vacations.all_offers_breadcrumb')
         : (filled($cmsTitle) ? $cmsTitle : __('vacations.country_listing_title', ['country' => $countryName]));
+    // "Angelurlaub in Schweden" already names the section; appending it again read
+    // "Angelurlaub in Schweden — Angelurlaub" in the browser tab and in search results.
+    $sectionLabel = __('vacations.hub_breadcrumb');
+    $documentTitle = \Illuminate\Support\Str::contains($listingTitle, $sectionLabel, ignoreCase: true)
+        ? $listingTitle
+        : $listingTitle . ' — ' . $sectionLabel;
     $faqHeading = filled($destination->scopedCmsValue('faq_title'))
         ? $destination->scopedCmsValue('faq_title')
         : __('vacations.hub_faq_title');
 @endphp
 
-@section('title', $listingTitle . ' — ' . __('vacations.hub_breadcrumb'))
+@section('title', $documentTitle)
 @section('header_title', $listingTitle)
 @section('header_sub_title', $countrySubtitle)
 @section('description', \Illuminate\Support\Str::limit($countrySubtitle ?: $countryIntro ?: ($isAllOffers ? __('vacations.all_offers_subtitle') : __('vacations.country_meta_description', ['country' => $countryName])), 155))
