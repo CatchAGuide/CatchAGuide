@@ -42,6 +42,19 @@ return [
         'container_id' => env('GTM_CONTAINER_ID', ''),
     ],
 
+    /*
+    | IndexNow (Bing, Yandex, Seznam, Naver): pings changed sitemap URLs so Bing recrawls them
+    | within minutes. Bing's index also feeds Copilot and part of ChatGPT search. Free; the key is
+    | our own verification token (8-128 chars of a-z, A-Z, 0-9, -), served at /{key_file} on both
+    | domains. Leave INDEXNOW_ENABLED off outside production, or local runs would report dev URLs.
+    */
+    'indexnow' => [
+        'enabled' => (bool) env('INDEXNOW_ENABLED', false) && filled(env('INDEXNOW_KEY')),
+        'key' => (string) env('INDEXNOW_KEY', ''),
+        'key_file' => 'indexnow-key.txt',
+        'endpoint' => env('INDEXNOW_ENDPOINT', 'https://api.indexnow.org/indexnow'),
+    ],
+
     'google_maps' => [
         'api_key' => env('GOOGLE_MAPS_API_KEY'),
         'map_id' => env('GOOGLE_MAPS_MAP_ID', 'DEMO_MAP_ID'),

@@ -3,9 +3,11 @@
 namespace App\Services\Sitemap;
 
 use App\Contracts\Sitemap\SitemapContributorInterface;
+use App\Services\Seo\IndexNow\IndexNowSubmitter;
 use App\Services\Seo\LocalePathMapper;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 final class SitemapGenerator
 {
@@ -34,6 +36,7 @@ final class SitemapGenerator
         private readonly SitemapXmlWriter $writer,
         private readonly ?LocalePathMapper $localePaths = null,
         private readonly array $localeBaseUrls = [],
+        private readonly ?IndexNowSubmitter $indexNow = null,
     ) {}
 
     /**
@@ -88,6 +91,7 @@ final class SitemapGenerator
                 'file' => $fileName,
                 'count' => $result['count'],
             ]);
+            $this->notifyIndexNow($lang, $contributor->key(), $entries);
         }
     }
 
@@ -111,6 +115,25 @@ final class SitemapGenerator
         $de = $this->localePaths->alternateUrl($this->localeBaseUrls['de'], $path, $context->lang, 'de');
 
         return $entry->withAlternates(['en' => $en, 'de' => $de, 'x-default' => $en]);
+    }
+
+    /**
+     * Pings IndexNow with this section's new/changed/removed URLs. A failure never stops the
+     * sitemap from being written.
+     *
+     * @param  iterable<SitemapEntry>  $entries
+     */
+    private function notifyIndexNow(string $lang, string $section, iterable $entries): void
+    {
+        if ($this->indexNow === null || ! $this->indexNow->enabled()) {
+            return;
+        }
+
+        try {
+            $this->indexNow->submitChanges($lang, $section, $entries);
+        } catch (Throwable $e) {
+            Log::warning('indexnow.sitemap_hook_failed', ['lang' => $lang, 'section' => $section, 'error' => $e->getMessage()]);
+        }
     }
 
     private function deleteLegacyFiles(string $lang): void
