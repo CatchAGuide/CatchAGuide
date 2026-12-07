@@ -31,6 +31,15 @@ Route::get('robots.txt', function (RobotsTxtBuilder $builder) {
     return response($builder->build(request()->getHost()), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
 });
 
+// IndexNow verification key: the endpoint fetches this to confirm we own the host before it accepts
+// URLs from App\Services\Seo\IndexNow. 404 until INDEXNOW_KEY is set.
+Route::get(config('services.indexnow.key_file', 'indexnow-key.txt'), function () {
+    $key = (string) config('services.indexnow.key');
+    abort_if($key === '', 404);
+
+    return response($key, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+});
+
 Route::post('/get-user-location', [WelcomeController::class, 'getUserLocation'])->name('user.location');
 Route::post('/guidings/search-place-log', [GuidingSearchPlaceLogController::class, 'store'])
     ->middleware('throttle:60,1')

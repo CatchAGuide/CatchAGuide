@@ -187,6 +187,16 @@ actual site/codebase, not just theorized:
   name found nothing for most regions (Rheindelta, Småland, Algarve, Roermond), so those pages showed no offers and
   were noindexed.
 - **Hreflang mirrors the canonical.** Page 2+ of a paginated listing declares `?page=N` alternates, not page 1.
+- **IndexNow follows the sitemap.** `App\Services\Seo\IndexNow\IndexNowSubmitter` sends Bing only the sitemap
+  entries that are new, have a new `lastmod`, or dropped out since its last run (state in
+  `storage/app/indexnow/{lang}-{section}.json`). `generate:sitemap` (daily) covers every section and
+  `indexnow:submit` (hourly) covers tours, holidays and the magazine. Don't add per-model observers that
+  ping IndexNow. A URL that should be pinged belongs in a sitemap contributor, which already applies the
+  indexable/canonical rules. Production needs `INDEXNOW_ENABLED=true` and `INDEXNOW_KEY`.
+- **Product meta descriptions lead with facts.** `ListingMetaDescriptionBuilder` builds tour/camp/trip
+  descriptions as place, species, duration, group size and price, then the listing's prose, cut to 155
+  characters. Bing/Copilot and ChatGPT search quote this text. Extend the builder for a new product type
+  instead of truncating the description field in Blade.
 - **Don't serve pages from stored HTML.** Magazine threads used a DB page cache (`App\Models\Cache`) that kept an old
   `<head>` for a week after deploys and shared one visitor's CSRF token; render per request instead.
 

@@ -71,6 +71,13 @@ class Kernel extends ConsoleKernel
                 
         $schedule->command('generate:sitemap')->daily()->runInBackground();
 
+        // IndexNow (Bing): product and article URLs changed in the last hour. The daily sitemap
+        // run above pings every other section. No-op unless INDEXNOW_ENABLED and INDEXNOW_KEY are set.
+        $schedule->command('indexnow:submit')
+                ->hourlyAt(25)
+                ->withoutOverlapping(30)
+                ->runInBackground();
+
         // Offers past their "valid until" date become expired (Admin › Sales › Offers).
         $schedule->command('sales:expire-offers')->dailyAt('01:10')->withoutOverlapping();
 

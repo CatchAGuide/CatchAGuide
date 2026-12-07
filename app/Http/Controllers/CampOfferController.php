@@ -14,6 +14,7 @@ use App\Models\SpecialOffer;
 use App\Presenters\Reviews\ReviewSectionPresenter;
 use App\Services\Camp\CampBestTravelTimesParser;
 use App\Services\Search\ListingSearchStateService;
+use App\Services\Seo\ListingMetaDescriptionBuilder;
 use App\Services\Seo\StructuredDataBuilder;
 use App\Services\Translation\ListingTranslationService;
 use App\Services\Translation\ListingViewTranslationService;
@@ -32,6 +33,7 @@ class CampOfferController extends Controller
         private VacationReviewStats $vacationReviewStats,
         private ReviewSectionPresenter $reviewSections,
         private CampBestTravelTimesParser $bestTravelTimesParser,
+        private ListingMetaDescriptionBuilder $metaDescriptions,
     ) {}
 
     private function getImageUrl($path)
@@ -277,6 +279,7 @@ class CampOfferController extends Controller
             'reviewSection',
             'reviewStats'
         ))->with('camp', $campData)
+            ->with('productMetaDescription', $this->metaDescriptions->forCamp($campData))
             ->with('structuredData', $isDraft ? null : $this->structuredData->camp($camp, route('vacations.camps.show', $camp->slug)));
     }
     
