@@ -56,7 +56,9 @@
                 ['label' => __('homepage.filter-magazine'), 'url' => route($blogPrefix.'.index')],
                 ['label' => __('message.contact'), 'url' => route('additional.contact')],
                 ['label' => __('message.about-us'), 'url' => route('additional.about_us')],
-                ['label' => __('message.myaccount'), 'url' => route('profile.settings')],
+                // Signed-in visitors only: for guests (and crawlers) /profile/settings is a
+                // redirect to the login page, so every page linked a 2-hop URL.
+                ...($footerUser ? [['label' => __('message.myaccount'), 'url' => route('profile.settings')]] : []),
                 ['label' => __('message.for_agents'), 'url' => route('additional.for_agents')],
             ],
         ],
