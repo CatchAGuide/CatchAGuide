@@ -34,4 +34,7 @@ return [
       return array_values(array_filter(array_map('trim', explode(',', $value))));
   })(env('TRUSTED_PROXIES')),
 
+  // Where security reports go: /.well-known/security.txt and the guide anti-phishing notice.
+  'security_contact' => env('SECURITY_CONTACT') ?: env('TO_MAIL', 'info@catchaguide.com'),
+
 ];

@@ -114,3 +114,4 @@ public/production/
 
 # dompdf font metrics cache (voucher PDF)
 /storage/fonts/
+app/Http/Livewire/http-client.env.json

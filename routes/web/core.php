@@ -4,6 +4,7 @@ use App\Http\Controllers\GuidingSearchPlaceLogController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\MapLandmarkController;
 use App\Http\Controllers\WelcomeController;
+use App\Services\Security\SecurityTxtBuilder;
 use App\Services\Seo\RobotsTxtBuilder;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,11 @@ Route::get('sitemap.xml', function () {
 Route::get('robots.txt', function (RobotsTxtBuilder $builder) {
     return response($builder->build(request()->getHost()), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
 });
+
+// Vulnerability disclosure contact (RFC 9116).
+Route::get('.well-known/security.txt', function (SecurityTxtBuilder $builder) {
+    return response($builder->build(request()->getHost()), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+})->name('security.txt');
 
 // IndexNow verification key: the endpoint fetches this to confirm we own the host before it accepts
 // URLs from App\Services\Seo\IndexNow. 404 until INDEXNOW_KEY is set.

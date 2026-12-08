@@ -168,9 +168,11 @@ actual site/codebase, not just theorized:
   path to the other domain; for content written per language with unrelated slugs (magazine articles, root guide
   articles) that path doesn't exist, and Google logged the resulting 302s/404s. Add any new per-language page
   type to its exclusion list, and give its sitemap entries `localized: false`.
-- **Production's document root is the project root**, and its (gitignored, but rsync-deployed) root `.htaccess`
+- **Production's document root is the project root**, and its root `.htaccess` (tracked since Dec 2026, rsync-deployed)
   rewrites internally into `public/`. Any `public/.htaccess` redirect built from `REQUEST_URI` must strip that
   `/public` prefix, or it redirects to `/public/...` and costs a second hop (Search Console "Redirect error").
+  The root rewrite must send every request into `public/`, even when a root file of that name exists: the old
+  `!-f` condition served `vendor/composer/installed.json`, `phpunit.xml` and ran `vendor/*.php` directly.
 - **Never resurrect a static sitemap file under `public/`.** The live site was found serving several
   hand-written/frozen sitemap files years old (`public/de/catchaguideDE.xml`, `public/NewENSitemap.xml`,
   `public/sitemaps/sitemap_category_{en,de}.xml`, `sitemap_routes.xml`, top-level `sitemap_index.xml`) still

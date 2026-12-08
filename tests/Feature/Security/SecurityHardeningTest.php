@@ -6,6 +6,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrustProxies;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
@@ -100,6 +101,42 @@ class SecurityHardeningTest extends TestCase
     public function test_forwarded_for_is_ignored_from_an_unlisted_address(): void
     {
         $this->assertSame('203.0.113.10', $this->ipSeenThrough(['10.0.0.1']));
+    }
+
+    public function test_security_txt_names_a_contact_and_a_future_expiry(): void
+    {
+        config(['cag.security_contact' => 'security@example.com']);
+
+        $response = $this->get('https://www.catchaguide.de/.well-known/security.txt');
+
+        $response->assertOk();
+        $this->assertStringStartsWith('text/plain', (string) $response->headers->get('Content-Type'));
+        $body = $response->getContent();
+        $this->assertStringContainsString("Contact: mailto:security@example.com\n", $body);
+        $this->assertStringContainsString("Canonical: https://catchaguide.de/.well-known/security.txt\n", $body);
+        $this->assertMatchesRegularExpression('/^Expires: (\S+)$/m', $body);
+        preg_match('/^Expires: (\S+)$/m', $body, $m);
+        $expires = Carbon::parse($m[1]);
+        $this->assertTrue($expires->isFuture());
+        $this->assertTrue($expires->lessThanOrEqualTo(now()->addYear()->addDay()), 'RFC 9116: expiry at most a year out');
+    }
+
+    public function test_root_htaccess_sends_everything_to_public(): void
+    {
+        // Production serves the project root; existing root files (vendor/, phpunit.xml, …) must not be reachable.
+        $htaccess = file_get_contents(base_path('.htaccess'));
+
+        $this->assertStringContainsString("RewriteCond %{REQUEST_URI} !^/public/\n    RewriteRule ^(.*)$ /public/$1 [L]", str_replace("\r\n", "\n", $htaccess));
+        $this->assertStringNotContainsString('RewriteCond %{REQUEST_FILENAME} !-f', $htaccess);
+
+        preg_match('/<FilesMatch "([^"]+)">/', $htaccess, $m);
+        $deny = '#' . $m[1] . '#';
+        foreach (['.env', 'composer.lock', 'package-lock.json', 'phpunit.xml', 'phpunit.xml.bak', 'artisan', 'README.md', 'deploy.yml'] as $file) {
+            $this->assertSame(1, preg_match($deny, $file), "$file should be denied");
+        }
+        foreach (['index.php', 'app.js', 'app.css', 'mix-manifest.json', 'manifest.json', 'sitemap.xml', 'photo.webp'] as $file) {
+            $this->assertSame(0, preg_match($deny, $file), "$file should stay reachable");
+        }
     }
 
     public function test_public_htaccess_blocks_php_other_than_the_front_controller(): void
