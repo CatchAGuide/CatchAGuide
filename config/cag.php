@@ -19,4 +19,19 @@ return [
   'site_storage' => env('SITE_STORAGE', 'local'),
   'site_key' => env('SITE_KEY', ''),
 
+  // Proxies allowed to set X-Forwarded-* headers (App\Http\Middleware\TrustProxies).
+  // Comma-separated IPs/CIDRs, or "*" only if the app is reachable solely through the proxy.
+  // Empty = trust none: $request->ip() is the connecting address.
+  'trusted_proxies' => (static function (?string $value) {
+      $value = trim((string) $value);
+      if ($value === '') {
+          return null;
+      }
+      if ($value === '*' || $value === '**') {
+          return $value;
+      }
+
+      return array_values(array_filter(array_map('trim', explode(',', $value))));
+  })(env('TRUSTED_PROXIES')),
+
 ];
