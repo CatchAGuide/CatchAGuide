@@ -25,7 +25,7 @@
                         <span class="ga-action-row__icon ga-action-row__icon--warning" aria-hidden="true"><i class="fas fa-fish"></i></span>
                         <div class="ga-action-row__body">
                             <p class="ga-eyebrow ga-eyebrow--warning">
-                                {{ __('guide_area.bookings.tour_request') }} · #{{ $item['id'] }}
+                                {{ __('guide_area.bookings.tour_request') }} · {{ $item['number'] }}
                                 @if ($item['reply_label'])
                                     · <span @class(['ga-urgent' => $item['reply_urgent']])>{{ $item['reply_label'] }}</span>
                                 @endif

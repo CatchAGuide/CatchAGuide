@@ -8,7 +8,7 @@
     x-data="{ details: @js($expanded) }">
     <div class="ga-booking__head">
         <div class="ga-booking__badges">
-            <span class="ga-id">#{{ $item['id'] }}</span>
+            <span class="ga-id">{{ $item['number'] }}</span>
             <span class="ga-status ga-status--{{ $item['status_tone'] }}">{{ $item['status_label'] }}</span>
         </div>
         @if ($item['reply_label'])
@@ -67,7 +67,7 @@
         <div class="ga-details__col">
             <p class="ga-details__head">{{ __('guide_area.bookings.d_reservation') }}</p>
             <dl>
-            <div><dt>{{ __('guide_area.bookings.d_booking_id') }}</dt><dd>#{{ $item['id'] }}</dd></div>
+            <div><dt>{{ __('guide_area.bookings.d_booking_id') }}</dt><dd>{{ $item['number'] }}</dd></div>
             <div><dt>{{ __('guide_area.bookings.requested_on') }}</dt><dd>{{ $item['requested_label'] ?? '—' }}</dd></div>
             <div><dt>{{ __('guide_area.bookings.tour_date') }}</dt><dd>{{ $item['date_label'] }}</dd></div>
             <div><dt>{{ __('guide_area.bookings.guests') }}</dt><dd>{{ trans_choice('guide_area.bookings.people', $item['guests'], ['count' => $item['guests']]) }}</dd></div>

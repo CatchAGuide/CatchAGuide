@@ -338,9 +338,11 @@ tour in the Guide Area and on every public tour page. Waiting for the user's ste
 Done on this branch. Each card has a comment saying what changed.
 
 - **#1000 Booking card details:** meeting point and status rows removed. The fee row is "Arrangement fee" /
-  "Vermittlungsgebühr" with no %, and the amount is still the stored commission. **Open:** "new booking IDs from the
-  new CRM process": tour bookings have no CRM number yet (only `sales_documents.number`, `CAG-YYYY-NNNNN`, for
-  camp/trip offers). The card still shows `#id`. The question is on the card.
+  "Vermittlungsgebühr" with no %, and the amount is still the stored commission. Booking ID: the CRM number. The CRM
+  isn't built yet, so `bookings.crm_number` (nullable, unique, max 32) waits for it to fill. `Booking::displayNumber()`
+  returns it, or `#id` while it's empty; `GuideBookingPresenter` exposes it as `number`, and the booking card, the
+  Bookings and Overview request lines and the bookings search use it. Thank-you pages, the customer's booking pages and
+  admin still print `#id`; switch them to `displayNumber()` when the CRM goes live.
 - **#1001 / #1009 Launch switches:** `config('guide_area.features.certificates')` (`GUIDE_AREA_CERTIFICATES`) and
   `.invoices` (`GUIDE_AREA_INVOICES`), both default off. Certificates off hides the profile section and its to-do.
   Invoices off hides the sidebar item and the overdue dot, and `/guide/invoices` redirects to the overview. Single
@@ -410,6 +412,7 @@ Done on this branch. Each card has a comment saying what changed.
 - `2026_12_02_140000`: `support_tickets`, `support_ticket_messages`, `support_ticket_attachments`
 - `2026_12_10_100000`: `user_information.billing_same_as_address` + `billing_*` (separate billing address)
 - `2026_12_10_100001`: `users.calendar_checked_at` (quarterly "Check your availability" to-do)
+- `2026_12_10_100002`: `bookings.crm_number` (CRM booking number, filled by the CRM later)
 
 ## Testing
 

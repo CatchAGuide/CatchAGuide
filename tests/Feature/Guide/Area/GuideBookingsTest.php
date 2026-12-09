@@ -159,6 +159,27 @@ class GuideBookingsTest extends TestCase
             ->assertDontSeeHtml('<dt>'.__('guide_area.bookings.d_status').'</dt>');
     }
 
+    public function test_booking_id_is_the_crm_number_with_the_id_as_fallback(): void
+    {
+        $guide = $this->guide();
+        $tour = $this->tour($guide);
+        $withCrm = $this->booking($tour, 'accepted', $this->day(10), ['crm_number' => 'CRM-2027-00042']);
+        $withoutCrm = $this->booking($tour, 'accepted', $this->day(12));
+
+        // Trello #1000: the CRM number once the CRM sets one, "#id" until then.
+        $presenter = app(GuideBookingPresenter::class);
+        $this->assertSame('CRM-2027-00042', $presenter->present($withCrm)['number']);
+        $this->assertSame('#'.$withoutCrm->id, $presenter->present($withoutCrm)['number']);
+
+        Livewire::actingAs($guide)->test(Bookings::class)
+            ->assertSeeHtml('<dd>CRM-2027-00042</dd>')
+            ->assertSeeHtml('<dd>#'.$withoutCrm->id.'</dd>')
+            ->assertDontSeeHtml('<dd>#'.$withCrm->id.'</dd>')
+            ->set('search', 'CRM-2027-00042')
+            ->assertSeeHtml('<dd>CRM-2027-00042</dd>')
+            ->assertDontSeeHtml('<dd>#'.$withoutCrm->id.'</dd>');
+    }
+
     public function test_cancelled_and_declined_bookings_hide_the_guest_contact(): void
     {
         $guide = $this->guide();

@@ -29,7 +29,7 @@
                     <li @class(['ga-action-row', 'ga-action-row--highlight' => $loop->first && $item['reply_urgent']]) wire:key="ov-req-{{ $item['id'] }}">
                         <span class="ga-action-row__icon ga-action-row__icon--warning" aria-hidden="true"><i class="fas fa-inbox"></i></span>
                         <div class="ga-action-row__body">
-                            <p class="ga-eyebrow ga-eyebrow--warning">{{ __('guide_area.overview.new_request') }} · #{{ $item['id'] }}
+                            <p class="ga-eyebrow ga-eyebrow--warning">{{ __('guide_area.overview.new_request') }} · {{ $item['number'] }}
                                 @if ($item['reply_label']) · <span @class(['ga-urgent' => $item['reply_urgent']])><i class="far fa-clock" aria-hidden="true"></i> {{ $item['reply_label'] }}</span>@endif
                             </p>
                             <p class="ga-action-row__title">@include('livewire.guide.partials.tour-link', ['tour' => $item['tour']])</p>

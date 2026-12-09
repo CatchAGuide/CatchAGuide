@@ -42,6 +42,7 @@ class Booking extends Model implements HasStatusHistoryContract
     }
 
     protected $fillable = [
+        'crm_number',
         'price',
         'cag_percent',
         'count_of_users',
@@ -76,6 +77,15 @@ class Booking extends Model implements HasStatusHistoryContract
         'is_reviewed',
     ];
     
+    /**
+     * The booking number shown to guides: the CRM number once the CRM sets one (Trello #1000),
+     * "#id" until then.
+     */
+    public function displayNumber(): string
+    {
+        return filled($this->crm_number) ? (string) $this->crm_number : '#'.$this->id;
+    }
+
     /**
      * bookings.user_id points to users.id when is_guest = 0 and to
      * user_guests.id when is_guest = 1. This conditional relation is only
