@@ -871,6 +871,10 @@ return [
         'account' => [
             'title' => 'Account & security',
             'subtitle' => 'Your personal details, password and cookie settings.',
+            'details_title' => 'Personal details',
+            'details_subtitle' => 'Your name, contact details and address.',
+            'security_title' => 'Password & security',
+            'security_subtitle' => 'Your password and cookie settings.',
             'tabs' => [
                 'details' => 'Personal details',
                 'password' => 'Password',

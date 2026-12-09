@@ -871,6 +871,10 @@ return [
         'account' => [
             'title' => 'Konto & Sicherheit',
             'subtitle' => 'Deine persönlichen Daten, dein Passwort und deine Cookie-Einstellungen.',
+            'details_title' => 'Persönliche Daten',
+            'details_subtitle' => 'Dein Name, deine Kontaktdaten und deine Adresse.',
+            'security_title' => 'Passwort & Sicherheit',
+            'security_subtitle' => 'Dein Passwort und deine Cookie-Einstellungen.',
             'tabs' => [
                 'details' => 'Persönliche Daten',
                 'password' => 'Passwort',

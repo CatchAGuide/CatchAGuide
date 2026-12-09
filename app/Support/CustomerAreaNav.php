@@ -44,9 +44,9 @@ class CustomerAreaNav
                 $item('favourites', 'fa-heart', 'profile.favoriteguides'),
             ]],
             ['section' => __('guide_area.nav.section_account'), 'items' => [
-                // One account page with tabs: each item opens (and highlights with) its own tabs.
-                ['tabs' => ['details']] + $item('details', 'fa-user', 'profile.settings', fn () => request()->routeIs('profile.settings') && request()->query('tab') !== 'privacy'),
-                ['tabs' => ['password', 'privacy']] + $item('password', 'fa-lock', 'profile.password', fn () => request()->routeIs('profile.password') || (request()->routeIs('profile.settings') && request()->query('tab') === 'privacy')),
+                // Separate pages: Personal details vs Password & security (password + cookies).
+                $item('details', 'fa-user', 'profile.settings', ['profile.settings']),
+                ['tabs' => ['password', 'privacy']] + $item('password', 'fa-lock', 'profile.password', ['profile.password']),
             ]],
         ];
     }

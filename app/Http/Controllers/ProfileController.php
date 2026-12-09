@@ -74,9 +74,12 @@ class ProfileController extends Controller
         }
 
         if (auth()->user()->usesCustomerArea()) {
-            $tab = $request->query('tab') === 'privacy' ? 'privacy' : 'details';
+            // Cookie settings used to live under ?tab=privacy on this route; keep the old URL working.
+            if ($request->query('tab') === 'privacy') {
+                return redirect()->route('profile.password', ['tab' => 'privacy']);
+            }
 
-            return $this->customerArea('customer.account', __('guide_area.customer.account.title'), ['tab' => $tab]);
+            return $this->customerArea('customer.account', __('guide_area.customer.account.details_title'), ['tab' => 'details']);
         }
 
         return view('pages.profile.account',[
@@ -85,14 +88,16 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function password()
+    public function password(Request $request)
     {
         if (auth()->user()->usesGuideArea()) {
             return $this->customerArea('guide.account', __('guide_area.account.title'), ['section' => 'password']);
         }
 
         if (auth()->user()->usesCustomerArea()) {
-            return $this->customerArea('customer.account', __('guide_area.customer.account.title'), ['tab' => 'password']);
+            $tab = $request->query('tab') === 'privacy' ? 'privacy' : 'password';
+
+            return $this->customerArea('customer.account', __('guide_area.customer.account.security_title'), ['tab' => $tab]);
         }
 
         return view('pages.profile.password-security');

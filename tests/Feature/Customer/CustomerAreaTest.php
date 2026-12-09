@@ -222,7 +222,7 @@ class CustomerAreaTest extends TestCase
             ->assertSee(__('guide_area.customer.bookings.contact_closed'));
     }
 
-    public function test_account_sidebar_items_follow_the_open_tab(): void
+    public function test_personal_details_and_password_security_are_separate_pages(): void
     {
         $active = function (string $url): array {
             $this->get($url); // binds the request the nav reads
@@ -234,11 +234,31 @@ class CustomerAreaTest extends TestCase
         $this->actingAs($this->customer());
         $this->assertSame(['details' => true, 'password' => false], $active(route('profile.settings')));
         $this->assertSame(['details' => false, 'password' => true], $active(route('profile.password')));
-        $this->assertSame(['details' => false, 'password' => true], $active(route('profile.settings', ['tab' => 'privacy'])));
+        $this->assertSame(['details' => false, 'password' => true], $active(route('profile.password', ['tab' => 'privacy'])));
 
         $this->get(route('profile.settings'))
-            ->assertSee('data-ga-tabs="details"', false)
+            ->assertOk()
+            ->assertSee(__('guide_area.customer.account.details_title'))
+            ->assertSee('id="ga-acc-photo"', false)
+            ->assertDontSee(__('guide_area.customer.account.password_title'))
+            ->assertDontSee('id="ga-acc-tab-password"', false)
+            ->assertDontSee('id="ga-acc-panel-password"', false)
+            ->assertDontSee('id="ga-acc-panel-privacy"', false)
+            ->assertDontSee('data-ga-tabs="details"', false)
             ->assertSee('data-ga-tabs="password,privacy"', false);
+
+        $this->get(route('profile.password'))
+            ->assertOk()
+            ->assertSee(__('guide_area.customer.account.security_title'))
+            ->assertSee(__('guide_area.customer.account.password_title'))
+            ->assertSee('id="ga-acc-tab-password"', false)
+            ->assertSee('id="ga-acc-tab-privacy"', false)
+            ->assertSee('id="ga-acc-panel-password"', false)
+            ->assertDontSee('id="ga-acc-photo"', false)
+            ->assertDontSee('id="ga-acc-tab-details"', false);
+
+        $this->get(route('profile.settings', ['tab' => 'privacy']))
+            ->assertRedirect(route('profile.password', ['tab' => 'privacy']));
     }
 
     public function test_declined_request_shows_suggested_dates_and_the_reschedule_link(): void

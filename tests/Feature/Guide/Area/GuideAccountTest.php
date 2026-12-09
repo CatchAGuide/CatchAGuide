@@ -91,7 +91,8 @@ class GuideAccountTest extends TestCase
 
         $this->actingAs($customer)->get(route('profile.settings'))
             ->assertOk()
-            ->assertSee(__('guide_area.customer.account.tabs.details'))
+            ->assertSee(__('guide_area.customer.account.details_title'))
+            ->assertDontSee('id="ga-acc-tab-password"', false)
             ->assertDontSee(__('guide_area.account.billing'));
     }
 

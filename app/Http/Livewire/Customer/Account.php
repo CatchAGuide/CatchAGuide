@@ -10,18 +10,20 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 /**
- * Customer area › Account (/profile/settings = Personal details, /profile/password = Password
- * & security, plus the cookie settings). One page with three tabs, switched in the browser so
- * the cookie panel's script keeps working. Guides open it from the Guide Area's
- * "Account & security".
+ * Customer area account pages: /profile/settings = Personal details only;
+ * /profile/password = Password & security (password + cookie settings). Sections stay
+ * separate so neither page shows the other's content. Cookie tabs stay client-side so
+ * the consent panel's script keeps working.
  */
 class Account extends Component
 {
     use WithFileUploads;
 
-    public const TABS = ['details', 'password', 'privacy'];
+    public const DETAILS_TAB = 'details';
 
-    public string $tab = 'details';
+    public const SECURITY_TABS = ['password', 'privacy'];
+
+    public string $tab = self::DETAILS_TAB;
 
     public string $firstname = '';
     public string $lastname = '';
@@ -42,9 +44,10 @@ class Account extends Component
 
     public $photo = null;
 
-    public function mount(CustomerAccountService $account, string $tab = 'details'): void
+    public function mount(CustomerAccountService $account, string $tab = self::DETAILS_TAB): void
     {
-        $this->tab = in_array($tab, self::TABS, true) ? $tab : 'details';
+        $allowed = [self::DETAILS_TAB, ...self::SECURITY_TABS];
+        $this->tab = in_array($tab, $allowed, true) ? $tab : self::DETAILS_TAB;
         $this->fill($account->state(auth()->user()));
     }
 
@@ -107,17 +110,20 @@ class Account extends Component
     public function render()
     {
         $user = auth()->user();
+        $isSecurity = in_array($this->tab, self::SECURITY_TABS, true);
 
         return view('livewire.customer.account', [
             'user' => $user,
-            'tabs' => self::TABS,
+            'isSecurity' => $isSecurity,
+            'tabs' => $isSecurity ? self::SECURITY_TABS : [],
             'photoUrl' => filled($user->profil_image) ? guide_profile_photo_url($user) : null,
             'countryCodes' => config('phone_country_codes', []),
             'showTaxId' => $user->canViewGuideTools(),
+            'pageTitle' => __('guide_area.customer.account.'.($isSecurity ? 'security_title' : 'details_title')),
+            'pageSubtitle' => __('guide_area.customer.account.'.($isSecurity ? 'security_subtitle' : 'details_subtitle')),
             'tabUrls' => [
-                'details' => route('profile.settings'),
                 'password' => route('profile.password'),
-                'privacy' => route('profile.settings', ['tab' => 'privacy']),
+                'privacy' => route('profile.password', ['tab' => 'privacy']),
             ],
         ]);
     }
