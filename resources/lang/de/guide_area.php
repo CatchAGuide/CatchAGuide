@@ -617,6 +617,11 @@ return [
         'title' => 'Meine Angeltouren',
         'subtitle' => 'Erstelle, veröffentliche und verwalte deine Touren.',
         'create' => 'Tour erstellen',
+        'create_title' => 'Neue Angeltour erstellen',
+        'create_subtitle' => 'Fotos, Standort und die Angaben, die Gäste zum Buchen brauchen.',
+        'edit_title' => 'Angeltour bearbeiten',
+        'edit_subtitle' => 'Fotos, Details und Verfügbarkeit dieser Tour aktualisieren.',
+        'back_to_list' => 'Zurück zu meinen Touren',
         'pending_note' => 'Dein Guide-Konto wird noch geprüft. Du kannst schon Touren vorbereiten; sie gehen online, sobald dein Konto bestätigt ist.',
         'tabs_label' => 'Touren nach Status filtern',
         'tabs' => [

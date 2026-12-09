@@ -280,6 +280,11 @@ final class SitePrimaryNav
             return false;
         }
 
+        // Create / edit tour in the Guide Area shell (same work-tool pages as /guide/*).
+        if ($request->routeIs('profile.newguiding', 'guidings.edit_newguiding') && $request->user('web')?->usesGuideArea()) {
+            return false;
+        }
+
         return ! ($request->routeIs(self::CUSTOMER_AREA_ROUTES) && $request->user('web')?->usesCustomerArea());
     }
 

@@ -45,7 +45,8 @@ class GuideAreaNav
                 $item('calendar', 'fa-calendar', 'guide.area.calendar'),
             ]],
             ['section' => __('guide_area.nav.section_offers'), 'items' => [
-                $item('tours', 'fa-fish', 'guide.area.tours'),
+                // Create / edit tour still live at /profile/newguiding and edit_newguiding.
+                $item('tours', 'fa-fish', 'guide.area.tours', ['guide.area.tours', 'profile.newguiding', 'guidings.edit_newguiding']),
                 $item('vouchers', 'fa-ticket-alt', 'guide.area.vouchers.settings'),
                 $item('reviews', 'fa-star', 'guide.area.reviews'),
             ]],

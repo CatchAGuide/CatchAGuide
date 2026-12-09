@@ -617,6 +617,11 @@ return [
         'title' => 'My fishing tours',
         'subtitle' => 'Create, publish and manage your tours.',
         'create' => 'Create tour',
+        'create_title' => 'Create new fishing tour',
+        'create_subtitle' => 'Add photos, location and the details guests need to book.',
+        'edit_title' => 'Edit fishing tour',
+        'edit_subtitle' => 'Update photos, details and availability for this tour.',
+        'back_to_list' => 'Back to my tours',
         'pending_note' => 'Your guide account is still being checked. You can prepare tours now; they go live once your account is verified.',
         'tabs_label' => 'Filter tours by status',
         'tabs' => [

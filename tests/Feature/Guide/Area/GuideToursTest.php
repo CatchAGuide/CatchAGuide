@@ -14,6 +14,7 @@ use App\Services\Media\MediaPathResolver;
 use App\Services\Media\MediaWriteStorageResolver;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
@@ -66,6 +67,14 @@ class GuideToursTest extends TestCase
             $this->storage->files[$path] = 'img:'.$path;
         }
 
+        $equipmentStatusId = DB::table('equipment_statuses')->value('id')
+            ?? DB::table('equipment_statuses')->insertGetId([
+                'name' => 'Test equipment',
+                'name_en' => 'Test equipment',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
         $guiding = new Guiding;
         $guiding->forceFill(array_merge([
             'title' => 'Zander on the Elbe '.uniqid(),
@@ -79,6 +88,7 @@ class GuideToursTest extends TestCase
             'price' => 300,
             'price_type' => 'per_tour',
             'tour_type' => 'private',
+            'equipment_status_id' => $equipmentStatusId,
             'fishing_type_id' => FishingType::query()->value('id') ?? 1,
             'target_fish' => json_encode([1]),
             'fishing_methods' => json_encode([1]),
@@ -270,5 +280,52 @@ class GuideToursTest extends TestCase
     public function test_old_tours_page_redirects_beta_guides(): void
     {
         $this->actingAs($this->guide())->get(route('profile.myguidings'))->assertRedirect(route('guide.area.tours'));
+    }
+
+    public function test_create_tour_page_uses_the_guide_area_shell(): void
+    {
+        $guide = $this->guide();
+
+        $this->actingAs($guide)->get(route('profile.newguiding'))
+            ->assertOk()
+            ->assertSee('ga-shell', false)
+            ->assertSee('ga-tour-form', false)
+            ->assertSee(__('guide_area.tours.create_title'))
+            ->assertSee(__('guide_area.tours.back_to_list'))
+            ->assertSee(route('guide.area.tours'), false)
+            ->assertSee('id="newGuidingForm"', false)
+            ->assertDontSee('profile-dashboard', false);
+
+        // Tours nav item stays active while creating.
+        $tours = collect(\App\Support\GuideAreaNav::sections($guide))
+            ->flatMap(fn (array $section) => $section['items'])
+            ->firstWhere('key', 'tours');
+        $this->assertTrue($tours['active']);
+    }
+
+    public function test_edit_tour_page_uses_the_guide_area_shell(): void
+    {
+        $guide = $this->guide();
+        $tour = $this->tour($guide, 2);
+
+        $this->actingAs($guide)->get(route('guidings.edit_newguiding', $tour))
+            ->assertOk()
+            ->assertSee('ga-shell', false)
+            ->assertSee('ga-tour-form', false)
+            ->assertSee(__('guide_area.tours.edit_title'))
+            ->assertSee('id="newGuidingForm"', false);
+    }
+
+    public function test_create_tour_page_keeps_the_old_profile_layout_when_guide_area_is_off(): void
+    {
+        config(['guide_area.enabled' => false]);
+        $guide = $this->guide();
+
+        $this->actingAs($guide)->get(route('profile.newguiding'))
+            ->assertOk()
+            ->assertSee('profile-dashboard', false)
+            ->assertDontSee('ga-shell', false)
+            ->assertDontSee(__('guide_area.tours.create_title'))
+            ->assertSee('id="newGuidingForm"', false);
     }
 }

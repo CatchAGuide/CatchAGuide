@@ -187,3 +187,27 @@
         }
     }
 }
+
+// Create / edit tour form inside the Guide Area shell (multi-step editor stays as-is).
+.ga-tour-form {
+    &__card {
+        // The form brings its own .card chrome; drop the nested card look.
+        padding: 0;
+        overflow: hidden;
+
+        #guidings-form.card {
+            margin: 0;
+            border: 0;
+            box-shadow: none;
+            border-radius: 0;
+        }
+
+        .card-body {
+            padding: $cag-space-5;
+
+            @media (max-width: 767px) {
+                padding: $cag-space-4;
+            }
+        }
+    }
+}
