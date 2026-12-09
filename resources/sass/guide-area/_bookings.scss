@@ -69,7 +69,8 @@
 }
 
 .ga-positive {
-    color: darken($cag-success, 12%);
+    // The payout is an amount, not a status: brand slate, not green (Trello #1012).
+    color: $cag-slate;
     font-weight: $cag-fw-bold;
 }
 
