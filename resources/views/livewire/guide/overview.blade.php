@@ -39,7 +39,7 @@
                             @endif
                             <div class="ga-action-row__buttons">
                                 @if ($item['can_accept'])
-                                    <button type="button" class="ga-btn ga-btn--success ga-btn--sm" wire:click="accept({{ $item['id'] }})" wire:loading.attr="disabled">{{ __('guide_area.bookings.accept') }}</button>
+                                    <button type="button" class="ga-btn ga-btn--primary ga-btn--sm" wire:click="accept({{ $item['id'] }})" wire:loading.attr="disabled">{{ __('guide_area.bookings.accept') }}</button>
                                 @endif
                                 <a href="{{ route('guide.area.bookings', ['booking' => $item['id'], 'decline' => 1]) }}" class="ga-btn ga-btn--outline ga-btn--sm">{{ __('guide_area.bookings.decline') }}</a>
                             </div>
@@ -138,7 +138,7 @@
             <div class="ga-stat ga-stat--positive"><span class="ga-stat__label">{{ __('guide_area.overview.live') }}</span><span class="ga-stat__value">{{ $liveTours }}</span></div>
             <div class="ga-stat"><span class="ga-stat__label">{{ __('guide_area.overview.total') }}</span><span class="ga-stat__value">{{ $totalTours }}</span></div>
         </div>
-        <div class="ga-progress ga-progress--success" role="progressbar" aria-valuemin="0" aria-valuemax="{{ max(1, $totalTours) }}" aria-valuenow="{{ $liveTours }}" aria-label="{{ __('guide_area.overview.live_of', ['live' => $liveTours, 'total' => $totalTours]) }}">
+        <div class="ga-progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ max(1, $totalTours) }}" aria-valuenow="{{ $liveTours }}" aria-label="{{ __('guide_area.overview.live_of', ['live' => $liveTours, 'total' => $totalTours]) }}">
             <span class="ga-progress__bar" style="width: {{ $totalTours ? round($liveTours / $totalTours * 100) : 0 }}%"></span>
         </div>
     </section>

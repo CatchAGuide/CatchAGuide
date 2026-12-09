@@ -13,8 +13,8 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * Guide Area › My fishing tours (/guide/tours): tabs by status, search, go live, deactivate,
- * duplicate. Thin: rules live in GuideTourService (shared with /api/guide/tours).
+ * Guide Area › My fishing tours (/guide/tours): tabs by status, search, go live, deactivate.
+ * Duplicating was taken out of the page (Trello #1006); the API endpoint stays. Thin: rules live in GuideTourService (shared with /api/guide/tours).
  */
 #[Layout('layouts.guide-area')]
 class Tours extends Component
@@ -59,17 +59,6 @@ class Tours extends Component
     {
         $tours->deactivate($this->tour($id));
         $this->dispatch('guide-area-toast', message: __('guide_area.tours.deactivated'));
-    }
-
-    public function duplicate(int $id, GuideTourService $tours): void
-    {
-        $guiding = $this->tour($id);
-        $this->authorize('duplicate', $guiding);
-        $tours->duplicate($guiding);
-
-        $this->status = 'draft';
-        $this->resetPage();
-        $this->dispatch('guide-area-toast', message: __('guide_area.tours.duplicated'));
     }
 
     public function render(GuideTourService $tours, GuideTourPresenter $presenter)

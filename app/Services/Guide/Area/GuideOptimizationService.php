@@ -7,17 +7,16 @@ use App\Enums\GuideType;
 use App\Models\GuideCertificate;
 use App\Models\GuideTag;
 use App\Models\Guiding;
-use App\Models\ICalFeed;
 use App\Models\User;
-use App\Support\CountryList;
 use Illuminate\Support\Facades\Cache;
 
 /**
  * Optimization score (spec 2.7): a fixed list of checks per guide with pass/fail and a link to
- * fix each one. Feeds the To-dos page, the Overview card and the sidebar badge. Payment
- * methods for guests are not part of it; drafts and deactivated tours are left out.
+ * fix each one. Feeds the To-dos page, the Overview card and the sidebar badge. Drafts and
+ * deactivated tours are left out.
  *
- * Not checked yet: "Excluded services" (the tour editor has no such field).
+ * Lists per Trello #1002 (tours), #1003 (payment) and #1005 (calendar). The licences check
+ * only counts while guide_area.features.certificates is on (#1001).
  */
 class GuideOptimizationService
 {
@@ -85,7 +84,7 @@ class GuideOptimizationService
             'tours' => $this->toursSection($guide),
             'payment' => $this->section('payment', $this->paymentChecks($guide)),
             'calendar' => $this->section('calendar', [
-                $this->check('calendar_connected', ICalFeed::query()->where('user_id', $guide->id)->where('is_active', true)->exists(), route('guide.area.calendar').'#calendar-sync'),
+                $this->check('calendar_checked', $this->calendarCheckedThisQuarter($guide), route('guide.area.calendar')),
             ]),
         ];
 
@@ -129,7 +128,9 @@ class GuideOptimizationService
 
         $checks[] = $this->check('specialties', $tags->has(GuideTag::KIND_SPECIALTY), $profile.'#ga-fishing-title');
         $checks[] = $this->check('good_for', $tags->has(GuideTag::KIND_GOOD_FOR), $profile.'#ga-fishing-title');
-        $checks[] = $this->check('certificates', GuideCertificate::query()->where('user_id', $guide->id)->where('status', '!=', CertificateStatus::Rejected->value)->exists(), $profile.'#certificates');
+        if (config('guide_area.features.certificates')) {
+            $checks[] = $this->check('certificates', GuideCertificate::query()->where('user_id', $guide->id)->where('status', '!=', CertificateStatus::Rejected->value)->exists(), $profile.'#certificates');
+        }
 
         return $checks;
     }
@@ -144,14 +145,18 @@ class GuideOptimizationService
             $gallery = is_string($gallery) ? (json_decode($gallery, true) ?? []) : (array) $gallery;
             $photos = count(array_filter($gallery, static fn ($v) => filled($v)));
 
-            $checks = [];
+            // Order follows the tour editor (Trello #1002).
+            $checks = [$this->check('photos', $photos >= self::PHOTOS_MIN, $edit, ['count' => $photos, 'min' => self::PHOTOS_MIN])];
             if ((int) $tour->is_boat === 1) {
-                $checks[] = $this->check('boat_description', $this->hasItems($tour->getRawOriginal('boat_information')), $edit);
+                $checks[] = $this->check('boat_statistics', $this->hasItems($tour->getRawOriginal('boat_information')), $edit);
+                $checks[] = $this->check('boat_equipment', $this->hasItems($tour->getRawOriginal('boat_extras')), $edit);
             }
-            $checks[] = $this->check('photos', $photos >= self::PHOTOS_MIN, $edit, ['count' => $photos, 'min' => self::PHOTOS_MIN]);
-            $checks[] = $this->check('availability', $this->hasItems($tour->getRawOriginal('months')) || $this->hasItems($tour->getRawOriginal('weekdays')), $edit);
-            $checks[] = $this->check('additional_details', collect(['requirements', 'recommendations', 'other_information'])->contains(fn (string $f) => $this->hasItems($tour->{$f})), $edit);
-            $checks[] = $this->check('included_services', $this->hasItems($tour->inclusions), $edit);
+            $checks[] = $this->check('additional_information', $this->hasItems($tour->getRawOriginal('other_information')), $edit);
+            $checks[] = $this->check('requirements', $this->hasItems($tour->getRawOriginal('requirements')), $edit);
+            $checks[] = $this->check('recommendations', $this->hasItems($tour->getRawOriginal('recommendations')), $edit);
+            $checks[] = $this->check('included_services', $this->hasItems($tour->getRawOriginal('inclusions')), $edit);
+            $checks[] = $this->check('extras', $this->hasItems($tour->getRawOriginal('pricing_extra')), $edit);
+            $checks[] = $this->check('availability', $this->availabilitySet($tour), $edit);
 
             $passed = count(array_filter($checks, fn (array $c) => $c['passed']));
 
@@ -172,6 +177,35 @@ class GuideOptimizationService
         return $section;
     }
 
+    /**
+     * Opening the calendar once a quarter completes the availability to-do (Trello #1005).
+     * Writes only on the first visit of a quarter.
+     */
+    public function markCalendarChecked(User $guide): void
+    {
+        if ($this->calendarCheckedThisQuarter($guide)) {
+            return;
+        }
+
+        $guide->forceFill(['calendar_checked_at' => now()])->saveQuietly();
+        $this->forget($guide);
+    }
+
+    private function calendarCheckedThisQuarter(User $guide): bool
+    {
+        return $guide->calendar_checked_at !== null && $guide->calendar_checked_at->gte(now()->startOfQuarter());
+    }
+
+    /** Season and booking rules set on the last step of the tour editor. */
+    private function availabilitySet(Guiding $tour): bool
+    {
+        if (! filled($tour->seasonal_trip) || ! filled($tour->allowed_booking_advance) || ! filled($tour->booking_window)) {
+            return false;
+        }
+
+        return $tour->seasonal_trip !== 'season_monthly' || $this->hasItems($tour->getRawOriginal('months'));
+    }
+
     /** @return list<array> */
     private function paymentChecks(User $guide): array
     {
@@ -180,15 +214,15 @@ class GuideOptimizationService
         $account = route('profile.settings');
         $isCompany = $guide->guide_type === GuideType::COMPANY;
 
-        // Complete address per account type (spec 2.7), set in Account & security.
-        $address = filled($info?->address) && filled($info?->address_number) && filled($info?->postal) && filled($info?->city)
-            && CountryList::normalize($info?->country) !== null
-            && ($isCompany ? filled($info?->company_name) && filled($info?->legal_form) : filled($info?->birthday));
+        // Legal details per account type (spec 2.7) plus a complete invoice address: the own
+        // address or the separate billing address (Trello #1004), set in Account & security.
+        $address = ($isCompany ? filled($info?->company_name) && filled($info?->legal_form) : filled($info?->birthday))
+            && app(GuideAccountService::class)->hasCompleteInvoiceAddress($guide);
 
         return [
-            $this->check('bank_details', filled($guide->banktransfer_iban) && filled($guide->banktransfer_holder), $profile.'#ga-pay-title'),
-            $this->check('billing_address', $address, $account.'#billing'),
+            $this->check('payment_method', (bool) $guide->bar_allowed || (bool) $guide->banktransfer_allowed || (bool) $guide->paypal_allowed, $profile.'#ga-pay-title'),
             $this->check('vat', filled($guide->tax_id) || filled($info?->tax_number) || (bool) $info?->vat_not_registered, $account.'#billing'),
+            $this->check('billing_address', $address, $account.'#billing'),
         ];
     }
 

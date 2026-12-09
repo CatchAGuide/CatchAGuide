@@ -28,11 +28,12 @@
     background: $cag-bg;
     overflow: hidden;
 
+    // Brand coral, not status green: a score is not a validation state (Trello #1012).
     &__bar {
         display: block;
         height: 100%;
         border-radius: inherit;
-        background: $cag-success;
+        background: $cag-coral;
     }
 }
 
@@ -325,11 +326,12 @@
         background: $cag-white;
     }
 
+    // Highlighted tile (Live tours, Your earnings): warm brand surface instead of green.
     &--positive {
-        background: rgba($cag-success, 0.1);
+        background: $cag-sand;
 
         .ga-stat__value {
-            color: darken($cag-success, 14%);
+            color: $cag-slate;
         }
     }
 

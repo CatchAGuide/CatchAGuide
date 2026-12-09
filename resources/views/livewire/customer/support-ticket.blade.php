@@ -19,7 +19,7 @@
 
     <ol class="ga-support__thread">
         @foreach ($ticket->messages as $entry)
-            <li @class(['ga-support__msg', 'ga-support__msg--staff' => $entry->fromStaff()]) wire:key="msg-{{ $entry->id }}">
+            <li @class(['ga-support__msg', 'ga-support__msg--own' => ! $entry->fromStaff()]) wire:key="msg-{{ $entry->id }}">
                 <div class="ga-support__msg-head">
                     <strong>{{ $entry->fromStaff() ? __('guide_area.support.from_staff') : __('guide_area.support.from_you') }}</strong>
                     <time class="ga-muted" datetime="{{ $entry->created_at->toIso8601String() }}">{{ $entry->created_at->timezone(config('app.timezone'))->format('d.m.Y H:i') }}</time>
@@ -40,11 +40,20 @@
         @endforeach
     </ol>
 
+    {{-- A closed ticket takes no further messages until the user reopens it (Trello #1011). --}}
+    @if ($ticket->isClosed())
+        <section class="ga-card ga-support__form ga-support__closed">
+            <div>
+                <h2 class="ga-card__title">{{ __('guide_area.support.closed_title') }}</h2>
+                <p class="ga-card__subtitle">{{ __('guide_area.support.closed_hint') }}</p>
+            </div>
+            <button type="button" class="ga-btn ga-btn--dark" wire:click="reopen" wire:loading.attr="disabled" wire:target="reopen">
+                <i class="fas fa-redo" aria-hidden="true"></i> {{ __('guide_area.support.reopen') }}
+            </button>
+        </section>
+    @else
     <form class="ga-card ga-support__form" wire:submit="reply">
-        <h2 class="ga-card__title">{{ $ticket->isClosed() ? __('guide_area.support.reopen_title') : __('guide_area.support.reply_title') }}</h2>
-        @if ($ticket->isClosed())
-            <p class="ga-card__subtitle">{{ __('guide_area.support.closed_hint') }}</p>
-        @endif
+        <h2 class="ga-card__title">{{ __('guide_area.support.reply_title') }}</h2>
 
         <div class="ga-field">
             <label class="ga-label" for="ga-sup-reply">{{ __('guide_area.support.fields.message') }}</label>
@@ -58,11 +67,10 @@
             <button type="submit" class="ga-btn ga-btn--dark" wire:loading.attr="disabled" wire:target="reply,files">
                 {{ __('guide_area.support.send_reply') }}
             </button>
-            @unless ($ticket->isClosed())
-                <button type="button" class="ga-btn ga-btn--ghost" wire:click="close" wire:confirm="{{ __('guide_area.support.close_confirm') }}">
-                    {{ __('guide_area.support.close') }}
-                </button>
-            @endunless
+            <button type="button" class="ga-btn ga-btn--ghost" wire:click="close" wire:confirm="{{ __('guide_area.support.close_confirm') }}">
+                {{ __('guide_area.support.close') }}
+            </button>
         </div>
     </form>
+    @endif
 </div>

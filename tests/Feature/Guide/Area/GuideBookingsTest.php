@@ -146,6 +146,19 @@ class GuideBookingsTest extends TestCase
         app()->setLocale('en');
     }
 
+    public function test_booking_details_show_an_arrangement_fee_without_meeting_point_or_status(): void
+    {
+        $guide = $this->guide();
+        $this->booking($this->tour($guide), 'accepted', $this->day(10), ['price' => 400, 'cag_percent' => 30]);
+
+        app()->setLocale('en');
+        Livewire::actingAs($guide)->test(Bookings::class)
+            ->assertSee(__('guide_area.bookings.d_arrangement_fee'))
+            ->assertDontSee('Catch A Guide commission (')
+            ->assertDontSee(__('guide_area.bookings.d_meeting_point'))
+            ->assertDontSeeHtml('<dt>'.__('guide_area.bookings.d_status').'</dt>');
+    }
+
     public function test_cancelled_and_declined_bookings_hide_the_guest_contact(): void
     {
         $guide = $this->guide();

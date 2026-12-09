@@ -73,14 +73,12 @@
                         @if ($tour['status'] === 'live')
                             <button type="button" class="ga-btn ga-btn--danger-outline ga-btn--sm" wire:click="deactivate({{ $tour['id'] }})"
                                     wire:confirm="{{ __('guide_area.tours.deactivate_confirm') }}">{{ __('guide_area.tours.deactivate') }}</button>
-                        @elseif ($canPublish)
-                            <button type="button" class="ga-btn ga-btn--dark ga-btn--sm" wire:click="goLive({{ $tour['id'] }})"
-                                    @disabled(! $tour['can_go_live']) title="{{ $tour['can_go_live'] ? '' : __('guide_area.tours.go_live_blocked') }}">{{ __('guide_area.tours.go_live') }}</button>
+                        @elseif ($canPublish && $tour['can_go_live'])
+                            <button type="button" class="ga-btn ga-btn--dark ga-btn--sm" wire:click="goLive({{ $tour['id'] }})">{{ __('guide_area.tours.go_live') }}</button>
+                        @elseif ($tour['gaps'] !== [])
+                            {{-- Not complete yet: send the guide to the editor instead of a disabled "Go live" (Trello #1006) --}}
+                            <a href="{{ $tour['edit_url'] }}" class="ga-btn ga-btn--dark ga-btn--sm">{{ __('guide_area.tours.complete_tour') }}</a>
                         @endif
-                        <button type="button" class="ga-btn ga-btn--ghost ga-btn--sm" wire:click="duplicate({{ $tour['id'] }})"
-                                wire:confirm="{{ __('guide_area.tours.duplicate_confirm') }}" wire:loading.attr="disabled" wire:target="duplicate({{ $tour['id'] }})">
-                            <i class="far fa-copy" aria-hidden="true"></i> {{ __('guide_area.tours.duplicate') }}
-                        </button>
                     </div>
                 </li>
             @endforeach

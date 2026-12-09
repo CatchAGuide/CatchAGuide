@@ -201,6 +201,59 @@
                 </label>
             </div>
 
+            {{-- Billing address (Trello #1004): the address above unless the guide sets another one --}}
+            <fieldset class="ga-field ga-account__billing">
+                <legend class="ga-label">{{ __('guide_area.account.billing_same_question') }}</legend>
+                <div class="ga-options ga-account__types">
+                    @foreach ([1 => 'billing_same_yes', 0 => 'billing_same_no'] as $same => $label)
+                        <label class="ga-option ga-account__type {{ (int) (bool) $billing['billing_same_as_address'] === $same ? 'is-selected' : '' }}">
+                            <input type="radio" class="ga-account__radio" wire:model.live="billing.billing_same_as_address" value="{{ $same }}">
+                            <span><span class="ga-option__name">{{ __('guide_area.account.'.$label) }}</span></span>
+                        </label>
+                    @endforeach
+                </div>
+                <p class="ga-help">{{ __('guide_area.account.billing_address_help') }}</p>
+            </fieldset>
+
+            @unless ((bool) $billing['billing_same_as_address'])
+                <div wire:key="ga-acc-billing-address">
+                    <div class="ga-grid-address">
+                        <div class="ga-field">
+                            <label class="ga-label" for="ga-acc-b-street">{{ __('guide_area.account.fields.address') }} <span class="ga-required" aria-hidden="true">*</span></label>
+                            <input id="ga-acc-b-street" type="text" class="ga-input" wire:model="billing.billing_address" autocomplete="billing address-line1" required>
+                            @error('billing.billing_address') <p class="ga-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="ga-field">
+                            <label class="ga-label" for="ga-acc-b-number">{{ __('guide_area.account.fields.address_number') }} <span class="ga-required" aria-hidden="true">*</span></label>
+                            <input id="ga-acc-b-number" type="text" class="ga-input" wire:model="billing.billing_address_number" required>
+                            @error('billing.billing_address_number') <p class="ga-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="ga-field">
+                            <label class="ga-label" for="ga-acc-b-postal">{{ __('guide_area.account.fields.postal') }} <span class="ga-required" aria-hidden="true">*</span></label>
+                            <input id="ga-acc-b-postal" type="text" class="ga-input" wire:model="billing.billing_postal" autocomplete="billing postal-code" required>
+                            @error('billing.billing_postal') <p class="ga-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="ga-field">
+                            <label class="ga-label" for="ga-acc-b-city">{{ __('guide_area.account.fields.city') }} <span class="ga-required" aria-hidden="true">*</span></label>
+                            <input id="ga-acc-b-city" type="text" class="ga-input" wire:model="billing.billing_city" autocomplete="billing address-level2" required>
+                            @error('billing.billing_city') <p class="ga-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                    <div class="ga-grid-2">
+                        <div class="ga-field">
+                            <label class="ga-label" for="ga-acc-b-country">{{ __('guide_area.account.fields.country') }} <span class="ga-required" aria-hidden="true">*</span></label>
+                            <select id="ga-acc-b-country" class="ga-input" wire:model="billing.billing_country" autocomplete="billing country" required>
+                                <option value="">{{ __('guide_area.account.select') }}</option>
+                                @foreach ($countries as $code => $name)
+                                    <option value="{{ $code }}">{{ $name }}</option>
+                                @endforeach
+                            </select>
+                            @error('billing.billing_country') <p class="ga-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                </div>
+            @endunless
+
             <div class="ga-account__footer">
                 <p class="ga-help">
                     {!! __('guide_area.account.profile_hint', ['link' => '<a href="'.e(route('guide.area.profile')).'">'.e(__('guide_area.nav.profile')).'</a>']) !!}

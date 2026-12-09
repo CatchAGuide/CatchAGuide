@@ -132,7 +132,8 @@
             ])
         </section>
 
-        {{-- Licences & certificates (uploads are separate from the profile save) --}}
+        {{-- Licences & certificates (uploads are separate from the profile save); off for the launch, guide_area.features.certificates --}}
+        @if (config('guide_area.features.certificates'))
         <section class="ga-card" id="certificates" aria-labelledby="ga-cert-title">
             <h2 id="ga-cert-title" class="ga-card__title">{{ __('guide_area.certificates.title') }}</h2>
             <p class="ga-card__subtitle">{{ __('guide_area.certificates.help') }}</p>
@@ -230,6 +231,7 @@
                 </button>
             @endif
         </section>
+        @endif
 
         {{-- Payment methods for guests --}}
         <section class="ga-card" aria-labelledby="ga-pay-title">

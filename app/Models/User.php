@@ -87,6 +87,7 @@ class User extends Authenticatable
         'account_verified_at' => 'datetime',
         'account_type_changed_at' => 'datetime',
         'password_changed_at' => 'datetime',
+        'calendar_checked_at' => 'datetime',
     ];
 
     /**

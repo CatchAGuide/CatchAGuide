@@ -35,6 +35,7 @@ class AccountController extends Controller
     {
         $data = $request->validate($this->account->billingRules($request->all()), $this->account->billingMessages());
         $data['vat_not_registered'] = $request->boolean('vat_not_registered');
+        $data['billing_same_as_address'] = $request->boolean('billing_same_as_address', true);
 
         $result = $this->account->saveBilling($request->user(), $data);
         $optimization->forget($request->user());

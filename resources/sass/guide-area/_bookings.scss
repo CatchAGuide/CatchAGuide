@@ -85,15 +85,6 @@
     cursor: pointer;
 }
 
-.ga-btn--success {
-    background: $cag-success;
-    color: $cag-white;
-
-    &:hover {
-        background: darken($cag-success, 8%);
-    }
-}
-
 .ga-btn--danger {
     background: $cag-danger;
     color: $cag-white;

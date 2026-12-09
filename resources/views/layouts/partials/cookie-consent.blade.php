@@ -104,17 +104,15 @@
                 }
             }
 
-            panel.querySelector('[data-cookie-save]').addEventListener('click', function () {
-                var choice = {};
-                toggles.forEach(function (toggle) {
-                    choice[toggle.getAttribute('data-cookie-consent')] = toggle.checked;
+            // Each switch saves on change; there is no separate Save button.
+            toggles.forEach(function (toggle) {
+                toggle.addEventListener('change', function () {
+                    var choice = {};
+                    toggles.forEach(function (t) {
+                        choice[t.getAttribute('data-cookie-consent')] = t.checked;
+                    });
+                    done(choice);
                 });
-                done(choice);
-            });
-
-            panel.querySelector('[data-cookie-accept-all]').addEventListener('click', function () {
-                toggles.forEach(function (toggle) { toggle.checked = true; });
-                done({ marketing: true });
             });
 
             try {

@@ -36,10 +36,11 @@ class VoucherSettings extends Component
 
     public function setAll(bool $on, GuideVoucherSettingsService $settings): void
     {
+        // Applies to the active tours the page lists; hidden deactivated tours keep their switch.
         $tours = $settings->tours(auth()->user());
-        $this->enabled = $on
-            ? $tours['published']->concat($tours['unpublished'])->map(fn (Guiding $t) => (int) $t->id)->values()->all()
-            : [];
+        $hiddenOn = $tours['unpublished']->map(fn (Guiding $t) => (int) $t->id)->intersect(array_map('intval', $this->enabled));
+        $this->enabled = ($on ? $tours['published']->map(fn (Guiding $t) => (int) $t->id) : collect())
+            ->concat($hiddenOn)->values()->all();
     }
 
     public function save(GuideVoucherSettingsService $settings): void

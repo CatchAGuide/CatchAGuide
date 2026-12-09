@@ -175,7 +175,7 @@
     }
 
     &__input:checked + &__track {
-        background: $cag-success;
+        background: $cag-coral;
 
         &::after {
             transform: translateX(16px);

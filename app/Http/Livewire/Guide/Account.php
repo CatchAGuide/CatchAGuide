@@ -44,7 +44,7 @@ class Account extends Component
     {
         $guide = auth()->user();
         $this->personal = $account->personal($guide);
-        $this->billing = $account->billing($guide);
+        $this->billing = $this->radioReady($account->billing($guide));
         $this->fillLegalFormChoice();
         $this->passwordOpen = $section === 'password';
     }
@@ -73,7 +73,7 @@ class Account extends Component
         $guide = auth()->user();
         $result = $account->saveBilling($guide, $data);
 
-        $this->billing = $account->billing($guide->refresh());
+        $this->billing = $this->radioReady($account->billing($guide->refresh()));
         $this->fillLegalFormChoice();
         $optimization->forget($guide);
 
@@ -169,6 +169,19 @@ class Account extends Component
         $this->legalFormOther = $stored;
     }
 
+    /**
+     * Radio inputs bind string values, so the "same billing address" flag is held as '1'/'0'.
+     *
+     * @param  array<string, mixed>  $billing
+     * @return array<string, mixed>
+     */
+    private function radioReady(array $billing): array
+    {
+        $billing['billing_same_as_address'] = $billing['billing_same_as_address'] ? '1' : '0';
+
+        return $billing;
+    }
+
     /** @return array<string, string> */
     private function attributeNames(): array
     {
@@ -176,7 +189,7 @@ class Account extends Component
         foreach (['firstname', 'lastname', 'language'] as $field) {
             $names['personal.'.$field] = __('guide_area.account.fields.'.$field);
         }
-        foreach (['account_type', 'birthday', 'company_name', 'legal_form', 'address', 'address_number', 'postal', 'city', 'country', 'phone_country_code', 'phone', 'vat_id', 'vat_not_registered'] as $field) {
+        foreach (['account_type', 'birthday', 'company_name', 'legal_form', 'address', 'address_number', 'postal', 'city', 'country', 'phone_country_code', 'phone', 'vat_id', 'vat_not_registered', 'billing_address', 'billing_address_number', 'billing_postal', 'billing_city', 'billing_country'] as $field) {
             $names['billing.'.$field] = __('guide_area.account.fields.'.$field);
         }
         foreach (['currentPassword', 'newPassword', 'newPasswordConfirmation'] as $field) {

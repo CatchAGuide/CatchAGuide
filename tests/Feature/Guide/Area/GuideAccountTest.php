@@ -233,6 +233,53 @@ class GuideAccountTest extends TestCase
         $this->assertTrue($checks['vat']['passed']);
     }
 
+    public function test_separate_billing_address_is_required_once_chosen_and_used_for_invoices(): void
+    {
+        Mail::fake();
+        $guide = $this->guide();
+        $account = app(GuideAccountService::class);
+
+        // Default: same as the address above, no extra fields.
+        $this->page($guide)
+            ->assertSet('billing.billing_same_as_address', '1')
+            ->assertDontSeeHtml('id="ga-acc-b-street"')
+            ->set('billing.billing_same_as_address', '0')
+            ->assertSeeHtml('id="ga-acc-b-street"')
+            ->call('saveBilling')
+            ->assertHasErrors(['billing.billing_address', 'billing.billing_postal', 'billing.billing_city', 'billing.billing_country'])
+            ->set('billing.billing_address', 'Hafenstraße')
+            ->set('billing.billing_address_number', '3')
+            ->set('billing.billing_postal', '24937')
+            ->set('billing.billing_city', 'Flensburg')
+            ->set('billing.billing_country', 'DE')
+            ->call('saveBilling')
+            ->assertHasNoErrors()
+            ->assertSet('billing.billing_same_as_address', '0');
+
+        $guide->refresh();
+        $this->assertFalse($guide->information->billing_same_as_address);
+        $this->assertSame(['address' => 'Hafenstraße', 'address_number' => '3', 'postal' => '24937', 'city' => 'Flensburg', 'country' => 'DE'], $account->invoiceAddress($guide));
+        // A billing address alone doesn't need a new verification.
+        $this->assertSame(AccountVerificationStatus::Verified, $guide->account_verification_status);
+
+        // Back to "same": invoices use the own address again; the other one stays stored.
+        $this->page($guide)->set('billing.billing_same_as_address', '1')->call('saveBilling')->assertHasNoErrors();
+        $guide->refresh();
+        $this->assertSame('Hamburg', $account->invoiceAddress($guide)['city']);
+        $this->assertSame('Flensburg', $guide->information->billing_city);
+    }
+
+    public function test_billing_address_todo_follows_the_invoice_address(): void
+    {
+        $guide = $this->guide(['billing_same_as_address' => false]);
+        $checks = fn () => collect(app(GuideOptimizationService::class)->evaluate($guide->fresh(['information']), true)['sections']['payment']['checks'])->keyBy('key');
+
+        $this->assertFalse($checks()['billing_address']['passed']);
+
+        $guide->information->update(['billing_same_as_address' => true]);
+        $this->assertTrue($checks()['billing_address']['passed']);
+    }
+
     public function test_password_change_stamps_the_date_and_sends_the_security_notice(): void
     {
         $guide = $this->guide([], ['password' => Hash::make('old-password-1')]);

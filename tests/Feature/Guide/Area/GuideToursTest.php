@@ -9,6 +9,7 @@ use App\Http\Livewire\Guide\Tours;
 use App\Models\FishingType;
 use App\Models\Guiding;
 use App\Models\User;
+use App\Services\Guide\Area\GuideTourService;
 use App\Services\Media\MediaEnvironmentResolver;
 use App\Services\Media\MediaPathResolver;
 use App\Services\Media\MediaWriteStorageResolver;
@@ -198,12 +199,27 @@ class GuideToursTest extends TestCase
         $this->assertSame(2, (int) $draft->fresh()->status);
     }
 
-    public function test_duplicate_creates_a_draft_with_its_own_photo_copies(): void
+    public function test_incomplete_drafts_offer_complete_tour_instead_of_go_live_and_no_duplicate(): void
+    {
+        $guide = $this->guide();
+        $complete = $this->tour($guide, 2);
+        $draft = $this->tour($guide, 2, complete: false);
+
+        Livewire::actingAs($guide)->test(Tours::class)
+            ->assertSeeHtml('wire:click="goLive('.$complete->id.')"')
+            ->assertDontSeeHtml('wire:click="goLive('.$draft->id.')"')
+            ->assertSee(__('guide_area.tours.complete_tour'))
+            ->assertSeeHtml(e(route('guidings.edit_newguiding', $draft->id)))
+            ->assertDontSeeHtml('wire:click="duplicate(');
+    }
+
+    public function test_duplicate_service_creates_a_draft_with_its_own_photo_copies(): void
     {
         $guide = $this->guide();
         $original = $this->tour($guide, 1);
 
-        Livewire::actingAs($guide)->test(Tours::class)->call('duplicate', $original->id)->assertSet('status', 'draft');
+        // The page no longer offers it (Trello #1006); the service stays behind the API.
+        app(GuideTourService::class)->duplicate($original);
 
         $copy = Guiding::query()->where('duplicated_from_id', $original->id)->firstOrFail();
         $this->assertSame(2, (int) $copy->status);

@@ -333,6 +333,43 @@ Done (batch 5, support tickets):
 Not reproduced: "Block whole day blocks only one tour". On guide 574 (42 live tours) a whole-day block closed every
 tour in the Guide Area and on every public tour page. Waiting for the user's steps.
 
+## Trello To-Do round (10 Dec 2026, cards #1000–#1012)
+
+Done on this branch. Each card has a comment saying what changed.
+
+- **#1000 Booking card details:** meeting point and status rows removed. The fee row is "Arrangement fee" /
+  "Vermittlungsgebühr" with no %, and the amount is still the stored commission. **Open:** "new booking IDs from the
+  new CRM process": tour bookings have no CRM number yet (only `sales_documents.number`, `CAG-YYYY-NNNNN`, for
+  camp/trip offers). The card still shows `#id`. The question is on the card.
+- **#1001 / #1009 Launch switches:** `config('guide_area.features.certificates')` (`GUIDE_AREA_CERTIFICATES`) and
+  `.invoices` (`GUIDE_AREA_INVOICES`), both default off. Certificates off hides the profile section and its to-do.
+  Invoices off hides the sidebar item and the overdue dot, and `/guide/invoices` redirects to the overview. Single
+  invoice views (`invoices.show`, linked from emails) and `/api/guide/invoices` stay. Set the env to `true` in January.
+- **#1002 / #1003 / #1005 To-do lists** (`GuideOptimizationService`):
+  - Tours: 7 images; boat statistics and boat equipment (boat tours only); additional information; requirements;
+    recommended preparation; included; extras; availability. Availability means season and both booking rules are
+    set, plus months when the season is `season_monthly`.
+  - Payment: at least one guest payment method (cash / bank / PayPal), VAT/tax info, and a complete invoice address.
+  - Calendar: "Check your availability", once a quarter. Opening `/guide/calendar` stamps `users.calendar_checked_at`.
+  - Removed checks: `bank_details`, `calendar_connected`, `boat_description`, `additional_details`.
+- **#1004 Billing address:** a "Same as my address?" choice under the VAT field in Account & security. "No" shows
+  street / no. / postcode / city / country, all required. `GuideAccountService::invoiceAddress()` returns the
+  address invoices should use (the January invoices still need to read it). Changing only the billing address does
+  not start a new verification. The API accepts `billing_same_as_address` + `billing_*`.
+- **#1006 Tours:** the Duplicate button and Livewire action are gone. The API endpoint and the service stay.
+  Incomplete drafts show "Complete fishing tour" (a link to the editor), and only complete tours show "Go live".
+- **#1007 Voucher settings:** only live tours are listed. Deactivated tours keep their switch, and "All off"
+  doesn't change them.
+- **#1008 Voucher previews** (sample + per-tour) use the page language (English on .com). Real vouchers still
+  use the guide's language.
+- **#1010 Cookie panel:** no Save / Accept-all buttons. Each switch saves on change, and that reloads the page
+  when consent changes. This is the shared partial, so `/cookie-settings` changed too.
+- **#1011 Support:** a closed ticket shows "Reopen request" instead of the reply box. `reply()` on a closed ticket
+  is refused. Messages use a chat layout: own messages on the right, the CaG team on the left.
+- **#1012 Brand colours:** green was used decoratively in places. Accept is now `ga-btn--primary` (coral, hover
+  slate). Progress bars and switches are coral. The Live / earnings tiles and the "Good for" chips use sand.
+  Status badges keep green.
+
 ## Decisions
 
 - **D-2:** the new pages are used on every screen size.
@@ -371,6 +408,8 @@ tour in the Guide Area and on every public tour page. Waiting for the user's ste
 - `2026_12_02_100000`: `tour_date_openings` (per-date tour opening)
 - `2026_12_02_120000`: `wishlist_items.camp_id` / `trip_id` (favourites for camps and trips)
 - `2026_12_02_140000`: `support_tickets`, `support_ticket_messages`, `support_ticket_attachments`
+- `2026_12_10_100000`: `user_information.billing_same_as_address` + `billing_*` (separate billing address)
+- `2026_12_10_100001`: `users.calendar_checked_at` (quarterly "Check your availability" to-do)
 
 ## Testing
 

@@ -1,5 +1,7 @@
 @php
-    $allTours = $tours['published']->concat($tours['unpublished']);
+    // Only active tours are listed (Trello #1007); deactivated ones keep their switch as it was.
+    $allTours = $tours['published'];
+    $enabledShown = $allTours->whereIn('id', array_map('intval', $enabled))->count();
     $designIcons = ['cag_standard' => 'fa-file-pdf', 'guide_own' => 'fa-pen-fancy'];
 @endphp
 <div class="ga-page">
@@ -54,7 +56,7 @@
                 </div>
                 @if ($allTours->isNotEmpty())
                     <div class="ga-bulk">
-                        <span class="ga-help">{{ __('profile.vouchers.enabled_count', ['on' => count($enabled), 'total' => $allTours->count()]) }}</span>
+                        <span class="ga-help">{{ __('profile.vouchers.enabled_count', ['on' => $enabledShown, 'total' => $allTours->count()]) }}</span>
                         <button type="button" class="ga-btn ga-btn--outline ga-btn--sm" wire:click="setAll(true)">{{ __('profile.vouchers.all_on') }}</button>
                         <button type="button" class="ga-btn ga-btn--outline ga-btn--sm" wire:click="setAll(false)">{{ __('profile.vouchers.all_off') }}</button>
                     </div>
@@ -70,9 +72,6 @@
                             <label class="ga-switch ga-switch--row">
                                 <span class="ga-switch__label">
                                     {{ $tour->display_title }}
-                                    @if ((int) $tour->status !== 1)
-                                        <span class="ga-badge">{{ __('profile.vouchers.tour_inactive') }}</span>
-                                    @endif
                                 </span>
                                 <input type="checkbox" class="ga-switch__input" role="switch" wire:model.live="enabled" value="{{ $tour->id }}">
                                 <span class="ga-switch__track" aria-hidden="true"></span>

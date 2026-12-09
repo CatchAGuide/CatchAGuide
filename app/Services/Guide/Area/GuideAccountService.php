@@ -57,7 +57,40 @@ class GuideAccountService
             'phone' => (string) $guide->phone,
             'vat_id' => (string) ($guide->tax_id ?? ''),
             'vat_not_registered' => (bool) ($info?->vat_not_registered ?? false),
+            'billing_same_as_address' => (bool) ($info?->billing_same_as_address ?? true),
+            'billing_address' => (string) ($info?->billing_address ?? ''),
+            'billing_address_number' => (string) ($info?->billing_address_number ?? ''),
+            'billing_postal' => (string) ($info?->billing_postal ?? ''),
+            'billing_city' => (string) ($info?->billing_city ?? ''),
+            'billing_country' => CountryList::normalize($info?->billing_country) ?? '',
         ];
+    }
+
+    /**
+     * The address commission invoices go to: the guide's own address unless a separate billing
+     * address is set (Trello #1004).
+     *
+     * @return array{address: string, address_number: string, postal: string, city: string, country: string}
+     */
+    public function invoiceAddress(User $guide): array
+    {
+        $info = $guide->information;
+        $prefix = ($info?->billing_same_as_address ?? true) ? '' : 'billing_';
+
+        return [
+            'address' => trim((string) ($info?->{$prefix.'address'} ?? '')),
+            'address_number' => trim((string) ($info?->{$prefix.'address_number'} ?? '')),
+            'postal' => trim((string) ($info?->{$prefix.'postal'} ?? '')),
+            'city' => trim((string) ($info?->{$prefix.'city'} ?? '')),
+            'country' => CountryList::normalize($info?->{$prefix.'country'}) ?? '',
+        ];
+    }
+
+    public function hasCompleteInvoiceAddress(User $guide): bool
+    {
+        $address = $this->invoiceAddress($guide);
+
+        return ! in_array('', $address, true);
     }
 
     /** @return array<string, array<int, mixed>> */
@@ -79,6 +112,10 @@ class GuideAccountService
         $company = ($input['account_type'] ?? null) === GuideType::COMPANY;
         $adultOn = now()->subYears((int) config('guide_area.account.min_age', 18))->toDateString();
         $vatNotRegistered = filter_var($input['vat_not_registered'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $ownBilling = ! filter_var($input['billing_same_as_address'] ?? true, FILTER_VALIDATE_BOOLEAN);
+        $billing = static fn (int $max, array $extra = []) => $ownBilling
+            ? array_merge(['required', 'string', 'max:'.$max], $extra)
+            : ['nullable', 'string', 'max:'.$max];
 
         return [
             $prefix.'account_type' => ['required', Rule::in(GuideType::all())],
@@ -97,6 +134,12 @@ class GuideAccountService
             $prefix.'vat_id' => $vatNotRegistered
                 ? ['prohibited']
                 : ['nullable', 'string', 'max:30', new VatId(strtoupper((string) ($input['country'] ?? '')))],
+            $prefix.'billing_same_as_address' => ['boolean'],
+            $prefix.'billing_address' => $billing(150),
+            $prefix.'billing_address_number' => $billing(20),
+            $prefix.'billing_postal' => $billing(20),
+            $prefix.'billing_city' => $billing(100),
+            $prefix.'billing_country' => $ownBilling ? ['required', 'string', Rule::in(CountryList::codes())] : ['nullable', 'string'],
         ];
     }
 
@@ -139,7 +182,17 @@ class GuideAccountService
                 'city' => trim($data['city']),
                 'country' => strtoupper($data['country']),
                 'vat_not_registered' => $vatNotRegistered,
+                'billing_same_as_address' => (bool) ($data['billing_same_as_address'] ?? true),
             ];
+            // A separate billing address is kept when the guide switches back to "same as my
+            // address", so switching again restores it.
+            if (! $information['billing_same_as_address']) {
+                $information['billing_address'] = trim((string) $data['billing_address']);
+                $information['billing_address_number'] = trim((string) $data['billing_address_number']);
+                $information['billing_postal'] = trim((string) $data['billing_postal']);
+                $information['billing_city'] = trim((string) $data['billing_city']);
+                $information['billing_country'] = strtoupper((string) $data['billing_country']);
+            }
             // Only the current type's own fields are written; the other type's stay as they were.
             if ($company) {
                 $information['company_name'] = trim($data['company_name']);

@@ -20,6 +20,15 @@ return [
     // inside the Guide Area sidebar while `enabled` is on.
     'customer_enabled' => (bool) env('CUSTOMER_AREA_ENABLED', true),
 
+    // Parts of the Guide Area that are built but switched off for the launch (Trello #1001,
+    // #1009). Off hides them from the sidebar, the pages and the to-do list.
+    'features' => [
+        // Licences & certificates on the guide profile and its to-do.
+        'certificates' => (bool) env('GUIDE_AREA_CERTIFICATES', false),
+        // Invoices & commission page (planned for January 2027).
+        'invoices' => (bool) env('GUIDE_AREA_INVOICES', false),
+    ],
+
     'customer' => [
         'per_page' => 8,
         'password_min' => 8,

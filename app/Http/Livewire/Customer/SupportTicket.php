@@ -8,8 +8,9 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 /**
- * One support ticket (/profile/support/{id}): the thread with CaG, a reply box (a reply opens a
- * closed ticket again) and "Close ticket". Only the ticket's own user gets here (controller).
+ * One support ticket (/profile/support/{id}): the thread with CaG, a reply box and "Close
+ * ticket". A closed ticket shows no reply box, only "Reopen ticket" (Trello #1011). Only the
+ * ticket's own user gets here (controller).
  */
 class SupportTicket extends Component
 {
@@ -44,7 +45,14 @@ class SupportTicket extends Component
             'files.*' => __('guide_area.support.fields.files'),
         ]);
 
-        $tickets->replyAsUser($this->ticket(), auth()->user(), $this->body, $this->files);
+        $ticket = $this->ticket();
+        if ($ticket->isClosed()) {
+            $this->addError('body', __('guide_area.support.closed_no_reply'));
+
+            return;
+        }
+
+        $tickets->replyAsUser($ticket, auth()->user(), $this->body, $this->files);
         $this->reset(['body', 'files']);
         $this->dispatch('guide-area-toast', message: __('guide_area.support.reply_sent'));
     }
@@ -53,6 +61,15 @@ class SupportTicket extends Component
     {
         $tickets->close($this->ticket());
         $this->dispatch('guide-area-toast', message: __('guide_area.support.closed_flash'));
+    }
+
+    public function reopen(SupportTicketService $tickets): void
+    {
+        $ticket = $this->ticket();
+        if ($ticket->isClosed()) {
+            $tickets->reopen($ticket);
+            $this->dispatch('guide-area-toast', message: __('guide_area.support.reopened_flash'));
+        }
     }
 
     public function render()

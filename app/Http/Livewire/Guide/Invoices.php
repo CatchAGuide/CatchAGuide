@@ -21,6 +21,14 @@ class Invoices extends Component
     #[Url(except: 0)]
     public int $year = 0;
 
+    public function mount()
+    {
+        // Hidden for the launch (Trello #1009); single invoices emailed to guides stay viewable.
+        if (! config('guide_area.features.invoices')) {
+            return $this->redirectRoute('guide.area.overview');
+        }
+    }
+
     public function render(GuideEarningsService $earnings, GuideBookingPresenter $money, GuideInvoicePresenter $invoicePresenter)
     {
         $guide = auth()->user();

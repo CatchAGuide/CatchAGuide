@@ -73,6 +73,7 @@ class GuideProfilePageTest extends TestCase
     public function test_guide_area_pages_keep_the_site_header_and_footer(): void
     {
         $guide = $this->guide();
+        config(['guide_area.features.invoices' => true]);
 
         foreach (['guide.area.overview', 'guide.area.bookings', 'guide.area.todos', 'guide.area.calendar', 'guide.area.profile', 'guide.area.tours', 'guide.area.vouchers.settings', 'guide.area.reviews', 'guide.area.invoices'] as $route) {
             $html = $this->actingAs($guide)->get(route($route))->assertOk()->getContent();

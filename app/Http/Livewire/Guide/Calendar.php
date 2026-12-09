@@ -48,6 +48,9 @@ class Calendar extends Component
     {
         $this->month = $this->validMonth($this->month)->format('Y-m');
         $this->selected = $this->validDay($this->selected)->toDateString();
+
+        // Opening the calendar completes the quarterly "Check your availability" to-do.
+        app(GuideOptimizationService::class)->markCalendarChecked(auth()->user());
     }
 
     public function previousMonth(): void

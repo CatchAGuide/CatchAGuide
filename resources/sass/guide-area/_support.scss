@@ -59,28 +59,40 @@
         list-style: none;
     }
 
+    // Chat layout (Trello #1011): every bubble sizes to its text within the same limits; the
+    // user's own messages sit on the right, Catch A Guide's on the left on the warm surface.
     &__msg {
-        max-width: 85%;
+        align-self: flex-start;
+        width: fit-content;
+        min-width: min(100%, 260px);
+        max-width: 75%;
         padding: $cag-space-3 $cag-space-4;
         border: 1px solid $cag-border;
         border-radius: $cag-radius-lg;
-        background: $cag-white;
+        border-bottom-left-radius: $cag-radius-sm;
+        background: $cag-sand;
 
-        // CaG's answers sit on the other side, on the warm surface.
-        &--staff {
+        &--own {
             align-self: flex-end;
-            background: $cag-sand;
+            border-color: rgba($cag-coral, 0.25);
+            border-radius: $cag-radius-lg;
+            border-bottom-right-radius: $cag-radius-sm;
+            background: rgba($cag-coral, 0.06);
         }
     }
 
     &__msg-head {
         display: flex;
-        flex-wrap: wrap;
+        align-items: baseline;
         justify-content: space-between;
-        gap: $cag-space-2;
-        margin-bottom: $cag-space-2;
+        gap: $cag-space-3;
+        margin-bottom: $cag-space-1;
         font-size: $cag-fs-caption;
         color: $cag-slate;
+
+        strong {
+            font-weight: $cag-fw-medium;
+        }
     }
 
     &__msg-body {
@@ -133,9 +145,17 @@
         cursor: pointer;
     }
 
+    &__closed {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: $cag-space-3;
+    }
+
     @media (max-width: 575px) {
         &__msg {
-            max-width: 100%;
+            max-width: 90%;
         }
     }
 }

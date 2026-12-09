@@ -166,7 +166,8 @@ class SupportTicketsTest extends TestCase
         Mail::assertQueued(SupportTicketUserMail::class, fn ($m) => $m->hasTo($customer->email) && $m->kind === SupportTicketUserMail::REPLIED);
         $this->assertSame(1, app(SupportTicketService::class)->answeredCount($customer));
 
-        // The user sees the answer, closes the ticket, then writes again: it opens again.
+        // The user sees the answer and closes the ticket. A closed ticket takes no message
+        // (no reply box, and a forged call is refused) until the user reopens it (Trello #1011).
         $this->actingAs($customer);
         Livewire::test(SupportTicketPage::class, ['ticketId' => $ticket->id])
             ->assertSee('Saturday works, we moved it.')
@@ -176,6 +177,16 @@ class SupportTicketsTest extends TestCase
         $this->assertSame(SupportTicketStatus::Closed, $ticket->refresh()->status);
 
         Livewire::test(SupportTicketPage::class, ['ticketId' => $ticket->id])
+            ->assertSee(__('guide_area.support.reopen'))
+            ->assertDontSee('id="ga-sup-reply"', false)
+            ->set('body', 'Sneaking in a message.')
+            ->call('reply')
+            ->assertHasErrors('body');
+        $this->assertSame(2, $ticket->messages()->count());
+
+        Livewire::test(SupportTicketPage::class, ['ticketId' => $ticket->id])
+            ->call('reopen')
+            ->assertDispatched('guide-area-toast', message: __('guide_area.support.reopened_flash'))
             ->set('body', 'One more question about the meeting point.')
             ->call('reply')
             ->assertHasNoErrors();

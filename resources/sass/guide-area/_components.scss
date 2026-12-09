@@ -185,6 +185,18 @@
         }
     }
 
+    // The brand's filled CTA (design system: coral, hovers to slate). Accept uses it (Trello #1012).
+    &--primary {
+        background: $cag-coral;
+        color: $cag-white;
+
+        &:hover,
+        &:focus-visible {
+            background: $cag-slate;
+            color: $cag-white;
+        }
+    }
+
     &--outline {
         background: $cag-white;
         border-color: $cag-border;
@@ -314,10 +326,11 @@
         color: $cag-on-dark;
     }
 
+    // "Good for" chips: warm brand surface, not status green (Trello #1012).
     &--soft {
-        background: rgba($cag-success, 0.1);
-        border: 1px solid rgba($cag-success, 0.35);
-        color: darken($cag-success, 22%);
+        background: $cag-sand;
+        border: 1px solid $cag-border;
+        color: $cag-slate;
     }
 
     &__remove {

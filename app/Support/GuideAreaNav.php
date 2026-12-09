@@ -51,7 +51,7 @@ class GuideAreaNav
                 $item('reviews', 'fa-star', 'guide.area.reviews'),
             ]],
             ['section' => __('guide_area.nav.section_account'), 'items' => [
-                $item('invoices', 'fa-file-invoice', 'guide.area.invoices', 'guide.area.invoices*'),
+                ...(config('guide_area.features.invoices') ? [$item('invoices', 'fa-file-invoice', 'guide.area.invoices', 'guide.area.invoices*')] : []),
                 $item('profile', 'fa-user', 'guide.area.profile'),
                 // The guide's own bookings as a guest (customer page, same design).
                 $item('my_bookings', 'fa-suitcase-rolling', 'profile.my-bookings'),
@@ -73,7 +73,7 @@ class GuideAreaNav
             'bookings' => app(GuideBookingService::class)->openCount($guide) + app(GuideVoucherService::class)->counts($guide)[GuideVoucherService::FILTER_TODO],
             'todos' => app(GuideOptimizationService::class)->evaluate($guide)['open'],
             'reviews' => app(GuideReviewService::class)->unseenCount($guide),
-            'invoices_overdue' => app(GuideEarningsService::class)->hasOverdue($guide),
+            'invoices_overdue' => config('guide_area.features.invoices') && app(GuideEarningsService::class)->hasOverdue($guide),
         ];
     }
 }

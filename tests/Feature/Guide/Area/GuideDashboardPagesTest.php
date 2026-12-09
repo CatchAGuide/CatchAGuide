@@ -12,7 +12,6 @@ use App\Models\FinanceItem;
 use App\Models\FishingType;
 use App\Models\GuideTag;
 use App\Models\Guiding;
-use App\Models\ICalFeed;
 use App\Models\Review;
 use App\Models\User;
 use App\Services\Guide\Area\GuideEarningsService;
@@ -77,6 +76,7 @@ class GuideDashboardPagesTest extends TestCase
     {
         $guide = $this->guide();
         $this->tour($guide);
+        config(['guide_area.features.invoices' => true]);
 
         foreach (['overview', 'bookings', 'todos', 'calendar', 'reviews', 'invoices'] as $page) {
             $this->actingAs($guide)->get(route('guide.area.'.$page))->assertOk()->assertSee('NOINDEX', false);
@@ -111,7 +111,7 @@ class GuideDashboardPagesTest extends TestCase
 
     public function test_optimization_score_counts_profile_tour_payment_and_calendar_checks(): void
     {
-        $guide = $this->guide(['profil_image' => 'profile/1.webp', 'banktransfer_iban' => 'DE89370400440532013000', 'banktransfer_holder' => 'Lars P.']);
+        $guide = $this->guide(['profil_image' => 'profile/1.webp', 'bar_allowed' => true]);
         $guide->information->forceFill(['display_name' => 'Lars', 'languages' => 'de,en', 'about_me' => str_repeat('Elbe pike and zander. ', 10), 'favorite_fish' => 'Zander', 'fishing_start_year' => 1990])->save();
         GuideTag::query()->create(['user_id' => $guide->id, 'kind' => GuideTag::KIND_SPECIALTY, 'value' => 'Zander']);
         $this->tour($guide, ['is_boat' => 1, 'boat_information' => '', 'gallery_images' => json_encode(['a', 'b', 'c', 'd']), 'inclusions' => json_encode(['Rods'])]);
@@ -120,18 +120,24 @@ class GuideDashboardPagesTest extends TestCase
 
         $failing = collect(app(GuideOptimizationService::class)->openChecks($result))->pluck('key')->all();
         $this->assertContains('good_for', $failing);
-        $this->assertContains('certificates', $failing);
-        $this->assertContains('boat_description', $failing);
-        $this->assertContains('photos', $failing);
-        $this->assertContains('calendar_connected', $failing);
+        // Tour list per Trello #1002.
+        foreach (['photos', 'boat_statistics', 'boat_equipment', 'additional_information', 'requirements', 'recommendations', 'extras', 'availability'] as $key) {
+            $this->assertContains($key, $failing, $key);
+        }
+        $this->assertContains('calendar_checked', $failing);
+        $this->assertContains('vat', $failing);
+        $this->assertContains('billing_address', $failing);
+        // Licences are switched off for the launch (Trello #1001).
+        $this->assertNotContains('certificates', $failing);
         $this->assertNotContains('photo', $failing);
-        $this->assertNotContains('bank_details', $failing);
+        $this->assertNotContains('payment_method', $failing);
         $this->assertNotContains('included_services', $failing);
         // Payment details come first on the Overview (spec 4.2).
         $this->assertSame('payment', app(GuideOptimizationService::class)->openChecks($result, 1)[0]['section']);
 
-        ICalFeed::query()->create(['user_id' => $guide->id, 'name' => 'Private', 'feed_url' => 'https://example.com/a.ics', 'sync_type' => 'all_events', 'is_active' => true]);
-        $after = app(GuideOptimizationService::class)->evaluate($guide, fresh: true);
+        // Opening the calendar completes the quarterly availability check (Trello #1005).
+        $this->actingAs($guide)->get(route('guide.area.calendar'))->assertOk();
+        $after = app(GuideOptimizationService::class)->evaluate($guide->fresh(), fresh: true);
         $this->assertSame(100, $after['sections']['calendar']['score']);
         $this->assertGreaterThan($result['score'], $after['score']);
 
@@ -139,6 +145,45 @@ class GuideDashboardPagesTest extends TestCase
             ->assertOk()
             ->assertSee(__('guide_area.todos.score', ['score' => $after['score']]))
             ->assertSee(__('guide_area.todos.checks.good_for.fix'));
+
+        config(['guide_area.features.certificates' => true]);
+        $withCertificates = collect(app(GuideOptimizationService::class)->openChecks(app(GuideOptimizationService::class)->evaluate($guide, fresh: true)))->pluck('key')->all();
+        $this->assertContains('certificates', $withCertificates);
+    }
+
+    public function test_calendar_check_is_due_again_in_a_new_quarter(): void
+    {
+        $guide = $this->guide(['calendar_checked_at' => now()->startOfQuarter()->subDay()]);
+        $optimization = app(GuideOptimizationService::class);
+
+        $this->assertSame(0, $optimization->evaluate($guide, fresh: true)['sections']['calendar']['score']);
+
+        $optimization->markCalendarChecked($guide);
+        $this->assertTrue($guide->fresh()->calendar_checked_at->isToday());
+        $this->assertSame(100, $optimization->evaluate($guide->fresh(), fresh: true)['sections']['calendar']['score']);
+    }
+
+    public function test_a_complete_tour_passes_every_tour_check(): void
+    {
+        $guide = $this->guide();
+        $this->tour($guide, [
+            'is_boat' => 1,
+            'gallery_images' => json_encode(['a', 'b', 'c', 'd', 'e', 'f', 'g']),
+            'boat_information' => json_encode(['1' => '6 m']),
+            'boat_extras' => json_encode(['Echo sounder']),
+            'other_information' => json_encode(['Parking at the harbour']),
+            'requirements' => json_encode(['Fishing licence']),
+            'recommendations' => json_encode(['Warm clothes']),
+            'inclusions' => json_encode(['Rods']),
+            'pricing_extra' => json_encode([['name' => 'Lunch', 'price' => 15]]),
+            'seasonal_trip' => 'season_year',
+            'allowed_booking_advance' => 'same_day',
+            'booking_window' => 'no_limitation',
+        ]);
+
+        $result = app(GuideOptimizationService::class)->evaluate($guide, fresh: true);
+
+        $this->assertSame(100, $result['sections']['tours']['score']);
     }
 
     public function test_reviews_summary_new_badge_and_marking_seen(): void
@@ -186,6 +231,7 @@ class GuideDashboardPagesTest extends TestCase
         $this->assertSame(50, $data['acceptance_rate']);
         $this->assertTrue(app(GuideEarningsService::class)->hasOverdue($guide));
 
+        config(['guide_area.features.invoices' => true]);
         $this->actingAs($guide)->get(route('guide.area.invoices'))
             ->assertOk()
             ->assertSee(__('guide_area.invoices.status.overdue'))
@@ -202,9 +248,22 @@ class GuideDashboardPagesTest extends TestCase
 
         $items = collect(GuideAreaNav::sections($guide))->pluck('items')->flatten(1)->keyBy('key');
 
-        $this->assertSame(['overview', 'bookings', 'todos', 'calendar', 'tours', 'vouchers', 'reviews', 'invoices', 'profile', 'my_bookings', 'favourites', 'account'], $items->keys()->all());
+        // Invoices are switched off for the launch (Trello #1009).
+        $this->assertSame(['overview', 'bookings', 'todos', 'calendar', 'tours', 'vouchers', 'reviews', 'profile', 'my_bookings', 'favourites', 'account'], $items->keys()->all());
         $this->assertSame(route('profile.my-bookings'), $items['my_bookings']['url']);
         $this->assertSame(1, $items['bookings']['badge']);
         $this->assertSame(route('guide.area.vouchers.settings'), $items['vouchers']['url']);
+
+        config(['guide_area.features.invoices' => true]);
+        $withInvoices = collect(GuideAreaNav::sections($guide))->pluck('items')->flatten(1)->pluck('key')->all();
+        $this->assertContains('invoices', $withInvoices);
+    }
+
+    public function test_invoices_page_is_hidden_until_switched_on(): void
+    {
+        $guide = $this->guide();
+
+        $this->actingAs($guide)->get(route('guide.area.invoices'))->assertRedirect(route('guide.area.overview'));
+        $this->actingAs($guide)->get(route('guide.area.overview'))->assertOk()->assertDontSee(route('guide.area.invoices'), false);
     }
 }
