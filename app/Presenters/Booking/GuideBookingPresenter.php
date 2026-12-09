@@ -31,7 +31,7 @@ class GuideBookingPresenter
 
         return [
             'id' => (int) $booking->id,
-            // CRM booking number, "#id" until the CRM sets one (Trello #1000).
+            // Booking number, "#id" until the CRM sets one (Trello #1000).
             'number' => $booking->displayNumber(),
             'status' => $status->key(),
             'status_label' => $dayTaken ? __('guide_area.bookings.status.day_unavailable') : $status->label(),

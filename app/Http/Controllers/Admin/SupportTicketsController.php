@@ -27,6 +27,8 @@ class SupportTicketsController extends Controller
         $tickets = SupportTicket::query()
             ->with('user:id,firstname,lastname,email,is_guide')
             ->withCount('messages')
+            // A follow-up started by "Reopen" shows up once the user has written in it (Trello #1011).
+            ->has('messages')
             ->when($status !== 'all', fn (Builder $query) => $query->where('status', $status))
             ->when($q !== '', fn (Builder $query) => $query->where(fn (Builder $w) => $w
                 ->where('number', 'like', '%'.$q.'%')
@@ -37,14 +39,14 @@ class SupportTicketsController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        $counts = SupportTicket::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $counts = SupportTicket::query()->has('messages')->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
         return view('admin.pages.support-tickets.index', compact('tickets', 'status', 'q', 'counts'));
     }
 
     public function show(SupportTicket $ticket): View
     {
-        $ticket->load(['user', 'messages.attachments', 'messages.employee']);
+        $ticket->load(['user', 'messages.attachments', 'messages.employee', 'reopenedFrom:id,number', 'followUp:id,reopened_from_id,number']);
 
         return view('admin.pages.support-tickets.show', compact('ticket'));
     }

@@ -18,7 +18,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
- * Support tickets of guides and customers: open one, reply from either side, close, reopen.
+ * Support tickets of guides and customers: open one, reply from either side, close, reopen (a
+ * user's reopen starts a follow-up ticket, reopenAsFollowUp).
  * Status follows who wrote last (user → open, CaG → answered). Files go to the private disk and
  * are handed out only through download() after an ownership check in the controller.
  */
@@ -80,10 +81,17 @@ class SupportTicketService
         return $ticket;
     }
 
-    /** The user writes again; a closed ticket opens again. @param list<UploadedFile> $files */
+    /**
+     * The user writes again. The first message on a follow-up ticket (reopenAsFollowUp) counts as
+     * opening it: CaG is told about a new ticket only once there is something to read.
+     *
+     * @param  list<UploadedFile>  $files
+     */
     public function replyAsUser(SupportTicket $ticket, User $user, string $body, array $files = []): SupportTicketMessage
     {
         abort_unless((int) $ticket->user_id === (int) $user->id, 404);
+
+        $first = ! $ticket->messages()->exists();
 
         $message = DB::transaction(function () use ($ticket, $user, $body, $files) {
             $message = $this->addMessage($ticket, $body, $files, user: $user);
@@ -92,10 +100,36 @@ class SupportTicketService
             return $message;
         });
 
-        $this->notifyAdmin($ticket, false);
-        $this->mailer->userReplied($ticket, $message);
+        $this->notifyAdmin($ticket, $first);
+        $first ? $this->mailer->opened($ticket) : $this->mailer->userReplied($ticket, $message);
 
         return $message;
+    }
+
+    /**
+     * The user reopens a closed ticket (Trello #1011): it stays closed, and a new ticket with its
+     * own number starts that points back to it. Reopening twice returns the same follow-up.
+     */
+    public function reopenAsFollowUp(SupportTicket $closed, User $user): SupportTicket
+    {
+        abort_unless((int) $closed->user_id === (int) $user->id && $closed->isClosed(), 404);
+
+        return DB::transaction(function () use ($closed, $user) {
+            $existing = SupportTicket::query()->where('reopened_from_id', $closed->id)->lockForUpdate()->first();
+            if ($existing) {
+                return $existing;
+            }
+
+            return SupportTicket::create([
+                'user_id' => $user->id,
+                'reopened_from_id' => $closed->id,
+                'topic' => $closed->topic,
+                'subject' => $closed->subject,
+                'status' => SupportTicketStatus::Open,
+                'language' => $closed->language ?: $this->language($user),
+                'last_message_at' => now(),
+            ])->refresh();
+        });
     }
 
     /** CaG answers; the user gets an email. @param list<UploadedFile> $files */
@@ -122,7 +156,7 @@ class SupportTicketService
         $ticket->update(['status' => SupportTicketStatus::Closed, 'closed_at' => now()]);
     }
 
-    /** Staff opens a closed ticket again (waiting for CaG). */
+    /** Staff opens a closed ticket again in Admin (waiting for CaG). Users get a follow-up instead. */
     public function reopen(SupportTicket $ticket): void
     {
         $ticket->update(['status' => SupportTicketStatus::Open, 'closed_at' => null]);

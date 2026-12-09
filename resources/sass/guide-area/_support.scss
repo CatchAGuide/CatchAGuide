@@ -145,6 +145,22 @@
         cursor: pointer;
     }
 
+    // "Follow-up to CAG-00065" on a ticket started by reopening a closed one.
+    &__ref {
+        display: flex;
+        align-items: center;
+        gap: $cag-space-1;
+        margin: 0 0 $cag-space-3;
+        font-size: $cag-fs-small;
+        color: $cag-gray;
+
+        a {
+            color: $cag-slate;
+            font-weight: $cag-fw-medium;
+            text-decoration: underline;
+        }
+    }
+
     &__closed {
         display: flex;
         flex-wrap: wrap;

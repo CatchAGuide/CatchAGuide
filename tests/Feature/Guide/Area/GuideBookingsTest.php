@@ -159,25 +159,25 @@ class GuideBookingsTest extends TestCase
             ->assertDontSeeHtml('<dt>'.__('guide_area.bookings.d_status').'</dt>');
     }
 
-    public function test_booking_id_is_the_crm_number_with_the_id_as_fallback(): void
+    public function test_booking_id_is_the_booking_number_with_the_id_as_fallback(): void
     {
         $guide = $this->guide();
         $tour = $this->tour($guide);
-        $withCrm = $this->booking($tour, 'accepted', $this->day(10), ['crm_number' => 'CRM-2027-00042']);
-        $withoutCrm = $this->booking($tour, 'accepted', $this->day(12));
+        $numbered = $this->booking($tour, 'accepted', $this->day(10), ['booking_number' => 'BK-2027-00042']);
+        $unnumbered = $this->booking($tour, 'accepted', $this->day(12));
 
-        // Trello #1000: the CRM number once the CRM sets one, "#id" until then.
+        // Trello #1000: the booking number once the CRM sets one, "#id" until then.
         $presenter = app(GuideBookingPresenter::class);
-        $this->assertSame('CRM-2027-00042', $presenter->present($withCrm)['number']);
-        $this->assertSame('#'.$withoutCrm->id, $presenter->present($withoutCrm)['number']);
+        $this->assertSame('BK-2027-00042', $presenter->present($numbered)['number']);
+        $this->assertSame('#'.$unnumbered->id, $presenter->present($unnumbered)['number']);
 
         Livewire::actingAs($guide)->test(Bookings::class)
-            ->assertSeeHtml('<dd>CRM-2027-00042</dd>')
-            ->assertSeeHtml('<dd>#'.$withoutCrm->id.'</dd>')
-            ->assertDontSeeHtml('<dd>#'.$withCrm->id.'</dd>')
-            ->set('search', 'CRM-2027-00042')
-            ->assertSeeHtml('<dd>CRM-2027-00042</dd>')
-            ->assertDontSeeHtml('<dd>#'.$withoutCrm->id.'</dd>');
+            ->assertSeeHtml('<dd>BK-2027-00042</dd>')
+            ->assertSeeHtml('<dd>#'.$unnumbered->id.'</dd>')
+            ->assertDontSeeHtml('<dd>#'.$numbered->id.'</dd>')
+            ->set('search', 'BK-2027-00042')
+            ->assertSeeHtml('<dd>BK-2027-00042</dd>')
+            ->assertDontSeeHtml('<dd>#'.$unnumbered->id.'</dd>');
     }
 
     public function test_cancelled_and_declined_bookings_hide_the_guest_contact(): void

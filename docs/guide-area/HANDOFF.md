@@ -338,8 +338,9 @@ tour in the Guide Area and on every public tour page. Waiting for the user's ste
 Done on this branch. Each card has a comment saying what changed.
 
 - **#1000 Booking card details:** meeting point and status rows removed. The fee row is "Arrangement fee" /
-  "Vermittlungsgebühr" with no %, and the amount is still the stored commission. Booking ID: the CRM number. The CRM
-  isn't built yet, so `bookings.crm_number` (nullable, unique, max 32) waits for it to fill. `Booking::displayNumber()`
+  "Vermittlungsgebühr" with no %, and the amount is still the stored commission. Booking ID: the booking number, which
+  comes from the CRM process. The CRM isn't built yet, so `bookings.booking_number` (nullable, unique, max 32) waits
+  for it to fill. `Booking::displayNumber()`
   returns it, or `#id` while it's empty; `GuideBookingPresenter` exposes it as `number`, and the booking card, the
   Bookings and Overview request lines and the bookings search use it. Thank-you pages, the customer's booking pages and
   admin still print `#id`; switch them to `displayNumber()` when the CRM goes live.
@@ -367,7 +368,12 @@ Done on this branch. Each card has a comment saying what changed.
 - **#1010 Cookie panel:** no Save / Accept-all buttons. Each switch saves on change, and that reloads the page
   when consent changes. This is the shared partial, so `/cookie-settings` changed too.
 - **#1011 Support:** a closed ticket shows "Reopen request" instead of the reply box. `reply()` on a closed ticket
-  is refused. Messages use a chat layout: own messages on the right, the CaG team on the left.
+  is refused. Reopening doesn't open the old ticket again: `SupportTicketService::reopenAsFollowUp()` starts a new
+  ticket with its own number (same subject, topic and language) whose `reopened_from_id` points to the closed one,
+  and the user lands on it. Reopening twice returns the same follow-up. Both pages link to each other ("Follow-up
+  to" / "Reopened as"), in Admin too. The first message on a follow-up counts as opening it (new-ticket mail and
+  admin notification); until then Admin's inbox leaves it out. Staff's own "Reopen" in Admin still just reopens the
+  ticket. Messages use a chat layout: own messages on the right, the CaG team on the left.
 - **#1012 Brand colours:** green was used decoratively in places. Accept is now `ga-btn--primary` (coral, hover
   slate). Progress bars and switches are coral. The Live / earnings tiles and the "Good for" chips use sand.
   Status badges keep green.
@@ -412,7 +418,8 @@ Done on this branch. Each card has a comment saying what changed.
 - `2026_12_02_140000`: `support_tickets`, `support_ticket_messages`, `support_ticket_attachments`
 - `2026_12_10_100000`: `user_information.billing_same_as_address` + `billing_*` (separate billing address)
 - `2026_12_10_100001`: `users.calendar_checked_at` (quarterly "Check your availability" to-do)
-- `2026_12_10_100002`: `bookings.crm_number` (CRM booking number, filled by the CRM later)
+- `2026_12_10_100002`: `bookings.booking_number` (booking number, filled by the CRM later)
+- `2026_12_10_100003`: `support_tickets.reopened_from_id` (follow-up ticket started by reopening)
 
 ## Testing
 

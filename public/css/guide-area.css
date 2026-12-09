@@ -3584,6 +3584,19 @@ li:first-child .ga-link-list__item {
   margin-top: 0.25rem;
   cursor: pointer;
 }
+.ga-support__ref {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: #787780;
+}
+.ga-support__ref a {
+  color: #313041;
+  font-weight: 500;
+  text-decoration: underline;
+}
 .ga-support__closed {
   display: flex;
   flex-wrap: wrap;

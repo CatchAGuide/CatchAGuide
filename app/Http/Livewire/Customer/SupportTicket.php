@@ -9,8 +9,9 @@ use Livewire\WithFileUploads;
 
 /**
  * One support ticket (/profile/support/{id}): the thread with CaG, a reply box and "Close
- * ticket". A closed ticket shows no reply box, only "Reopen ticket" (Trello #1011). Only the
- * ticket's own user gets here (controller).
+ * ticket". A closed ticket shows no reply box, only "Reopen ticket", which starts a follow-up
+ * ticket with its own number that links back (Trello #1011). Only the ticket's own user gets here
+ * (controller).
  */
 class SupportTicket extends Component
 {
@@ -63,19 +64,24 @@ class SupportTicket extends Component
         $this->dispatch('guide-area-toast', message: __('guide_area.support.closed_flash'));
     }
 
-    public function reopen(SupportTicketService $tickets): void
+    /** Starts a follow-up ticket with its own number that points back to this one (Trello #1011). */
+    public function reopen(SupportTicketService $tickets)
     {
         $ticket = $this->ticket();
-        if ($ticket->isClosed()) {
-            $tickets->reopen($ticket);
-            $this->dispatch('guide-area-toast', message: __('guide_area.support.reopened_flash'));
+        if (! $ticket->isClosed()) {
+            return null;
         }
+
+        $followUp = $tickets->reopenAsFollowUp($ticket, auth()->user());
+        session()->flash('support_reopened', $ticket->number);
+
+        return $this->redirectRoute('profile.support.show', $followUp->id);
     }
 
     public function render()
     {
         return view('livewire.customer.support-ticket', [
-            'ticket' => $this->ticket()->load(['messages.attachments', 'messages.employee']),
+            'ticket' => $this->ticket()->load(['messages.attachments', 'messages.employee', 'reopenedFrom:id,number', 'followUp:id,reopened_from_id,number']),
         ]);
     }
 

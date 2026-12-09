@@ -42,7 +42,7 @@ class Booking extends Model implements HasStatusHistoryContract
     }
 
     protected $fillable = [
-        'crm_number',
+        'booking_number',
         'price',
         'cag_percent',
         'count_of_users',
@@ -78,12 +78,12 @@ class Booking extends Model implements HasStatusHistoryContract
     ];
     
     /**
-     * The booking number shown to guides: the CRM number once the CRM sets one (Trello #1000),
-     * "#id" until then.
+     * The booking number shown to guides (Trello #1000). The CRM sets it once it's built; until
+     * then it's empty and "#id" is shown.
      */
     public function displayNumber(): string
     {
-        return filled($this->crm_number) ? (string) $this->crm_number : '#'.$this->id;
+        return filled($this->booking_number) ? (string) $this->booking_number : '#'.$this->id;
     }
 
     /**

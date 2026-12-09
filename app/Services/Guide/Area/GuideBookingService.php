@@ -310,7 +310,7 @@ class GuideBookingService
             $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%';
             $query->where(fn (Builder $q) => $q
                 ->when($id > 0, fn (Builder $w) => $w->orWhere('bookings.id', $id))
-                ->orWhere('bookings.crm_number', 'like', $like)
+                ->orWhere('bookings.booking_number', 'like', $like)
                 ->orWhere('bookings.email', 'like', $like)
                 ->orWhereHas('guiding', fn (Builder $g) => $g->where('title', 'like', $like))
                 ->orWhere(fn (Builder $w) => $w->where('is_guest', false)->whereHas('registeredUser', fn (Builder $u) => $u->where(fn (Builder $n) => $n->where('firstname', 'like', $like)->orWhere('lastname', 'like', $like))))

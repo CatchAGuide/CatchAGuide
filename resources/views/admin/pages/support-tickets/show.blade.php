@@ -10,6 +10,12 @@
                 <a href="{{ route('admin.support-tickets.index') }}" class="text-muted small"><i class="fe fe-arrow-left" aria-hidden="true"></i> {{ __('guide_area.support.admin.title') }}</a>
                 <h1 class="page-title mt-1">{{ $ticket->subject }}</h1>
                 <div class="text-muted small">{{ $ticket->number }} · {{ $ticket->topicLabel() }} · {{ __('guide_area.support.admin.language') }}: {{ strtoupper((string) $ticket->language) }}</div>
+                @if ($ticket->reopenedFrom)
+                    <div class="small mt-1">{{ __('guide_area.support.admin.follow_up_of') }} <a href="{{ route('admin.support-tickets.show', $ticket->reopenedFrom->id) }}">{{ $ticket->reopenedFrom->number }}</a></div>
+                @endif
+                @if ($ticket->followUp)
+                    <div class="small mt-1">{{ __('guide_area.support.admin.reopened_as') }} <a href="{{ route('admin.support-tickets.show', $ticket->followUp->id) }}">{{ $ticket->followUp->number }}</a></div>
+                @endif
             </div>
             <div class="d-flex gap-2 align-items-center">
                 <span @class(['badge fs-6', 'bg-warning text-dark' => $ticket->status->value === 'open', 'bg-success' => $ticket->status->value === 'answered', 'bg-secondary' => $ticket->status->value === 'closed'])>{{ $ticket->status->label() }}</span>

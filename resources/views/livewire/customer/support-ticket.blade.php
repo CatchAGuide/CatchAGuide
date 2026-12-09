@@ -17,6 +17,21 @@
         </div>
     @endif
 
+    @if (session('support_reopened'))
+        <div class="ga-note ga-note--success" role="status">
+            {{ __('guide_area.support.reopened_flash', ['number' => session('support_reopened')]) }}
+        </div>
+    @endif
+
+    {{-- Follow-up of a closed ticket: link back to it (Trello #1011). --}}
+    @if ($ticket->reopenedFrom)
+        <p class="ga-support__ref">
+            <i class="fas fa-link" aria-hidden="true"></i>
+            {{ __('guide_area.support.follow_up_of') }}
+            <a href="{{ route('profile.support.show', $ticket->reopenedFrom->id) }}">{{ $ticket->reopenedFrom->number }}</a>
+        </p>
+    @endif
+
     <ol class="ga-support__thread">
         @foreach ($ticket->messages as $entry)
             <li @class(['ga-support__msg', 'ga-support__msg--own' => ! $entry->fromStaff()]) wire:key="msg-{{ $entry->id }}">
@@ -40,16 +55,26 @@
         @endforeach
     </ol>
 
-    {{-- A closed ticket takes no further messages until the user reopens it (Trello #1011). --}}
+    {{-- A closed ticket takes no further messages. Reopening starts a follow-up ticket with its own number (Trello #1011). --}}
     @if ($ticket->isClosed())
         <section class="ga-card ga-support__form ga-support__closed">
-            <div>
-                <h2 class="ga-card__title">{{ __('guide_area.support.closed_title') }}</h2>
-                <p class="ga-card__subtitle">{{ __('guide_area.support.closed_hint') }}</p>
-            </div>
-            <button type="button" class="ga-btn ga-btn--dark" wire:click="reopen" wire:loading.attr="disabled" wire:target="reopen">
-                <i class="fas fa-redo" aria-hidden="true"></i> {{ __('guide_area.support.reopen') }}
-            </button>
+            @if ($ticket->followUp)
+                <div>
+                    <h2 class="ga-card__title">{{ __('guide_area.support.closed_title') }}</h2>
+                    <p class="ga-card__subtitle">{{ __('guide_area.support.reopened_as', ['number' => $ticket->followUp->number]) }}</p>
+                </div>
+                <a href="{{ route('profile.support.show', $ticket->followUp->id) }}" class="ga-btn ga-btn--dark">
+                    {{ __('guide_area.support.go_to_follow_up', ['number' => $ticket->followUp->number]) }} <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            @else
+                <div>
+                    <h2 class="ga-card__title">{{ __('guide_area.support.closed_title') }}</h2>
+                    <p class="ga-card__subtitle">{{ __('guide_area.support.closed_hint') }}</p>
+                </div>
+                <button type="button" class="ga-btn ga-btn--dark" wire:click="reopen" wire:loading.attr="disabled" wire:target="reopen">
+                    <i class="fas fa-redo" aria-hidden="true"></i> {{ __('guide_area.support.reopen') }}
+                </button>
+            @endif
         </section>
     @else
     <form class="ga-card ga-support__form" wire:submit="reply">

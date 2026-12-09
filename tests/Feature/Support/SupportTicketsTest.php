@@ -18,6 +18,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -184,16 +185,69 @@ class SupportTicketsTest extends TestCase
             ->assertHasErrors('body');
         $this->assertSame(2, $ticket->messages()->count());
 
+        // Reopening starts a new ticket with its own number that points back; the old one stays closed.
+        Livewire::test(SupportTicketPage::class, ['ticketId' => $ticket->id])->call('reopen');
+        $followUp = SupportTicket::query()->where('reopened_from_id', $ticket->id)->firstOrFail();
+        $this->assertNotSame($ticket->number, $followUp->number);
+        $this->assertSame([$ticket->subject, $ticket->topic, SupportTicketStatus::Open], [$followUp->subject, $followUp->topic, $followUp->status]);
+        $this->assertSame(SupportTicketStatus::Closed, $ticket->refresh()->status);
+
         Livewire::test(SupportTicketPage::class, ['ticketId' => $ticket->id])
+            ->assertSee(__('guide_area.support.reopened_as', ['number' => $followUp->number]))
+            ->assertDontSee(__('guide_area.support.reopen'))
             ->call('reopen')
-            ->assertDispatched('guide-area-toast', message: __('guide_area.support.reopened_flash'))
+            ->assertRedirect(route('profile.support.show', $followUp->id));
+        $this->assertSame(1, SupportTicket::query()->where('reopened_from_id', $ticket->id)->count());
+
+        // The first message on the follow-up tells CaG about a new ticket.
+        Livewire::test(SupportTicketPage::class, ['ticketId' => $followUp->id])
+            ->assertSee(__('guide_area.support.follow_up_of'))
+            ->assertSee($ticket->number)
             ->set('body', 'One more question about the meeting point.')
             ->call('reply')
             ->assertHasNoErrors();
-        $this->assertSame(SupportTicketStatus::Open, $ticket->refresh()->status);
-        $this->assertNull($ticket->closed_at);
-        Mail::assertQueued(SupportTicketAdminMail::class, fn ($m) => ! $m->isNew);
-        $this->assertSame(3, $ticket->messages()->count());
+        Mail::assertQueued(SupportTicketAdminMail::class, fn ($m) => $m->isNew && $m->ticket->is($followUp));
+        $this->assertSame(1, $followUp->messages()->count());
+        $this->assertSame(2, $ticket->messages()->count());
+    }
+
+    public function test_reopen_redirects_to_the_follow_up_and_staff_see_it_once_written_in(): void
+    {
+        $customer = $this->customer();
+        $closed = $this->openTicket($customer, 'Old question');
+        app(SupportTicketService::class)->close($closed);
+
+        $this->actingAs($customer);
+        $component = Livewire::test(SupportTicketPage::class, ['ticketId' => $closed->id])->call('reopen');
+        $followUp = $closed->followUp()->firstOrFail();
+        $component->assertRedirect(route('profile.support.show', $followUp->id));
+
+        // Someone else can't reopen it.
+        $this->expectsNoFollowUpFor($closed, $this->customer());
+
+        $employee = Employee::factory()->create();
+        $this->actingAs($employee, 'employees');
+        $listed = fn () => $this->get(route('admin.support-tickets.index', ['status' => 'all']))->assertOk()->viewData('tickets')->pluck('id');
+        $this->assertFalse($listed()->contains($followUp->id), 'empty follow-up stays out of the inbox');
+
+        app(SupportTicketService::class)->replyAsUser($followUp, $customer, 'Still need help with this.');
+        $this->assertTrue($listed()->contains($followUp->id));
+        $this->get(route('admin.support-tickets.show', $followUp))->assertOk()
+            ->assertSee(__('guide_area.support.admin.follow_up_of'))
+            ->assertSee(route('admin.support-tickets.show', $closed->id), false);
+        $this->get(route('admin.support-tickets.show', $closed))->assertOk()
+            ->assertSee(route('admin.support-tickets.show', $followUp->id), false);
+    }
+
+    private function expectsNoFollowUpFor(SupportTicket $closed, User $stranger): void
+    {
+        try {
+            app(SupportTicketService::class)->reopenAsFollowUp($closed, $stranger);
+            $this->fail('A stranger reopened someone else\'s ticket.');
+        } catch (HttpException $e) {
+            $this->assertSame(404, $e->getStatusCode());
+        }
+        $this->assertSame(1, SupportTicket::query()->where('reopened_from_id', $closed->id)->count());
     }
 
     public function test_admin_inbox_filters_searches_and_can_close_with_the_answer(): void
