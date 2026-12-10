@@ -1158,6 +1158,7 @@ return [
             'reopened' => 'Follow-up to :number started. Write to the user below.',
             'follow_up_of' => 'Follow-up to',
             'reopened_as' => 'Reopened as',
+            'closed_hint' => 'This request is closed. To write again, reopen it: that starts a follow-up request that refers to this one.',
             'opened_on' => 'Opened :date',
             'notify_new' => 'New support request :number',
             'notify_reply' => 'Reply on support request :number',

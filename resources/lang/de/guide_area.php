@@ -1158,6 +1158,7 @@ return [
             'reopened' => 'Folgeanfrage zu :number gestartet. Schreib dem Nutzer unten.',
             'follow_up_of' => 'Folgeanfrage zu',
             'reopened_as' => 'Wieder geöffnet als',
+            'closed_hint' => 'Diese Anfrage ist geschlossen. Um wieder zu schreiben, öffne sie erneut: Dann startet eine Folgeanfrage, die auf diese verweist.',
             'opened_on' => 'Eröffnet am :date',
             'notify_new' => 'Neue Support-Anfrage :number',
             'notify_reply' => 'Antwort auf Support-Anfrage :number',

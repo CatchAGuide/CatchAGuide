@@ -280,7 +280,12 @@ class SupportTicketsTest extends TestCase
         $this->assertSame(SupportTicketStatus::Closed, $waiting->refresh()->status);
         $this->get(route('admin.support-tickets.show', $waiting))->assertOk()
             ->assertSee($followUp->number)
-            ->assertDontSee(route('admin.support-tickets.reopen', $waiting), false);
+            ->assertSee(__('guide_area.support.admin.closed_hint'))
+            ->assertDontSee(route('admin.support-tickets.reopen', $waiting), false)
+            ->assertDontSee(route('admin.support-tickets.reply', $waiting), false);
+        // Staff can't write into the closed ticket either.
+        $this->post(route('admin.support-tickets.reply', $waiting), ['body' => 'Late note'])->assertStatus(409);
+        $this->assertSame(SupportTicketStatus::Closed, $waiting->refresh()->status);
         // Reopening again goes to the same follow-up; an open ticket can't be reopened.
         $this->post(route('admin.support-tickets.reopen', $waiting))->assertRedirect(route('admin.support-tickets.show', $followUp));
         $this->assertSame(1, SupportTicket::query()->where('reopened_from_id', $waiting->id)->count());

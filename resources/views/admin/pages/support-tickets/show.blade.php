@@ -68,6 +68,9 @@
                     </div>
                 @endforeach
 
+                @if ($ticket->isClosed())
+                    <div class="alert alert-secondary">{{ __('guide_area.support.admin.closed_hint') }}</div>
+                @else
                 <div class="card">
                     <div class="card-header"><h3 class="card-title">{{ __('guide_area.support.admin.reply_title') }}</h3></div>
                     <div class="card-body">
@@ -89,6 +92,7 @@
                         </form>
                     </div>
                 </div>
+                @endif
             </div>
             <div class="col-lg-4">
                 <div class="card">

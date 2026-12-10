@@ -52,6 +52,9 @@ class SupportTicketsController extends Controller
 
     public function reply(Request $request, SupportTicket $ticket, SupportTicketService $tickets): RedirectResponse
     {
+        // A closed ticket stays closed; "Reopen" starts a follow-up to write in (Trello #1011).
+        abort_if($ticket->isClosed(), 409);
+
         $data = $request->validate([
             'body' => ['required', 'string', 'max:10000'],
             'close' => ['nullable', 'boolean'],
