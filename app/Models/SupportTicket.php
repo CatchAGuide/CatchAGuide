@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * A support request from a signed-in user (customer or guide) with its message thread.
  * The number (e.g. CAG-00042) is set right after the row is created. A closed ticket isn't
- * opened again: reopening starts a follow-up ticket that points back to it (reopened_from_id).
+ * opened again: reopening (by the user or staff) starts a follow-up ticket that points back to it (reopened_from_id).
  */
 class SupportTicket extends Model
 {

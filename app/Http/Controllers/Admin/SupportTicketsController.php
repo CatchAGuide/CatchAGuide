@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\SupportTicketStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\SupportTicket;
@@ -72,10 +71,10 @@ class SupportTicketsController extends Controller
 
     public function reopen(SupportTicket $ticket, SupportTicketService $tickets): RedirectResponse
     {
-        abort_unless($ticket->status === SupportTicketStatus::Closed, 409);
-        $tickets->reopen($ticket);
+        $followUp = $tickets->reopen($ticket);
 
-        return back()->with('message', __('guide_area.support.admin.reopened'));
+        return redirect()->route('admin.support-tickets.show', $followUp)
+            ->with('message', __('guide_area.support.admin.reopened', ['number' => $ticket->number]));
     }
 
     public function file(SupportTicketAttachment $attachment, SupportTicketService $tickets): StreamedResponse

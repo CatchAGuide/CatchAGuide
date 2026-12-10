@@ -270,8 +270,26 @@ class SupportTicketsTest extends TestCase
         $this->post(route('admin.support-tickets.reply', $waiting), ['body' => 'Done, see you Saturday.', 'close' => '1'])->assertRedirect();
         $this->assertSame(SupportTicketStatus::Closed, $waiting->refresh()->status);
 
-        $this->post(route('admin.support-tickets.reopen', $waiting))->assertRedirect();
-        $this->assertSame(SupportTicketStatus::Open, $waiting->refresh()->status);
+        // Staff reopening also starts a follow-up ticket; the closed one stays closed.
+        $response = $this->post(route('admin.support-tickets.reopen', $waiting));
+        $followUp = SupportTicket::query()->where('reopened_from_id', $waiting->id)->firstOrFail();
+        $response->assertRedirect(route('admin.support-tickets.show', $followUp));
+        $this->assertNotSame($waiting->number, $followUp->number);
+        $this->assertSame($customer->id, (int) $followUp->user_id);
+        $this->assertSame(SupportTicketStatus::Open, $followUp->status);
+        $this->assertSame(SupportTicketStatus::Closed, $waiting->refresh()->status);
+        $this->get(route('admin.support-tickets.show', $waiting))->assertOk()
+            ->assertSee($followUp->number)
+            ->assertDontSee(route('admin.support-tickets.reopen', $waiting), false);
+        // Reopening again goes to the same follow-up; an open ticket can't be reopened.
+        $this->post(route('admin.support-tickets.reopen', $waiting))->assertRedirect(route('admin.support-tickets.show', $followUp));
+        $this->assertSame(1, SupportTicket::query()->where('reopened_from_id', $waiting->id)->count());
+        $this->post(route('admin.support-tickets.reopen', $followUp))->assertStatus(409);
+
+        // Staff writes first; the user gets the reply on the follow-up.
+        $this->post(route('admin.support-tickets.reply', $followUp), ['body' => 'One more thing about Saturday.'])->assertRedirect();
+        $this->assertSame(SupportTicketStatus::Answered, $followUp->refresh()->status);
+        $this->assertTrue($listed(['status' => 'all'])->contains($followUp->id));
 
         auth('employees')->logout();
         $this->get(route('admin.support-tickets.show', $waiting))->assertRedirect();

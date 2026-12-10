@@ -18,8 +18,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
- * Support tickets of guides and customers: open one, reply from either side, close, reopen (a
- * user's reopen starts a follow-up ticket, reopenAsFollowUp).
+ * Support tickets of guides and customers: open one, reply from either side, close, reopen
+ * (reopening, by the user or by staff, starts a follow-up ticket; the closed one stays closed).
  * Status follows who wrote last (user → open, CaG → answered). Files go to the private disk and
  * are handed out only through download() after an ownership check in the controller.
  */
@@ -114,19 +114,32 @@ class SupportTicketService
     {
         abort_unless((int) $closed->user_id === (int) $user->id && $closed->isClosed(), 404);
 
-        return DB::transaction(function () use ($closed, $user) {
+        return $this->startFollowUp($closed);
+    }
+
+    /** Staff reopens a closed ticket in Admin: same as the user's reopen, a follow-up ticket. */
+    public function reopen(SupportTicket $closed): SupportTicket
+    {
+        abort_unless($closed->isClosed(), 409);
+
+        return $this->startFollowUp($closed);
+    }
+
+    private function startFollowUp(SupportTicket $closed): SupportTicket
+    {
+        return DB::transaction(function () use ($closed) {
             $existing = SupportTicket::query()->where('reopened_from_id', $closed->id)->lockForUpdate()->first();
             if ($existing) {
                 return $existing;
             }
 
             return SupportTicket::create([
-                'user_id' => $user->id,
+                'user_id' => $closed->user_id,
                 'reopened_from_id' => $closed->id,
                 'topic' => $closed->topic,
                 'subject' => $closed->subject,
                 'status' => SupportTicketStatus::Open,
-                'language' => $closed->language ?: $this->language($user),
+                'language' => $closed->language ?: $this->language($closed->user),
                 'last_message_at' => now(),
             ])->refresh();
         });
@@ -154,12 +167,6 @@ class SupportTicketService
     public function close(SupportTicket $ticket): void
     {
         $ticket->update(['status' => SupportTicketStatus::Closed, 'closed_at' => now()]);
-    }
-
-    /** Staff opens a closed ticket again in Admin (waiting for CaG). Users get a follow-up instead. */
-    public function reopen(SupportTicket $ticket): void
-    {
-        $ticket->update(['status' => SupportTicketStatus::Open, 'closed_at' => null]);
     }
 
     public function download(SupportTicketAttachment $attachment): StreamedResponse

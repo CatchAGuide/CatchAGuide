@@ -19,11 +19,11 @@
             </div>
             <div class="d-flex gap-2 align-items-center">
                 <span @class(['badge fs-6', 'bg-warning text-dark' => $ticket->status->value === 'open', 'bg-success' => $ticket->status->value === 'answered', 'bg-secondary' => $ticket->status->value === 'closed'])>{{ $ticket->status->label() }}</span>
-                @if ($ticket->isClosed())
+                @if ($ticket->isClosed() && ! $ticket->followUp)
                     <form method="post" action="{{ route('admin.support-tickets.reopen', $ticket) }}">@csrf
                         <button type="submit" class="btn btn-sm btn-outline-primary">{{ __('guide_area.support.admin.reopen') }}</button>
                     </form>
-                @else
+                @elseif (! $ticket->isClosed())
                     <form method="post" action="{{ route('admin.support-tickets.close', $ticket) }}">@csrf
                         <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('guide_area.support.admin.close') }}</button>
                     </form>

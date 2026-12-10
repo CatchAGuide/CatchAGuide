@@ -372,8 +372,8 @@ Done on this branch. Each card has a comment saying what changed.
   ticket with its own number (same subject, topic and language) whose `reopened_from_id` points to the closed one,
   and the user lands on it. Reopening twice returns the same follow-up. Both pages link to each other ("Follow-up
   to" / "Reopened as"), in Admin too. The first message on a follow-up counts as opening it (new-ticket mail and
-  admin notification); until then Admin's inbox leaves it out. Staff's own "Reopen" in Admin still just reopens the
-  ticket. Messages use a chat layout: own messages on the right, the CaG team on the left.
+  admin notification); until then Admin's inbox leaves it out. Staff's "Reopen" in Admin works the same way
+  (`SupportTicketService::reopen()`): it starts the follow-up and lands staff on it to write first. Messages use a chat layout: own messages on the right, the CaG team on the left.
 - **#1012 Brand colours:** green was used decoratively in places. Accept is now `ga-btn--primary` (coral, hover
   slate). Progress bars and switches are coral. The Live / earnings tiles and the "Good for" chips use sand.
   Status badges keep green.
