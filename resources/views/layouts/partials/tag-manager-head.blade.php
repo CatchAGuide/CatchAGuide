@@ -1,9 +1,10 @@
 {{--
     Consent defaults + Google Tag Manager. GA4 and Microsoft Clarity are loaded by the GTM container (one GA4
     property and one Clarity project for both domains; GTM tags each hit with site_language from <html lang>) —
-    don't add gtag.js or the Clarity snippet here.
-    Everything except the necessary cookies is opt-in (GDPR / TDDDG §25): GA4 and Clarity (analytics_storage)
-    follow the banner's Analytics switch (accept_analytics cookie), Google Ads follows Marketing
+    don't add gtag.js, the Clarity snippet or any clarity() call here. Clarity is managed entirely in GTM: its
+    tags require analytics_storage, so they fire only when GA4 may, and the Clarity tag sends its own consentv2.
+    Everything except the necessary cookies is opt-in (GDPR / TDDDG §25): analytics_storage (GA4, and through
+    GTM Clarity) follows the banner's Analytics switch (accept_analytics cookie), Google Ads follows Marketing
     (accept_advertising). Both default to denied. The banner reloads the page after a choice that changes
     consent, so the defaults below always reflect the current choice. (GA4 and Clarity were always on from
     13 Oct 2026 until Dec 2026; that was reverted to opt-in.)
@@ -29,9 +30,6 @@
                 ad_personalization: ads
             });
 
-            // Queued until GTM loads Clarity; without it EU visitors get cookieless one-page sessions.
-            w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
-            w.clarity('consentv2', { analytics_Storage: analytics, ad_Storage: ads });
         })(window, document);
     </script>
     {{-- Page data GTM must already see on its Page View (e.g. the thank-you pages' conversion values). --}}
