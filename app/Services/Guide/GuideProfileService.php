@@ -3,6 +3,7 @@
 namespace App\Services\Guide;
 
 use App\Models\User;
+use App\Services\Media\PublicImageFilename;
 use Illuminate\Http\Request;
 
 class GuideProfileService
@@ -21,7 +22,7 @@ class GuideProfileService
 
         if ($request->hasFile('profil_image')) {
             $image = $request->file('profil_image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
+            $imageName = PublicImageFilename::make($image);
             $image->move(public_path('images'), $imageName);
             $user->profil_image = $imageName;
         }

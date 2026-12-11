@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\UserInformation;
 use App\Services\Admin\CustomerCreator;
 use App\Services\Admin\ListingOwnerSearch;
+use App\Services\Media\PublicImageFilename;
 use Illuminate\Http\Request;
 
 class CustomersController extends Controller
@@ -83,7 +84,7 @@ class CustomersController extends Controller
 
         if ($request->hasFile('profile_image')) {
             $image = $request->file('profile_image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $imageName = PublicImageFilename::make($image);
 
             $uploadPath = public_path('uploads/profile_images');
             if (!file_exists($uploadPath)) {
