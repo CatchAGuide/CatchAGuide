@@ -18,8 +18,12 @@ return [
 'always-on' => 'Immer aktiv',
 
 'necessary' => 'Notwendig',
-'necessary-msg' => 'Betreiben die Website und zählen ihre Besuche: Ihre Sitzung und Anmeldung, Schutz vor gefälschten Anfragen, Ihre Sprache, Ihre Cookie-Auswahl und Besucherstatistiken mit Google Analytics 4.',
-'necessary-tags' => 'Sitzung und Anmeldung|Sicherheit|Sprache|Cookie-Auswahl|Google Analytics 4',
+'necessary-msg' => 'Für den Betrieb der Website erforderlich: Ihre Sitzung und Anmeldung, Schutz vor gefälschten Anfragen, Ihre Sprache und Ihre Cookie-Auswahl.',
+'necessary-tags' => 'Sitzung und Anmeldung|Sicherheit|Sprache|Cookie-Auswahl',
+
+'analytics' => 'Analyse',
+'analytics-msg' => 'Helfen uns zu verstehen, wie Besucher die Website nutzen, damit wir sie verbessern können: Besucherstatistiken mit Google Analytics 4 sowie Heatmaps und Sitzungsaufzeichnungen mit Microsoft Clarity.',
+'analytics-tags' => 'Google Analytics 4|Microsoft Clarity',
 
 'marketing' => 'Marketing',
 'marketing-msg' => 'Messen, welche unserer Anzeigen zu Buchungen und Anfragen führen, und erlauben unseren Werbepartnern, Ihnen passende Angebote auf anderen Websites zu zeigen.',

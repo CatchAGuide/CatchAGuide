@@ -204,9 +204,10 @@ by GA4's Hostname. Set up 9 Oct 2026 (GTM version 21).
   production config cache built before the key existed, which once rendered no GTM at all). The cookie popup is
   `layouts/partials/cookie-consent.blade.php`, shared by all three layouts. It has buttons only: Accept all, Accept
   necessary only and Go to settings. The switches are in `layouts/partials/cookie-settings-panel.blade.php`, shown on
-  `/cookie-settings` (`law.cookie-settings`, linked in the footer) and in Profile › Settings. Categories: Necessary (always on, and since 13 Oct 2026 it includes GA4), Analytics (Clarity) and Marketing
-  (Google Ads). GA4 being always on (`analytics_storage: 'granted'`) was a business decision, made knowing that
-  GDPR / TDDDG §25 normally require opt-in. Don't revert it without asking. Clarity and Ads still need opt-in. Never add `gtag.js` or
+  `/cookie-settings` (`law.cookie-settings`, linked in the footer) and in Profile › Settings. Categories: Necessary (always on), Analytics (GA4 + Clarity, cookie `accept_analytics`) and Marketing
+  (Google Ads, `accept_advertising`). Analytics and Marketing are opt-in and default to `denied` (GDPR / TDDDG §25).
+  GA4 was always on from 13 Oct 2026; that was reverted to opt-in in Dec 2026. Don't make it always-on again without
+  asking. The banner re-asks anyone without the `cookie_choice_v2` cookie (bump it when categories change). Never add `gtag.js` or
   the Clarity snippet to a layout again: that double-counts (`TagManagerHeadTest` guards it). Keep `<html lang>` set
   from the active locale; `site_language` depends on it.
 - **IDs, all shared by both domains:** GTM `GTM-K6VGF9NQ` · GA4 `G-SYZ9VBYH3S` (property 404920593, account
