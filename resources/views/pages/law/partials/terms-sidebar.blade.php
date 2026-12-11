@@ -1,4 +1,5 @@
-{{-- Shared legal-pages sidebar. Expects: $navItems (array) --}}
+{{-- Shared legal-pages sidebar. With $navItems (array) the items link to one page per section;
+     without it the list starts empty and terms-page-assets builds anchors from the page's sections. --}}
 <aside class="col-lg-4 col-xl-3">
     <div class="terms-sidebar-wrap">
         <div class="terms-toc-card" id="termsTocCard">
@@ -18,8 +19,8 @@
                 </div>
             </div>
             <div class="terms-search-count" id="termsSearchCount"></div>
-            <ul class="terms-toc" id="termsToc" data-mode="links">
-                @foreach($navItems as $index => $item)
+            <ul class="terms-toc" id="termsToc" @if(!empty($navItems)) data-mode="links" @endif>
+                @foreach($navItems ?? [] as $index => $item)
                     <li class="{{ $item['active'] ? 'active' : '' }}">
                         <a href="{{ $item['url'] }}">
                             <span class="terms-toc__num">{{ $index + 1 }}</span>

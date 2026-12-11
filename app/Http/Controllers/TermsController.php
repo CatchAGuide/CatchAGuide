@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LegalPage;
 use App\Models\TermsSection;
-use App\Models\TermsSectionTranslation;
+use App\Services\Legal\LegalPageContentService;
 use Illuminate\Support\Collection;
 
 class TermsController extends Controller
 {
+    public function __construct(private readonly LegalPageContentService $content)
+    {
+    }
+
     public function show($sectionId = null)
     {
         if (!$this->shouldUseDynamicTerms()) {
@@ -15,31 +20,24 @@ class TermsController extends Controller
         }
 
         $locale = $this->locale();
-        $sections = $this->loadSections();
+        $sections = $this->content->sections(LegalPage::Terms);
 
         if ($sections->isEmpty()) {
             return view('pages.law.agb-static');
         }
 
-        if ($sectionId !== null) {
-            $current = $sections->firstWhere('id', (int) $sectionId);
-            abort_unless($current, 404);
-        } else {
-            $current = $sections->first(fn (TermsSection $section) => !$this->isPrivacySection($section))
-                ?? $sections->first();
-        }
+        $current = $sectionId !== null
+            ? $sections->firstWhere('id', (int) $sectionId)
+            : $sections->first();
+        abort_unless($current, 404);
 
-        if ($this->isPrivacySection($current)) {
-            return redirect()->route('law.data-protection');
-        }
-
-        $navItems = $this->buildNav($sections, $locale, 'section-' . $current->id);
+        $navItems = $this->buildNav($sections, $locale, $current->id);
         $activeIndex = collect($navItems)->search(fn ($item) => $item['active']);
 
         return view('pages.law.agb-dynamic', [
             'locale' => $locale,
             'navItems' => $navItems,
-            'translation' => $this->translationFor($current, $locale),
+            'translation' => $this->content->translationFor($current, $locale),
             'sectionNumber' => $activeIndex + 1,
             'prevItem' => $navItems[$activeIndex - 1] ?? null,
             'nextItem' => $navItems[$activeIndex + 1] ?? null,
@@ -48,19 +46,35 @@ class TermsController extends Controller
 
     public function dataProtection()
     {
-        $locale = $this->locale();
-        $navItems = null;
+        $sections = $this->content->renderable(LegalPage::Privacy, $this->locale());
 
-        if ($this->shouldUseDynamicTerms()) {
-            $sections = $this->loadSections();
-            if ($sections->isNotEmpty()) {
-                $navItems = $this->buildNav($sections, $locale, 'privacy');
-            }
+        if ($sections === []) {
+            return view('pages.law.data-protection', ['navItems' => null]);
         }
 
-        return view('pages.law.data-protection', [
-            'locale' => $locale,
-            'navItems' => $navItems,
+        return view('pages.law.legal-dynamic', [
+            'sections' => $sections,
+            'pageTitle' => __('data-protection.dataProt'),
+            'breadcrumb' => __('message.data-protection'),
+            'subtitle' => __('data-protection.generalInformationMsg'),
+            'icon' => 'fa-lock',
+        ]);
+    }
+
+    public function imprint()
+    {
+        $sections = $this->content->renderable(LegalPage::Imprint, $this->locale());
+
+        if ($sections === []) {
+            return view('pages.law.imprint');
+        }
+
+        return view('pages.law.legal-dynamic', [
+            'sections' => $sections,
+            'pageTitle' => ucwords(__('message.imprint')),
+            'breadcrumb' => __('message.imprint'),
+            'subtitle' => null,
+            'icon' => 'fa-building',
         ]);
     }
 
@@ -74,51 +88,13 @@ class TermsController extends Controller
         return app()->getLocale() === 'en' ? 'en' : 'de';
     }
 
-    private function loadSections(): Collection
+    private function buildNav(Collection $sections, string $locale, int $activeId): array
     {
-        return TermsSection::active()
-            ->ordered()
-            ->with('translations')
-            ->get()
-            ->filter(fn (TermsSection $section) => $section->translations->isNotEmpty())
-            ->values();
-    }
-
-    /**
-     * Prefer the current locale's translation, fall back to whichever exists
-     * so a missing translation never produces an empty page.
-     */
-    private function translationFor(TermsSection $section, string $locale): TermsSectionTranslation
-    {
-        return $section->translations->firstWhere('language', $locale)
-            ?? $section->translations->first();
-    }
-
-    private function isPrivacySection(TermsSection $section): bool
-    {
-        return $section->translations->contains(function (TermsSectionTranslation $translation) {
-            $title = mb_strtolower($translation->title);
-
-            return str_contains($title, 'datenschutz')
-                || str_contains($title, 'privacy')
-                || str_contains($title, 'data protection');
-        });
-    }
-
-    private function buildNav(Collection $sections, string $locale, string $activeKey): array
-    {
-        return $sections->map(function (TermsSection $section) use ($locale, $activeKey) {
-            $isPrivacy = $this->isPrivacySection($section);
-            $key = $isPrivacy ? 'privacy' : 'section-' . $section->id;
-
-            return [
-                'key' => $key,
-                'title' => $this->translationFor($section, $locale)->title,
-                'url' => $isPrivacy
-                    ? route('law.data-protection')
-                    : route('law.agb', ['section' => $section->id]),
-                'active' => $key === $activeKey,
-            ];
-        })->values()->all();
+        return $sections->map(fn (TermsSection $section) => [
+            'key' => 'section-' . $section->id,
+            'title' => $this->content->translationFor($section, $locale)->title,
+            'url' => route('law.agb', ['section' => $section->id]),
+            'active' => $section->id === $activeId,
+        ])->values()->all();
     }
 }
