@@ -36,8 +36,7 @@ class CookieConsentBannerTest extends TestCase
     }
 
     /**
-     * Necessary is always on; Analytics (GA4) and Marketing (Google Ads) are opt-in switches.
-     * Clarity follows the Analytics consent in GTM but is not named in the form (business decision).
+     * Necessary is always on; Statistics (GA4 + Clarity) and Marketing (Google Ads) are opt-in switches.
      */
     public function test_settings_page_shows_the_switches(): void
     {
@@ -48,15 +47,32 @@ class CookieConsentBannerTest extends TestCase
         $this->assertStringContainsString('id="cookie-panel-page-necessary" checked disabled', $html);
         $this->assertStringContainsString('data-cookie-consent="analytics"', $html);
         $this->assertStringContainsString('data-cookie-consent="marketing"', $html);
-        // The Analytics switch is not pre-checked or disabled: GA4 needs an active opt-in.
+        // The Statistics switch is not pre-checked or disabled: GA4 and Clarity need an active opt-in.
         $this->assertDoesNotMatchRegularExpression('/data-cookie-consent="analytics"[^>]*(checked|disabled)/', $html);
         preg_match('/<div class="cag-cookie-panel" data-cookie-settings-panel>.*?<\/div>\s*<p class="cag-cookie-panel__saved"/s', $html, $panel);
         $this->assertNotEmpty($panel, 'Cookie settings panel markup missing.');
-        // GA4 is listed under Analytics, not Necessary.
-        $this->assertMatchesRegularExpression('/cookie-panel-page-necessary.*?cookie-panel-page-analytics.*?<li>Google Analytics 4<\/li>.*?<li>Google Ads<\/li>/s', $panel[0]);
-        $this->assertStringNotContainsString('Clarity', $panel[0]);
-        preg_match('/cookie-panel-page-necessary.*?cookie-panel-page-analytics/s', $panel[0], $necessary);
+        // GA4 and Clarity are listed under Statistics, not Necessary.
+        $this->assertStringContainsString('>Statistics</label>', $panel[0]);
+        $this->assertMatchesRegularExpression('/cookie-panel-page-necessary.*?cookie-panel-page-statistics.*?<li>Google Analytics 4<\/li>.*?<li>Microsoft Clarity<\/li>.*?<li>Google Ads<\/li>/s', $panel[0]);
+        preg_match('/cookie-panel-page-necessary.*?cookie-panel-page-statistics/s', $panel[0], $necessary);
         $this->assertStringNotContainsString('Google Analytics', $necessary[0]);
+        $this->assertStringNotContainsString('Clarity', $necessary[0]);
+    }
+
+    /**
+     * German page: the category is called „Statistik“, and the popup names GA4 and Clarity visibly.
+     */
+    public function test_german_statistik_category_and_popup_list_clarity(): void
+    {
+        $html = $this->withSession(['locale' => 'de'])->get('http://catchaguide.de/cookie-settings')->assertOk()->getContent();
+
+        $this->assertStringContainsString('>Statistik</label>', $html);
+        $this->assertMatchesRegularExpression('/cookie-panel-page-statistics.*?<li>Google Analytics 4<\/li>.*?<li>Microsoft Clarity<\/li>/s', $html);
+
+        $popup = $this->withSession(['locale' => 'de'])->get('http://catchaguide.de/about-us')->assertOk()->getContent();
+        preg_match('/<p class="cag-cookie__text">(.*?)<\/p>/s', $popup, $intro);
+        $this->assertNotEmpty($intro, 'Cookie popup text missing.');
+        $this->assertStringContainsString('Statistik-Cookies (Google Analytics 4, Microsoft Clarity)', $intro[1]);
     }
 
     public function test_profile_settings_show_the_switches(): void

@@ -214,13 +214,13 @@ by GA4's Hostname. Set up 9 Oct 2026 (GTM version 21).
   production config cache built before the key existed, which once rendered no GTM at all). The cookie popup is
   `layouts/partials/cookie-consent.blade.php`, shared by all three layouts. It has buttons only: Accept all, Accept
   necessary only and Go to settings. The switches are in `layouts/partials/cookie-settings-panel.blade.php`, shown on
-  `/cookie-settings` (`law.cookie-settings`, linked in the footer) and in Profile › Settings. Categories: Necessary (always on), Analytics (GA4, cookie `accept_analytics`) and Marketing
-  (Google Ads, `accept_advertising`). Analytics and Marketing are opt-in and default to `denied` (GDPR / TDDDG §25).
+  `/cookie-settings` (`law.cookie-settings`, linked in the footer) and in Profile › Settings. Categories: Necessary (always on), Statistics / „Statistik“ (GA4 + Clarity, cookie `accept_analytics`) and
+  Marketing (Google Ads, `accept_advertising`). Statistics and Marketing are opt-in and default to `denied` (GDPR / TDDDG §25).
   GA4 was always on from 13 Oct 2026; that was reverted to opt-in in Dec 2026. Don't make it always-on again without
   asking. The banner re-asks anyone without the `cookie_choice_v2` cookie (bump it when categories change). Clarity is
-  set up only in GTM: its tags require `analytics_storage` (so they fire only with the Analytics consent) and the
-  Clarity tag sends its own `consentv2`. It is deliberately not named in the cookie form (business decision, Dec
-  2026); keep it in the privacy policy. The page code has no `clarity()` call. Never add `gtag.js` or
+  set up only in GTM: its tags require `analytics_storage` (so they fire only with the Statistics consent) and the
+  Clarity tag sends its own `consentv2`. Clarity is listed visibly under Statistics (banner text and settings). The
+  page code has no `clarity()` call. Never add `gtag.js` or
   the Clarity snippet to a layout again: that double-counts (`TagManagerHeadTest` guards it). Keep `<html lang>` set
   from the active locale; `site_language` depends on it.
 - **IDs, all shared by both domains:** GTM `GTM-K6VGF9NQ` · GA4 `G-SYZ9VBYH3S` (property 404920593, account
