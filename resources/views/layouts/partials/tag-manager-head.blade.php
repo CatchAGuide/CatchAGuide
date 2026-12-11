@@ -4,7 +4,7 @@
     don't add gtag.js, the Clarity snippet or any clarity() call here. Clarity is managed entirely in GTM: its
     tags require analytics_storage, so they fire only when GA4 may, and the Clarity tag sends its own consentv2.
     Everything except the necessary cookies is opt-in (GDPR / TDDDG §25): analytics_storage (GA4, and through
-    GTM Clarity) follows the banner's Analytics switch (accept_analytics cookie), Google Ads follows Marketing
+    GTM Clarity) follows the banner's Statistics switch (accept_analytics cookie), Google Ads follows Marketing
     (accept_advertising). Both default to denied. The banner reloads the page after a choice that changes
     consent, so the defaults below always reflect the current choice. (GA4 and Clarity were always on from
     13 Oct 2026 until Dec 2026; that was reverted to opt-in.)
