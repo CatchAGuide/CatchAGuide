@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\LegalPage;
 use App\Helpers\TranslationHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreTermsSectionRequest;
@@ -17,24 +18,33 @@ class AdminTermsSectionController extends Controller
 {
     private array $languages = ['de', 'en'];
 
-    public function index()
+    public function index(?string $legalPage = null)
     {
-        $sections = TermsSection::with('translations')
+        $legalPage = LegalPage::from($legalPage ?? LegalPage::Terms->value);
+
+        $sections = TermsSection::forPage($legalPage)
+            ->with('translations')
             ->ordered()
             ->get();
 
-        return view('admin.pages.terms.index', compact('sections'));
+        return view('admin.pages.terms.index', [
+            'sections' => $sections,
+            'legalPage' => $legalPage,
+        ]);
     }
 
-    public function create()
+    public function create(string $legalPage)
     {
+        $legalPage = LegalPage::from($legalPage);
+
         return view('admin.pages.terms.form', [
             'section' => null,
             'translation' => null,
             'language' => 'de',
+            'legalPage' => $legalPage,
             'route' => route('admin.terms.store'),
             'method' => 'POST',
-            'pageTitle' => 'T&C Section erstellen',
+            'pageTitle' => __('admin.legal_pages.create_title', ['page' => $legalPage->adminLabel()]),
         ]);
     }
 
@@ -45,9 +55,11 @@ class AdminTermsSectionController extends Controller
         try {
             DB::beginTransaction();
 
-            $sortOrder = $data['sort_order'] ?? ((int) TermsSection::max('sort_order') + 1);
+            $legalPage = LegalPage::from($data['page']);
+            $sortOrder = $data['sort_order'] ?? ((int) TermsSection::forPage($legalPage)->max('sort_order') + 1);
 
             $section = TermsSection::create([
+                'page' => $legalPage->value,
                 'sort_order' => $sortOrder,
                 'is_active' => $data['is_active'] ?? true,
             ]);
@@ -64,8 +76,8 @@ class AdminTermsSectionController extends Controller
             DB::commit();
 
             return redirect()
-                ->route('admin.terms.index')
-                ->with('success', 'T&C section created successfully.');
+                ->route('admin.terms.index', ['legalPage' => $legalPage->value])
+                ->with('success', __('admin.legal_pages.flash.created'));
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Terms section store failed', ['message' => $e->getMessage()]);
@@ -86,9 +98,10 @@ class AdminTermsSectionController extends Controller
             'section' => $termsSection,
             'translation' => $translation,
             'language' => $language,
+            'legalPage' => $termsSection->page,
             'route' => route('admin.terms.update', $termsSection),
             'method' => 'PUT',
-            'pageTitle' => 'T&C Section bearbeiten',
+            'pageTitle' => __('admin.legal_pages.edit_title', ['page' => $termsSection->page->adminLabel()]),
         ]);
     }
 
@@ -119,7 +132,7 @@ class AdminTermsSectionController extends Controller
 
             return redirect()
                 ->route('admin.terms.edit', ['termsSection' => $termsSection, 'language' => $data['language']])
-                ->with('success', 'T&C section updated successfully.');
+                ->with('success', __('admin.legal_pages.flash.updated'));
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Terms section update failed', ['message' => $e->getMessage()]);
@@ -135,7 +148,7 @@ class AdminTermsSectionController extends Controller
     {
         $termsSection->delete();
 
-        return back()->with('success', 'T&C section deleted successfully.');
+        return back()->with('success', __('admin.legal_pages.flash.deleted'));
     }
 
     public function reorder(Request $request)
@@ -146,7 +159,8 @@ class AdminTermsSectionController extends Controller
         ]);
 
         $section = TermsSection::findOrFail($request->id);
-        $swapWith = TermsSection::ordered()
+        $swapWith = TermsSection::forPage($section->page)
+            ->ordered()
             ->when($request->direction === 'up', function ($query) use ($section) {
                 return $query->where('sort_order', '<', $section->sort_order)
                     ->orderByDesc('sort_order');
@@ -157,14 +171,14 @@ class AdminTermsSectionController extends Controller
             ->first();
 
         if (!$swapWith) {
-            return back()->with('success', 'Already at the edge of the list.');
+            return back()->with('success', __('admin.legal_pages.flash.edge'));
         }
 
         $currentOrder = $section->sort_order;
         $section->update(['sort_order' => $swapWith->sort_order]);
         $swapWith->update(['sort_order' => $currentOrder]);
 
-        return back()->with('success', 'Order updated.');
+        return back()->with('success', __('admin.legal_pages.flash.reordered'));
     }
 
     public function getTranslation(Request $request, TermsSection $termsSection)

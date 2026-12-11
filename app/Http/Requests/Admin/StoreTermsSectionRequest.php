@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\LegalPage;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreTermsSectionRequest extends FormRequest
 {
@@ -14,6 +16,7 @@ class StoreTermsSectionRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'page' => ['required', Rule::enum(LegalPage::class)],
             'language' => ['required', 'string', 'in:de,en'],
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
