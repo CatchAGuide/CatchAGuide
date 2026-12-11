@@ -2,9 +2,10 @@
     Cookie consent popup, shared by layouts/app, app-v2 and app-v2-1 (styles: resources/sass/components/_cookie-consent.scss).
     The popup only offers Accept all / Accept necessary only / Go to settings; the switches live in
     layouts/partials/cookie-settings-panel (on /cookie-settings and in Profile › Settings), which this script binds.
-    Writes default_cookie + cookie_choice_v2 (a choice was made), accept_analytics (GA4; Clarity follows it in GTM) and
-    accept_advertising (Google Ads). Analytics and Marketing are opt-in; "Accept necessary only" denies both.
-    cookie_choice_v2 re-asks visitors whose last choice predates the Analytics switch (Dec 2026).
+    Writes default_cookie + cookie_choice_v2 (a choice was made), accept_analytics (the Statistics category: GA4,
+    and Clarity through GTM) and accept_advertising (Google Ads). Statistics and Marketing are opt-in; "Accept
+    necessary only" denies both. cookie_choice_v2 re-asks visitors whose last choice predates the Statistics switch
+    (Dec 2026).
     layouts/partials/tag-manager-head turns these into Consent Mode defaults on the next page load; a choice
     that changes consent reloads the page.
 --}}
