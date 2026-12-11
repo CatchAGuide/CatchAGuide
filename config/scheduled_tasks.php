@@ -50,11 +50,11 @@ return [
         ],
 
         'bookings_create_automatic_reviews' => [
-            'label' => 'Create automatic reviews',
-            'description' => 'Automatic reviews (bookings:create-automatic-reviews).',
+            'label' => 'Create automatic reviews (disabled)',
+            'description' => 'Automatic reviews (bookings:create-automatic-reviews). Disabled Dec 2026: automatic reviews are hidden from the site and ratings.',
             'command' => 'bookings:create-automatic-reviews',
             'default' => [
-                'enabled' => true,
+                'enabled' => false,
                 'frequency' => 'daily_at',
                 'schedule_time' => '02:15',
                 'day_of_week' => null,
