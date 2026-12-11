@@ -117,7 +117,6 @@
                 'placeholder' => __('guide_area.profile.specialties_placeholder'),
                 'help' => __('guide_area.profile.tags_help'),
                 'options' => $specialtySuggestions,
-                'addButton' => true,
             ])
 
             @include('livewire.guide.partials.chip-input', [
@@ -128,7 +127,6 @@
                 'help' => __('guide_area.profile.good_for_help'),
                 'options' => $goodForSuggestions,
                 'variant' => 'soft',
-                'addButton' => true,
             ])
         </section>
 

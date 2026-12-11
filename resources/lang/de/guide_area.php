@@ -31,7 +31,6 @@ return [
 
     'common' => [
         'remove' => 'Entfernen',
-        'add' => 'Hinzufügen',
         'uploading' => 'Wird hochgeladen …',
         'cancel' => 'Abbrechen',
         'saving' => 'Wird gespeichert …',

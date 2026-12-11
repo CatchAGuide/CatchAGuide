@@ -31,7 +31,6 @@ return [
 
     'common' => [
         'remove' => 'Remove',
-        'add' => 'Add',
         'uploading' => 'Uploading…',
         'cancel' => 'Cancel',
         'saving' => 'Saving…',

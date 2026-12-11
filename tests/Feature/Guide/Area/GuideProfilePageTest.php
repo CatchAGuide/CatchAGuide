@@ -106,6 +106,20 @@ class GuideProfilePageTest extends TestCase
             ->assertSet('legacyBankDetails', 'Sparkasse DE89 3704 0044 0532 0130 00');
     }
 
+    public function test_tag_fields_have_no_add_button(): void
+    {
+        // Trello #998: Specialties / Good for take a suggestion or Enter; the extra "Add" buttons were dropped.
+        $html = $this->actingAs($this->guide())
+            ->get(route('guide.area.profile'))
+            ->assertOk()
+            ->assertSee('id="ga-specialties"', false)
+            ->assertSee('id="ga-good-for"', false)
+            ->getContent();
+
+        $this->assertStringNotContainsString('@click="addTyped()"', $html);
+        $this->assertStringContainsString('@keydown.enter.prevent="addTyped()"', $html);
+    }
+
     public function test_saving_writes_profile_tags_and_payment_details(): void
     {
         $guide = $this->guide();

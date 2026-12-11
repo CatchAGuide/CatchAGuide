@@ -6,12 +6,10 @@
     @param string $id, $label, $placeholder, $help
     @param bool   $required
     @param string $variant      'dark' | 'soft'
-    @param bool   $addButton    show an "Add" button next to the input
 --}}
 @php
     $variant = $variant ?? 'dark';
     $allowCustom = $allowCustom ?? true;
-    $addButton = $addButton ?? false;
 @endphp
 <div class="ga-field"
      x-data="{
@@ -52,16 +50,11 @@
     </ul>
 
     <div class="ga-combo">
-        <div class="ga-combo__row">
-            <input type="text" id="{{ $id }}" class="ga-input" autocomplete="off"
-                   placeholder="{{ $placeholder }}"
-                   x-model="query" @focus="open = true" @input="open = true"
-                   @keydown.enter.prevent="addTyped()" @keydown.escape="open = false"
-                   role="combobox" :aria-expanded="open.toString()" aria-autocomplete="list" aria-controls="{{ $id }}-list">
-            @if ($addButton)
-                <button type="button" class="ga-btn ga-btn--dark" @click="addTyped()">{{ __('guide_area.common.add') }}</button>
-            @endif
-        </div>
+        <input type="text" id="{{ $id }}" class="ga-input" autocomplete="off"
+               placeholder="{{ $placeholder }}"
+               x-model="query" @focus="open = true" @input="open = true"
+               @keydown.enter.prevent="addTyped()" @keydown.escape="open = false"
+               role="combobox" :aria-expanded="open.toString()" aria-autocomplete="list" aria-controls="{{ $id }}-list">
         <ul id="{{ $id }}-list" class="ga-combo__list" role="listbox" x-show="open && matches().length" x-cloak>
             <template x-for="[k, l] in matches()" :key="k">
                 <li role="option" class="ga-combo__option" @mousedown.prevent="add(k)" x-text="l"></li>
