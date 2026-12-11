@@ -2,8 +2,9 @@
     Cookie on/off switches, used on /cookie-settings (pages.law.cookie-settings) and in Profile › Settings.
     The behaviour lives in layouts/partials/cookie-consent (it binds every [data-cookie-settings-panel]), and the
     popup stays closed on any page that shows this panel.
-    Analytics (GA4 + Clarity) and Marketing (Google Ads) are opt-in switches, off until the visitor turns them on
-    (see tag-manager-head).
+    Analytics (GA4) and Marketing (Google Ads) are opt-in switches, off until the visitor turns them on
+    (see tag-manager-head). Clarity runs only with the Analytics consent (set in GTM) and is deliberately not
+    named here (business decision, Dec 2026); the privacy policy covers it.
 --}}
 @php
     $cookieCategories = [

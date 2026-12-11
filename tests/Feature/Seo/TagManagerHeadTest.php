@@ -22,15 +22,14 @@ class TagManagerHeadTest extends TestCase
             $this->assertNotFalse($consent, $url);
             $this->assertNotFalse($gtm, $url);
             $this->assertLessThan($gtm, $consent, "Consent defaults must be set before GTM loads ({$url}).");
-            $this->assertStringContainsString("clarity('consentv2'", $html);
             // GA4 + Clarity follow the Analytics switch, Ads the Marketing switch; both denied by default.
             $this->assertStringContainsString("var analytics = accepted('accept_analytics') ? 'granted' : 'denied';", $html);
             $this->assertStringContainsString("var ads = accepted('accept_advertising') ? 'granted' : 'denied';", $html);
             $this->assertStringContainsString("analytics_storage: analytics,", $html);
-            $this->assertStringContainsString("analytics_Storage: analytics, ad_Storage: ads", $html);
             $this->assertStringContainsString("ad_storage: ads", $html);
             $this->assertStringNotContainsString("analytics_storage: 'granted'", $html);
-            $this->assertStringNotContainsString("analytics_Storage: 'granted'", $html);
+            // Clarity lives only in GTM (its tags require analytics_storage): no clarity() call in the page.
+            $this->assertStringNotContainsString('clarity(', $html);
 
             $this->assertStringNotContainsString('googletagmanager.com/gtag/js', $html);
             $this->assertStringNotContainsString('clarity.ms/tag/', $html);

@@ -22,8 +22,8 @@ return [
 'necessary-tags' => 'Session and login|Security|Language|Cookie choice',
 
 'analytics' => 'Analytics',
-'analytics-msg' => 'Help us understand how visitors use the website, so we can improve it: visitor statistics with Google Analytics 4 and heatmaps and session recordings with Microsoft Clarity.',
-'analytics-tags' => 'Google Analytics 4|Microsoft Clarity',
+'analytics-msg' => 'Help us understand how visitors use the website, so we can improve it: visitor statistics with Google Analytics 4.',
+'analytics-tags' => 'Google Analytics 4',
 
 'marketing' => 'Marketing',
 'marketing-msg' => 'Measure which of our ads lead to bookings and requests, and let our ad partners show you relevant offers on other websites.',
