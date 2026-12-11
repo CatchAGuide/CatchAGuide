@@ -2,8 +2,9 @@
     Cookie consent popup, shared by layouts/app, app-v2 and app-v2-1 (styles: resources/sass/components/_cookie-consent.scss).
     The popup only offers Accept all / Accept necessary only / Go to settings; the switches live in
     layouts/partials/cookie-settings-panel (on /cookie-settings and in Profile › Settings), which this script binds.
-    Writes default_cookie (a choice was made) plus accept_advertising (Google Ads). GA4 is listed under Necessary;
-    Clarity also runs always but is not mentioned in the form. No separate Statistics category.
+    Writes default_cookie + cookie_choice_v2 (a choice was made), accept_analytics (GA4 + Clarity) and
+    accept_advertising (Google Ads). Analytics and Marketing are opt-in; "Accept necessary only" denies both.
+    cookie_choice_v2 re-asks visitors whose last choice predates the Analytics switch (Dec 2026).
     layouts/partials/tag-manager-head turns these into Consent Mode defaults on the next page load; a choice
     that changes consent reloads the page.
 --}}
@@ -35,6 +36,8 @@
     (function (w, d) {
         var ONE_YEAR = 365;
         var SAVED_FLAG = 'cag_cookie_saved';
+        // Bump when the categories change, so everyone is asked again.
+        var CHOICE_COOKIE = 'cookie_choice_v2';
 
         function getCookie(name) {
             return d.cookie.split('; ').indexOf(name + '=true') !== -1;
@@ -51,7 +54,10 @@
         }
 
         function current() {
-            return { marketing: getCookie('accept_advertising') };
+            return {
+                analytics: getCookie('accept_analytics'),
+                marketing: getCookie('accept_advertising')
+            };
         }
 
         // Consent as this page loaded it (tag-manager-head read the same cookies).
@@ -60,11 +66,11 @@
         // Returns true when the page reloads to apply the new consent.
         function save(choice) {
             setCookie('default_cookie', ONE_YEAR);
-            // Legacy Clarity opt-in cookie — no longer used (Clarity is always on under Necessary).
-            deleteCookie('accept_analytics');
+            setCookie(CHOICE_COOKIE, ONE_YEAR);
+            choice.analytics ? setCookie('accept_analytics', ONE_YEAR) : deleteCookie('accept_analytics');
             choice.marketing ? setCookie('accept_advertising', ONE_YEAR) : deleteCookie('accept_advertising');
 
-            if (choice.marketing !== loaded.marketing) {
+            if (choice.analytics !== loaded.analytics || choice.marketing !== loaded.marketing) {
                 w.location.reload();
                 return true;
             }
@@ -74,15 +80,15 @@
         function bindPopup(banner) {
             d.getElementById('cookie-accept').addEventListener('click', function () {
                 banner.classList.remove('is-open');
-                save({ marketing: true });
+                save({ analytics: true, marketing: true });
             });
             d.getElementById('cookie-decline').addEventListener('click', function () {
                 banner.classList.remove('is-open');
-                save({ marketing: false });
+                save({ analytics: false, marketing: false });
             });
 
             // The settings page/profile show the switches themselves, so the popup would only cover them.
-            if (!getCookie('default_cookie') && !d.querySelector('[data-cookie-settings-panel]')) {
+            if (!getCookie(CHOICE_COOKIE) && !d.querySelector('[data-cookie-settings-panel]')) {
                 banner.classList.add('is-open');
             }
         }
@@ -114,7 +120,7 @@
 
             panel.querySelector('[data-cookie-accept-all]').addEventListener('click', function () {
                 toggles.forEach(function (toggle) { toggle.checked = true; });
-                done({ marketing: true });
+                done({ analytics: true, marketing: true });
             });
 
             try {
