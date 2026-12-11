@@ -12,13 +12,20 @@ class CreateAutomaticBookingReviews extends Command
     protected $signature = 'bookings:create-automatic-reviews
                             {--dry-run : Only list eligible bookings}
                             {--booking= : Only process this booking ID}
-                            {--guiding= : Only process bookings for this guiding (tour) ID}';
+                            {--guiding= : Only process bookings for this guiding (tour) ID}
+                            {--force : Run although automatic reviews are disabled}';
 
     protected $description = 'Create automatic reviews 10 days after the fishing date for accepted bookings without a guest review (since 2024)';
 
     public function handle(AutomaticReviewService $automaticReviews): int
     {
         $dryRun = (bool) $this->option('dry-run');
+
+        if (! $dryRun && ! $this->option('force')) {
+            $this->warn('Automatic reviews are disabled: they are hidden from the site and ratings. Use --force to create them anyway.');
+
+            return self::SUCCESS;
+        }
 
         $bookingOption = $this->option('booking');
         $guidingOption = $this->option('guiding');

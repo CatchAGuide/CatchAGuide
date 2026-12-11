@@ -38,7 +38,8 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('update:booking-status')->hourly();
         $schedule->command('bookings:send-guest-reviews')->hourly();
-        $schedule->command('bookings:create-automatic-reviews')->dailyAt('02:15');
+        // Automatic "successfully completed fishing tour" reviews are disabled (Dec 2026): they are
+        // hidden from the site and ratings (Review global scope), so don't schedule new ones.
         $schedule->command('bookings:send-guest-tour-reminders')->hourly();
         $schedule->command('bookings:send-guide-reminders')->hourly();
         $schedule->command('bookings:send-guide-reminders-12hrs')->hourly();
