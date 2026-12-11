@@ -40,7 +40,7 @@
                             @if ($item['can_accept'])
                                 <button type="button" class="ga-btn ga-btn--primary ga-btn--sm" wire:click="accept({{ $item['id'] }})" wire:loading.attr="disabled">{{ __('guide_area.bookings.accept') }}</button>
                             @endif
-                            <button type="button" class="ga-btn ga-btn--outline ga-btn--sm" wire:click="focus({{ $item['id'] }}, true)">{{ __('guide_area.bookings.decline_short') }}</button>
+                            <a href="{{ route('profile.guidebookings.reject', $item['id']) }}" class="ga-btn ga-btn--outline ga-btn--sm">{{ __('guide_area.bookings.decline_short') }}</a>
                             <button type="button" class="ga-link" wire:click="focus({{ $item['id'] }})">{{ __('guide_area.bookings.details') }}</button>
                         </div>
                     </li>

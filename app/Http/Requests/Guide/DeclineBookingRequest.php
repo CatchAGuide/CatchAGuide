@@ -2,12 +2,12 @@
 
 namespace App\Http\Requests\Guide;
 
-use App\Http\Livewire\Guide\Bookings;
 use App\Http\Requests\RejectionRequest;
+use App\Services\Guide\Area\GuideBookingService;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * POST /api/guide/bookings/{id}/decline: the Guide Area decline form's rules (message length
+ * POST /api/guide/bookings/{id}/decline: the decline rules (message length
  * as the emailed decline form, 1–3 future alternative dates). Whether the dates are still
  * bookable is checked by the controller once the booking is known.
  */
@@ -23,7 +23,7 @@ class DeclineBookingRequest extends FormRequest
     {
         return [
             'message' => ['required', 'string', 'min:'.RejectionRequest::MIN_MESSAGE, 'max:'.RejectionRequest::MAX_MESSAGE],
-            'alternative_dates' => ['required', 'array', 'min:1', 'max:'.Bookings::DECLINE_DATES],
+            'alternative_dates' => ['required', 'array', 'min:1', 'max:'.GuideBookingService::DECLINE_DATES],
             'alternative_dates.*' => ['required', 'date_format:Y-m-d', 'after:today', 'distinct'],
         ];
     }

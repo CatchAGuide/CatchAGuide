@@ -39,6 +39,9 @@ class GuideBookingService
 
     public const CANCEL_REASONS = ['weather', 'illness', 'equipment', 'other'];
 
+    /** Alternative dates a decline may offer (spec BK-06: up to 3). */
+    public const DECLINE_DATES = 3;
+
     /** Tour date: book_date, or the creation date for the few old rows without one. */
     private const TOUR_DATE = 'COALESCE(bookings.book_date, bookings.created_at)';
 

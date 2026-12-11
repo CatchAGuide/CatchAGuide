@@ -103,7 +103,7 @@ class GuideDashboardPagesTest extends TestCase
         $component = Livewire::actingAs($guide)->test(Overview::class)
             ->assertSee(trans_choice('guide_area.overview.requests_waiting', 1, ['count' => 1]))
             ->assertSee('+49 170 9876 5432')
-            ->assertSee(e(route('guide.area.bookings', ['booking' => $request->id, 'decline' => 1])), false);
+            ->assertSee(e(route('profile.guidebookings.reject', $request->id)), false);
 
         $component->call('accept', $request->id)->assertDispatched('guide-area-toast', message: __('guide_area.bookings.accepted'));
         $this->assertSame('accepted', $request->fresh()->status);

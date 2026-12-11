@@ -1,7 +1,7 @@
 {{-- One tour booking card (Guide Area › Bookings, spec BK-05…BK-08). $item from GuideBookingPresenter. --}}
 @php
     $isOpen = $item['status'] === 'open';
-    $expanded = $booking === $item['id'] || $declining === $item['id'] || $cancelling === $item['id'];
+    $expanded = $booking === $item['id'] || $cancelling === $item['id'];
 @endphp
 <li id="booking-{{ $item['id'] }}" wire:key="booking-{{ $item['id'] }}"
     @class(['ga-booking', 'ga-booking--open' => $isOpen, 'is-focused' => $booking === $item['id']])
@@ -88,33 +88,6 @@
         </dl></div>
     </div>
 
-    {{-- Decline & suggest another date (spec BK-06; same rules as the emailed form) --}}
-    @if ($declining === $item['id'])
-        <form class="ga-inline-form" wire:submit="decline">
-            <p class="ga-inline-form__title">{{ __('guide_area.bookings.decline_title') }}</p>
-            <div class="ga-grid-3">
-                @foreach (range(0, \App\Http\Livewire\Guide\Bookings::DECLINE_DATES - 1) as $i)
-                    <label class="ga-field">
-                        <span class="ga-label">{{ __('guide_area.bookings.alternative', ['n' => $i + 1]) }} @if ($i > 0)<span class="ga-optional">{{ __('guide_area.common.optional') }}</span>@endif</span>
-                        <input type="date" class="ga-input" min="{{ $minDate }}" wire:model="declineDates.{{ $i }}">
-                    </label>
-                @endforeach
-            </div>
-            @error('declineDates') <p class="ga-error">{{ $message }}</p> @enderror
-            @error('declineDates.*') <p class="ga-error">{{ $message }}</p> @enderror
-            <label class="ga-field">
-                <span class="ga-label">{{ __('guide_area.bookings.decline_message') }}</span>
-                <textarea class="ga-textarea" rows="3" wire:model="declineMessage" placeholder="{{ __('guide_area.bookings.decline_placeholder') }}"></textarea>
-                <span class="ga-help">{{ __('guide_area.bookings.decline_help', ['min' => \App\Http\Requests\RejectionRequest::MIN_MESSAGE]) }}</span>
-            </label>
-            @error('declineMessage') <p class="ga-error">{{ $message }}</p> @enderror
-            <div class="ga-inline-form__actions">
-                <button type="submit" class="ga-btn ga-btn--dark" wire:loading.attr="disabled">{{ __('guide_area.bookings.decline_submit') }}</button>
-                <button type="button" class="ga-btn ga-btn--outline" wire:click="closeForms">{{ __('guide_area.common.cancel') }}</button>
-            </div>
-        </form>
-    @endif
-
     {{-- Cancel a confirmed booking with a reason (spec BK-07) --}}
     @if ($cancelling === $item['id'])
         <form class="ga-inline-form ga-inline-form--danger" wire:submit="cancel">
@@ -137,13 +110,14 @@
         </form>
     @endif
 
-    @if (($item['can_decline'] && $declining !== $item['id']) || ($item['status'] === 'confirmed' && ($cancelling !== $item['id'] || $item['guest']['phone'] || $item['guest']['email'])))
+    @if ($item['can_decline'] || ($item['status'] === 'confirmed' && ($cancelling !== $item['id'] || $item['guest']['phone'] || $item['guest']['email'])))
         <div class="ga-booking__actions">
-            @if ($item['can_decline'] && $declining !== $item['id'])
+            @if ($item['can_decline'])
                 @if ($item['can_accept'])
                     <button type="button" class="ga-btn ga-btn--primary" wire:click="accept({{ $item['id'] }})" wire:loading.attr="disabled">{{ __('guide_area.bookings.accept') }}</button>
                 @endif
-                <button type="button" class="ga-btn ga-btn--outline" wire:click="openDecline({{ $item['id'] }})">{{ __('guide_area.bookings.decline') }}</button>
+                {{-- Trello #999: declining uses the existing decline page (same form as the emailed link) --}}
+                <a href="{{ route('profile.guidebookings.reject', $item['id']) }}" class="ga-btn ga-btn--outline">{{ __('guide_area.bookings.decline') }}</a>
             @elseif ($item['status'] === 'confirmed')
                 @if ($item['guest']['phone'])
                     <a href="tel:{{ preg_replace('/[^0-9+]/', '', $item['guest']['phone']) }}" class="ga-btn ga-btn--outline"><i class="fas fa-phone" aria-hidden="true"></i> {{ __('guide_area.bookings.call') }}</a>

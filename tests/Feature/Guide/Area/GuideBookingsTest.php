@@ -271,32 +271,19 @@ class GuideBookingsTest extends TestCase
         app(GuideBookingService::class)->accept($booking);
     }
 
-    public function test_decline_uses_the_emailed_forms_rules(): void
+    public function test_decline_forwards_to_the_existing_decline_page(): void
     {
+        // Trello #999: no inline decline form; Decline opens the page the emailed link uses.
         $guide = $this->guide();
         $booking = $this->booking($this->tour($guide), 'pending', $this->day(10));
+        $declineUrl = route('profile.guidebookings.reject', $booking->id);
 
-        $component = Livewire::actingAs($guide)->test(Bookings::class)
-            ->call('openDecline', $booking->id)
-            ->set('declineMessage', 'too short')
-            ->call('decline')
-            ->assertHasErrors(['declineMessage', 'declineDates']);
+        Livewire::actingAs($guide)->test(Bookings::class)
+            ->assertSeeHtml('href="'.e($declineUrl).'"')
+            ->assertDontSeeHtml('openDecline')
+            ->assertDontSeeHtml('declineDates');
 
-        // The requested day itself can't be suggested.
-        $component->set('declineMessage', self::MESSAGE)
-            ->set('declineDates', [$this->day(10), '', ''])
-            ->call('decline')
-            ->assertHasErrors('declineDates');
-
-        $component->set('declineDates', [$this->day(16), $this->day(13), ''])
-            ->call('decline')
-            ->assertHasNoErrors()
-            ->assertSet('declining', null);
-
-        $booking->refresh();
-        $this->assertSame('rejected', $booking->status);
-        $this->assertSame([$this->day(13), $this->day(16)], json_decode($booking->alternative_dates, true));
-        $this->assertSame(self::MESSAGE, $booking->additional_information);
+        $this->actingAs($guide)->get($declineUrl)->assertOk();
     }
 
     public function test_cancel_needs_a_reason_and_only_works_before_the_tour(): void
@@ -336,7 +323,7 @@ class GuideBookingsTest extends TestCase
         $this->assertSame('pending', $foreign->fresh()->status);
     }
 
-    public function test_deep_link_opens_the_page_holding_the_booking_and_its_decline_form(): void
+    public function test_deep_link_opens_the_page_holding_the_booking(): void
     {
         $guide = $this->guide();
         $tour = $this->tour($guide);
@@ -346,10 +333,19 @@ class GuideBookingsTest extends TestCase
         }
 
         $this->actingAs($guide)
-            ->get(route('guide.area.bookings', ['booking' => $target->id, 'decline' => 1]))
+            ->get(route('guide.area.bookings', ['booking' => $target->id]))
             ->assertOk()
-            ->assertSee('id="booking-'.$target->id.'"', false)
-            ->assertSee(__('guide_area.bookings.decline_title'));
+            ->assertSee('id="booking-'.$target->id.'"', false);
+    }
+
+    public function test_old_decline_deep_link_redirects_to_the_decline_page(): void
+    {
+        $guide = $this->guide();
+        $target = $this->booking($this->tour($guide), 'pending', $this->day(2));
+
+        $this->actingAs($guide)
+            ->get(route('guide.area.bookings', ['booking' => $target->id, 'decline' => 1]))
+            ->assertRedirect(route('profile.guidebookings.reject', $target->id));
     }
 
     public function test_voucher_orders_moved_into_the_vouchers_tab(): void

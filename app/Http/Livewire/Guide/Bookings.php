@@ -2,7 +2,6 @@
 
 namespace App\Http\Livewire\Guide;
 
-use App\Http\Requests\RejectionRequest;
 use App\Models\Booking;
 use App\Models\Guiding;
 use App\Models\VoucherOrder;
@@ -31,9 +30,6 @@ class Bookings extends Component
 
     public const TABS = ['tours', 'vouchers'];
 
-    /** Alternative dates the decline form offers (spec BK-06: up to 3). */
-    public const DECLINE_DATES = 3;
-
     #[Url(except: 'tours')]
     public string $tab = 'tours';
 
@@ -49,16 +45,9 @@ class Bookings extends Component
     #[Url(as: 'q', except: '')]
     public string $search = '';
 
-    /** Deep link from emails / Overview: open this booking's card (and its decline form). */
+    /** Deep link from emails / Overview: open this booking's card. */
     #[Url(except: 0)]
     public int $booking = 0;
-
-    public ?int $declining = null;
-
-    public string $declineMessage = '';
-
-    /** @var list<string> */
-    public array $declineDates = ['', '', ''];
 
     public ?int $cancelling = null;
 
@@ -69,15 +58,22 @@ class Bookings extends Component
         $this->tab = in_array($this->tab, self::TABS, true) ? $this->tab : 'tours';
 
         if ($this->booking) {
-            $this->focus($this->booking, request()->boolean('decline'), $bookings);
+            // Old ?decline=1 links: declining happens on the existing decline page (Trello #999).
+            if (request()->boolean('decline') && ($found = $bookings->find(auth()->user(), $this->booking)) && $found->status === 'pending') {
+                $this->redirectRoute('profile.guidebookings.reject', $found->id);
+
+                return;
+            }
+
+            $this->focus($this->booking, $bookings);
         }
     }
 
     /**
      * Shows a booking's card expanded on the page that holds it, filters reset (spec 5.6, BK-01
-     * "Details"); with $decline its decline form is opened.
+     * "Details").
      */
-    public function focus(int $id, bool $decline = false, ?GuideBookingService $bookings = null): void
+    public function focus(int $id, ?GuideBookingService $bookings = null): void
     {
         $bookings ??= app(GuideBookingService::class);
         $found = $bookings->find(auth()->user(), $id);
@@ -91,10 +87,6 @@ class Bookings extends Component
         $this->tab = 'tours';
         $this->booking = (int) $found->id;
         $this->setPage($bookings->pageOf(auth()->user(), $found));
-
-        if ($decline && $found->status === 'pending') {
-            $this->openDecline((int) $found->id);
-        }
 
         $this->dispatch('guide-area-scroll', target: 'booking-'.$found->id);
     }
@@ -133,61 +125,16 @@ class Bookings extends Component
         }
     }
 
-    public function openDecline(int $id): void
-    {
-        $this->resetErrorBag();
-        $this->reset('declineMessage', 'cancelling');
-        $this->declineDates = array_fill(0, self::DECLINE_DATES, '');
-        $this->declining = $id;
-    }
-
     public function closeForms(): void
     {
         $this->resetErrorBag();
-        $this->reset('declining', 'cancelling', 'declineMessage', 'cancelReason');
-    }
-
-    public function decline(GuideBookingService $bookings): void
-    {
-        $booking = $this->ownBooking((int) $this->declining, $bookings);
-        $this->declineDates = array_map('trim', array_pad($this->declineDates, self::DECLINE_DATES, ''));
-        $dates = array_values(array_unique(array_filter($this->declineDates)));
-
-        $this->validate([
-            'declineMessage' => ['required', 'string', 'min:'.RejectionRequest::MIN_MESSAGE, 'max:'.RejectionRequest::MAX_MESSAGE],
-            'declineDates' => [function (string $attribute, $value, \Closure $fail) use ($dates) {
-                if ($dates === []) {
-                    $fail(__('checkout.reject.errors.dates_required'));
-                }
-            }],
-            'declineDates.*' => ['nullable', 'date_format:Y-m-d', 'after:today'],
-        ], [
-            'declineMessage.required' => __('checkout.reject.errors.message_min', ['min' => RejectionRequest::MIN_MESSAGE]),
-            'declineMessage.min' => __('checkout.reject.errors.message_min', ['min' => RejectionRequest::MIN_MESSAGE]),
-            'declineDates.*.after' => __('checkout.reject.errors.date_unavailable'),
-            'declineDates.*.date_format' => __('checkout.reject.errors.date_unavailable'),
-        ]);
-
-        if (RejectionRequest::unavailableDates($booking, $dates) !== []) {
-            $this->addError('declineDates', __('checkout.reject.errors.date_unavailable'));
-
-            return;
-        }
-
-        try {
-            $bookings->decline($booking, trim($this->declineMessage), $dates);
-            $this->closeForms();
-            $this->toast(__('guide_area.bookings.declined'));
-        } catch (GuideBookingActionException $e) {
-            $this->closeForms();
-            $this->toast($e->getMessage(), 'error');
-        }
+        $this->reset('cancelling', 'cancelReason');
     }
 
     public function openCancel(int $id): void
     {
         $this->resetErrorBag();
-        $this->reset('cancelReason', 'declining');
+        $this->reset('cancelReason');
         $this->cancelling = $id;
     }
 
@@ -243,7 +190,6 @@ class Bookings extends Component
             'openRequests' => $openRequests,
             'openVouchers' => $openVouchers,
             'voucherCounts' => $vouchers->counts($guide),
-            'minDate' => now()->addDay()->toDateString(),
         ])->title(__('guide_area.bookings.title'));
     }
 

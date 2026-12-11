@@ -153,7 +153,7 @@ class GuideAreaApiTest extends TestCase
             ->assertSee(__('guide_area.bookings.status.day_unavailable'))
             ->assertSee(__('guide_area.bookings.day_unavailable_hint'))
             ->assertDontSeeHtml('wire:click="accept('.$open->id.')"')
-            ->assertSeeHtml('wire:click="openDecline('.$open->id.')"')
+            ->assertSeeHtml(e(route('profile.guidebookings.reject', $open->id)))
             ->assertSeeHtml('wire:click="accept('.$free->id.')"');
 
         Livewire::actingAs($guide)->test(Overview::class)
