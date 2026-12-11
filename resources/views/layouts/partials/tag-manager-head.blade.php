@@ -1,12 +1,13 @@
 {{--
     Consent defaults + Google Tag Manager. GA4 and Microsoft Clarity are loaded by the GTM container (one GA4
     property and one Clarity project for both domains; GTM tags each hit with site_language from <html lang>) —
-    don't add gtag.js or the Clarity snippet here.
-    GA4 (analytics_storage) and Clarity are granted for every visitor: a business decision (GA4 13 Oct 2026;
-    Clarity when the Statistics notice was removed), taken knowing that GDPR / TDDDG §25 normally require
-    opt-in. GA4 is listed under "Necessary"; Clarity is not shown in the cookie form. Google Ads still follows
-    the cookie banner (accept_advertising); the banner reloads the page after a choice, so the defaults below
-    always reflect the current choice.
+    don't add gtag.js, the Clarity snippet or any clarity() call here. Clarity is managed entirely in GTM: its
+    tags require analytics_storage, so they fire only when GA4 may, and the Clarity tag sends its own consentv2.
+    Everything except the necessary cookies is opt-in (GDPR / TDDDG §25): analytics_storage (GA4, and through
+    GTM Clarity) follows the banner's Statistics switch (accept_analytics cookie), Google Ads follows Marketing
+    (accept_advertising). Both default to denied. The banner reloads the page after a choice that changes
+    consent, so the defaults below always reflect the current choice. (GA4 and Clarity were always on from
+    13 Oct 2026 until Dec 2026; that was reverted to opt-in.)
     The config() default covers a production config cache built before this key existed (that cache once
     rendered no GTM at all); an explicitly empty GTM_CONTAINER_ID still turns tracking off.
 --}}
@@ -17,20 +18,18 @@
             function accepted(name) {
                 return d.cookie.split('; ').indexOf(name + '=true') !== -1;
             }
+            var analytics = accepted('accept_analytics') ? 'granted' : 'denied';
             var ads = accepted('accept_advertising') ? 'granted' : 'denied';
 
             w.dataLayer = w.dataLayer || [];
             w.gtag = w.gtag || function () { w.dataLayer.push(arguments); };
             w.gtag('consent', 'default', {
-                analytics_storage: 'granted',
+                analytics_storage: analytics,
                 ad_storage: ads,
                 ad_user_data: ads,
                 ad_personalization: ads
             });
 
-            // Queued until GTM loads Clarity; without it EU visitors get cookieless one-page sessions.
-            w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
-            w.clarity('consentv2', { analytics_Storage: 'granted', ad_Storage: ads });
         })(window, document);
     </script>
     {{-- Page data GTM must already see on its Page View (e.g. the thank-you pages' conversion values). --}}

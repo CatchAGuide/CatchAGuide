@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\ExcludeAutomaticReviews;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\Cacheable;
@@ -27,6 +29,19 @@ class Review extends Model
         'is_automatic' => 'boolean',
         'seen_by_guide_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new ExcludeAutomaticReviews());
+    }
+
+    /**
+     * Include automatic reviews again (admin only; they are hidden from the public site and ratings).
+     */
+    public static function withAutomatic(): Builder
+    {
+        return static::query()->withoutGlobalScope(ExcludeAutomaticReviews::class);
+    }
 
     protected static function boot()
     {

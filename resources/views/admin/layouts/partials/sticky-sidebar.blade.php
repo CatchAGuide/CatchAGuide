@@ -192,12 +192,23 @@
                         <li><a href="{{ route('admin.faq.gift-voucher') }}" class="slide-item {{ request()->routeIs('admin.faq.gift-voucher') ? 'active' : '' }}">Gift voucher (Gutschein)</a></li>
                     </ul>
                 </li>
-                <li class="slide">
-                    <a class="side-menu__item {{ request()->routeIs('admin.terms.*') ? 'active' : '' }}"
-                       href="{{ route('admin.terms.index') }}">
+                @use('App\Enums\LegalPage')
+                @php
+                    $currentLegalPage = request()->route('legalPage')
+                        ?? request()->route('termsSection')?->page?->value
+                        ?? (request()->routeIs('admin.terms.*') ? 'terms' : null);
+                @endphp
+                <li class="slide {{ request()->routeIs('admin.terms.*') ? 'is-expanded' : '' }}">
+                    <a class="side-menu__item {{ request()->routeIs('admin.terms.*') ? 'active' : '' }}" data-bs-toggle="slide" href="#">
                         <i class="side-menu__icon fe fe-file-text"></i>
-                        <span class="side-menu__label">Terms & Conditions</span>
+                        <span class="side-menu__label">{{ __('admin.legal_pages.menu') }}</span>
+                        <i class="angle fe fe-chevron-right"></i>
                     </a>
+                    <ul class="slide-menu">
+                        @foreach(LegalPage::cases() as $legalPageItem)
+                            <li><a href="{{ route('admin.terms.index', ['legalPage' => $legalPageItem->value]) }}" class="slide-item {{ $currentLegalPage === $legalPageItem->value ? 'active' : '' }}">{{ $legalPageItem->adminLabel() }}</a></li>
+                        @endforeach
+                    </ul>
                 </li>
                 <li class="slide">
                     <a class="side-menu__item {{ request()->routeIs('admin.monthly-highlights.*') ? 'active' : '' }}"

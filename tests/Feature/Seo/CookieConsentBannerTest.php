@@ -36,8 +36,7 @@ class CookieConsentBannerTest extends TestCase
     }
 
     /**
-     * GA4 is listed under Necessary (always on); Google Ads (Marketing) is the only opt-in switch.
-     * There is no Statistics category, and Clarity is not mentioned in the form (it still runs).
+     * Necessary is always on; Statistics (GA4 + Clarity) and Marketing (Google Ads) are opt-in switches.
      */
     public function test_settings_page_shows_the_switches(): void
     {
@@ -46,13 +45,34 @@ class CookieConsentBannerTest extends TestCase
         $this->assertStringContainsString('<meta name="robots" content="noindex, nofollow">', $html);
         $this->assertStringContainsString('<div class="cag-cookie-panel" data-cookie-settings-panel>', $html);
         $this->assertStringContainsString('id="cookie-panel-page-necessary" checked disabled', $html);
-        $this->assertStringNotContainsString('data-cookie-consent="analytics"', $html);
+        $this->assertStringContainsString('data-cookie-consent="analytics"', $html);
         $this->assertStringContainsString('data-cookie-consent="marketing"', $html);
+        // The Statistics switch is not pre-checked or disabled: GA4 and Clarity need an active opt-in.
+        $this->assertDoesNotMatchRegularExpression('/data-cookie-consent="analytics"[^>]*(checked|disabled)/', $html);
         preg_match('/<div class="cag-cookie-panel" data-cookie-settings-panel>.*?<\/div>\s*<p class="cag-cookie-panel__saved"/s', $html, $panel);
         $this->assertNotEmpty($panel, 'Cookie settings panel markup missing.');
-        $this->assertStringNotContainsString('Clarity', $panel[0]);
-        $this->assertStringNotContainsString('Statistik', $panel[0]);
-        $this->assertMatchesRegularExpression('/cookie-panel-page-necessary.*?<li>Google Analytics 4<\/li>.*?<li>Google Ads<\/li>/s', $html);
+        // GA4 and Clarity are listed under Statistics, not Necessary.
+        $this->assertStringContainsString('>Statistics</label>', $panel[0]);
+        $this->assertMatchesRegularExpression('/cookie-panel-page-necessary.*?cookie-panel-page-statistics.*?<li>Google Analytics 4<\/li>.*?<li>Microsoft Clarity<\/li>.*?<li>Google Ads<\/li>/s', $panel[0]);
+        preg_match('/cookie-panel-page-necessary.*?cookie-panel-page-statistics/s', $panel[0], $necessary);
+        $this->assertStringNotContainsString('Google Analytics', $necessary[0]);
+        $this->assertStringNotContainsString('Clarity', $necessary[0]);
+    }
+
+    /**
+     * German page: the category is called „Statistik“, and the popup names GA4 and Clarity visibly.
+     */
+    public function test_german_statistik_category_and_popup_list_clarity(): void
+    {
+        $html = $this->withSession(['locale' => 'de'])->get('http://catchaguide.de/cookie-settings')->assertOk()->getContent();
+
+        $this->assertStringContainsString('>Statistik</label>', $html);
+        $this->assertMatchesRegularExpression('/cookie-panel-page-statistics.*?<li>Google Analytics 4<\/li>.*?<li>Microsoft Clarity<\/li>/s', $html);
+
+        $popup = $this->withSession(['locale' => 'de'])->get('http://catchaguide.de/about-us')->assertOk()->getContent();
+        preg_match('/<p class="cag-cookie__text">(.*?)<\/p>/s', $popup, $intro);
+        $this->assertNotEmpty($intro, 'Cookie popup text missing.');
+        $this->assertStringContainsString('Statistik-Cookies (Google Analytics 4, Microsoft Clarity)', $intro[1]);
     }
 
     public function test_profile_settings_show_the_switches(): void
@@ -75,6 +95,10 @@ class CookieConsentBannerTest extends TestCase
         $html = $this->get('http://catchaguide.com/about-us')->assertOk()->getContent();
 
         $this->assertStringContainsString("setCookie('default_cookie', ONE_YEAR)", $html);
+        $this->assertStringContainsString("setCookie(CHOICE_COOKIE, ONE_YEAR)", $html);
+        $this->assertStringContainsString("choice.analytics ? setCookie('accept_analytics', ONE_YEAR) : deleteCookie('accept_analytics')", $html);
+        // "Accept necessary only" turns Analytics off as well as Marketing.
+        $this->assertStringContainsString('save({ analytics: false, marketing: false })', $html);
         $this->assertStringNotContainsString("setCookie('default_cookie', 'true');", $html);
         $this->assertStringNotContainsString('fadeIn(2000)', $html);
     }

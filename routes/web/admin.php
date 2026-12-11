@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\LegalPage;
 use App\Http\Controllers\Admin\AccommodationsController as AdminAccommodationsController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AuthenticationController;
@@ -103,15 +104,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/destroy/{faq}', [AdminFaqController::class, 'destroy'])->name('destroy');
         });
 
+        // Terms & Conditions submenu: one sections table per legal page (terms | privacy | imprint).
         Route::prefix('terms')->name('terms.')->group(function () {
-            Route::get('/', [AdminTermsSectionController::class, 'index'])->name('index');
-            Route::get('/create', [AdminTermsSectionController::class, 'create'])->name('create');
             Route::post('/', [AdminTermsSectionController::class, 'store'])->name('store');
             Route::post('/reorder', [AdminTermsSectionController::class, 'reorder'])->name('reorder');
             Route::get('/{termsSection}/edit', [AdminTermsSectionController::class, 'edit'])->name('edit');
             Route::put('/{termsSection}', [AdminTermsSectionController::class, 'update'])->name('update');
             Route::delete('/{termsSection}', [AdminTermsSectionController::class, 'destroy'])->name('destroy');
             Route::get('/{termsSection}/translation', [AdminTermsSectionController::class, 'getTranslation'])->name('translation');
+            Route::get('/{legalPage?}', [AdminTermsSectionController::class, 'index'])
+                ->whereIn('legalPage', LegalPage::values())
+                ->name('index');
+            Route::get('/{legalPage}/create', [AdminTermsSectionController::class, 'create'])
+                ->whereIn('legalPage', LegalPage::values())
+                ->name('create');
         });
 
         Route::resource('monthly-highlights', MonthlyHighlightController::class)->except(['show']);
