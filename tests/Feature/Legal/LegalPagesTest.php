@@ -108,6 +108,21 @@ class LegalPagesTest extends TestCase
         $this->assertSame(2, $imprint->fresh()->sort_order);
     }
 
+    public function test_move_up_swaps_with_the_section_directly_above(): void
+    {
+        $first = $this->section(LegalPage::Privacy, 'A', sortOrder: 1);
+        $second = $this->section(LegalPage::Privacy, 'B', sortOrder: 2);
+        $third = $this->section(LegalPage::Privacy, 'C', sortOrder: 3);
+
+        $this->actingAs(Employee::factory()->create(), 'employees')
+            ->post(route('admin.terms.reorder'), ['id' => $third->id, 'direction' => 'up'])
+            ->assertRedirect();
+
+        $this->assertSame(1, $first->fresh()->sort_order);
+        $this->assertSame(3, $second->fresh()->sort_order);
+        $this->assertSame(2, $third->fresh()->sort_order);
+    }
+
     public function test_imprint_page_shows_the_admin_sections(): void
     {
         $this->section(LegalPage::Imprint, 'Impressum', '<p>Bearbeiteter Impressumstext</p>');

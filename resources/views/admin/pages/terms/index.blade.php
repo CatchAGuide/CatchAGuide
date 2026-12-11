@@ -40,8 +40,13 @@
                                 <div class="alert alert-success">{{ session('success') }}</div>
                             @endif
 
+                            @if($sections->isEmpty())
+                                <div class="alert alert-info">{{ __('admin.legal_pages.empty') }}</div>
+                            @endif
+
                             <div class="table-responsive">
-                                <table class="table table-bordered text-nowrap border-bottom" id="responsive-datatable">
+                                {{-- Not #responsive-datatable: DataTables would re-sort/paginate the manual order and errors on the empty row. --}}
+                                <table class="table table-bordered text-nowrap border-bottom" id="legal-sections-table">
                                     <thead>
                                     <tr>
                                         <th class="wd-10p border-bottom-0">{{ __('admin.legal_pages.order') }}</th>
@@ -52,7 +57,7 @@
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    @forelse($sections as $section)
+                                    @foreach($sections as $section)
                                         @php
                                             $de = $section->translations->firstWhere('language', 'de');
                                             $en = $section->translations->firstWhere('language', 'en');
@@ -107,11 +112,7 @@
                                                 </div>
                                             </td>
                                         </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="5" class="text-center">{{ __('admin.legal_pages.empty') }}</td>
-                                        </tr>
-                                    @endforelse
+                                    @endforeach
                                     </tbody>
                                 </table>
                             </div>

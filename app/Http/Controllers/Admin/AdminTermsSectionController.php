@@ -159,14 +159,17 @@ class AdminTermsSectionController extends Controller
         ]);
 
         $section = TermsSection::findOrFail($request->id);
+        // The direct neighbour above/below (no ->ordered() here: its ASC sort would win
+        // over the DESC one and "up" would swap with the first section).
         $swapWith = TermsSection::forPage($section->page)
-            ->ordered()
             ->when($request->direction === 'up', function ($query) use ($section) {
                 return $query->where('sort_order', '<', $section->sort_order)
-                    ->orderByDesc('sort_order');
+                    ->orderByDesc('sort_order')
+                    ->orderByDesc('id');
             }, function ($query) use ($section) {
                 return $query->where('sort_order', '>', $section->sort_order)
-                    ->orderBy('sort_order');
+                    ->orderBy('sort_order')
+                    ->orderBy('id');
             })
             ->first();
 
