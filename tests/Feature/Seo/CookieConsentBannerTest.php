@@ -36,7 +36,8 @@ class CookieConsentBannerTest extends TestCase
     }
 
     /**
-     * Necessary is always on; Analytics (GA4 + Clarity) and Marketing (Google Ads) are opt-in switches.
+     * Necessary is always on; Analytics (GA4) and Marketing (Google Ads) are opt-in switches.
+     * Clarity follows the Analytics consent in GTM but is not named in the form (business decision).
      */
     public function test_settings_page_shows_the_switches(): void
     {
@@ -52,7 +53,8 @@ class CookieConsentBannerTest extends TestCase
         preg_match('/<div class="cag-cookie-panel" data-cookie-settings-panel>.*?<\/div>\s*<p class="cag-cookie-panel__saved"/s', $html, $panel);
         $this->assertNotEmpty($panel, 'Cookie settings panel markup missing.');
         // GA4 is listed under Analytics, not Necessary.
-        $this->assertMatchesRegularExpression('/cookie-panel-page-necessary.*?cookie-panel-page-analytics.*?<li>Google Analytics 4<\/li>.*?<li>Microsoft Clarity<\/li>.*?<li>Google Ads<\/li>/s', $panel[0]);
+        $this->assertMatchesRegularExpression('/cookie-panel-page-necessary.*?cookie-panel-page-analytics.*?<li>Google Analytics 4<\/li>.*?<li>Google Ads<\/li>/s', $panel[0]);
+        $this->assertStringNotContainsString('Clarity', $panel[0]);
         preg_match('/cookie-panel-page-necessary.*?cookie-panel-page-analytics/s', $panel[0], $necessary);
         $this->assertStringNotContainsString('Google Analytics', $necessary[0]);
     }

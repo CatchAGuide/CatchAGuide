@@ -144,7 +144,7 @@
           {
             "type": "TEMPLATE",
             "key": "html",
-            "value": "<script>\n(function(c,l,a,r,i,t,y){\n  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};\n  t=l.createElement(r);t.async=1;t.src=\"https://www.clarity.ms/tag/\"+i;\n  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);\n})(window, document, \"clarity\", \"script\", {{LT - Clarity Project ID}});\nwindow.clarity(\"set\", \"page_type\", {{RT - Page Type}});\n  window.clarity(\"set\", \"site_language\", {{CJS - Site Language}});\n</script>"
+            "value": "<script>\n(function(c,l,a,r,i,t,y){\n  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};\n  t=l.createElement(r);t.async=1;t.src=\"https://www.clarity.ms/tag/\"+i;\n  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);\n})(window, document, \"clarity\", \"script\", {{LT - Clarity Project ID}});\n// This tag requires analytics_storage (Consent settings), so it only runs after the visitor\n// accepted Analytics in the cookie banner. Clarity gets that consent here, not from the site code.\nwindow.clarity(\"consentv2\", {\n  analytics_Storage: \"granted\",\n  ad_Storage: document.cookie.split(\"; \").indexOf(\"accept_advertising=true\") !== -1 ? \"granted\" : \"denied\"\n});\nwindow.clarity(\"set\", \"page_type\", {{RT - Page Type}});\nwindow.clarity(\"set\", \"site_language\", {{CJS - Site Language}});\n</script>"
           },
           {
             "type": "BOOLEAN",
@@ -161,7 +161,16 @@
           "type": "MAP"
         },
         "consentSettings": {
-          "consentStatus": "NOT_SET"
+          "consentStatus": "NEEDED",
+          "consentType": {
+            "type": "LIST",
+            "list": [
+              {
+                "type": "TEMPLATE",
+                "value": "analytics_storage"
+              }
+            ]
+          }
         }
       },
       {
@@ -436,7 +445,16 @@
           "type": "MAP"
         },
         "consentSettings": {
-          "consentStatus": "NOT_SET"
+          "consentStatus": "NEEDED",
+          "consentType": {
+            "type": "LIST",
+            "list": [
+              {
+                "type": "TEMPLATE",
+                "value": "analytics_storage"
+              }
+            ]
+          }
         }
       },
       {
