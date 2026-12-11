@@ -40,6 +40,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('bookings:send-guest-reviews')->hourly();
         // Automatic "successfully completed fishing tour" reviews are disabled (Dec 2026): they are
         // hidden from the site and ratings (Review global scope), so don't schedule new ones.
+        // Account & security: clear the old account type's data 30 days after a switch.
+        $schedule->command('guide-area:purge-account-type-data')->dailyAt('03:20')->withoutOverlapping();
         $schedule->command('bookings:send-guest-tour-reminders')->hourly();
         $schedule->command('bookings:send-guide-reminders')->hourly();
         $schedule->command('bookings:send-guide-reminders-12hrs')->hourly();

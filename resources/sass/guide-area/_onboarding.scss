@@ -1,0 +1,211 @@
+// Become a guide (/guide/onboarding) in the customer area design. Wizard progress, type cards,
+// legal checkboxes. Tokens only (replaces the page's old inline <style>).
+
+.ga-onb {
+    .ga-card {
+        margin-bottom: $cag-space-4;
+    }
+
+    &__muted {
+        display: block;
+        margin-top: $cag-space-1;
+        color: $cag-gray;
+    }
+
+    &__errors {
+        margin: $cag-space-2 0 0;
+        padding-left: $cag-space-5;
+    }
+
+    &__why .ga-card__title i {
+        margin-right: $cag-space-1;
+        color: $cag-coral;
+    }
+
+    &__head {
+        display: flex;
+        align-items: flex-start;
+        gap: $cag-space-3;
+        margin-bottom: $cag-space-4;
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: $cag-radius-pill;
+        background: $cag-sand;
+        color: $cag-coral;
+    }
+
+    // Street + number, postcode + city.
+    &__row {
+        display: grid;
+        gap: 0 $cag-space-4;
+
+        &--wide-narrow {
+            grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+        }
+
+        &--narrow-wide {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        }
+
+        @media (max-width: 575px) {
+            &--wide-narrow,
+            &--narrow-wide {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    }
+
+    &__option {
+        display: flex;
+        flex-direction: column;
+        gap: $cag-space-1;
+
+        i {
+            font-size: $cag-fs-h3;
+            color: $cag-slate;
+        }
+    }
+
+    // The radio / checkbox sits in the card; the card shows the choice.
+    .ga-option:has(input:checked) {
+        border-color: $cag-slate;
+        background: rgba($cag-slate, 0.04);
+        box-shadow: $cag-shadow-rest;
+    }
+
+    .guide-type-card {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: $cag-space-3;
+    }
+
+    &__legal {
+        display: grid;
+        gap: $cag-space-3;
+    }
+
+    &__check {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: $cag-space-3;
+
+        input {
+            flex: 0 0 auto;
+            width: 1.1rem;
+            height: 1.1rem;
+            margin: 2px 0 0;
+            accent-color: $cag-slate;
+        }
+
+        > span {
+            display: flex;
+            flex-direction: column;
+            gap: $cag-space-1;
+        }
+    }
+
+    &__summary {
+        display: grid;
+        gap: $cag-space-2;
+        margin: 0;
+        padding: $cag-space-3 $cag-space-4;
+        border-radius: $cag-radius-md;
+        background: $cag-bg;
+
+        div {
+            display: flex;
+            flex-wrap: wrap;
+            gap: $cag-space-1 $cag-space-4;
+        }
+
+        dt {
+            min-width: 4rem;
+            font-weight: $cag-fw-medium;
+            color: $cag-gray;
+        }
+
+        dd {
+            margin: 0;
+            font-weight: $cag-fw-bold;
+            color: $cag-slate;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: $cag-space-3;
+        margin-bottom: $cag-space-6;
+    }
+}
+
+// Wizard progress (classes toggled by the page script: is-active, is-complete).
+.guide-wizard-progress {
+    margin-bottom: $cag-space-4;
+
+    &__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $cag-space-2;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        flex: 1 1 140px;
+        align-items: center;
+        gap: $cag-space-2;
+        padding: $cag-space-2 $cag-space-3;
+        border: 1px solid $cag-border;
+        border-radius: $cag-radius-lg;
+        background: $cag-white;
+        color: $cag-gray;
+        transition: border-color $cag-duration $cag-ease, box-shadow $cag-duration $cag-ease;
+
+        &.is-active,
+        &.is-complete {
+            border-color: $cag-slate;
+            color: $cag-slate;
+        }
+
+        &.is-active {
+            box-shadow: $cag-shadow-rest;
+        }
+    }
+
+    &__badge {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: $cag-radius-pill;
+        background: $cag-border;
+        color: $cag-slate;
+        font-size: $cag-fs-small;
+        font-weight: $cag-fw-bold;
+
+        .is-active > &,
+        .is-complete > & {
+            background: $cag-slate;
+            color: $cag-on-dark;
+        }
+    }
+
+    &__label {
+        font-size: $cag-fs-small;
+        font-weight: $cag-fw-bold;
+    }
+}

@@ -14,7 +14,6 @@ return [
 'settings-title' => 'Cookie settings',
 'settings-intro' => 'Choose which cookies we may use. Necessary cookies are always on.',
 'saved' => 'Your choice is saved.',
-'save-btn' => 'Save my choice',
 'always-on' => 'Always on',
 
 'necessary' => 'Necessary',

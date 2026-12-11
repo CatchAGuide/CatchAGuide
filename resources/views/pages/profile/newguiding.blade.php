@@ -1,5 +1,13 @@
-@extends('pages.profile.layouts.profile')
-@section('title', isset($pageTitle) ? $pageTitle : __('profile.creategiud'))
+{{-- Create / edit tour form. Guides on the Guide Area get the Guide Area shell (sidebar + ga-page);
+     the form itself is still the multi-step editor (spec chapter 17 redesign is out of scope).
+     Kill switch GUIDE_AREA_ENABLED=false keeps the old profile layout. --}}
+@php
+    $inGuideArea = auth()->user()?->usesGuideArea() ?? false;
+    $formTitle = $pageTitle ?? __('profile.creategiud');
+    $isEdit = ! empty($formData['is_update']);
+@endphp
+@extends($inGuideArea ? 'layouts.guide-area' : 'pages.profile.layouts.profile')
+@section('title', $formTitle)
 @section('custom_style')
 
 <link rel="stylesheet" href="https://unpkg.com/dropzone@5/dist/min/dropzone.min.css" type="text/css" />
@@ -57,30 +65,32 @@
 }
 </style>
 @endsection
-@section('profile-content')
+@section($inGuideArea ? 'area-main' : 'profile-content')
 
+@if ($inGuideArea)
+<div class="ga-page ga-tour-form">
+    <header class="ga-page__header">
+        <div>
+            <h1 class="ga-page__title">{{ $isEdit ? __('guide_area.tours.edit_title') : __('guide_area.tours.create_title') }}</h1>
+            <p class="ga-page__subtitle">{{ $isEdit ? __('guide_area.tours.edit_subtitle') : __('guide_area.tours.create_subtitle') }}</p>
+        </div>
+        <a href="{{ route('guide.area.tours') }}" class="ga-btn ga-btn--outline">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ __('guide_area.tours.back_to_list') }}
+        </a>
+    </header>
+
+    <div class="ga-card ga-tour-form__card">
+        @include('pages.guidings.multi-step-form', [
+            'target_redirect' => route('guide.area.tours'),
+        ])
+    </div>
+</div>
+@else
 <div class="container">
-  {{-- <section class="page-header">
-      <div class="page-header__bottom">
-          <div class="container">
-              <div class="page-header__bottom-inner">
-                  <ul class="thm-breadcrumb list-unstyled">
-                      <li><a href="{{ route('welcome') }}">@lang('message.home')</a></li>
-                      <li><span>&#183;</span></li>
-                      <li><a href="{{ route('profile.index') }}">{{ __('global.Profile') }}</a></li>
-                      <li><span>&#183;</span></li>
-                      <li class="active">
-                          {{ __('newguidings.new_guiding_offer_title') }}
-                      </li>
-                  </ul>
-              </div>
-          </div>
-      </div>
-  </section> --}}
 </div>
 <div class="container shadow-lg p-0 p-md-4">
-  {{-- @livewire('multi-step-form') --}}
   @include('pages.guidings.multi-step-form')
 </div>
+@endif
 
 @endsection

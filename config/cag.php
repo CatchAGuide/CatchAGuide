@@ -13,7 +13,7 @@ return [
     'cat_2' => (float) env('PRICE_CAT_2', 1500),
     'cat_0_fee' => (float) env('PRICE_CAT_0_FEE', 0.10),
     'cat_1_fee' => (float) env('PRICE_CAT_1_FEE', 0.075),
-    'cat_2_fee' => (float) env('PRICE_CAT_2_FEE', 0.003),
+    'cat_2_fee' => (float) env('PRICE_CAT_2_FEE', 0.03),
   ],
 
   'site_storage' => env('SITE_STORAGE', 'local'),

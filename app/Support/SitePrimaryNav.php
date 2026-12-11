@@ -258,6 +258,36 @@ final class SitePrimaryNav
             && ! static::isCheckoutPage($request);
     }
 
+    /** Customer pages of /profile/* that use the Guide Area design (ProfileController). */
+    public const CUSTOMER_AREA_ROUTES = ['profile.index', 'profile.bookings', 'profile.my-bookings', 'profile.favoriteguides', 'profile.settings', 'profile.password'];
+
+    /**
+     * The catalog search band under the page header. The Guide Area and the customer pages in
+     * its design are work tools, so they have none.
+     */
+    public static function usesPageHeaderSearch(?Request $request = null): bool
+    {
+        $request ??= request();
+
+        // The guest booking pages (one booking, "Find my booking") aren't a place to search from.
+        // Support tickets always use the Guide Area design.
+        if ($request->routeIs('guide.area.*', 'guest-booking.*', 'guest-bookings.*', 'profile.support', 'profile.support.show')) {
+            return false;
+        }
+
+        // Become a guide inside the customer area (signed in); visitors get the public page with search.
+        if ($request->routeIs('guide.onboarding') && $request->user('web')) {
+            return false;
+        }
+
+        // Create / edit tour in the Guide Area shell (same work-tool pages as /guide/*).
+        if ($request->routeIs('profile.newguiding', 'guidings.edit_newguiding') && $request->user('web')?->usesGuideArea()) {
+            return false;
+        }
+
+        return ! ($request->routeIs(self::CUSTOMER_AREA_ROUTES) && $request->user('web')?->usesCustomerArea());
+    }
+
     private static function iconFor(string $key): string
     {
         return match ($key) {

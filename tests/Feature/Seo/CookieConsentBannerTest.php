@@ -77,12 +77,17 @@ class CookieConsentBannerTest extends TestCase
 
     public function test_profile_settings_show_the_switches(): void
     {
-        $user = User::factory()->create();
-
-        $html = $this->actingAs($user)->get('http://catchaguide.com/profile/settings')->assertOk()->getContent();
-
+        // Customers find the switches under Password & security (privacy tab), guides on their
+        // Account & security page. The factory picks is_guide at random, so pin both.
+        $customer = User::factory()->create(['is_guide' => false]);
+        $html = $this->actingAs($customer)->get('http://catchaguide.com/profile/password?tab=privacy')->assertOk()->getContent();
         $this->assertStringContainsString('<div class="cag-cookie-panel" data-cookie-settings-panel>', $html);
         $this->assertStringContainsString('id="cookie-panel-profile-necessary" checked disabled', $html);
+        $this->assertStringNotContainsString('data-cookie-accept-all', $html, 'Switches save on change (Trello #1010).');
+
+        $guide = User::factory()->create(['is_guide' => true, 'guide_status' => 'verified']);
+        $html = $this->actingAs($guide)->get('http://catchaguide.com/profile/settings')->assertOk()->getContent();
+        $this->assertStringContainsString('<div class="cag-cookie-panel" data-cookie-settings-panel>', $html);
     }
 
     public function test_choices_are_remembered_for_a_year(): void

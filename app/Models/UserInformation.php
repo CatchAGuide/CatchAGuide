@@ -32,11 +32,22 @@ class UserInformation extends Model
         'trade_register_court',
         'tax_number',
         'company_profile',
+        'display_name',
+        'crew_size',
+        'vat_not_registered',
+        'billing_same_as_address',
+        'billing_address',
+        'billing_address_number',
+        'billing_postal',
+        'billing_city',
+        'billing_country',
     ];
 
     protected $casts = [
         'birthday' => 'date',
         'company_profile' => 'array',
+        'vat_not_registered' => 'boolean',
+        'billing_same_as_address' => 'boolean',
     ];
 
     /**

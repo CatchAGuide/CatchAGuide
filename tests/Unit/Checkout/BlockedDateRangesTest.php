@@ -43,4 +43,21 @@ class BlockedDateRangesTest extends TestCase
 
         $this->assertSame([['from' => '2026-12-31', 'due' => '2027-01-02']], $merged);
     }
+
+    public function test_without_dates_splits_ranges_and_keeps_other_keys(): void
+    {
+        $events = [
+            ['from' => '2026-12-01', 'due' => '2026-12-10'],
+            ['from' => '2026-12-05', 'due' => '2026-12-05', 'id' => 7],
+            ['from' => '2026-12-20', 'due' => '2026-12-20', 'id' => 8],
+        ];
+
+        $this->assertSame([
+            ['from' => '2026-12-01', 'due' => '2026-12-04'],
+            ['from' => '2026-12-06', 'due' => '2026-12-09'],
+            ['from' => '2026-12-20', 'due' => '2026-12-20', 'id' => 8],
+        ], BlockedDateRanges::withoutDates($events, ['2026-12-10', '2026-12-05']));
+
+        $this->assertSame($events, BlockedDateRanges::withoutDates($events, []));
+    }
 }

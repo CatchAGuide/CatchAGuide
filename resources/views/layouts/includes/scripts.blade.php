@@ -301,3 +301,4 @@
 @if(\App\Support\BookingAssistantVisibility::shouldRenderWidget())
     <x-booking-assistant-widget />
 @endif
+@include('layouts.partials.favourite-hearts-script')
