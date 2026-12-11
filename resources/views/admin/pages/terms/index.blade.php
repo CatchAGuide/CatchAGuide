@@ -1,6 +1,7 @@
+@use('App\Enums\LegalPage')
 @extends('admin.layouts.app')
 
-@section('title', 'Terms & Conditions')
+@section('title', __('admin.legal_pages.menu') . ' – ' . $legalPage->adminLabel())
 
 @section('content')
     <div class="side-app">
@@ -9,7 +10,8 @@
                 <h1 class="page-title">@yield('title')</h1>
                 <div>
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">Content</a></li>
+                        <li class="breadcrumb-item"><a href="#">{{ __('admin.legal_pages.breadcrumb') }}</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('admin.terms.index') }}">{{ __('admin.legal_pages.menu') }}</a></li>
                         <li class="breadcrumb-item active" aria-current="page">@yield('title')</li>
                     </ol>
                 </div>
@@ -20,12 +22,17 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <div>
-                                <a href="{{ route('admin.terms.create') }}" class="btn btn-primary">Section erstellen</a>
+                                <a href="{{ route('admin.terms.create', ['legalPage' => $legalPage->value]) }}" class="btn btn-primary">{{ __('admin.legal_pages.create') }}</a>
+                                <a href="{{ route($legalPage->publicRouteName()) }}" target="_blank" rel="noopener" class="btn btn-light ms-1">
+                                    <i class="fe fe-external-link"></i> {{ __('admin.legal_pages.view_page') }}
+                                </a>
                             </div>
                             <div class="text-muted small">
-                                Frontend flag:
-                                <strong>{{ config('terms.dynamic_enabled') ? 'ON' : 'OFF' }}</strong>
-                                (DYNAMIC_TERMS_ENABLED)
+                                @if($legalPage === LegalPage::Terms)
+                                    {!! __('admin.legal_pages.terms_flag', ['state' => '<strong>' . (config('terms.dynamic_enabled') ? 'ON' : 'OFF') . '</strong>']) !!}
+                                @else
+                                    {{ __('admin.legal_pages.live_note') }}
+                                @endif
                             </div>
                         </div>
                         <div class="card-body">
@@ -33,19 +40,24 @@
                                 <div class="alert alert-success">{{ session('success') }}</div>
                             @endif
 
+                            @if($sections->isEmpty())
+                                <div class="alert alert-info">{{ __('admin.legal_pages.empty') }}</div>
+                            @endif
+
                             <div class="table-responsive">
-                                <table class="table table-bordered text-nowrap border-bottom" id="responsive-datatable">
+                                {{-- Not #responsive-datatable: DataTables would re-sort/paginate the manual order and errors on the empty row. --}}
+                                <table class="table table-bordered text-nowrap border-bottom" id="legal-sections-table">
                                     <thead>
                                     <tr>
-                                        <th class="wd-10p border-bottom-0">Order</th>
-                                        <th class="wd-15p border-bottom-0">Languages</th>
-                                        <th class="wd-35p border-bottom-0">Title (DE)</th>
-                                        <th class="wd-10p border-bottom-0">Active</th>
-                                        <th class="wd-30p border-bottom-0">Actions</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legal_pages.order') }}</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legal_pages.languages') }}</th>
+                                        <th class="wd-35p border-bottom-0">{{ __('admin.legal_pages.title_col') }}</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legal_pages.active_col') }}</th>
+                                        <th class="wd-30p border-bottom-0">{{ __('admin.legal_pages.actions') }}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    @forelse($sections as $section)
+                                    @foreach($sections as $section)
                                         @php
                                             $de = $section->translations->firstWhere('language', 'de');
                                             $en = $section->translations->firstWhere('language', 'en');
@@ -63,9 +75,9 @@
                                             <td>{{ $de->title ?? ($en->title ?? '—') }}</td>
                                             <td>
                                                 @if($section->is_active)
-                                                    <span class="badge bg-success">Active</span>
+                                                    <span class="badge bg-success">{{ __('admin.legal_pages.active') }}</span>
                                                 @else
-                                                    <span class="badge bg-secondary">Inactive</span>
+                                                    <span class="badge bg-secondary">{{ __('admin.legal_pages.inactive') }}</span>
                                                 @endif
                                             </td>
                                             <td class="text-center">
@@ -74,7 +86,7 @@
                                                         @csrf
                                                         <input type="hidden" name="id" value="{{ $section->id }}">
                                                         <input type="hidden" name="direction" value="up">
-                                                        <button type="submit" class="btn btn-sm btn-light" title="Move up">
+                                                        <button type="submit" class="btn btn-sm btn-light" title="{{ __('admin.legal_pages.move_up') }}">
                                                             <i class="fa fa-arrow-up"></i>
                                                         </button>
                                                     </form>
@@ -82,7 +94,7 @@
                                                         @csrf
                                                         <input type="hidden" name="id" value="{{ $section->id }}">
                                                         <input type="hidden" name="direction" value="down">
-                                                        <button type="submit" class="btn btn-sm btn-light" title="Move down">
+                                                        <button type="submit" class="btn btn-sm btn-light" title="{{ __('admin.legal_pages.move_down') }}">
                                                             <i class="fa fa-arrow-down"></i>
                                                         </button>
                                                     </form>
@@ -90,7 +102,7 @@
                                                         <i class="fa fa-pen"></i>
                                                     </a>
                                                     <form action="{{ route('admin.terms.destroy', $section) }}" method="POST" class="d-inline"
-                                                          onsubmit="return confirm('Delete this section?');">
+                                                          onsubmit="return confirm(@js(__('admin.legal_pages.delete_confirm')));">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="btn btn-sm btn-primary">
@@ -100,11 +112,7 @@
                                                 </div>
                                             </td>
                                         </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="5" class="text-center">No T&C sections yet. Create one or run TermsSectionSeeder.</td>
-                                        </tr>
-                                    @endforelse
+                                    @endforeach
                                     </tbody>
                                 </table>
                             </div>

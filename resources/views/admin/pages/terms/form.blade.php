@@ -9,7 +9,7 @@
                 <h1 class="page-title">@yield('title')</h1>
                 <div>
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="{{ route('admin.terms.index') }}">Terms & Conditions</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('admin.terms.index', ['legalPage' => $legalPage->value]) }}">{{ __('admin.legal_pages.menu') }} – {{ $legalPage->adminLabel() }}</a></li>
                         <li class="breadcrumb-item active" aria-current="page">@yield('title')</li>
                     </ol>
                 </div>
@@ -40,10 +40,12 @@
                                 @csrf
                                 @if($method === 'PUT')
                                     @method('PUT')
+                                @else
+                                    <input type="hidden" name="page" value="{{ $legalPage->value }}">
                                 @endif
 
                                 <div class="form-group">
-                                    <label for="language">Language</label>
+                                    <label for="language">{{ __('admin.legal_pages.language') }}</label>
                                     @php
                                         $flag = $language === 'en' ? 'gb' : 'de';
                                     @endphp
@@ -55,18 +57,18 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="title">Title</label>
+                                    <label for="title">{{ __('admin.legal_pages.title') }}</label>
                                     <input type="text"
                                            class="form-control"
                                            id="title"
                                            name="title"
                                            value="{{ old('title', $translation->title ?? '') }}"
-                                           placeholder="Section title"
+                                           placeholder="{{ __('admin.legal_pages.title_placeholder') }}"
                                            required>
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="content">Content</label>
+                                    <label for="content">{{ __('admin.legal_pages.content') }}</label>
                                     <textarea id="content"
                                               name="content"
                                               cols="30"
@@ -77,7 +79,7 @@
 
                                 @if($section)
                                     <div class="form-group">
-                                        <label for="sort_order">Sort order</label>
+                                        <label for="sort_order">{{ __('admin.legal_pages.sort_order') }}</label>
                                         <input type="number"
                                                class="form-control"
                                                id="sort_order"
@@ -96,13 +98,13 @@
                                                id="is_active"
                                                value="1"
                                                @checked(old('is_active', $section->is_active ?? true))>
-                                        <label class="form-check-label" for="is_active">Active</label>
+                                        <label class="form-check-label" for="is_active">{{ __('admin.legal_pages.active') }}</label>
                                     </div>
                                 </div>
 
                                 <div class="card-footer text-end">
-                                    <button type="submit" class="btn btn-success my-1">Speichern</button>
-                                    <a href="{{ route('admin.terms.index') }}" class="btn btn-danger my-1">Abbrechen</a>
+                                    <button type="submit" class="btn btn-success my-1">{{ __('admin.legal_pages.save') }}</button>
+                                    <a href="{{ route('admin.terms.index', ['legalPage' => $legalPage->value]) }}" class="btn btn-danger my-1">{{ __('admin.legal_pages.cancel') }}</a>
                                 </div>
                             </form>
                         </div>
@@ -125,7 +127,7 @@
                 $('#language-flag').removeClass('fi-gb fi-de').addClass(flagClass);
 
                 var $submitBtn = $('button[type="submit"]');
-                $submitBtn.prop('disabled', true).text('Loading...');
+                $submitBtn.prop('disabled', true).text(@js(__('admin.legal_pages.loading')));
 
                 $.ajax({
                     url: '{{ route('admin.terms.translation', $section) }}',
@@ -137,14 +139,14 @@
                             CKEDITOR.instances['content'].setData(data.content || '');
                         }
                         if (!data.exists) {
-                            alert('Translation for this language does not exist yet. Fill out the form and save to create it.');
+                            alert(@js(__('admin.legal_pages.translation_missing')));
                         }
                     },
                     error: function () {
-                        alert('Error loading translation data. Please try again.');
+                        alert(@js(__('admin.legal_pages.load_error')));
                     },
                     complete: function () {
-                        $submitBtn.prop('disabled', false).text('Speichern');
+                        $submitBtn.prop('disabled', false).text(@js(__('admin.legal_pages.save')));
                     }
                 });
             });

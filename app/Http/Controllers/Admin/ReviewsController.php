@@ -15,7 +15,7 @@ class ReviewsController extends Controller
     {
         $filters = $this->validatedFilters($request);
 
-        $query = Review::query()
+        $query = Review::withAutomatic()
             ->with([
                 'booking.registeredUser',
                 'booking.guestUser',
@@ -28,7 +28,7 @@ class ReviewsController extends Controller
 
         $reviews = $query->get();
 
-        $statsBase = Review::query();
+        $statsBase = Review::withAutomatic();
         $stats = [
             'total' => (clone $statsBase)->count(),
             'automatic' => (clone $statsBase)->where('is_automatic', true)->count(),
@@ -49,8 +49,11 @@ class ReviewsController extends Controller
         ]);
     }
 
-    public function show(Review $review)
+    public function show(int $review)
     {
+        // Automatic reviews are hidden by a global scope, so route-model binding would 404 on them.
+        $review = Review::withAutomatic()->findOrFail($review);
+
         $review->load([
             'booking.registeredUser',
             'booking.guestUser',
@@ -181,7 +184,7 @@ class ReviewsController extends Controller
      */
     private function guideOptions(): Collection
     {
-        $guideIds = Review::query()
+        $guideIds = Review::withAutomatic()
             ->whereNotNull('guide_id')
             ->distinct()
             ->pluck('guide_id');
