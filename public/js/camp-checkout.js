@@ -15,21 +15,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _support__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./support */ "./resources/js/checkout/support.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e["return"] && (a = e["return"](), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
 /**
  * Posts a checkout-style form as JSON (web stack: session + CSRF) and normalizes the outcome
  * into { ok, redirectUrl } | { ok: false, status, fieldErrors, message, retryAfter }.
@@ -175,17 +174,19 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   StayRate: () => (/* binding */ StayRate)
 /* harmony export */ });
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
 /**
  * Client-side mirror of App\Services\Checkout\Camp\CampCheckoutPricing (+ StayRate) for
  * instant estimates. It only works on server-provided prices; the server re-quotes on
@@ -271,7 +272,7 @@ var CampPricing = /*#__PURE__*/function () {
     }
 
     /**
-     * @returns {Array<{ key: string, type: string, name: string, quantity: number, unitPrice: ?number, amount: number }>}
+     * @returns {Array<{ key: string, type: string, name: string, quantity: number, unitPrice: ?number, amount: number, basis: string }>}
      */
   }, {
     key: "quote",
@@ -281,7 +282,9 @@ var CampPricing = /*#__PURE__*/function () {
         accommodationId = _ref3.accommodationId,
         boatId = _ref3.boatId,
         tourId = _ref3.tourId,
-        specialId = _ref3.specialId;
+        specialId = _ref3.specialId,
+        _ref3$tourDayCount = _ref3.tourDayCount,
+        tourDayCount = _ref3$tourDayCount === void 0 ? 1 : _ref3$tourDayCount;
       var lines = [];
       var unit = this.find(this.accommodations, accommodationId);
       var boat = this.find(this.boats, boatId);
@@ -297,7 +300,8 @@ var CampPricing = /*#__PURE__*/function () {
           name: unit.name,
           quantity: nights,
           unitPrice: rate.daily === null ? null : rate.daily * factor,
-          amount: rate.total(nights) * factor
+          amount: rate.total(nights) * factor,
+          basis: 'nights'
         });
       }
       if (boat) {
@@ -308,31 +312,119 @@ var CampPricing = /*#__PURE__*/function () {
           name: boat.name,
           quantity: nights,
           unitPrice: _rate.daily,
-          amount: _rate.total(nights)
+          amount: _rate.total(nights),
+          basis: 'days'
         });
       }
       if (tour) {
-        var price = this.tourPrice(tour, persons);
-        lines.push({
-          key: "t".concat(tour.id),
-          type: 'tour',
-          name: tour.name,
-          quantity: 1,
-          unitPrice: price,
-          amount: price
-        });
+        var dayTotal = this.tourPrice(tour, persons);
+        var counts = Object.keys((tour === null || tour === void 0 ? void 0 : tour.prices) || {}).map(Number);
+        var guests = counts.length ? Math.min(Math.max(1, persons), Math.max.apply(Math, _toConsumableArray(counts))) : Math.max(1, persons);
+        var days = Math.max(1, Number(tourDayCount) || 1);
+
+        // Several tour days: party day-total × days.
+        if (days > 1) {
+          lines.push({
+            key: "t".concat(tour.id),
+            type: 'tour',
+            name: tour.name,
+            quantity: days,
+            unitPrice: dayTotal,
+            amount: round2(dayTotal * days),
+            basis: 'days'
+          });
+        } else if (tour.perPerson) {
+          lines.push({
+            key: "t".concat(tour.id),
+            type: 'tour',
+            name: tour.name,
+            quantity: guests,
+            unitPrice: guests > 0 ? round2(dayTotal / guests) : 0,
+            amount: dayTotal,
+            basis: 'persons'
+          });
+        } else {
+          lines.push({
+            key: "t".concat(tour.id),
+            type: 'tour',
+            name: tour.name,
+            quantity: 1,
+            unitPrice: dayTotal,
+            amount: dayTotal,
+            basis: 'days'
+          });
+        }
       }
       if (special) {
+        // Special offers are listed as per-person packages on the camp page.
+        var unitPrice = Number(special.price) || 0;
+        var _guests = Math.max(1, persons);
         lines.push({
           key: "s".concat(special.id),
           type: 'special',
           name: special.name,
-          quantity: 1,
-          unitPrice: special.price,
-          amount: Number(special.price) || 0
+          quantity: _guests,
+          unitPrice: unitPrice,
+          amount: unitPrice * _guests,
+          basis: 'persons'
         });
       }
       return lines;
+    }
+
+    /**
+     * Lowest bookable "from" price for a party size (mirrors CampCheckoutPricing::fromPriceForGuests).
+     * @returns {{ amount: number, basis: 'night'|'package'|'tour', guests: number }|null}
+     */
+  }, {
+    key: "fromPriceForGuests",
+    value: function fromPriceForGuests(persons) {
+      var _this = this;
+      var guests = Math.max(1, Math.min(20, persons));
+      var candidates = [];
+      (this.accommodations || []).forEach(function (unit) {
+        var _rate$daily;
+        var rate = _this.accommodationRate(unit, guests);
+        var factor = unit.unit === 'per_person_night' ? guests : 1;
+        var daily = (_rate$daily = rate.daily) !== null && _rate$daily !== void 0 ? _rate$daily : rate.weekly ? rate.weekly / 7 : null;
+        if (daily !== null && daily * factor > 0) {
+          candidates.push({
+            amount: round2(daily * factor),
+            basis: 'night'
+          });
+        }
+      });
+
+      // Specials/tours only when there is no lodging price (same as PHP).
+      if (!candidates.length) {
+        (this.specials || []).forEach(function (special) {
+          var unitPrice = Number(special.price) || 0;
+          if (unitPrice > 0) {
+            candidates.push({
+              amount: round2(unitPrice * guests),
+              basis: 'package'
+            });
+          }
+        });
+      }
+      if (!candidates.length) {
+        (this.tours || []).forEach(function (tour) {
+          var price = _this.tourPrice(tour, guests);
+          if (price > 0) {
+            candidates.push({
+              amount: price,
+              basis: 'tour'
+            });
+          }
+        });
+      }
+      if (!candidates.length) return null;
+      candidates.sort(function (a, b) {
+        return a.amount - b.amount;
+      });
+      return _objectSpread(_objectSpread({}, candidates[0]), {}, {
+        guests: guests
+      });
     }
   }, {
     key: "total",
@@ -362,7 +454,7 @@ function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Can
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
 /**
  * Client-side contact checks for instant feedback. The same rules are enforced by
  * App\Http\Requests\TourCheckoutRequest, which stays authoritative.
@@ -421,7 +513,7 @@ function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Can
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
 /**
  * Client-side mirror of TourCheckoutPricing for instant totals. It only looks up the
  * server-computed price table; the server re-quotes on submission, so these numbers are
@@ -530,13 +622,12 @@ function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbol
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
+function _slicedToArray(r, e) { return _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e["return"] && (a = e["return"](), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
 /**
  * Small helpers shared by the checkout-style pages (tour checkout, reschedule, guide reject).
  */
@@ -661,7 +752,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _booking_client__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./booking-client */ "./resources/js/checkout/booking-client.js");
 /* harmony import */ var _support__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./support */ "./resources/js/checkout/support.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? (c > 1 && (G.n = c < 3 ? -1 : u), d(c, u)) : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
@@ -671,12 +762,11 @@ function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbol
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 /**
  * Camp checkout page (resources/views/pages/camp-checkout). Registers the `campCheckout`
@@ -692,7 +782,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
 
 var CONFIG_ELEMENT_ID = 'camp-checkout-config';
 var RECAPTCHA_SELECTOR = '#checkout-recaptcha';
-var ERROR_ORDER = ['date', 'nights', 'persons', 'accommodation', 'boat', 'tour', 'special'].concat(_toConsumableArray(_contact_validator__WEBPACK_IMPORTED_MODULE_2__.CONTACT_FIELDS), ['message', 'captcha']);
+var ERROR_ORDER = ['date', 'nights', 'persons', 'accommodation', 'boat', 'tour', 'tourDays', 'special'].concat(_toConsumableArray(_contact_validator__WEBPACK_IMPORTED_MODULE_2__.CONTACT_FIELDS), ['message', 'captcha']);
 
 /** Server field → client error key (CampCheckoutRequest). */
 var FIELD_MAP = _objectSpread(_objectSpread({}, _booking_client__WEBPACK_IMPORTED_MODULE_3__.CHECKOUT_FIELDS), {}, {
@@ -702,6 +792,7 @@ var FIELD_MAP = _objectSpread(_objectSpread({}, _booking_client__WEBPACK_IMPORTE
   accommodation_id: 'accommodation',
   rental_boat_id: 'boat',
   guiding_id: 'tour',
+  tour_days: 'tourDays',
   special_offer_id: 'special',
   message: 'message'
 });
@@ -735,6 +826,7 @@ function campCheckout() {
     accommodationId: idOrEmpty(config.accommodationId),
     boatId: '',
     tourId: '',
+    selectedTourDays: [],
     specialId: '',
     contact: _objectSpread({}, config.contact || {}),
     message: '',
@@ -744,6 +836,9 @@ function campCheckout() {
     // Stay
     get selectedUnit() {
       return pricing.find(pricing.accommodations, this.accommodationId);
+    },
+    get selectedBoat() {
+      return pricing.find(pricing.boats, this.boatId);
     },
     get minNights() {
       var _this$selectedUnit;
@@ -767,18 +862,94 @@ function campCheckout() {
     },
     changeNights: function changeNights(delta) {
       this.nights = Math.max(this.minNights, Math.min(this.maxNights, this.nights + delta));
+      this.clampTourDays();
       this.clearError('nights');
     },
     changePersons: function changePersons(delta) {
       this.persons = Math.max(1, Math.min(this.maxPersons, this.persons + delta));
       this.clearError('persons');
     },
+    clampTourDays: function clampTourDays() {
+      var _this = this;
+      this.selectedTourDays = this.selectedTourDays.map(Number).filter(function (day) {
+        return Number.isFinite(day) && day >= 1 && day <= _this.nights;
+      }).sort(function (a, b) {
+        return a - b;
+      });
+    },
     onAccommodationChange: function onAccommodationChange() {
       this.clearError('accommodation');
       if (this.nights < this.minNights) {
         this.nights = this.minNights;
+        this.clampTourDays();
         this.clearError('nights');
       }
+    },
+    onBoatChange: function onBoatChange() {
+      this.clearError('boat');
+    },
+    onTourChange: function onTourChange() {
+      this.clearError('tour');
+      this.clearError('tourDays');
+      if (this.tourId === '') {
+        this.selectedTourDays = [];
+      }
+    },
+    toggleTourDay: function toggleTourDay(day) {
+      var value = Number(day);
+      if (!Number.isFinite(value) || value < 1 || value > this.nights) {
+        return;
+      }
+      if (this.selectedTourDays.includes(value)) {
+        this.selectedTourDays = this.selectedTourDays.filter(function (d) {
+          return d !== value;
+        });
+      } else {
+        this.selectedTourDays = [].concat(_toConsumableArray(this.selectedTourDays), [value]).sort(function (a, b) {
+          return a - b;
+        });
+      }
+      this.clearError('tourDays');
+    },
+    isTourDaySelected: function isTourDaySelected(day) {
+      return this.selectedTourDays.includes(Number(day));
+    },
+    get tourDayCount() {
+      // No chips selected = flexible → still one tour day on the quote.
+      return Math.max(1, this.selectedTourDays.length);
+    },
+    formatStayDate: function formatStayDate(iso) {
+      var date = new Date("".concat(iso, "T12:00:00"));
+      if (Number.isNaN(date.getTime())) return '';
+      return date.toLocaleDateString(config.locale === 'de' ? 'de-DE' : 'en-GB', {
+        day: 'numeric',
+        month: 'short'
+      });
+    },
+    get tourDayOptions() {
+      var options = [];
+      for (var day = 1; day <= this.nights; day += 1) {
+        if (this.arrivalDate) {
+          var date = new Date("".concat(this.arrivalDate, "T12:00:00"));
+          date.setDate(date.getDate() + (day - 1));
+          var iso = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+          options.push({
+            value: day,
+            label: (0,_support__WEBPACK_IMPORTED_MODULE_4__.trans)(i18n.tourDayChipDated, {
+              day: day,
+              date: this.formatStayDate(iso)
+            })
+          });
+        } else {
+          options.push({
+            value: day,
+            label: (0,_support__WEBPACK_IMPORTED_MODULE_4__.trans)(i18n.tourDayChip, {
+              day: day
+            })
+          });
+        }
+      }
+      return options;
     },
     get overCapacity() {
       return Boolean(this.selectedUnit) && this.persons > this.selectedUnit.capacity;
@@ -787,6 +958,15 @@ function campCheckout() {
       var _this$selectedUnit$ca, _this$selectedUnit2;
       return (0,_support__WEBPACK_IMPORTED_MODULE_4__.trans)(i18n.overCapacity, {
         cap: (_this$selectedUnit$ca = (_this$selectedUnit2 = this.selectedUnit) === null || _this$selectedUnit2 === void 0 ? void 0 : _this$selectedUnit2.capacity) !== null && _this$selectedUnit$ca !== void 0 ? _this$selectedUnit$ca : ''
+      });
+    },
+    get boatOverCapacity() {
+      return Boolean(this.selectedBoat) && this.persons > this.selectedBoat.capacity;
+    },
+    get boatOverCapacityLabel() {
+      var _this$selectedBoat$ca, _this$selectedBoat;
+      return (0,_support__WEBPACK_IMPORTED_MODULE_4__.trans)(i18n.boatOverCapacity, {
+        cap: (_this$selectedBoat$ca = (_this$selectedBoat = this.selectedBoat) === null || _this$selectedBoat === void 0 ? void 0 : _this$selectedBoat.capacity) !== null && _this$selectedBoat$ca !== void 0 ? _this$selectedBoat$ca : ''
       });
     },
     get stayShort() {
@@ -845,48 +1025,34 @@ function campCheckout() {
         accommodationId: this.accommodationId,
         boatId: this.boatId,
         tourId: this.tourId,
-        specialId: this.specialId
+        specialId: this.specialId,
+        tourDayCount: this.tourId ? this.tourDayCount : 1
       });
     },
-    // Name can wrap; the "· 3 Nächte × 55 €" tail stays one piece so its amount shares that baseline.
+    // Name on the left; quantity × unit rate sits under the amount in coral.
     lineParts: function lineParts(line) {
-      var _this = this;
-      var exact = line.unitPrice && Math.abs(line.unitPrice * line.quantity - line.amount) < 0.01;
-      var withRate = function withRate(text) {
-        return exact ? (0,_support__WEBPACK_IMPORTED_MODULE_4__.trans)(i18n.lineRate, {
-          label: text,
-          price: _this.money(line.unitPrice)
-        }) : text;
-      };
-      if (line.type === 'accommodation') {
-        return {
-          name: line.name,
-          detail: withRate((0,_support__WEBPACK_IMPORTED_MODULE_4__.choice)(i18n.nightsCount, line.quantity))
-        };
-      }
-      if (line.type === 'boat') {
-        var days = (0,_support__WEBPACK_IMPORTED_MODULE_4__.choice)(i18n.daysCount, line.quantity);
-        var full = (0,_support__WEBPACK_IMPORTED_MODULE_4__.trans)(i18n.lineBoat, {
-          days: days
-        });
-        var name = full.endsWith(days) ? full.slice(0, -days.length).replace(/[\t-\r \xA0\xB7\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]+$/, '') : full;
-        return {
-          name: name,
-          detail: withRate(days)
-        };
-      }
       if (line.type === 'tour') {
         return {
           name: (0,_support__WEBPACK_IMPORTED_MODULE_4__.trans)(i18n.lineTour, {
             name: line.name
-          }),
-          detail: ''
+          })
         };
       }
       return {
-        name: line.name,
-        detail: ''
+        name: line.name
       };
+    },
+    lineCalc: function lineCalc(line) {
+      var exact = line.unitPrice && line.quantity > 0 && Math.abs(line.unitPrice * line.quantity - line.amount) < 0.01;
+      if (!exact) {
+        return '';
+      }
+      var basis = line.basis || (line.type === 'accommodation' ? 'nights' : line.type === 'boat' ? 'days' : 'persons');
+      var count = basis === 'nights' ? (0,_support__WEBPACK_IMPORTED_MODULE_4__.choice)(i18n.nightsCount, line.quantity) : basis === 'days' ? (0,_support__WEBPACK_IMPORTED_MODULE_4__.choice)(i18n.daysCount, line.quantity) : (0,_support__WEBPACK_IMPORTED_MODULE_4__.choice)(i18n.personsCount, line.quantity);
+      return (0,_support__WEBPACK_IMPORTED_MODULE_4__.trans)(i18n.lineCalc, {
+        count: count,
+        price: this.money(line.unitPrice)
+      });
     },
     get lines() {
       var _this2 = this;
@@ -894,6 +1060,7 @@ function campCheckout() {
         return _objectSpread(_objectSpread({
           key: line.key
         }, _this2.lineParts(line)), {}, {
+          calc: _this2.lineCalc(line),
           amount: line.amount > 0 ? _this2.money(line.amount) : i18n.onRequest
         });
       });
@@ -1003,6 +1170,7 @@ function campCheckout() {
         accommodation_id: idOrNull(this.accommodationId),
         rental_boat_id: idOrNull(this.boatId),
         guiding_id: idOrNull(this.tourId),
+        tour_days: this.tourId ? this.selectedTourDays : [],
         special_offer_id: idOrNull(this.specialId),
         first_name: this.contact.firstName,
         last_name: this.contact.lastName,

@@ -173,8 +173,12 @@ final class CampCheckoutViewModel
             'specialOption' => 'special_option', 'optionOnRequest' => 'option_on_request',
             'specialOnRequest' => 'special_on_request', 'nightsCount' => 'nights_count', 'daysCount' => 'days_count',
             'personsCount' => 'persons_count', 'lineAccommodation' => 'line_accommodation', 'lineBoat' => 'line_boat',
-            'lineTour' => 'line_tour', 'lineRate' => 'line_rate', 'approx' => 'approx', 'onRequest' => 'on_request',
-            'overCapacity' => 'over_capacity', 'minNights' => 'min_nights',
+            'lineTour' => 'line_tour', 'lineRate' => 'line_rate', 'lineCalc' => 'line_calc',
+            'approx' => 'approx', 'onRequest' => 'on_request',
+            'overCapacity' => 'over_capacity', 'boatOverCapacity' => 'boat_over_capacity',
+            'minNights' => 'min_nights',
+            'tourDayChip' => 'tour_day_chip', 'tourDayChipDated' => 'tour_day_chip_dated',
+            'tourDaysHint' => 'tour_days_hint',
         ];
 
         return array_map(fn (string $key) => __('checkout.camp.'.$key), $keys) + [

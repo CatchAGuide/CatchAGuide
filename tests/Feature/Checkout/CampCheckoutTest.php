@@ -43,8 +43,9 @@ class CampCheckoutTest extends TestCase
         $response->assertSee('x-data="campCheckout"', false);
         $response->assertSee('class="cc-aside"', false);
         $response->assertSee('class="cc-summary__line-label"', false);
-        $response->assertSee('class="cc-summary__line-detail"', false);
+        $response->assertSee('class="cc-summary__line-pricing"', false);
         $response->assertSee('class="cc-summary__line-amount"', false);
+        $response->assertSee('class="cc-summary__line-calc"', false);
         $response->assertSee('class="cc-summary__total-label"', false);
         $response->assertSee('class="cc-bar"', false);
         $response->assertSee('class="cc-dock"', false);

@@ -43,7 +43,12 @@
         <div class="cc-field" x-ref="field_{{ $key }}">
             <label class="cc-field__label" for="cc-{{ $key }}">{{ __($label) }}</label>
             <div class="cc-select" :class="{ 'is-active': {{ $key }}Id !== '', 'is-invalid': errors.{{ $key }} }">
-                <select id="cc-{{ $key }}" class="cc-select__input" x-model="{{ $key }}Id" @change="clearError('{{ $key }}')">
+                <select
+                    id="cc-{{ $key }}"
+                    class="cc-select__input"
+                    x-model="{{ $key }}Id"
+                    @change="{{ $key === 'tour' ? 'onTourChange()' : ($key === 'boat' ? 'onBoatChange()' : 'clearError(\''.$key.'\')') }}"
+                >
                     <option value="">{{ __($none) }}</option>
                     <template x-for="option in options.{{ $list }}" :key="option.id">
                         <option :value="String(option.id)" :selected="String(option.id) === {{ $key }}Id" x-text="{{ $formatter }}(option)"></option>
@@ -52,7 +57,39 @@
                 @include($icon, ['name' => 'chevron-down', 'size' => 18, 'stroke' => 2, 'class' => 'cc-select__chevron'])
             </div>
             <p class="cc-field__error" x-show="errors.{{ $key }}" x-text="errors.{{ $key }}" x-cloak></p>
+
+            @if ($key === 'boat')
+                <div class="cc-warning" role="status" x-show="boatOverCapacity" x-cloak>
+                    @include($icon, ['name' => 'info', 'size' => 18, 'stroke' => 2])
+                    <span x-text="boatOverCapacityLabel"></span>
+                </div>
+            @endif
         </div>
+
+        @if ($key === 'tour')
+            <div class="cc-field cc-field--nested" x-show="tourId !== ''" x-cloak x-ref="field_tourDays">
+                <span class="cc-field__label" id="cc-tour-days-label">{{ __('checkout.camp.tour_day') }}</span>
+                <div
+                    class="cc-chips"
+                    role="group"
+                    aria-labelledby="cc-tour-days-label"
+                    :class="{ 'is-invalid': errors.tourDays }"
+                >
+                    <template x-for="day in tourDayOptions" :key="day.value">
+                        <button
+                            type="button"
+                            class="cc-chip"
+                            :class="{ 'is-active': isTourDaySelected(day.value) }"
+                            :aria-pressed="isTourDaySelected(day.value).toString()"
+                            @click="toggleTourDay(day.value)"
+                            x-text="day.label"
+                        ></button>
+                    </template>
+                </div>
+                <p class="cc-hint">{{ __('checkout.camp.tour_days_hint') }}</p>
+                <p class="cc-field__error" x-show="errors.tourDays" x-text="errors.tourDays" x-cloak></p>
+            </div>
+        @endif
     @endforeach
 </section>
 @endif
