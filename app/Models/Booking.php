@@ -214,9 +214,23 @@ class Booking extends Model implements HasStatusHistoryContract
         return $this->price - $this->cag_percent;
     }
 
+    /**
+     * Guest-facing booking total (tour base + extras).
+     *
+     * `price` already stores that total from checkout/BookingService; `total_extra_price` is only
+     * the extras slice for breakdowns — do not add it again.
+     */
     public function getGrossAmount(): float
     {
-        return (float) ($this->price ?? 0) + (float) ($this->total_extra_price ?? 0);
+        return (float) ($this->price ?? 0);
+    }
+
+    /**
+     * Tour base only (gross minus booked extras).
+     */
+    public function getBaseAmount(): float
+    {
+        return max(0.0, $this->getGrossAmount() - (float) ($this->total_extra_price ?? 0));
     }
 
     public function getGuideShareAmount(): float

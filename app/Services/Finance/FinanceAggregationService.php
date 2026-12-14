@@ -145,7 +145,8 @@ class FinanceAggregationService
 
             $price = $booking->price !== null ? (float) $booking->price : null;
             $extras = $booking->total_extra_price !== null ? (float) $booking->total_extra_price : 0.0;
-            $gross = $price !== null ? ($price + $extras) : null;
+            // `price` already includes extras; extras is kept for breakdown only.
+            $gross = $price !== null ? $booking->getGrossAmount() : null;
 
             $provision = $this->provisionCalculator->getProvisionAmount($gross);
             $tax = $this->provisionCalculator->getTaxAmount($provision);
