@@ -47,7 +47,7 @@
 
                     </p>
                     <p>
-                        <a href="mailto:info.catchaguide@gmail.com" style="color:#fff; font-size: 14px;">info.catchaguide@gmail.com</a>
+                        <a href="mailto:contact@catchaguide.com" style="color:#fff; font-size: 14px;">contact@catchaguide.com</a>
                     </p>
                 </td>
                 <td style="padding: 10px;">

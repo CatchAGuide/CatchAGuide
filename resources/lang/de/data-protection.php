@@ -43,7 +43,7 @@ return [
     'responsibleBodyMsg1' => 'Die verantwortliche Stelle für die Datenverarbeitung auf dieser Website ist:',
     'responsibleBodyMsg2' => 'Catch a Guide',
     'responsibleBodyMsg3' => 'Telefon: [+49 (0) 15155495574]',
-    'responsibleBodyMsg4' => 'Email: info.catchaguide@gmail.com',
+    'responsibleBodyMsg4' => 'Email: contact@catchaguide.com',
     'responsibleBodyMsg5' => 'Verantwortliche Stelle ist die natürliche oder juristische Person, die allein oder gemeinsam mit anderen über die Zwecke und Mittel der Verarbeitung von personenbezogenen Daten (z. B. Namen, E-Mail-Adressen o. Ä.) entscheidet.',
     'storageDuration' => 'Speicherdauer',
     'storageDurationMsg' => 'Soweit innerhalb dieser Datenschutzerklärung keine speziellere Speicherdauer genannt wurde, verbleiben Ihre personenbezogenen Daten bei uns, bis der Zweck für die Datenverarbeitung entfällt. Wenn Sie ein berechtigtes Löschersuchen geltend machen oder eine Einwilligung zur Datenverarbeitung widerrufen, werden Ihre Daten gelöscht, sofern wir keine anderen rechtlich zulässigen Gründe für die Speicherung Ihrer personenbezogenen Daten haben (z. B. steuer- oder handelsrechtliche Aufbewahrungsfristen); im letztgenannten Fall erfolgt die Löschung nach Fortfall dieser Gründe.',
