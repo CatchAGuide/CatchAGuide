@@ -23,32 +23,32 @@
             </div>
         </div>
 
-        @if(!empty($prefill['review_id']))
-            <div class="alert alert-info">{{ __('notice-takedown.review_dispute_intro') }}</div>
-        @endif
-
-        @if(session('message'))
-            <div class="alert alert-success">{{ session('message') }}</div>
-        @endif
-
-        @if($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         <div class="row">
             <div class="col-lg-7">
+                @if(!empty($prefill['review_id']))
+                    <div class="alert alert-info">{{ __('notice-takedown.review_dispute_intro') }}</div>
+                @endif
+
+                @if(session('message'))
+                    <div class="alert alert-success">{{ session('message') }}</div>
+                @endif
+
+                @if($errors->any())
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <div class="contact-page__left">
                     <div class="section-title text-left">
                         <h3>{{ __('notice-takedown.form_title') }}</h3>
                     </div>
                 </div>
-                <div class="comment-form">
+                <div class="comment-form comment-form--uniform">
                     <form action="{{ route('product-reports.store') }}" method="POST">
                         @csrf
                         @php($sourceType = old('source_type', $prefill['source_type'] ?? null))
@@ -78,7 +78,7 @@
                         <div class="row">
                             <div class="col-xl-12">
                                 <div class="comment-form__input-box">
-                                    <select name="reason" class="form-control" required style="height: 58px; border-radius: 10px;">
+                                    <select name="reason" required>
                                         <option value="" disabled {{ old('reason', $prefill['reason'] ?? null) ? '' : 'selected' }}>{{ __('notice-takedown.reason_placeholder') }}</option>
                                         @foreach(\App\Models\ProductReport::reasonOptions() as $value => $label)
                                             <option value="{{ $value }}" @selected(old('reason', $prefill['reason'] ?? null) === $value)>{{ $label }}</option>
@@ -91,7 +91,7 @@
                             <div class="col-xl-12">
                                 <div class="comment-form__input-box">
                                     <input type="url" name="reported_url" value="{{ old('reported_url', $prefill['reported_url'] ?? '') }}" placeholder="{{ __('notice-takedown.reported_url') }}" required maxlength="2048">
-                                    <small class="text-muted d-block mt-1">{{ __('notice-takedown.reported_url_hint') }}</small>
+                                    <small class="comment-form__hint">{{ __('notice-takedown.reported_url_hint') }}</small>
                                 </div>
                             </div>
                         </div>
@@ -99,7 +99,7 @@
                             <div class="col-xl-12">
                                 <div class="comment-form__input-box">
                                     <textarea name="description" placeholder="{{ __('notice-takedown.description') }}" required minlength="20" maxlength="5000">{{ old('description', $prefill['description'] ?? '') }}</textarea>
-                                    <small class="text-muted d-block mt-1">{{ __('notice-takedown.description_hint') }}</small>
+                                    <small class="comment-form__hint">{{ __('notice-takedown.description_hint') }}</small>
                                 </div>
                                 <div class="submit-container">
                                     <x-recaptcha />

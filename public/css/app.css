@@ -20448,6 +20448,67 @@ div#masonry-grid img {
 .contact-pages .comment-form__input-box input:focus, .contact-pages .comment-form__input-box textarea:focus {
   border: 1px solid #E8604C !important;
 }
+.contact-pages .comment-form--uniform .comment-form__input-box {
+  margin-bottom: 1.25rem;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box input,
+.contact-pages .comment-form--uniform .comment-form__input-box select,
+.contact-pages .comment-form--uniform .comment-form__input-box textarea {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0 1rem;
+  border: 1px solid #ece8e0;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+  color: #313041;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  box-shadow: none;
+  outline: none;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box input::-moz-placeholder, .contact-pages .comment-form--uniform .comment-form__input-box select::-moz-placeholder, .contact-pages .comment-form--uniform .comment-form__input-box textarea::-moz-placeholder {
+  color: #787780;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box input::placeholder,
+.contact-pages .comment-form--uniform .comment-form__input-box select::placeholder,
+.contact-pages .comment-form--uniform .comment-form__input-box textarea::placeholder {
+  color: #787780;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box input:focus,
+.contact-pages .comment-form--uniform .comment-form__input-box select:focus,
+.contact-pages .comment-form--uniform .comment-form__input-box textarea:focus {
+  border-color: #e8604c !important;
+  box-shadow: none;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box input,
+.contact-pages .comment-form--uniform .comment-form__input-box select {
+  height: 3.5rem;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box select {
+  padding-right: 2.5rem;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23787780' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 14px 10px;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box textarea {
+  height: 190px;
+  padding: 1rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+.contact-pages .comment-form--uniform .comment-form__hint {
+  display: block;
+  margin-top: 0.5rem;
+  color: #787780;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
 .contact-pages .submit-container {
   display: flex;
   justify-content: space-between;
