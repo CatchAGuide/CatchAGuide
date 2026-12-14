@@ -231,10 +231,7 @@ return [
     
     'five' => '5. Pricing',
     'fees' => 'Fees incurred',
-    'feeMsg' => 'At the end of each month, Catch A Guide will bill you for the percentage fees on all of your arranged guidings.',
-    'feeMsg1' => 'With a total price of up to 350€ we charge 10% of the price as commission fee',
-    'feeMsg2' => 'With a total price of 351€ to 1500€ we charge 7.5% of the price as commission fee',
-    'feeMsg3' => 'With a total price of 1500€ or more we charge 3% of the price as commission fee',
+    'feeMsg' => 'Service fee: 10% of the total price plus VAT, invoiced after the tour.',
     'maxGuest' => 'Maximum number of guests',
     'totalPrice' => 'Total price for one person',
     'btnSave' => 'SAVE',
