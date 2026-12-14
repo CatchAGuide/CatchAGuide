@@ -4,9 +4,14 @@ namespace App\Presenters\Offers;
 
 use App\Domain\Offers\OfferListingFilter;
 use App\Models\Guiding;
+use App\Services\Translation\ListingViewTranslationService;
 
 class TourCardPresenter
 {
+    public function __construct(
+        private readonly ListingViewTranslationService $viewTranslation,
+    ) {}
+
     /**
      * @param  array<string, mixed>  $query  Deprecated/unused for URL-building — kept for call-site
      *     compatibility. Search/guest-count context is restored on the detail page from session
@@ -63,13 +68,15 @@ class TourCardPresenter
 
     /**
      * Compact product summary for the tour checkout: only what the card shows, without the
-     * rating/species lookups present() runs. Title and location match the tour page's own
-     * header (locale-aware model title, "city, region"), so no translate() call is made.
+     * rating/species lookups present() runs. Title comes from stored listing translations
+     * (languages table) — same path as the tour product page — so no live translate() call.
      *
      * @return array{title: string, image: string, location: string, duration: string|null, url: string}
      */
     public function presentCheckoutSummary(Guiding $guiding): array
     {
+        $this->viewTranslation->applyToGuiding($guiding);
+
         return [
             'title' => (string) $guiding->title,
             'image' => $this->galleryImages($guiding)[0] ?? asset('images/placeholder_guide.jpg'),

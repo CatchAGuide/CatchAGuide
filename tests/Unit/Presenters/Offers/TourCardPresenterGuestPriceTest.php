@@ -4,6 +4,8 @@ namespace Tests\Unit\Presenters\Offers;
 
 use App\Models\Guiding;
 use App\Presenters\Offers\TourCardPresenter;
+use App\Services\Translation\ListingViewTranslationService;
+use Mockery;
 use Tests\TestCase;
 
 class TourCardPresenterGuestPriceTest extends TestCase
@@ -104,6 +106,28 @@ class TourCardPresenterGuestPriceTest extends TestCase
         $this->assertSame('Ludwigshafen, Germany', $card['location']);
     }
 
+    public function test_checkout_summary_uses_stored_locale_title(): void
+    {
+        $guiding = $this->guiding([
+            'title' => 'Raubfischangeln auf dem Veluwemeer',
+            'language' => 'de',
+            'city' => 'Veluwemeer',
+        ]);
+
+        $translations = Mockery::mock(ListingViewTranslationService::class);
+        $translations->shouldReceive('applyToGuiding')
+            ->once()
+            ->with($guiding)
+            ->andReturnUsing(function (Guiding $model): void {
+                $model->translated = ['title' => 'Predator fishing on Lake Veluwe'];
+            });
+
+        $summary = (new TourCardPresenter($translations))->presentCheckoutSummary($guiding);
+
+        $this->assertSame('Predator fishing on Lake Veluwe', $summary['title']);
+        $this->assertSame('Veluwemeer', $summary['location']);
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */
@@ -119,5 +143,11 @@ class TourCardPresenterGuestPriceTest extends TestCase
         $guiding->id = 99;
 
         return $guiding;
+    }
+
+    protected function tearDown(): void
+    {
+        Mockery::close();
+        parent::tearDown();
     }
 }
