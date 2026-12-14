@@ -41,7 +41,7 @@ return [
     'responsibleBodyMsg1' => 'The responsible body for data processing on this website is:',
     'responsibleBodyMsg2' => 'Catch a Guide',
     'responsibleBodyMsg3' => 'Phone: [+49 (0) 15155495574]',
-    'responsibleBodyMsg4' => 'Email: info.catchaguide@gmail.com',
+    'responsibleBodyMsg4' => 'Email: contact@catchaguide.com',
     'responsibleBodyMsg5' => 'The responsible body is the natural or legal person who, alone or together with others, decides on the purposes and means of processing personal data (e.g. names, e-mail addresses, etc.).',
     'storageDuration' => 'storage duration',
     'storageDurationMsg1' => 'Unless a specific storage period has been specified in this data protection declaration, your personal data will remain with us until the purpose for data processing no longer applies. If you assert a legitimate request for deletion or revoke your consent to data processing, your data will be deleted unless we have other legally permissible reasons for storing your personal data (e.g. tax or commercial law retention periods); in the latter case, the data will be deleted once these reasons have ceased to exist.',

@@ -17,7 +17,7 @@
                 <h5>Kontakt</h5>
                 <p>Tel: +49{{config('cag.contact_num')}}<br>
 
-                    Mail: info.catchaguide@gmail.com</p> <br>
+                    Mail: contact@catchaguide.com</p> <br>
                 <h5>Streitschlichtung</h5>
                 <p>Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:
                     <a href="https://ec.europa.eu/consumers/odr.">https://ec.europa.eu/consumers/odr.</a>
@@ -83,7 +83,7 @@
                 <h5>Contact</h5>
                 <p>
                     Tel: +49{{config('cag.contact_num')}} <br>
-                    Email: info.catchaguide@gmail.com
+                    Email: contact@catchaguide.com
                 </p>
                 <br>
                 <h5>Dispute Resolution</h5>

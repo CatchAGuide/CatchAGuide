@@ -41,7 +41,7 @@
                 [
                     '@type' => 'ContactPoint',
                     'contactType' => 'customer support',
-                    'email' => 'info.catchaguide@gmail.com',
+                    'email' => 'contact@catchaguide.com',
                     'telephone' => '+49 ' . config('cag.contact_num'),
                     'availableLanguage' => ['en', 'de'],
                 ],
@@ -111,7 +111,7 @@
         <ul class="mobile-nav__contact list-unstyled">
             <li>
                 <i class="fa fa-envelope"></i>
-                <a href="mailto:info.catchaguide@gmail.com">info.catchaguide@gmail.com</a>
+                <a href="mailto:contact@catchaguide.com">contact@catchaguide.com</a>
             </li>
             <li>
                 <i class="fa fa-phone-alt"></i>
