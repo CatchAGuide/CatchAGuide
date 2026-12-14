@@ -22,7 +22,6 @@ return [
         'favourites' => 'Favourites',
         'section_account' => 'Account',
         'booking_terms' => 'Booking terms',
-        'new' => 'NEW',
     ],
 
     'help' => [

@@ -33,7 +33,4 @@ return [
     'tiers_min' => 2,
     'tiers_max' => 4,
     'max_days_before' => 365,
-
-    // "NEW" badge next to the sidebar item until this date (spec 2, P2). Empty = no badge.
-    'nav_new_until' => env('BOOKING_TERMS_NEW_UNTIL', '2027-02-15'),
 ];

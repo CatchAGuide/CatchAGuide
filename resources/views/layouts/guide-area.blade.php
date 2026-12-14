@@ -63,8 +63,6 @@
                                 @if (in_array($navItem['key'], ['bookings', 'todos', 'reviews'], true))
                                     {{-- Updated live after actions: event guide-area-badges --}}
                                     <span class="ga-sidebar__badge ga-sidebar__badge--{{ $navItem['badge_tone'] }}" data-ga-badge="{{ $navItem['key'] }}" @unless ($navItem['badge']) hidden @endunless>{{ $navItem['badge'] > 99 ? '99+' : $navItem['badge'] }}</span>
-                                @elseif (! empty($navItem['is_new']))
-                                    <span class="ga-sidebar__badge ga-sidebar__badge--new">{{ __('guide_area.nav.new') }}</span>
                                 @elseif ($navItem['dot'])
                                     <span class="ga-sidebar__dot" title="{{ __('guide_area.invoices.status.overdue') }}"></span>
                                 @endif

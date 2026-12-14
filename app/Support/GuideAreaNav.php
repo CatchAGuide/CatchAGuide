@@ -8,7 +8,6 @@ use App\Services\Guide\Area\GuideEarningsService;
 use App\Services\Guide\Area\GuideOptimizationService;
 use App\Services\Guide\Area\GuideReviewService;
 use App\Services\Guide\Area\GuideVoucherService;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -20,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 class GuideAreaNav
 {
     /**
-     * @return array<int, array{section: ?string, items: array<int, array{key: string, label: string, url: string, icon: string, active: bool, badge: ?int, badge_tone: string, dot: bool, is_new: bool}>}>
+     * @return array<int, array{section: ?string, items: array<int, array{key: string, label: string, url: string, icon: string, active: bool, badge: ?int, badge_tone: string, dot: bool}>}>
      */
     public static function sections(?User $guide = null): array
     {
@@ -36,7 +35,6 @@ class GuideAreaNav
             'badge' => ($badges[$key] ?? 0) > 0 ? (int) $badges[$key] : null,
             'badge_tone' => $key === 'bookings' ? 'warning' : 'neutral',
             'dot' => $key === 'invoices' && ($badges['invoices_overdue'] ?? false),
-            'is_new' => $key === 'booking_terms' && self::bookingTermsIsNew(),
         ];
 
         return [
@@ -63,14 +61,6 @@ class GuideAreaNav
                 $item('account', 'fa-lock', 'profile.settings', ['profile.settings', 'profile.password']),
             ]],
         ];
-    }
-
-    /** "NEW" next to Booking terms for the first weeks after launch (config booking_terms.nav_new_until). */
-    private static function bookingTermsIsNew(): bool
-    {
-        $until = (string) config('booking_terms.nav_new_until', '');
-
-        return $until !== '' && now()->lt(Carbon::parse($until)->endOfDay());
     }
 
     /**

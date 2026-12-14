@@ -430,11 +430,6 @@
   background: #e8604c;
   color: #ffffff;
 }
-.ga-sidebar__badge--new {
-  background: rgba(232, 96, 76, 0.12);
-  color: #e8604c;
-  letter-spacing: 0.04em;
-}
 .ga-sidebar__dot {
   width: 8px;
   height: 8px;

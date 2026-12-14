@@ -76,9 +76,9 @@ class GuideBookingTermsTest extends TestCase
             ->assertSee(__('guide_area.booking_terms.cancellation.guide_cancels_title'))
             ->getContent();
 
-        // Sidebar item under My offers, with the NEW badge while it's new.
+        // Sidebar item under My offers, without a NEW badge.
         $this->assertStringContainsString(route('guide.area.booking-terms'), $html);
-        $this->assertStringContainsString('ga-sidebar__badge--new', $html);
+        $this->assertStringNotContainsString('ga-sidebar__badge--new', $html);
 
         Livewire::actingAs($guide)
             ->test(BookingTerms::class)
@@ -93,16 +93,6 @@ class GuideBookingTermsTest extends TestCase
             // Existing payment methods carried over; IBAN pulled from the old free text.
             ->assertSet('barAllowed', true)
             ->assertSet('bankIban', 'DE89 3704 0044 0532 0130 00');
-    }
-
-    public function test_the_new_badge_goes_away_after_its_date(): void
-    {
-        config(['booking_terms.nav_new_until' => now()->subDay()->toDateString()]);
-
-        $this->actingAs($this->guide())
-            ->get(route('guide.area.booking-terms'))
-            ->assertOk()
-            ->assertDontSee('ga-sidebar__badge--new', false);
     }
 
     public function test_non_guides_cannot_open_the_page(): void

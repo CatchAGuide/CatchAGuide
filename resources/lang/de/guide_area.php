@@ -22,7 +22,6 @@ return [
         'favourites' => 'Favoriten',
         'section_account' => 'Konto',
         'booking_terms' => 'Buchungsbedingungen',
-        'new' => 'NEU',
     ],
 
     'help' => [
