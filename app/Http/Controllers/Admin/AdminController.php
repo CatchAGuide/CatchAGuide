@@ -135,9 +135,7 @@ class AdminController extends Controller
             return $date && $date->year === $now->year && $date->month === $now->month;
         });
 
-        $monthlyRevenue = $monthlyRevenueBookings->sum(function ($booking) {
-            return $booking->price + ($booking->total_extra_price ?? 0);
-        });
+        $monthlyRevenue = $monthlyRevenueBookings->sum(fn ($booking) => $booking->getGrossAmount());
 
         $monthlyRevenueUnbilledCount = $monthlyRevenueBookings->where('is_guide_billed', false)->count();
 
@@ -159,23 +157,17 @@ class AdminController extends Controller
 
         // Last month revenue + booking stats
         $lastMonthCompletedBookings = $completedBookingsForRange($startOfLastMonth, $endOfLastMonth);
-        $lastMonthRevenue = $lastMonthCompletedBookings->sum(function ($booking) {
-            return $booking->price + ($booking->total_extra_price ?? 0);
-        });
+        $lastMonthRevenue = $lastMonthCompletedBookings->sum(fn ($booking) => $booking->getGrossAmount());
         $lastMonthRevenueUnbilledCount = $lastMonthCompletedBookings->where('is_guide_billed', false)->count();
 
         // This year revenue + booking stats
         $thisYearCompletedBookings = $completedBookingsForRange($startOfThisYear, $endOfThisYear);
-        $thisYearRevenue = $thisYearCompletedBookings->sum(function ($booking) {
-            return $booking->price + ($booking->total_extra_price ?? 0);
-        });
+        $thisYearRevenue = $thisYearCompletedBookings->sum(fn ($booking) => $booking->getGrossAmount());
         $thisYearRevenueUnbilledCount = $thisYearCompletedBookings->where('is_guide_billed', false)->count();
 
         // Last year revenue + booking stats
         $lastYearCompletedBookings = $completedBookingsForRange($startOfLastYear, $endOfLastYear);
-        $lastYearRevenue = $lastYearCompletedBookings->sum(function ($booking) {
-            return $booking->price + ($booking->total_extra_price ?? 0);
-        });
+        $lastYearRevenue = $lastYearCompletedBookings->sum(fn ($booking) => $booking->getGrossAmount());
         $lastYearRevenueUnbilledCount = $lastYearCompletedBookings->where('is_guide_billed', false)->count();
 
         // Dashboard bookings table now only shows completed + approved bookings
@@ -188,7 +180,7 @@ class AdminController extends Controller
                         $booking->user?->firstname . ' ' . $booking->user?->lastname : 
                         $booking->user?->full_name,
                     'tour' => $booking->guiding?->title,
-                    'price' => $booking->price + ($booking->total_extra_price ?? 0),
+                    'price' => $booking->getGrossAmount(),
                     'date' => $booking->getFormattedBookingDate('d.m.Y H:i'),
                     'request_created_at' => $booking->created_at?->timezone(config('app.timezone'))->format('d.m.Y H:i'),
                     'status' => $booking->status,
@@ -296,9 +288,7 @@ class AdminController extends Controller
                     $date = $booking->getBookingDate();
                     return $date && $date->year === $month->year && $date->month === $month->month;
                 })
-                ->sum(function ($booking) {
-                    return $booking->price + ($booking->total_extra_price ?? 0);
-                });
+                ->sum(fn ($booking) => $booking->getGrossAmount());
 
             $data[] = $monthlyRevenue;
 

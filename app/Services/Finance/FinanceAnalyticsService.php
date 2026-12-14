@@ -56,7 +56,7 @@ class FinanceAnalyticsService
             $ym = $date->format('Y-m');
             $price = method_exists($booking, 'getGrossAmount')
                 ? (float) $booking->getGrossAmount()
-                : ((float) ($booking->price ?? 0) + (float) ($booking->total_extra_price ?? 0));
+                : (float) ($booking->price ?? 0);
             $platform = (float) ($booking->cag_percent ?? 0);
             $guide = max(0, $price - $platform);
 
