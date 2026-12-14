@@ -57,10 +57,11 @@ class CampCheckoutPricingTest extends TestCase
         ));
 
         $this->assertSame(['accommodation', 'boat', 'tour', 'special'], array_column($quote->lines, 'type'));
-        // Tour uses booking totals (260 for 2 guests); special is per person (90 × 2).
-        $this->assertSame([513.0, 660.0, 260.0, 180.0], array_column($quote->lines, 'amount'));
-        $this->assertSame(1613.0, $quote->total());
+        // Boat flexible = 1 day (220); tour booking total for 2 guests (260); special per person (90 × 2).
+        $this->assertSame([513.0, 220.0, 260.0, 180.0], array_column($quote->lines, 'amount'));
+        $this->assertSame(1173.0, $quote->total());
         $this->assertSame(10, $quote->lineId('boat'));
+        $this->assertSame(1, $quote->lines[1]['quantity']);
         $this->assertSame(2, $quote->lines[2]['quantity']);
         $this->assertSame(130.0, $quote->lines[2]['unit_price']);
         $this->assertSame(2, $quote->lines[3]['quantity']);
@@ -107,6 +108,57 @@ class CampCheckoutPricingTest extends TestCase
         $this->assertSame(2, $twoDays->lines[0]['quantity']);
         $this->assertSame(260.0, $twoDays->lines[0]['unit_price']);
         $this->assertSame('days', $twoDays->lines[0]['basis']);
+    }
+
+    public function test_selected_boat_days_multiply_the_daily_rate(): void
+    {
+        $pricing = CampCheckoutPricing::for($this->camp());
+
+        $flexible = $pricing->quote(new CampCheckoutSelection(nights: 3, persons: 2, rentalBoatId: 10));
+        $twoDays = $pricing->quote(new CampCheckoutSelection(
+            nights: 3,
+            persons: 2,
+            rentalBoatId: 10,
+            boatDays: [2, 3],
+        ));
+
+        $this->assertSame(220.0, $flexible->lines[0]['amount']);
+        $this->assertSame(1, $flexible->lines[0]['quantity']);
+
+        $this->assertSame(440.0, $twoDays->lines[0]['amount']);
+        $this->assertSame(2, $twoDays->lines[0]['quantity']);
+        $this->assertSame(220.0, $twoDays->lines[0]['unit_price']);
+        $this->assertSame('days', $twoDays->lines[0]['basis']);
+    }
+
+    public function test_overlapping_tour_and_boat_days_are_detected(): void
+    {
+        $overlap = new CampCheckoutSelection(
+            nights: 4,
+            persons: 2,
+            rentalBoatId: 10,
+            guidingId: 20,
+            tourDays: [1, 3],
+            boatDays: [3, 4],
+        );
+        $separate = new CampCheckoutSelection(
+            nights: 4,
+            persons: 2,
+            rentalBoatId: 10,
+            guidingId: 20,
+            tourDays: [1, 2],
+            boatDays: [3, 4],
+        );
+
+        $this->assertSame([3], $overlap->overlappingActivityDays());
+        $this->assertSame([], $separate->overlappingActivityDays());
+        $this->assertSame([], (new CampCheckoutSelection(
+            nights: 3,
+            persons: 1,
+            rentalBoatId: 10,
+            guidingId: 20,
+            tourDays: [1],
+        ))->overlappingActivityDays());
     }
 
     public function test_from_price_for_guests_uses_accommodation_tiers_then_specials(): void

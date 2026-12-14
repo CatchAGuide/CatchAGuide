@@ -96,6 +96,7 @@ class CampQuotePresenter
      */
     /**
      * @param  list<int>  $tourDays
+     * @param  list<int>  $boatDays
      */
     public function summary(
         ?string $arrival,
@@ -105,6 +106,7 @@ class CampQuotePresenter
         float $total,
         string $guestMessage,
         array $tourDays = [],
+        array $boatDays = [],
     ): string {
         $rows = [__('checkout.camp.summary.heading')];
 
@@ -115,8 +117,13 @@ class CampQuotePresenter
         $rows[] = __('checkout.camp.summary.stay').': '.$this->stay($nights, $persons);
 
         if ($tourDays !== []) {
-            $labels = array_map(fn (int $day) => $this->tourDayLabel($day, $arrival), $tourDays);
+            $labels = array_map(fn (int $day) => $this->stayDayLabel($day, $arrival), $tourDays);
             $rows[] = __('checkout.camp.summary.tour_day').': '.implode(', ', $labels);
+        }
+
+        if ($boatDays !== []) {
+            $labels = array_map(fn (int $day) => $this->stayDayLabel($day, $arrival), $boatDays);
+            $rows[] = __('checkout.camp.summary.boat_day').': '.implode(', ', $labels);
         }
 
         foreach ($this->lines($lines) as $line) {
@@ -134,18 +141,24 @@ class CampQuotePresenter
         return implode("\n", $rows);
     }
 
-    public function tourDayLabel(int $tourDay, ?string $arrival = null): string
+    public function stayDayLabel(int $day, ?string $arrival = null): string
     {
         if ($arrival !== null && $arrival !== '') {
-            $date = Carbon::parse($arrival)->addDays($tourDay - 1);
+            $date = Carbon::parse($arrival)->addDays($day - 1);
 
             return __('checkout.camp.tour_day_option_dated', [
-                'day' => $tourDay,
+                'day' => $day,
                 'date' => $this->date($date),
             ]);
         }
 
-        return __('checkout.camp.tour_day_option', ['day' => $tourDay]);
+        return __('checkout.camp.tour_day_option', ['day' => $day]);
+    }
+
+    /** @deprecated Use stayDayLabel() */
+    public function tourDayLabel(int $tourDay, ?string $arrival = null): string
+    {
+        return $this->stayDayLabel($tourDay, $arrival);
     }
 
     /**

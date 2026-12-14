@@ -62,7 +62,7 @@ export class CampPricing {
     /**
      * @returns {Array<{ key: string, type: string, name: string, quantity: number, unitPrice: ?number, amount: number, basis: string }>}
      */
-    quote({ nights, persons, accommodationId, boatId, tourId, specialId, tourDayCount = 1 }) {
+    quote({ nights, persons, accommodationId, boatId, tourId, specialId, tourDayCount = 1, boatDayCount = 1 }) {
         const lines = [];
         const unit = this.find(this.accommodations, accommodationId);
         const boat = this.find(this.boats, boatId);
@@ -76,8 +76,10 @@ export class CampPricing {
             lines.push({ key: `a${unit.id}`, type: 'accommodation', name: unit.name, quantity: nights, unitPrice: rate.daily === null ? null : rate.daily * factor, amount: rate.total(nights) * factor, basis: 'nights' });
         }
         if (boat) {
+            // Same model as tours: selected stay days (empty = flexible = 1 day).
+            const days = Math.max(1, Number(boatDayCount) || 1);
             const rate = new StayRate(boat);
-            lines.push({ key: `b${boat.id}`, type: 'boat', name: boat.name, quantity: nights, unitPrice: rate.daily, amount: rate.total(nights), basis: 'days' });
+            lines.push({ key: `b${boat.id}`, type: 'boat', name: boat.name, quantity: days, unitPrice: rate.daily, amount: rate.total(days), basis: 'days' });
         }
         if (tour) {
             const dayTotal = this.tourPrice(tour, persons);

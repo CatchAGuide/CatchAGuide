@@ -30727,6 +30727,16 @@ body.is-mobile-search-open .pac-container {
   background: var(--cc-petrol);
   color: #fff;
 }
+.cc .cc-chip.is-disabled, .cc .cc-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: var(--cc-border);
+  background: #f3f4f6;
+  color: var(--cc-muted);
+}
+.cc .cc-chip.is-disabled:hover, .cc .cc-chip:disabled:hover {
+  border-color: var(--cc-border);
+}
 @media (max-width: 480px) {
   .cc .cc-chip {
     flex: 1 1 calc(50% - 8px);

@@ -162,7 +162,9 @@ final class CampCheckoutPricing
         }
 
         if ($boat = $this->boats[$selection->rentalBoatId] ?? null) {
-            $lines[] = $this->line('boat', $boat['id'], $boat['name'], $nights, $boat['rate']->daily, $boat['rate']->total($nights));
+            // Same model as tours: selected stay days (empty = flexible = 1 day).
+            $boatDays = $selection->boatDayCount();
+            $lines[] = $this->line('boat', $boat['id'], $boat['name'], $boatDays, $boat['rate']->daily, $boat['rate']->total($boatDays));
         }
 
         if ($tour = $this->tours[$selection->guidingId] ?? null) {

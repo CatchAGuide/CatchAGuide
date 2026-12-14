@@ -60,6 +60,8 @@ class CampCheckoutRequest extends FormRequest
                 Rule::in($ids($pricing?->accommodations() ?? [])),
             ],
             'rental_boat_id' => ['nullable', 'integer', Rule::in($ids($pricing?->boats() ?? []))],
+            'boat_days' => ['nullable', 'array'],
+            'boat_days.*' => ['integer', 'min:1', 'max:'.CampCheckoutPricing::MAX_NIGHTS],
             'guiding_id' => ['nullable', 'integer', Rule::in($ids($pricing?->tours() ?? []))],
             'tour_days' => ['nullable', 'array'],
             'tour_days.*' => ['integer', 'min:1', 'max:'.CampCheckoutPricing::MAX_NIGHTS],
@@ -91,23 +93,14 @@ class CampCheckoutRequest extends FormRequest
                 }
 
                 $nights = (int) $this->input('nights');
-                $tourDays = $this->input('tour_days');
-                if (! is_array($tourDays) || $tourDays === []) {
-                    return;
-                }
+                $this->validateActivityDays($validator, 'tour_days', $this->optionalId('guiding_id'), $nights);
+                $this->validateActivityDays($validator, 'boat_days', $this->optionalId('rental_boat_id'), $nights);
 
-                if ($this->optionalId('guiding_id') === null) {
-                    $validator->errors()->add('tour_days', __('checkout.camp.errors.tour_day_invalid'));
-
-                    return;
-                }
-
-                foreach ($tourDays as $day) {
-                    $day = filter_var($day, FILTER_VALIDATE_INT);
-                    if ($day === false || $day < 1 || $day > $nights) {
-                        $validator->errors()->add('tour_days', __('checkout.camp.errors.tour_day_invalid'));
-                        break;
-                    }
+                $selection = $this->selectionFromInput($nights);
+                if ($selection->overlappingActivityDays() !== []) {
+                    $message = __('checkout.camp.errors.activity_days_overlap');
+                    $validator->errors()->add('tour_days', $message);
+                    $validator->errors()->add('boat_days', $message);
                 }
             },
         ];
@@ -161,26 +154,62 @@ class CampCheckoutRequest extends FormRequest
 
     public function selection(): CampCheckoutSelection
     {
-        $nights = (int) $this->validated('nights');
+        return $this->selectionFromInput((int) $this->validated('nights'), validated: true);
+    }
+
+    /**
+     * @param  \Illuminate\Validation\Validator  $validator
+     */
+    private function validateActivityDays(Validator $validator, string $field, ?int $activityId, int $nights): void
+    {
+        $days = $this->input($field);
+        if (! is_array($days) || $days === []) {
+            return;
+        }
+
+        $errorKey = $field === 'boat_days' ? 'boat_day_invalid' : 'tour_day_invalid';
+        if ($activityId === null) {
+            $validator->errors()->add($field, __('checkout.camp.errors.'.$errorKey));
+
+            return;
+        }
+
+        foreach ($days as $day) {
+            $day = filter_var($day, FILTER_VALIDATE_INT);
+            if ($day === false || $day < 1 || $day > $nights) {
+                $validator->errors()->add($field, __('checkout.camp.errors.'.$errorKey));
+
+                return;
+            }
+        }
+    }
+
+    private function selectionFromInput(int $nights, bool $validated = false): CampCheckoutSelection
+    {
         $guidingId = $this->optionalId('guiding_id');
+        $boatId = $this->optionalId('rental_boat_id');
+        $persons = $validated
+            ? (int) $this->validated('persons')
+            : max(1, (int) $this->input('persons'));
 
         return new CampCheckoutSelection(
             nights: $nights,
-            persons: (int) $this->validated('persons'),
+            persons: $persons,
             accommodationId: $this->optionalId('accommodation_id'),
-            rentalBoatId: $this->optionalId('rental_boat_id'),
+            rentalBoatId: $boatId,
             guidingId: $guidingId,
             specialOfferId: $this->optionalId('special_offer_id'),
-            tourDays: $guidingId !== null ? $this->normalizedTourDays($nights) : [],
+            tourDays: $guidingId !== null ? $this->normalizedActivityDays('tour_days', $nights, $validated) : [],
+            boatDays: $boatId !== null ? $this->normalizedActivityDays('boat_days', $nights, $validated) : [],
         );
     }
 
     /**
      * @return list<int>
      */
-    private function normalizedTourDays(int $nights): array
+    private function normalizedActivityDays(string $field, int $nights, bool $validated = false): array
     {
-        $raw = $this->validated('tour_days') ?? [];
+        $raw = $validated ? ($this->validated($field) ?? []) : ($this->input($field) ?? []);
         if (! is_array($raw)) {
             return [];
         }
@@ -235,8 +264,10 @@ class CampCheckoutRequest extends FormRequest
             }
         }
 
-        if ($this->input('tour_days') === '' || $this->input('tour_days') === null) {
-            $this->merge(['tour_days' => []]);
+        foreach (['tour_days', 'boat_days'] as $daysKey) {
+            if ($this->input($daysKey) === '' || $this->input($daysKey) === null) {
+                $this->merge([$daysKey => []]);
+            }
         }
     }
 
