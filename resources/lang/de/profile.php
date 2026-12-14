@@ -228,10 +228,7 @@ return [
 
     'five' => '5. Preis',
     'fees' => 'Anfallende Gebühren:',
-    'feeMsg' => 'Am Ende jedes Monats stellt Dir Catch A Guide die prozentualen Gebühren auf all Deine vermittelten Guidings gesammelt in Rechnung.',
-    'feeMsg1' => 'Bei einem Gesamtpreis bis 350€ erheben wir 10% des Preises als Vermittlungsgebühr',
-    'feeMsg2' => 'Bei einem Gesamtpreis von 351€ bis 1500€ erheben wir 7.5% des Preises als Vermittlungsgebühr',
-    'feeMsg3' => 'Bei einem Gesamtpreis ab 1500€ erheben wir 3% des Preises als Vermittlungsgebühr',
+    'feeMsg' => 'Service-Gebühr: 10 % vom Gesamtpreis zzgl. USt., Rechnung nach der Tour.',
     'maxGuest' => 'Maximale Gästeanzahl',
     'totalPrice' => 'Gesamtpreis für eine Person',
     'btnSave' => 'Speichern',

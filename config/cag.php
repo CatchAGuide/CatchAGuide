@@ -7,6 +7,7 @@ return [
   'en_app_url' => rtrim(env('EN_APP_URL', 'https://www.catchaguide.com'), '/'),
   'de_app_url' => rtrim(env('DE_APP_URL', 'https://www.catchaguide.de'), '/'),
 
+
   'pricing' => [
     'cat_0' => (float) env('PRICE_CAT_0', 0),
     'cat_1' => (float) env('PRICE_CAT_1', 350),

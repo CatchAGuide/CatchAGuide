@@ -327,16 +327,9 @@ return [
             für einen Preisaufschlag hinzugebucht werden können sind hier von
             ausgeschlossen.
         </p>
-        <p>
-            Bitte beachte, dass vom Gesamtpreis einer Buchung eine Provision nach der
-            Durchführung der Tour in Rechnung gestellt wird. Die Provision wird wie
-            folgt berechnet:
-        </p>
-        <ul>
-            <li>10% des Gesamtpreises bei einer Buchung bis 350€</li>
-            <li>7,5% des Gesamtpreises bei einer Buchung 350 € und 1.500€</li>
-            <li>3% des Gesamtpreises bei einer Buchung über 1.500€</li>
-        </ul>',
+        <p class="mb-0">
+            <strong>Service-Gebühr:</strong> 10 % vom Gesamtpreis zzgl. USt., Rechnung nach der Tour.
+        </p>',
 
     'pricing_extra_info_text' => 'Du kannst die Extras deiner Buchung im Reservierungsprozess hinzufügen',
     'new_guiding_offer_title' => 'Neues Führungsangebot',
