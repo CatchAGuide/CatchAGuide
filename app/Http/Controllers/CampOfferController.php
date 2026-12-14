@@ -13,6 +13,7 @@ use App\Domain\Vacation\VacationListingFilter;
 use App\Models\SpecialOffer;
 use App\Presenters\Reviews\ReviewSectionPresenter;
 use App\Services\Camp\CampBestTravelTimesParser;
+use App\Services\Checkout\Camp\CampCheckoutPricing;
 use App\Services\Search\ListingSearchStateService;
 use App\Services\Seo\StructuredDataBuilder;
 use App\Services\Translation\ListingTranslationService;
@@ -257,6 +258,12 @@ class CampOfferController extends Controller
         $reviewSection = $this->reviewSections->vacation($this->vacationReviews->listingReviews(VacationReviewService::TYPE_CAMP, $camp->id));
         $reviewStats = $this->vacationReviewStats->forListing(VacationReviewService::TYPE_CAMP, $camp->id);
 
+        // Same price tables as checkout — powers the guest-reactive booking-card "from" price.
+        $campPricing = CampCheckoutPricing::for($camp);
+        $bookingPriceConfig = $campPricing->clientConfig();
+        $bookingGuestsInitial = max(1, min(CampCheckoutPricing::MAX_PERSONS, (int) ($preselectedGuests ?? 1) ?: 1));
+        $fromPriceForGuests = $campPricing->fromPriceForGuests($bookingGuestsInitial);
+
         return view('pages.vacations.v2', compact(
             'campData',
             'guiding',
@@ -275,7 +282,10 @@ class CampOfferController extends Controller
             'isDraft',
             'preselectedGuests',
             'reviewSection',
-            'reviewStats'
+            'reviewStats',
+            'bookingPriceConfig',
+            'fromPriceForGuests',
+            'bookingGuestsInitial',
         ))->with('camp', $campData)
             ->with('structuredData', $isDraft ? null : $this->structuredData->camp($camp, route('vacations.camps.show', $camp->slug)));
     }
@@ -753,21 +763,25 @@ class CampOfferController extends Controller
                 'amount' => $this->guidingDisplayPrice($guiding),
                 'currency' => 'EUR',
                 'type' => $priceType,
-                'display_type' => $this->humanizeEnumLabel($priceType, 'newguidings')
+                // Match the tour product booking widget: "From" + tour total for the first tier.
+                'display_type' => $priceType === 'per_person'
+                    ? __('vacations.from_price_prefix')
+                    : $this->humanizeEnumLabel($priceType, 'newguidings'),
             ]
         ];
     }
 
     /**
-     * Total price to display for a guiding card/dropdown option. The flat `price`
-     * column only holds the tour total for per_boat/fixed pricing - per_person
-     * guidings store their guest-count tiers in `prices` instead and leave `price`
-     * empty, so the raw column can't be used directly for those.
+     * Starting tour total for a guiding card — same figure as the tour product
+     * booking widget ("From 400€"), not the divided per-person marketing floor.
+     * Per-person guidings store guest-count totals in `prices` and leave `price` empty.
      */
     private function guidingDisplayPrice(Guiding $guiding): float
     {
         if ($guiding->price_type === 'per_person') {
-            return (float) $guiding->getLowestPrice();
+            $options = $guiding->bookingGuestOptions();
+
+            return (float) ($options[0]['amount'] ?? 0);
         }
 
         return (float) $guiding->price;

@@ -13,7 +13,7 @@ import { choice, readConfig, trans } from './support';
 
 const CONFIG_ELEMENT_ID = 'camp-checkout-config';
 const RECAPTCHA_SELECTOR = '#checkout-recaptcha';
-const ERROR_ORDER = ['date', 'nights', 'persons', 'accommodation', 'boat', 'tour', 'special', ...CONTACT_FIELDS, 'message', 'captcha'];
+const ERROR_ORDER = ['date', 'nights', 'persons', 'accommodation', 'boat', 'boatDays', 'tour', 'tourDays', 'special', ...CONTACT_FIELDS, 'message', 'captcha'];
 
 /** Server field → client error key (CampCheckoutRequest). */
 const FIELD_MAP = {
@@ -23,7 +23,9 @@ const FIELD_MAP = {
     persons: 'persons',
     accommodation_id: 'accommodation',
     rental_boat_id: 'boat',
+    boat_days: 'boatDays',
     guiding_id: 'tour',
+    tour_days: 'tourDays',
     special_offer_id: 'special',
     message: 'message',
 };
@@ -50,7 +52,9 @@ function campCheckout() {
         maxPersons: config.maxPersons || 20,
         accommodationId: idOrEmpty(config.accommodationId),
         boatId: '',
+        selectedBoatDays: [],
         tourId: '',
+        selectedTourDays: [],
         specialId: '',
         contact: { ...(config.contact || {}) },
         message: '',
@@ -61,6 +65,10 @@ function campCheckout() {
         // Stay
         get selectedUnit() {
             return pricing.find(pricing.accommodations, this.accommodationId);
+        },
+
+        get selectedBoat() {
+            return pricing.find(pricing.boats, this.boatId);
         },
 
         get minNights() {
@@ -86,6 +94,7 @@ function campCheckout() {
 
         changeNights(delta) {
             this.nights = Math.max(this.minNights, Math.min(this.maxNights, this.nights + delta));
+            this.clampActivityDays();
             this.clearError('nights');
         },
 
@@ -94,12 +103,132 @@ function campCheckout() {
             this.clearError('persons');
         },
 
+        clampActivityDays() {
+            const withinStay = (days) => days
+                .map(Number)
+                .filter((day) => Number.isFinite(day) && day >= 1 && day <= this.nights)
+                .sort((a, b) => a - b);
+
+            this.selectedTourDays = withinStay(this.selectedTourDays);
+            this.selectedBoatDays = withinStay(this.selectedBoatDays);
+        },
+
         onAccommodationChange() {
             this.clearError('accommodation');
             if (this.nights < this.minNights) {
                 this.nights = this.minNights;
+                this.clampActivityDays();
                 this.clearError('nights');
             }
+        },
+
+        onBoatChange() {
+            this.clearError('boat');
+            this.clearError('boatDays');
+            if (this.boatId === '') {
+                this.selectedBoatDays = [];
+            }
+        },
+
+        onTourChange() {
+            this.clearError('tour');
+            this.clearError('tourDays');
+            if (this.tourId === '') {
+                this.selectedTourDays = [];
+            }
+        },
+
+        toggleActivityDay(kind, day) {
+            const value = Number(day);
+            if (! Number.isFinite(value) || value < 1 || value > this.nights) {
+                return;
+            }
+
+            const selectedKey = kind === 'boat' ? 'selectedBoatDays' : 'selectedTourDays';
+            const otherKey = kind === 'boat' ? 'selectedTourDays' : 'selectedBoatDays';
+            const errorKey = kind === 'boat' ? 'boatDays' : 'tourDays';
+
+            // A day can't be both a tour day and a boat day.
+            if (this[otherKey].includes(value)) {
+                return;
+            }
+
+            if (this[selectedKey].includes(value)) {
+                this[selectedKey] = this[selectedKey].filter((d) => d !== value);
+            } else {
+                this[selectedKey] = [...this[selectedKey], value].sort((a, b) => a - b);
+            }
+            this.clearError(errorKey);
+            this.clearError(kind === 'boat' ? 'tourDays' : 'boatDays');
+        },
+
+        toggleTourDay(day) {
+            this.toggleActivityDay('tour', day);
+        },
+
+        toggleBoatDay(day) {
+            this.toggleActivityDay('boat', day);
+        },
+
+        isTourDaySelected(day) {
+            return this.selectedTourDays.includes(Number(day));
+        },
+
+        isBoatDaySelected(day) {
+            return this.selectedBoatDays.includes(Number(day));
+        },
+
+        get tourDayCount() {
+            // No chips selected = flexible → still one tour day on the quote.
+            return Math.max(1, this.selectedTourDays.length);
+        },
+
+        get boatDayCount() {
+            return Math.max(1, this.selectedBoatDays.length);
+        },
+
+        formatStayDate(iso) {
+            const date = new Date(`${iso}T12:00:00`);
+            if (Number.isNaN(date.getTime())) return '';
+
+            return date.toLocaleDateString(config.locale === 'de' ? 'de-DE' : 'en-GB', {
+                day: 'numeric',
+                month: 'short',
+            });
+        },
+
+        get stayDayOptions() {
+            const options = [];
+            for (let day = 1; day <= this.nights; day += 1) {
+                if (this.arrivalDate) {
+                    const date = new Date(`${this.arrivalDate}T12:00:00`);
+                    date.setDate(date.getDate() + (day - 1));
+                    const iso = [
+                        date.getFullYear(),
+                        String(date.getMonth() + 1).padStart(2, '0'),
+                        String(date.getDate()).padStart(2, '0'),
+                    ].join('-');
+                    options.push({
+                        value: day,
+                        label: trans(i18n.tourDayChipDated, { day, date: this.formatStayDate(iso) }),
+                    });
+                } else {
+                    options.push({
+                        value: day,
+                        label: trans(i18n.tourDayChip, { day }),
+                    });
+                }
+            }
+
+            return options;
+        },
+
+        get tourDayOptions() {
+            return this.stayDayOptions;
+        },
+
+        get boatDayOptions() {
+            return this.stayDayOptions;
         },
 
         get overCapacity() {
@@ -108,6 +237,14 @@ function campCheckout() {
 
         get overCapacityLabel() {
             return trans(i18n.overCapacity, { cap: this.selectedUnit?.capacity ?? '' });
+        },
+
+        get boatOverCapacity() {
+            return Boolean(this.selectedBoat) && this.persons > this.selectedBoat.capacity;
+        },
+
+        get boatOverCapacityLabel() {
+            return trans(i18n.boatOverCapacity, { cap: this.selectedBoat?.capacity ?? '' });
         },
 
         get stayShort() {
@@ -155,37 +292,44 @@ function campCheckout() {
                 boatId: this.boatId,
                 tourId: this.tourId,
                 specialId: this.specialId,
+                tourDayCount: this.tourId ? this.tourDayCount : 1,
+                boatDayCount: this.boatId ? this.boatDayCount : 1,
             });
         },
 
-        // Name can wrap; the "· 3 Nächte × 55 €" tail stays one piece so its amount shares that baseline.
+        // Name on the left; quantity × unit rate sits under the amount in coral.
         lineParts(line) {
-            const exact = line.unitPrice && Math.abs(line.unitPrice * line.quantity - line.amount) < 0.01;
-            const withRate = (text) => (exact
-                ? trans(i18n.lineRate, { label: text, price: this.money(line.unitPrice) })
-                : text);
-
-            if (line.type === 'accommodation') {
-                return { name: line.name, detail: withRate(choice(i18n.nightsCount, line.quantity)) };
-            }
-            if (line.type === 'boat') {
-                const days = choice(i18n.daysCount, line.quantity);
-                const full = trans(i18n.lineBoat, { days });
-                const name = full.endsWith(days) ? full.slice(0, -days.length).replace(/[\s·]+$/u, '') : full;
-
-                return { name, detail: withRate(days) };
-            }
             if (line.type === 'tour') {
-                return { name: trans(i18n.lineTour, { name: line.name }), detail: '' };
+                return { name: trans(i18n.lineTour, { name: line.name }) };
             }
 
-            return { name: line.name, detail: '' };
+            return { name: line.name };
+        },
+
+        lineCalc(line) {
+            const exact = line.unitPrice
+                && line.quantity > 0
+                && Math.abs(line.unitPrice * line.quantity - line.amount) < 0.01;
+            if (! exact) {
+                return '';
+            }
+
+            const basis = line.basis
+                || (line.type === 'accommodation' ? 'nights' : (line.type === 'boat' ? 'days' : 'persons'));
+            const count = basis === 'nights'
+                ? choice(i18n.nightsCount, line.quantity)
+                : (basis === 'days'
+                    ? choice(i18n.daysCount, line.quantity)
+                    : choice(i18n.personsCount, line.quantity));
+
+            return trans(i18n.lineCalc, { count, price: this.money(line.unitPrice) });
         },
 
         get lines() {
             return this.quoteLines.map((line) => ({
                 key: line.key,
                 ...this.lineParts(line),
+                calc: this.lineCalc(line),
                 amount: line.amount > 0 ? this.money(line.amount) : i18n.onRequest,
             }));
         },
@@ -286,7 +430,9 @@ function campCheckout() {
                 persons: this.persons,
                 accommodation_id: idOrNull(this.accommodationId),
                 rental_boat_id: idOrNull(this.boatId),
+                boat_days: this.boatId ? this.selectedBoatDays : [],
                 guiding_id: idOrNull(this.tourId),
+                tour_days: this.tourId ? this.selectedTourDays : [],
                 special_offer_id: idOrNull(this.specialId),
                 first_name: this.contact.firstName,
                 last_name: this.contact.lastName,

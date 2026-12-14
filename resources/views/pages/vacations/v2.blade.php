@@ -11,31 +11,34 @@
         translate($camp['region'] ?? ''),
         translate($camp['country'] ?? ''),
     ]);
-    $campFromPrice = $camp['from_price'] ?? null;
+    $bookingGuestsInitial = (int) ($bookingGuestsInitial ?? max(1, min(20, (int) ($preselectedGuests ?? 1) ?: 1)));
+    $fromPriceForGuests = $fromPriceForGuests ?? null;
+    $bookingPriceConfig = $bookingPriceConfig ?? [
+        'accommodations' => [],
+        'boats' => [],
+        'tours' => [],
+        'specials' => [],
+    ];
+    // Prefer the guest-aware estimate; fall back to the catalog from_price for SSR without config.
+    $campFromPrice = $fromPriceForGuests['amount'] ?? ($camp['from_price'] ?? null);
+    $campFromPriceBasis = $fromPriceForGuests['basis'] ?? 'night';
     $campFromPriceAmount = $campFromPrice !== null
         ? '€'.number_format((float) $campFromPrice, 0, ',', '.')
         : null;
     $campFromPriceDisplay = $campFromPriceAmount !== null
         ? __('vacations.from_price', ['price' => $campFromPriceAmount])
         : null;
-    $campGuestCount = null;
-    $fallbackGuestCount = null;
-    foreach ($accommodations ?? [] as $acc) {
-        $occupancy = (int) ($acc['max_occupancy'] ?? 0);
-        if ($occupancy < 1) {
-            continue;
-        }
-        if ($fallbackGuestCount === null || $occupancy < $fallbackGuestCount) {
-            $fallbackGuestCount = $occupancy;
-        }
-        $amount = $acc['price']['amount'] ?? null;
-        if ($campFromPrice !== null && $amount !== null && abs((float) $amount - (float) $campFromPrice) < 0.01) {
-            $campGuestCount = $occupancy;
-            break;
-        }
-    }
-    $campGuestCount = $campGuestCount ?? $fallbackGuestCount ?? 1;
-    $campPriceNote = trans_choice('vacations.accommodation_for_guests', $campGuestCount, ['count' => $campGuestCount]);
+    $campGuestCount = (int) ($fromPriceForGuests['guests'] ?? $bookingGuestsInitial);
+    $campPriceSuffix = match ($campFromPriceBasis) {
+        'package' => null,
+        'tour' => __('vacations.per_tour'),
+        default => __('vacations.per_night'),
+    };
+    $campPriceNote = match ($campFromPriceBasis) {
+        'package' => trans_choice('vacations.package_for_guests', $campGuestCount, ['count' => $campGuestCount]),
+        'tour' => trans_choice('vacations.tour_for_guests', $campGuestCount, ['count' => $campGuestCount]),
+        default => trans_choice('vacations.accommodation_for_guests', $campGuestCount, ['count' => $campGuestCount]),
+    };
 @endphp
 
 @section('description', $campMetaDescription)
@@ -616,7 +619,7 @@
             variant="stacked"
             :price-prefix="$campFromPriceAmount ? __('vacations.from_price_prefix') : null"
             :price-display="$campFromPriceAmount"
-            :price-suffix="$campFromPriceAmount ? __('vacations.per_night') : null"
+            :price-suffix="$campFromPriceAmount ? $campPriceSuffix : null"
             :price-note="$campPriceNote"
             :note-nowrap="true"
             :cta-label="__('vacations.check_availability')"
@@ -790,13 +793,126 @@ document.addEventListener('DOMContentLoaded', function () {
     const bookingCards = document.querySelectorAll('.camp-booking-card');
     const bookingGuestLabels = document.querySelectorAll('[data-camp-booking-guests-label]');
     const mobileBookButtons = document.querySelectorAll('[data-camp-mobile-book]');
-    let bookingGuests = {{ (int) ($preselectedGuests ?? 1) }} || 1;
+    const bookingPriceConfig = @json($bookingPriceConfig);
+    const priceCopy = {
+        fromPrefix: @json(__('vacations.from_price_prefix')),
+        perNight: @json(__('vacations.per_night')),
+        perTour: @json(__('vacations.per_tour')),
+        accommodationNote: @json(__('vacations.accommodation_for_guests')),
+        packageNote: @json(__('vacations.package_for_guests')),
+        tourNote: @json(__('vacations.tour_for_guests')),
+    };
+    let bookingGuests = {{ (int) ($bookingGuestsInitial ?? $preselectedGuests ?? 1) }} || 1;
+
+    function round2(value) {
+        return Math.round(value * 100) / 100;
+    }
+
+    function accommodationRate(unit, persons) {
+        const tiers = unit?.tiers || [];
+        let match = tiers[0] || {};
+        tiers.forEach((tier) => {
+            if (tier.persons <= persons) match = tier;
+        });
+        return match;
+    }
+
+    function tourPrice(tour, persons) {
+        const counts = Object.keys(tour?.prices || {}).map(Number);
+        if (!counts.length) return 0;
+        return Number(tour.prices[Math.min(Math.max(1, persons), Math.max(...counts))] || 0);
+    }
+
+    function fromPriceForGuests(persons) {
+        const guests = Math.max(1, Math.min(20, persons));
+        const candidates = [];
+
+        (bookingPriceConfig.accommodations || []).forEach((unit) => {
+            const rate = accommodationRate(unit, guests);
+            const factor = unit.unit === 'per_person_night' ? guests : 1;
+            const daily = rate.daily > 0 ? Number(rate.daily) : (rate.weekly > 0 ? Number(rate.weekly) / 7 : null);
+            if (daily !== null && daily * factor > 0) {
+                candidates.push({ amount: round2(daily * factor), basis: 'night' });
+            }
+        });
+
+        if (!candidates.length) {
+            (bookingPriceConfig.specials || []).forEach((special) => {
+                const unitPrice = Number(special.price) || 0;
+                if (unitPrice > 0) {
+                    candidates.push({ amount: round2(unitPrice * guests), basis: 'package' });
+                }
+            });
+        }
+
+        if (!candidates.length) {
+            (bookingPriceConfig.tours || []).forEach((tour) => {
+                const price = tourPrice(tour, guests);
+                if (price > 0) {
+                    candidates.push({ amount: price, basis: 'tour' });
+                }
+            });
+        }
+
+        if (!candidates.length) return null;
+        candidates.sort((a, b) => a.amount - b.amount);
+        return { ...candidates[0], guests };
+    }
+
+    function formatMoney(amount) {
+        return '€' + Number(amount).toLocaleString('de-DE', { maximumFractionDigits: 0 });
+    }
+
+    function choice(template, count) {
+        const parts = String(template || '').split('|');
+        if (parts.length < 2) return String(template || '').replace(':count', String(count));
+        // Laravel "{1} …|[2,*] …" style
+        const plural = parts.find((part) => part.includes('[2,*]')) || parts[parts.length - 1];
+        const singular = parts.find((part) => part.includes('{1}')) || parts[0];
+        const picked = count === 1 ? singular : plural;
+        return picked.replace(/\{1\}\s*|\[2,\*\]\s*/g, '').replace(':count', String(count));
+    }
+
+    function updateBookingPrice(guests) {
+        const quote = fromPriceForGuests(guests);
+        const amountEls = document.querySelectorAll('[data-camp-booking-price-amount]');
+        const prefixEls = document.querySelectorAll('[data-camp-booking-price-prefix]');
+        const suffixEls = document.querySelectorAll('[data-camp-booking-price-suffix]');
+        const noteEls = document.querySelectorAll('[data-camp-booking-price-note]');
+
+        if (!quote) {
+            return;
+        }
+
+        const suffix = quote.basis === 'package'
+            ? ''
+            : (quote.basis === 'tour' ? priceCopy.perTour : priceCopy.perNight);
+        const noteTemplate = quote.basis === 'package'
+            ? priceCopy.packageNote
+            : (quote.basis === 'tour' ? priceCopy.tourNote : priceCopy.accommodationNote);
+        const note = choice(noteTemplate, quote.guests);
+
+        amountEls.forEach((el) => { el.textContent = formatMoney(quote.amount); });
+        prefixEls.forEach((el) => {
+            el.textContent = priceCopy.fromPrefix;
+            el.hidden = false;
+        });
+        suffixEls.forEach((el) => {
+            el.textContent = suffix;
+            el.hidden = !suffix;
+        });
+        noteEls.forEach((el) => {
+            el.textContent = note;
+            el.hidden = !note;
+        });
+    }
 
     function updateBookingGuests(value) {
         bookingGuests = Math.max(1, Math.min(20, parseInt(value, 10) || 1));
         bookingGuestLabels.forEach(label => {
             label.textContent = String(bookingGuests);
         });
+        updateBookingPrice(bookingGuests);
     }
 
     function goToCheckout() {

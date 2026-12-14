@@ -19,7 +19,7 @@ function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Can
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
 function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
 /**
  * PlacesAutocompleteService — deferred Google Places Autocomplete (no Dynamic Maps)
  */
@@ -513,13 +513,15 @@ window.GoogleMapsManager = window.GoogleMapsManager || {
 if (window.CAGMaps && window.CAGMaps.Places) {
   Object.assign(window.GoogleMapsManager, {
     initAutocomplete: function initAutocomplete() {
-      return _PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"].initAutocomplete.apply(_PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"], arguments);
+      var _placesAutocompleteSe;
+      return (_placesAutocompleteSe = _PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"]).initAutocomplete.apply(_placesAutocompleteSe, arguments);
     },
     extractLocationData: function extractLocationData(p) {
       return _PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"].extractLocationData(p);
     },
     fillGeosearchFormFields: function fillGeosearchFormFields() {
-      return _PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"].fillGeosearchFormFields.apply(_PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"], arguments);
+      var _placesAutocompleteSe2;
+      return (_placesAutocompleteSe2 = _PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"]).fillGeosearchFormFields.apply(_placesAutocompleteSe2, arguments);
     }
   });
 }
@@ -547,10 +549,12 @@ document.addEventListener('cag:places-rescan', function () {
   _PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"].bootLocationFields(document);
 });
 window.CAGPlaces.bindLocationField = function () {
-  return _PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"].bindLocationField.apply(_PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"], arguments);
+  var _placesAutocompleteSe3;
+  return (_placesAutocompleteSe3 = _PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"]).bindLocationField.apply(_placesAutocompleteSe3, arguments);
 };
 window.CAGPlaces.bootLocationFields = function () {
-  return _PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"].bootLocationFields.apply(_PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"], arguments);
+  var _placesAutocompleteSe4;
+  return (_placesAutocompleteSe4 = _PlacesAutocompleteService__WEBPACK_IMPORTED_MODULE_0__["default"]).bootLocationFields.apply(_placesAutocompleteSe4, arguments);
 };
 
 })();

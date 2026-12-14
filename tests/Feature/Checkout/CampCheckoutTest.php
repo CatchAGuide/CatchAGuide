@@ -43,8 +43,9 @@ class CampCheckoutTest extends TestCase
         $response->assertSee('x-data="campCheckout"', false);
         $response->assertSee('class="cc-aside"', false);
         $response->assertSee('class="cc-summary__line-label"', false);
-        $response->assertSee('class="cc-summary__line-detail"', false);
+        $response->assertSee('class="cc-summary__line-pricing"', false);
         $response->assertSee('class="cc-summary__line-amount"', false);
+        $response->assertSee('class="cc-summary__line-calc"', false);
         $response->assertSee('class="cc-summary__total-label"', false);
         $response->assertSee('class="cc-bar"', false);
         $response->assertSee('class="cc-dock"', false);
@@ -156,8 +157,8 @@ class CampCheckoutTest extends TestCase
         $this->assertSame(2, $booking->number_of_persons);
         $this->assertSame($accommodation->id, (int) $booking->accommodation_id);
         $this->assertSame($boat->id, (int) $booking->rental_boat_id);
-        // 3 × 120 (2-guest tier) + 3 × 200 (boat per day)
-        $this->assertSame('960.00', (string) $booking->estimated_total);
+        // 3 × 120 (2-guest tier) + 1 × 200 (boat flexible = one day)
+        $this->assertSame('560.00', (string) $booking->estimated_total);
         $this->assertSame('Anna Fischer', $booking->name);
         $this->assertSame(CampVacationBooking::STATUS_OPEN, $booking->status);
         $this->assertStringContainsString('We bring our own rods.', $booking->message);
@@ -409,6 +410,37 @@ class CampCheckoutTest extends TestCase
             'accommodation_id' => $accommodation->id,
             'nights' => 1,
         ]))->assertStatus(422)->assertJsonValidationErrors(['nights']);
+    }
+
+    public function test_submission_prices_selected_boat_days_and_records_them_in_the_summary(): void
+    {
+        [$camp, $accommodation, $boat] = $this->makeCampWithOptions();
+
+        $this->postJson(route('checkout.camp.store', $camp->slug), $this->payload([
+            'accommodation_id' => $accommodation->id,
+            'rental_boat_id' => $boat->id,
+            'boat_days' => [1, 3],
+            'nights' => 3,
+            'persons' => 2,
+        ]))->assertOk()->assertJson(['success' => true]);
+
+        $booking = CampVacationBooking::query()->latest('id')->firstOrFail();
+        // 3 × 120 lodging + 2 × 200 boat days
+        $this->assertSame('760.00', (string) $booking->estimated_total);
+        $this->assertSame(2, $booking->price_breakdown[1]['quantity']);
+        $this->assertStringContainsString(__('checkout.camp.summary.boat_day').':', $booking->message);
+    }
+
+    public function test_submission_rejects_boat_days_outside_the_stay(): void
+    {
+        [$camp, $accommodation, $boat] = $this->makeCampWithOptions();
+
+        $this->postJson(route('checkout.camp.store', $camp->slug), $this->payload([
+            'accommodation_id' => $accommodation->id,
+            'rental_boat_id' => $boat->id,
+            'boat_days' => [1, 5],
+            'nights' => 3,
+        ]))->assertStatus(422)->assertJsonValidationErrors(['boat_days']);
     }
 
     public function test_submission_validates_date_and_contact(): void

@@ -145,17 +145,18 @@ class CampMobileBookBarTest extends TestCase
         $card = (string) file_get_contents(resource_path('views/pages/vacations/partials/camp-booking-card.blade.php'));
 
         $this->assertStringContainsString("__('vacations.from_price_prefix')", $source);
-        $this->assertStringContainsString("__('vacations.per_night')", $source);
         $this->assertStringContainsString('vacations.accommodation_for_guests', $source);
         $this->assertStringContainsString("__('vacations.check_availability')", $source);
-        $this->assertStringContainsString(":price-suffix=\"\$campFromPriceAmount ? __('vacations.per_night') : null\"", $source);
+        $this->assertStringContainsString(':price-suffix="$campFromPriceAmount ? $campPriceSuffix : null"', $source);
+        $this->assertStringContainsString('fromPriceForGuests', $source);
+        $this->assertStringContainsString('data-camp-booking-price-amount', $source);
         $this->assertStringContainsString("__('vacations.check_availability')", $card);
         $this->assertStringNotContainsString('data-camp-booking-date', $card);
         $this->assertStringNotContainsString('camp-booking-card__price-row', $card);
         $this->assertStringContainsString('camp-booking-card__price', $card);
         $this->assertStringContainsString('camp-booking-card__unit', $card);
         $this->assertStringContainsString("__('vacations.from_price_prefix')", $card);
-        $this->assertStringContainsString("__('vacations.per_night')", $card);
+        $this->assertStringContainsString('data-camp-booking-price-amount', $card);
         $this->assertStringContainsString('$campPriceNote', $card);
         $this->assertStringNotContainsString("__('vacations.no_booking_fees')", $source);
     }
@@ -170,9 +171,12 @@ class CampMobileBookBarTest extends TestCase
         $response->assertOk();
         $html = $response->getContent();
 
-        $this->assertStringContainsString(trans_choice('vacations.accommodation_for_guests', 3, ['count' => 3]), $html);
+        // Note follows the selected guest count (default 1), not the unit's max occupancy.
+        $this->assertStringContainsString(trans_choice('vacations.accommodation_for_guests', 1, ['count' => 1]), $html);
         $this->assertStringContainsString(__('vacations.from_price_prefix'), $html);
         $this->assertStringContainsString(__('vacations.per_night'), $html);
+        $this->assertStringContainsString('data-camp-booking-price-amount', $html);
+        $this->assertStringContainsString('fromPriceForGuests', $html);
     }
 
     public function test_camp_page_shows_section_anchors_under_the_gallery_instead_of_spec_badges(): void
