@@ -130,7 +130,7 @@
                                 </div>
                                 <div class="information__text">
                                     <h4>
-                                        <a href="mailto:info.catchaguide@gmail.com" class="information__mail-2">info.catchaguide@gmail.com</a>
+                                        <a href="mailto:contact@catchaguide.com" class="information__mail-2">contact@catchaguide.com</a>
                                     </h4>
                                 </div>
                             </div>

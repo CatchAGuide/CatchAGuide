@@ -1141,7 +1141,7 @@ input[type=number] {
                     
                     <div class="menu-item">
                         <i class="fas fa-envelope"></i>
-                        <span>info.catchaguide@gmail.com</span>
+                        <span>contact@catchaguide.com</span>
                     </div>
                     <div class="menu-item">
                         <i class="fas fa-phone"></i>

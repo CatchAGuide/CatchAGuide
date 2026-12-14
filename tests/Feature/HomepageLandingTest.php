@@ -321,7 +321,7 @@ class HomepageLandingTest extends TestCase
         $response->assertSee('cag-footer', false);
         $response->assertSee('cag-footer__accordion', false);
         $response->assertSee('cag-footer__group', false);
-        $response->assertSee('info.catchaguide@gmail.com', false);
+        $response->assertSee('contact@catchaguide.com', false);
     }
 
     public function test_homepage_shows_gift_voucher_banner_linking_to_voucher_landing(): void

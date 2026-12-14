@@ -25,7 +25,7 @@
     ];
     $contactPhone = (string) config('cag.contact_num');
     $contactTel = '+49'.preg_replace('/\D/', '', $contactPhone);
-    $contactMail = 'info.catchaguide@gmail.com';
+    $contactMail = 'contact@catchaguide.com';
 @endphp
 
 @section('content')

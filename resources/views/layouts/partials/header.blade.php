@@ -18,7 +18,7 @@
                                 <span class="icon-at"></span>
                             </div>
                             <div class="text">
-                                <a href="mailto:info.catchaguide@gmail.com">info.catchaguide@gmail.com</a>
+                                <a href="mailto:contact@catchaguide.com">contact@catchaguide.com</a>
                             </div>
                         </li>
                     </ul>
