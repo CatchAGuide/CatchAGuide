@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AuthenticationController;
 use App\Http\Controllers\Admin\BookingsController;
 use App\Http\Controllers\Admin\CampVacationBookingsController;
+use App\Http\Controllers\Admin\GuestBookingLinksController;
 use App\Http\Controllers\Admin\CampsController;
 use App\Http\Controllers\Admin\Category\AdminCategoryCityController;
 use App\Http\Controllers\Admin\Category\AdminCategoryCountryController;
@@ -41,6 +42,7 @@ use App\Http\Controllers\Admin\ScheduledTasksController;
 use App\Http\Controllers\Admin\SecurityThreatsController;
 use App\Http\Controllers\Admin\SpecialOffersController;
 use App\Http\Controllers\Admin\StrategyController;
+use App\Http\Controllers\Admin\SupportTicketsController;
 use App\Http\Controllers\Admin\AdminTermsSectionController;
 use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\TripBookingsController;
@@ -54,6 +56,8 @@ use App\Http\Controllers\Admin\Blog\ThreadsController as AdminThreadsController;
 use App\Http\Controllers\Admin\NewBlog\GuideThreadsController as AdminGuideThreadsController;
 use App\Http\Controllers\Admin\RentalBoatsController as AdminRentalBoatsController;
 use App\Http\Controllers\Auth\LoginAuthController;
+use App\Http\Controllers\Admin\GuideCertificatesController;
+use App\Http\Controllers\Admin\GuideBillingVerificationsController;
 use App\Http\Controllers\GuideRequestsController;
 use App\Http\Controllers\VacationsController;
 use Illuminate\Support\Facades\Route;
@@ -191,6 +195,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('voucher-orders/{voucherOrder}/status', [VoucherOrdersController::class, 'updateStatus'])->name('voucher-orders.update-status')->whereNumber('voucherOrder');
         Route::get('voucher-orders/{voucherOrder}/status-history', [VoucherOrdersController::class, 'statusHistory'])->name('voucher-orders.status-history')->whereNumber('voucherOrder');
         Route::get('voucher-orders/{voucherOrder}/pdf', [VoucherOrdersController::class, 'pdf'])->name('voucher-orders.pdf')->whereNumber('voucherOrder');
+        // Guest booking link (tour, camp, trip or voucher): send it, or turn it off and send a new one.
+        Route::post('booking-links/{type}/{id}/send', [GuestBookingLinksController::class, 'send'])->name('booking-links.send')->whereIn('type', ['tour', 'camp', 'trip', 'voucher'])->whereNumber('id');
+        Route::post('booking-links/{type}/{id}/revoke', [GuestBookingLinksController::class, 'revoke'])->name('booking-links.revoke')->whereIn('type', ['tour', 'camp', 'trip', 'voucher'])->whereNumber('id');
 
         Route::get('vacation-reviews', [VacationReviewsController::class, 'index'])->name('vacation-reviews.index');
         Route::get('vacation-reviews/create', [VacationReviewsController::class, 'create'])->name('vacation-reviews.create');
@@ -357,10 +364,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('guide-requests/{guideRequest}/approve', [GuideRequestReviewController::class, 'approve'])->name('guide-requests.approve');
         Route::post('guide-requests/{guideRequest}/reject', [GuideRequestReviewController::class, 'reject'])->name('guide-requests.reject');
 
+        Route::get('guide-certificates', [GuideCertificatesController::class, 'index'])->name('guide-certificates.index');
+        Route::get('guide-certificates/{certificate}/file', [GuideCertificatesController::class, 'file'])->name('guide-certificates.file');
+        Route::post('guide-certificates/{certificate}/verify', [GuideCertificatesController::class, 'verify'])->name('guide-certificates.verify');
+        Route::post('guide-certificates/{certificate}/reject', [GuideCertificatesController::class, 'reject'])->name('guide-certificates.reject');
+        Route::get('guide-billing', [GuideBillingVerificationsController::class, 'index'])->name('guide-billing.index');
+        Route::post('guide-billing/{guide}/approve', [GuideBillingVerificationsController::class, 'approve'])->whereNumber('guide')->name('guide-billing.approve');
+        Route::post('guide-billing/{guide}/reject', [GuideBillingVerificationsController::class, 'reject'])->whereNumber('guide')->name('guide-billing.reject');
+
         Route::get('email-logs', [EmailLogsController::class, 'index'])->name('email-logs.index');
         Route::get('email-logs/{emailLog}', [EmailLogsController::class, 'show'])->name('email-logs.show');
         Route::get('reviews', [ReviewsController::class, 'index'])->name('reviews.index');
         Route::get('reviews/{review}', [ReviewsController::class, 'show'])->name('reviews.show');
+        Route::get('support-tickets', [SupportTicketsController::class, 'index'])->name('support-tickets.index');
+        Route::get('support-tickets/{ticket}', [SupportTicketsController::class, 'show'])->whereNumber('ticket')->name('support-tickets.show');
+        Route::post('support-tickets/{ticket}/reply', [SupportTicketsController::class, 'reply'])->whereNumber('ticket')->name('support-tickets.reply');
+        Route::post('support-tickets/{ticket}/close', [SupportTicketsController::class, 'close'])->whereNumber('ticket')->name('support-tickets.close');
+        Route::post('support-tickets/{ticket}/reopen', [SupportTicketsController::class, 'reopen'])->whereNumber('ticket')->name('support-tickets.reopen');
+        Route::get('support-tickets/files/{attachment}', [SupportTicketsController::class, 'file'])->whereNumber('attachment')->name('support-tickets.file');
         Route::get('contact-requests', [ContactRequestsController::class, 'index'])->name('contact-requests.index');
         Route::get('contact-requests/{contactSubmission}/comment', [ContactRequestsController::class, 'showComment'])->name('contact-requests.comment.show');
         Route::post('contact-requests/{contactSubmission}/comment', [ContactRequestsController::class, 'updateComment'])->name('contact-requests.comment.update');

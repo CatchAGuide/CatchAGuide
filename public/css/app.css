@@ -20448,6 +20448,67 @@ div#masonry-grid img {
 .contact-pages .comment-form__input-box input:focus, .contact-pages .comment-form__input-box textarea:focus {
   border: 1px solid #E8604C !important;
 }
+.contact-pages .comment-form--uniform .comment-form__input-box {
+  margin-bottom: 1.25rem;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box input,
+.contact-pages .comment-form--uniform .comment-form__input-box select,
+.contact-pages .comment-form--uniform .comment-form__input-box textarea {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0 1rem;
+  border: 1px solid #ece8e0;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+  color: #313041;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  box-shadow: none;
+  outline: none;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box input::-moz-placeholder, .contact-pages .comment-form--uniform .comment-form__input-box select::-moz-placeholder, .contact-pages .comment-form--uniform .comment-form__input-box textarea::-moz-placeholder {
+  color: #787780;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box input::placeholder,
+.contact-pages .comment-form--uniform .comment-form__input-box select::placeholder,
+.contact-pages .comment-form--uniform .comment-form__input-box textarea::placeholder {
+  color: #787780;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box input:focus,
+.contact-pages .comment-form--uniform .comment-form__input-box select:focus,
+.contact-pages .comment-form--uniform .comment-form__input-box textarea:focus {
+  border-color: #e8604c !important;
+  box-shadow: none;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box input,
+.contact-pages .comment-form--uniform .comment-form__input-box select {
+  height: 3.5rem;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box select {
+  padding-right: 2.5rem;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23787780' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 14px 10px;
+}
+.contact-pages .comment-form--uniform .comment-form__input-box textarea {
+  height: 190px;
+  padding: 1rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+.contact-pages .comment-form--uniform .comment-form__hint {
+  display: block;
+  margin-top: 0.5rem;
+  color: #787780;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
 .contact-pages .submit-container {
   display: flex;
   justify-content: space-between;
@@ -24478,6 +24539,35 @@ input:-webkit-autofill:active {
      object-position: center;
   border-radius: 50%;
   display: block;
+}
+.tour-details-two__about .guide-verified-docs {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #313041;
+}
+.tour-details-two__about .guide-verified-docs li + li {
+  margin-top: 0.25rem;
+}
+.tour-details-two__about .guide-verified-docs .fa {
+  color: #22c55e;
+  margin-right: 0.25rem;
+}
+.tour-details-two__about .guide-tags__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+}
+.tour-details-two__about .guide-tags__chip {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #ece8e0;
+  border-radius: 999px;
+  background: #faf5ee;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #313041;
 }
 
 /* Contact modal: keep reCAPTCHA + send button on-screen on mobile */
@@ -42814,4 +42904,69 @@ html.booking-assistant-modal-open body {
   to {
     opacity: 1;
   }
+}
+.cag-fav-heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #313041;
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.18);
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.cag-fav-heart svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+.cag-fav-heart:hover {
+  transform: scale(1.08);
+  background: #ffffff;
+}
+.cag-fav-heart:focus-visible {
+  outline: 2px solid #e8604c;
+  outline-offset: 2px;
+}
+.cag-fav-heart.is-saved {
+  color: #e8604c;
+}
+.cag-fav-heart.is-saved svg path {
+  fill: currentColor;
+}
+.cag-fav-heart.is-busy {
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.cag-home-offer {
+  position: relative;
+}
+
+.offers-card__gallery:has(> .cag-fav-heart) .offers-card__ribbon,
+.offers-card__gallery:has(> .cag-fav-heart) .offers-card__rating-badge {
+  right: 54px;
+}
+
+.vacation-product-card__media:has(> .cag-fav-heart) .vacation-pillar-badge,
+.vacation-slider-card__media:has(> .cag-fav-heart) .vacation-pillar-badge,
+.vacation-camp-list-card__gallery:has(> .cag-fav-heart) .vacation-pillar-badge,
+.vacation-trip-list-card__gallery:has(> .cag-fav-heart) .vacation-pillar-badge {
+  top: 17px;
+  right: 54px;
+}
+
+.cag-home-offer:has(> .cag-fav-heart) .cag-home-offer__rating-badge,
+.cag-home-offer:has(> .cag-fav-heart) .cag-home-offer__new-badge {
+  right: 54px;
 }

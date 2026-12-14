@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\TourExtraUnit;
+use App\Services\Checkout\BlockedDateRanges;
 use Akuechler\Geoly;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,7 +26,6 @@ use App\Models\Levels;
 use App\Models\FishingFrom;
 use App\Models\FishingType;
 use App\Models\EquipmentStatus;
-use App\Models\FishingEquipment;
 use App\Models\Rating;
 use App\Models\GuidingRequirements;
 use App\Models\GuidingAdditionalInformation;
@@ -373,11 +374,6 @@ class Guiding extends Model
     public function inclussions()
     {
         return $this->belongsToMany(Inclussion::class,'guiding_inclussions')->withTimestamps();
-    }
-
-    public function fishing_equipment()
-    {
-        return $this->belongsToMany(FishingEquipment::class, 'guiding_equipment');
     }
 
     public function levels()
@@ -787,7 +783,39 @@ class Guiding extends Model
         return (int) round((float) $this->price / $maxGuests);
     }
 
+    /**
+     * Days guests can't book this tour on, as [from, due] ranges. The guide's per-date openings
+     * (Guide Area › Calendar, tour_date_openings) lift the tour's season/weekday rules and the
+     * guide's manual blocks for that date; bookings, requests, private-calendar busy days and the
+     * booking window / advance notice stay (see blockedEventSources()).
+     */
     public function getBlockedEvents(?int $excludeCalendarScheduleId = null)
+    {
+        $sources = $this->blockedEventSources($excludeCalendarScheduleId);
+
+        return array_merge($sources['fixed'], BlockedDateRanges::withoutDates($sources['overridable'], $this->openedDates()));
+    }
+
+    /** Dates from today on that the guide opened this tour on (TourDateOpening). @return list<string> */
+    public function openedDates(): array
+    {
+        return TourDateOpening::query()
+            ->where('guiding_id', $this->id)
+            ->whereDate('date', '>=', now()->toDateString())
+            ->pluck('date')
+            ->map(fn ($date) => Carbon::parse($date)->toDateString())
+            ->all();
+    }
+
+    /**
+     * The blocked events split by whether a per-date opening may lift them:
+     * - overridable: the tour's season/weekday rules (tour_schedule rows and the derived ranges)
+     *   and the guide's manual blocks (custom/vacation schedules not imported from iCal);
+     * - fixed: bookings and requests, private-calendar (iCal) busy days, booking window, advance notice.
+     *
+     * @return array{fixed: list<array<string, mixed>>, overridable: list<array<string, mixed>>}
+     */
+    public function blockedEventSources(?int $excludeCalendarScheduleId = null): array
     {
         // IMPORTANT:
         // CalendarSchedule rows are shared across multiple guidings of the same guide user.
@@ -795,7 +823,19 @@ class Guiding extends Model
         // - this guiding's own `tour_schedule` rows (availability-based blocks)
         // - dates that belong to bookings of THIS guiding
         // - guide-level blocks like vacation/custom schedules
-        $bookingBlockedEventIds = $this->bookings()
+        //
+        // Guide Area spec (2.10, "one tour per guide per day"):
+        // - an open request or a confirmed booking on ANY of the guide's tours locks the day here too;
+        // - this tour's declined requests keep the day locked (the guide was asked and said no);
+        // - cancelled bookings and expired requests (stored as cancelled) release the day.
+        $bookingBlockedEventIds = Booking::query()
+            ->whereNotNull('blocked_event_id')
+            ->whereIn('guiding_id', Guiding::query()->select('id')->where('user_id', $this->user_id))
+            ->where(function ($q) {
+                $q->where('status', 'accepted')
+                    ->orWhere(fn ($p) => $p->where('status', 'pending')->where(fn ($e) => $e->whereNull('expires_at')->orWhere('expires_at', '>', now())))
+                    ->orWhere(fn ($own) => $own->where('guiding_id', $this->id)->where('status', 'rejected'));
+            })
             ->pluck('blocked_event_id')
             ->filter()
             ->unique()
@@ -808,10 +848,17 @@ class Guiding extends Model
         // Don't load all $this->user->calendar_schedules (could be large).
         // Fetch only rows relevant for this PDP calendar.
         $scheduleQuery = CalendarSchedule::query()
-            ->select(['id', 'date', 'type', 'guiding_id', 'user_id'])
+            ->select(['id', 'date', 'type', 'source', 'guiding_id', 'user_id'])
             ->where('user_id', $this->user_id)
             ->where(function ($q) use ($bookingBlockedEventIdsInt) {
-                $q->whereIn('type', ['vacation_schedule', 'vacation_request', 'custom_schedule']);
+                $q->whereIn('type', ['vacation_schedule', 'vacation_request']);
+
+                // Guide blocks: without a tour they close the whole day; with one, only that tour
+                // ("blocking a single tour leaves the other tours bookable", Guide Area spec 7).
+                $q->orWhere(function ($custom) {
+                    $custom->where('type', 'custom_schedule')
+                        ->where(fn ($g) => $g->whereNull('guiding_id')->orWhere('guiding_id', $this->id));
+                });
 
                 $q->orWhere(function ($q2) {
                     $q2->where('type', 'tour_schedule')
@@ -826,26 +873,31 @@ class Guiding extends Model
                 }
             });
 
-        $blocked_events = $scheduleQuery
-            ->get()
-            ->map(function ($blocked) {
-                return [
-                    'from' => date('Y-m-d', strtotime($blocked->date)),
-                    'due' => date('Y-m-d', strtotime($blocked->date)),
-                    'id' => $blocked->id,
-                ];
-            })
-            ->toArray();
+        $fixed = [];
+        $overridable = [];
+        foreach ($scheduleQuery->get() as $blocked) {
+            $day = date('Y-m-d', strtotime($blocked->date));
+            $event = ['from' => $day, 'due' => $day, 'id' => $blocked->id];
+
+            // A per-date opening lifts the tour's rules and the guide's own blocks, never a booking,
+            // a request or a busy day from the guide's private calendar.
+            $liftable = in_array($blocked->type, ['tour_schedule', 'vacation_schedule'], true)
+                || ($blocked->type === 'custom_schedule' && $blocked->source !== CalendarSchedule::SOURCE_ICAL);
+
+            if ($liftable) {
+                $overridable[] = $event;
+            } else {
+                $fixed[] = $event;
+            }
+        }
 
         // Safety net:
         // The PDP calendar must always reflect *this guiding's* weekday/month availability even if
         // calendar_schedule generation is missing/outdated. We therefore derive additional blocked
         // ranges directly from the guiding settings and merge them in.
         foreach ($this->getAvailabilityDerivedBlockedRanges(12) as $range) {
-            $blocked_events[] = $range;
+            $overridable[] = $range;
         }
-
-        // dd($blocked_events);
 
         $today = now();
 
@@ -859,8 +911,8 @@ class Guiding extends Model
 
             if (isset($bookingWindowMonths[$this->booking_window])) {
                 $blockFrom = $today->copy()->addMonths($bookingWindowMonths[$this->booking_window])->addDay();
-                
-                $blocked_events[] = [
+
+                $fixed[] = [
                     "from" => $blockFrom->format('Y-m-d'),
                     "due" => $blockFrom->copy()->addYears(10)->format('Y-m-d')
                 ];
@@ -870,28 +922,27 @@ class Guiding extends Model
         // Add advance booking restrictions
         $advanceBookingPeriods = [
             'same_day' => fn($date) => $date->endOfDay(),
-            'three_days' => fn($date) => $date->addDays(3), 
+            'three_days' => fn($date) => $date->addDays(3),
             'one_week' => fn($date) => $date->addWeek(),
             'one_month' => fn($date) => $date->addMonth()
         ];
 
         if (isset($advanceBookingPeriods[$this->allowed_booking_advance])) {
             $blockUntil = $advanceBookingPeriods[$this->allowed_booking_advance]($today->copy());
-            
-            $blocked_events[] = [
+
+            $fixed[] = [
                 "from" => $today->format('Y-m-d'),
                 "due" => $blockUntil->format('Y-m-d')
             ];
         }
 
         if ($excludeCalendarScheduleId !== null) {
-            $blocked_events = array_values(array_filter(
-                $blocked_events,
-                fn (array $range) => (int) ($range['id'] ?? 0) !== $excludeCalendarScheduleId
-            ));
+            $keep = fn (array $range) => (int) ($range['id'] ?? 0) !== $excludeCalendarScheduleId;
+            $fixed = array_values(array_filter($fixed, $keep));
+            $overridable = array_values(array_filter($overridable, $keep));
         }
 
-        return $blocked_events;
+        return ['fixed' => $fixed, 'overridable' => $overridable];
     }
 
     public function isDateBlocked(string $date, ?int $excludeCalendarScheduleId = null): bool
@@ -1440,10 +1491,17 @@ class Guiding extends Model
      */
     public function isCompleteForPublishing(): bool
     {
-        if (! filled($this->title) || ! filled($this->location)) {
-            return false;
-        }
+        return $this->publishingGaps() === [];
+    }
 
+    /**
+     * What a tour still lacks before it can go live, as stable keys (labels in
+     * guide_area.tours.gaps.*). Empty when isCompleteForPublishing() is true; same rules.
+     *
+     * @return list<string>
+     */
+    public function publishingGaps(): array
+    {
         $hasItems = static function ($jsonOrArray): bool {
             if (is_array($jsonOrArray)) {
                 return count(array_filter($jsonOrArray, static fn ($v) => filled($v))) > 0;
@@ -1456,63 +1514,31 @@ class Guiding extends Model
                 && count(array_filter($decoded, static fn ($v) => filled($v))) > 0;
         };
 
-        if (! $hasItems($this->getAttribute('target_fish'))) {
-            return false;
-        }
-        if (! $hasItems($this->getAttribute('fishing_methods'))) {
-            return false;
-        }
-        if (! $hasItems($this->getAttribute('water_types'))) {
-            return false;
-        }
-
-        if (! filled($this->fishing_type_id)) {
-            return false;
-        }
-
-        foreach (['desc_course_of_action', 'desc_meeting_point', 'desc_tour_unique', 'desc_starting_time'] as $field) {
-            if (! filled($this->{$field})) {
-                return false;
-            }
-        }
-
-        if (! filled($this->tour_type)) {
-            return false;
-        }
-
-        if (! filled($this->duration_type) || (int) $this->duration <= 0) {
-            return false;
-        }
-
-        if ((int) $this->max_guests <= 0) {
-            return false;
-        }
-
-        if (! filled($this->price_type) || (float) $this->price <= 0) {
-            return false;
-        }
-
-        if (! filled($this->allowed_booking_advance) || ! filled($this->booking_window)) {
-            return false;
-        }
-
-        if (! filled($this->seasonal_trip)) {
-            return false;
-        }
-
-        if ((int) $this->is_boat === 1 && ! filled($this->boat_type)) {
-            return false;
-        }
-
         $gallery = $this->gallery_images;
         if (is_string($gallery)) {
             $gallery = json_decode($gallery, true) ?? [];
         }
-        if (! is_array($gallery) || count(array_filter($gallery, static fn ($v) => filled($v))) < 5) {
-            return false;
-        }
 
-        return true;
+        $gaps = [
+            'title' => ! filled($this->title),
+            'location' => ! filled($this->location),
+            'target_fish' => ! $hasItems($this->getAttribute('target_fish')),
+            'fishing_methods' => ! $hasItems($this->getAttribute('fishing_methods')),
+            'water_types' => ! $hasItems($this->getAttribute('water_types')),
+            'fishing_type' => ! filled($this->fishing_type_id),
+            'description' => collect(['desc_course_of_action', 'desc_meeting_point', 'desc_tour_unique', 'desc_starting_time'])
+                ->contains(fn (string $field) => ! filled($this->{$field})),
+            'tour_type' => ! filled($this->tour_type),
+            'duration' => ! filled($this->duration_type) || (int) $this->duration <= 0,
+            'max_guests' => (int) $this->max_guests <= 0,
+            'price' => ! filled($this->price_type) || (float) $this->price <= 0,
+            'booking_rules' => ! filled($this->allowed_booking_advance) || ! filled($this->booking_window),
+            'season' => ! filled($this->seasonal_trip),
+            'boat_type' => (int) $this->is_boat === 1 && ! filled($this->boat_type),
+            'photos' => ! is_array($gallery) || count(array_filter($gallery, static fn ($v) => filled($v))) < 5,
+        ];
+
+        return array_keys(array_filter($gaps));
     }
 
     /**
