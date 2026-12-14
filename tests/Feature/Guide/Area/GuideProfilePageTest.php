@@ -8,7 +8,6 @@ use App\Http\Livewire\Guide\Profile;
 use App\Models\GuideTag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -100,10 +99,17 @@ class GuideProfilePageTest extends TestCase
             ->test(Profile::class)
             ->assertSet('displayName', 'Lars')
             ->assertSet('languages', ['de', 'en'])
-            ->assertSet('fishingSince', '1990')
-            // IBAN pulled out of the old free-text field as a starting point.
-            ->assertSet('bankIban', 'DE89 3704 0044 0532 0130 00')
-            ->assertSet('legacyBankDetails', 'Sparkasse DE89 3704 0044 0532 0130 00');
+            ->assertSet('fishingSince', '1990');
+    }
+
+    public function test_payment_methods_moved_to_booking_terms(): void
+    {
+        // Trello #1024: the card is gone; a note links to the new page.
+        $this->actingAs($this->guide())
+            ->get(route('guide.area.profile'))
+            ->assertOk()
+            ->assertDontSee('wire:model.live="barAllowed"', false)
+            ->assertSee(route('guide.area.booking-terms').'#ga-pay-title', false);
     }
 
     public function test_tag_fields_have_no_add_button(): void
@@ -120,7 +126,7 @@ class GuideProfilePageTest extends TestCase
         $this->assertStringContainsString('@keydown.enter.prevent="addTyped()"', $html);
     }
 
-    public function test_saving_writes_profile_tags_and_payment_details(): void
+    public function test_saving_writes_profile_and_tags(): void
     {
         $guide = $this->guide();
 
@@ -131,29 +137,14 @@ class GuideProfilePageTest extends TestCase
             ->set('aboutMe', 'Zander, pike and perch on the Elbe – relaxed days and honest tips.')
             ->set('specialties', ['spin_fishing', 'Vertikalangeln', 'Faulenzer'])
             ->set('goodFor', ['kids_welcome'])
-            ->set('barAllowed', true)
-            ->set('bankAllowed', true)
-            ->set('bankHolder', 'Lars Petersen')
-            ->set('bankIban', 'de89370400440532013000')
-            ->set('bankBic', 'cobadeffxxx')
             ->call('save')
             ->assertHasNoErrors()
-            ->assertDispatched('guide-area-toast')
-            ->assertSet('bankIban', 'DE89 3704 0044 0532 0130 00');
+            ->assertDispatched('guide-area-toast');
 
         $guide->refresh();
         $info = $guide->information;
         $this->assertSame('Lars the Zander Guide', $info->display_name);
         $this->assertSame('German, English, Plattdeutsch', $info->languages);
-        $this->assertTrue((bool) $guide->bar_allowed);
-        $this->assertTrue((bool) $guide->banktransfer_allowed);
-        $this->assertSame('DE89370400440532013000', $guide->banktransfer_iban);
-        $this->assertSame('COBADEFFXXX', $guide->banktransfer_bic);
-        // Free text kept in sync for the guest confirmation mail and the old page.
-        $this->assertSame('Lars Petersen · IBAN DE89 3704 0044 0532 0130 00 · BIC COBADEFFXXX', $guide->banktransferdetails);
-        // Stored encrypted, not in plain text.
-        $raw = DB::table('users')->where('id', $guide->id)->value('banktransfer_iban');
-        $this->assertNotSame('DE89370400440532013000', $raw);
 
         $tags = GuideTag::where('user_id', $guide->id)->orderBy('kind')->orderBy('position')->get();
         $this->assertSame(
@@ -162,31 +153,12 @@ class GuideProfilePageTest extends TestCase
         );
     }
 
-    public function test_validation_rejects_bad_iban_and_no_payment_method(): void
-    {
-        Livewire::actingAs($this->guide())
-            ->test(Profile::class)
-            ->set('bankAllowed', true)
-            ->set('bankIban', 'DE00 1234')
-            ->call('save')
-            ->assertHasErrors(['bankIban']);
-
-        Livewire::actingAs($this->guide())
-            ->test(Profile::class)
-            ->set('barAllowed', false)
-            ->set('bankAllowed', false)
-            ->set('paypalAllowed', false)
-            ->call('save')
-            ->assertHasErrors(['paymentMethods']);
-    }
-
     public function test_private_guides_cannot_set_company_fields(): void
     {
         $guide = $this->guide();
 
         Livewire::actingAs($guide)
             ->test(Profile::class)
-            ->set('barAllowed', true)
             ->set('crewSize', '5')
             ->call('save')
             ->assertHasErrors(['crewSize']);
@@ -194,7 +166,6 @@ class GuideProfilePageTest extends TestCase
         $company = $this->guide(type: GuideType::COMPANY);
         Livewire::actingAs($company)
             ->test(Profile::class)
-            ->set('barAllowed', true)
             ->set('crewSize', '5')
             ->set('foundedYear', '2008')
             ->call('save')
@@ -212,7 +183,6 @@ class GuideProfilePageTest extends TestCase
 
         Livewire::actingAs($guide->fresh())
             ->test(Profile::class)
-            ->set('barAllowed', true)
             ->call('save')
             ->assertHasNoErrors();
     }

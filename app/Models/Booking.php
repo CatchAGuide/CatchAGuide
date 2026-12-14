@@ -41,6 +41,11 @@ class Booking extends Model implements HasStatusHistoryContract
         ];
     }
 
+    protected $casts = [
+        // Effective booking terms when the guide confirmed (Trello #1024): BookingTermsSnapshot.
+        'booking_terms' => 'array',
+    ];
+
     protected $fillable = [
         'booking_number',
         'price',

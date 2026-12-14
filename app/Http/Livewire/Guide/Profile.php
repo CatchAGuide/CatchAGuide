@@ -4,7 +4,6 @@ namespace App\Http\Livewire\Guide;
 
 use App\Models\GuideTag;
 use App\Models\User;
-use App\Rules\Iban;
 use App\Services\Guide\Area\GuideCertificateService;
 use App\Services\Guide\Area\GuideLanguageCatalog;
 use App\Services\Guide\Area\GuideProfileFormService;
@@ -20,7 +19,8 @@ use Livewire\WithFileUploads;
  * Guide Area › Guide profile (/guide/profile). Thin: loading/saving lives in
  * GuideProfileFormService, certificates in GuideCertificateService, photos in
  * GuideProfilePhotoUploadService. The guide is always auth()->user(); no ids from the client
- * except certificate ids, which are looked up through the guide's own relation.
+ * except certificate ids, which are looked up through the guide's own relation. Payment methods
+ * for guests moved to Booking terms (Trello #1024).
  */
 #[Layout('layouts.guide-area')]
 class Profile extends Component
@@ -37,16 +37,6 @@ class Profile extends Component
     public string $foundedYear = '';
     public array $specialties = [];
     public array $goodFor = [];
-
-    // Payment methods
-    public bool $barAllowed = false;
-    public bool $bankAllowed = false;
-    public bool $paypalAllowed = false;
-    public string $bankHolder = '';
-    public string $bankIban = '';
-    public string $bankBic = '';
-    public string $paypalDetails = '';
-    public string $legacyBankDetails = '';
 
     // Photo (uploaded as soon as it is picked)
     public $photo = null;
@@ -68,17 +58,7 @@ class Profile extends Component
     {
         $data = $this->validate($this->profileRules($form));
 
-        if (! $this->barAllowed && ! $this->bankAllowed && ! $this->paypalAllowed) {
-            $this->addError('paymentMethods', __('guide_area.validation.payment_method_required'));
-
-            return;
-        }
-
         $form->save($this->guide(), $data);
-        $this->legacyBankDetails = filled($data['bankIban'] ?? null) ? '' : $this->legacyBankDetails;
-        if (filled($this->bankIban)) {
-            $this->bankIban = Iban::format($this->bankIban);
-        }
 
         $this->dispatch('guide-area-toast', message: __('guide_area.profile.saved'));
     }
@@ -199,13 +179,6 @@ class Profile extends Component
             'specialties.*' => ['string', 'max:'.$tagLength],
             'goodFor' => ['array', 'max:'.$tagMax],
             'goodFor.*' => ['string', 'max:'.$tagLength],
-            'barAllowed' => ['boolean'],
-            'bankAllowed' => ['boolean'],
-            'paypalAllowed' => ['boolean'],
-            'bankHolder' => ['required_if:bankAllowed,true', 'nullable', 'string', 'max:120'],
-            'bankIban' => ['required_if:bankAllowed,true', 'nullable', 'string', 'max:42', new Iban],
-            'bankBic' => ['nullable', 'string', 'regex:/^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/'],
-            'paypalDetails' => ['required_if:paypalAllowed,true', 'nullable', 'string', 'max:255'],
         ];
     }
 
@@ -219,10 +192,6 @@ class Profile extends Component
             'fishingSince' => __('guide_area.profile.fishing_since'),
             'crewSize' => __('guide_area.profile.crew_size'),
             'foundedYear' => __('guide_area.profile.founded_year'),
-            'bankHolder' => __('guide_area.payments.account_holder'),
-            'bankIban' => __('guide_area.payments.iban'),
-            'bankBic' => __('guide_area.payments.bic'),
-            'paypalDetails' => __('guide_area.payments.paypal_details'),
             'certificateType' => __('guide_area.certificates.type'),
             'certificateTitle' => __('guide_area.certificates.custom_title'),
             'certificateValidUntil' => __('guide_area.certificates.valid_until'),

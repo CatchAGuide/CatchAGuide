@@ -7,6 +7,7 @@ use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\Guide\GuideCertificateFileController;
 use App\Http\Controllers\Guide\GuideInvoiceController;
 use App\Http\Controllers\GuideOnboardingController;
+use App\Http\Livewire\Guide\BookingTerms as GuideAreaBookingTerms;
 use App\Http\Livewire\Guide\Bookings as GuideAreaBookings;
 use App\Http\Livewire\Guide\Calendar as GuideAreaCalendar;
 use App\Http\Livewire\Guide\Invoices as GuideAreaInvoices;
@@ -96,6 +97,8 @@ Route::prefix('guide')->name('guide.area.')->middleware(['auth:web', 'guide.area
     Route::get('/profile', GuideAreaProfile::class)->name('profile');
     Route::get('/certificates/{certificate}/file', [GuideCertificateFileController::class, 'show'])->name('certificates.file');
     Route::get('/tours', GuideAreaTours::class)->name('tours');
+    // Payment, payment methods and cancellation terms for all offers of the guide (Trello #1024).
+    Route::get('/booking-terms', GuideAreaBookingTerms::class)->name('booking-terms');
     Route::get('/bookings', GuideAreaBookings::class)->name('bookings');
     Route::get('/calendar', GuideAreaCalendar::class)->name('calendar');
     Route::get('/todos', GuideAreaTodos::class)->name('todos');

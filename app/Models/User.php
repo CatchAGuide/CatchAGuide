@@ -10,6 +10,7 @@ use Bavix\Wallet\Interfaces\Wallet;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -290,6 +291,18 @@ class User extends Authenticatable
     public function voucherDesign(): VoucherDesign
     {
         return VoucherDesign::tryFrom((string) $this->voucher_design) ?? VoucherDesign::CagStandard;
+    }
+
+    /** The guide's own booking terms (Trello #1024); null = Catch A Guide standard. */
+    public function bookingTerms(): HasOne
+    {
+        return $this->hasOne(GuideBookingTerms::class);
+    }
+
+    /** Steps of the guide's own cancellation terms, earliest first. */
+    public function cancellationTiers(): HasMany
+    {
+        return $this->hasMany(GuideCancellationTier::class)->orderBy('position');
     }
 
     public function ifuserisblocked($day)

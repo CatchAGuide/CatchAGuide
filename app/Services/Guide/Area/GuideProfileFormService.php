@@ -6,13 +6,12 @@ use App\Enums\GuideType;
 use App\Models\GuideTag;
 use App\Models\User;
 use App\Models\UserInformation;
-use App\Rules\Iban;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Loads and saves the Guide Area profile form (Guide\Profile Livewire page).
  * Writes the same columns the old /profile/guide-profile page uses, so both stay consistent
- * during the beta, and keeps users.banktransferdetails in sync with the structured fields.
+ * during the beta. Payment methods for guests are saved by BookingTermsFormService (Trello #1024).
  */
 class GuideProfileFormService
 {
@@ -31,7 +30,6 @@ class GuideProfileFormService
     {
         $info = $user->information;
         $tags = $this->tags->valuesFor($user);
-        $hasStructuredBank = filled($user->banktransfer_iban);
 
         return [
             'displayName' => (string) ($info?->display_name ?: $this->defaultDisplayName($user)),
@@ -43,15 +41,6 @@ class GuideProfileFormService
             'foundedYear' => $info?->founded_year ? (string) $info->founded_year : '',
             'specialties' => $tags[GuideTag::KIND_SPECIALTY],
             'goodFor' => $tags[GuideTag::KIND_GOOD_FOR],
-            'barAllowed' => (bool) $user->bar_allowed,
-            'bankAllowed' => (bool) $user->banktransfer_allowed,
-            'paypalAllowed' => (bool) $user->paypal_allowed,
-            'bankHolder' => (string) ($user->banktransfer_holder ?? trim($user->firstname.' '.$user->lastname)),
-            'bankIban' => $hasStructuredBank ? Iban::format($user->banktransfer_iban) : $this->ibanFromText($user->banktransferdetails),
-            'bankBic' => (string) ($user->banktransfer_bic ?? ''),
-            'paypalDetails' => (string) ($user->paypaldetails ?? ''),
-            // Old free text, shown once as a hint until structured fields are saved.
-            'legacyBankDetails' => $hasStructuredBank ? '' : (string) ($user->banktransferdetails ?? ''),
         ];
     }
 
@@ -90,33 +79,12 @@ class GuideProfileFormService
             $info->save();
             if (! $user->information) {
                 $user->information()->associate($info);
+                $user->save();
             }
-
-            $user->bar_allowed = (bool) $data['barAllowed'];
-            $user->banktransfer_allowed = (bool) $data['bankAllowed'];
-            $user->paypal_allowed = (bool) $data['paypalAllowed'];
-            $user->paypaldetails = filled($data['paypalDetails'] ?? null) ? trim((string) $data['paypalDetails']) : null;
-
-            if (filled($data['bankIban'] ?? null)) {
-                $user->banktransfer_holder = trim((string) $data['bankHolder']);
-                $user->banktransfer_iban = Iban::normalize($data['bankIban']);
-                $user->banktransfer_bic = filled($data['bankBic'] ?? null) ? strtoupper(preg_replace('/\s+/', '', (string) $data['bankBic'])) : null;
-                $user->banktransferdetails = $this->bankDetailsText($user->banktransfer_holder, $user->banktransfer_iban, $user->banktransfer_bic);
-            }
-
-            $user->save();
 
             $this->tags->sync($user, GuideTag::KIND_SPECIALTY, (array) ($data['specialties'] ?? []));
             $this->tags->sync($user, GuideTag::KIND_GOOD_FOR, (array) ($data['goodFor'] ?? []));
         });
-    }
-
-    /** One line, language-neutral: printed as-is in the guest booking confirmation mail. */
-    public function bankDetailsText(string $holder, string $iban, ?string $bic): string
-    {
-        return collect([$holder, 'IBAN '.Iban::format($iban), $bic ? 'BIC '.$bic : null])
-            ->filter()
-            ->implode(' · ');
     }
 
     private function defaultDisplayName(User $user): string
@@ -126,14 +94,5 @@ class GuideProfileFormService
         }
 
         return (string) $user->firstname;
-    }
-
-    private function ibanFromText(?string $text): string
-    {
-        if (! $text || ! preg_match('/\b([A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,7}(?:\s?[A-Z0-9]{1,4})?)\b/i', $text, $m)) {
-            return '';
-        }
-
-        return Iban::isValid($m[1]) ? Iban::format($m[1]) : '';
     }
 }

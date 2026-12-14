@@ -184,6 +184,12 @@ $ga-sidebar-bp: 992px;
             background: $cag-coral;
             color: $cag-white;
         }
+
+        &--new {
+            background: rgba($cag-coral, 0.12);
+            color: $cag-coral;
+            letter-spacing: 0.04em;
+        }
     }
 
     &__dot {
