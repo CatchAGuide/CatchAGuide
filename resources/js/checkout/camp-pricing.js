@@ -60,9 +60,9 @@ export class CampPricing {
     }
 
     /**
-     * @returns {Array<{ key: string, type: string, name: string, quantity: number, unitPrice: ?number, amount: number }>}
+     * @returns {Array<{ key: string, type: string, name: string, quantity: number, unitPrice: ?number, amount: number, basis: string }>}
      */
-    quote({ nights, persons, accommodationId, boatId, tourId, specialId }) {
+    quote({ nights, persons, accommodationId, boatId, tourId, specialId, tourDayCount = 1, boatDayCount = 1 }) {
         const lines = [];
         const unit = this.find(this.accommodations, accommodationId);
         const boat = this.find(this.boats, boatId);
@@ -73,21 +73,98 @@ export class CampPricing {
             const rate = this.accommodationRate(unit, persons);
             // Mirrors AccommodationPriceUnit::guestFactor(): per-person-night units charge every guest.
             const factor = unit.unit === 'per_person_night' ? Math.max(1, persons) : 1;
-            lines.push({ key: `a${unit.id}`, type: 'accommodation', name: unit.name, quantity: nights, unitPrice: rate.daily === null ? null : rate.daily * factor, amount: rate.total(nights) * factor });
+            lines.push({ key: `a${unit.id}`, type: 'accommodation', name: unit.name, quantity: nights, unitPrice: rate.daily === null ? null : rate.daily * factor, amount: rate.total(nights) * factor, basis: 'nights' });
         }
         if (boat) {
+            // Same model as tours: selected stay days (empty = flexible = 1 day).
+            const days = Math.max(1, Number(boatDayCount) || 1);
             const rate = new StayRate(boat);
-            lines.push({ key: `b${boat.id}`, type: 'boat', name: boat.name, quantity: nights, unitPrice: rate.daily, amount: rate.total(nights) });
+            lines.push({ key: `b${boat.id}`, type: 'boat', name: boat.name, quantity: days, unitPrice: rate.daily, amount: rate.total(days), basis: 'days' });
         }
         if (tour) {
-            const price = this.tourPrice(tour, persons);
-            lines.push({ key: `t${tour.id}`, type: 'tour', name: tour.name, quantity: 1, unitPrice: price, amount: price });
+            const dayTotal = this.tourPrice(tour, persons);
+            const counts = Object.keys(tour?.prices || {}).map(Number);
+            const guests = counts.length
+                ? Math.min(Math.max(1, persons), Math.max(...counts))
+                : Math.max(1, persons);
+            const days = Math.max(1, Number(tourDayCount) || 1);
+
+            // Several tour days: party day-total × days.
+            if (days > 1) {
+                lines.push({
+                    key: `t${tour.id}`,
+                    type: 'tour',
+                    name: tour.name,
+                    quantity: days,
+                    unitPrice: dayTotal,
+                    amount: round2(dayTotal * days),
+                    basis: 'days',
+                });
+            } else if (tour.perPerson) {
+                lines.push({
+                    key: `t${tour.id}`,
+                    type: 'tour',
+                    name: tour.name,
+                    quantity: guests,
+                    unitPrice: guests > 0 ? round2(dayTotal / guests) : 0,
+                    amount: dayTotal,
+                    basis: 'persons',
+                });
+            } else {
+                lines.push({ key: `t${tour.id}`, type: 'tour', name: tour.name, quantity: 1, unitPrice: dayTotal, amount: dayTotal, basis: 'days' });
+            }
         }
         if (special) {
-            lines.push({ key: `s${special.id}`, type: 'special', name: special.name, quantity: 1, unitPrice: special.price, amount: Number(special.price) || 0 });
+            // Special offers are listed as per-person packages on the camp page.
+            const unitPrice = Number(special.price) || 0;
+            const guests = Math.max(1, persons);
+            lines.push({ key: `s${special.id}`, type: 'special', name: special.name, quantity: guests, unitPrice, amount: unitPrice * guests, basis: 'persons' });
         }
 
         return lines;
+    }
+
+    /**
+     * Lowest bookable "from" price for a party size (mirrors CampCheckoutPricing::fromPriceForGuests).
+     * @returns {{ amount: number, basis: 'night'|'package'|'tour', guests: number }|null}
+     */
+    fromPriceForGuests(persons) {
+        const guests = Math.max(1, Math.min(20, persons));
+        const candidates = [];
+
+        (this.accommodations || []).forEach((unit) => {
+            const rate = this.accommodationRate(unit, guests);
+            const factor = unit.unit === 'per_person_night' ? guests : 1;
+            const daily = rate.daily ?? (rate.weekly ? rate.weekly / 7 : null);
+            if (daily !== null && daily * factor > 0) {
+                candidates.push({ amount: round2(daily * factor), basis: 'night' });
+            }
+        });
+
+        // Specials/tours only when there is no lodging price (same as PHP).
+        if (!candidates.length) {
+            (this.specials || []).forEach((special) => {
+                const unitPrice = Number(special.price) || 0;
+                if (unitPrice > 0) {
+                    candidates.push({ amount: round2(unitPrice * guests), basis: 'package' });
+                }
+            });
+        }
+
+        if (!candidates.length) {
+            (this.tours || []).forEach((tour) => {
+                const price = this.tourPrice(tour, guests);
+                if (price > 0) {
+                    candidates.push({ amount: price, basis: 'tour' });
+                }
+            });
+        }
+
+        if (!candidates.length) return null;
+
+        candidates.sort((a, b) => a.amount - b.amount);
+
+        return { ...candidates[0], guests };
     }
 
     total(lines) {
