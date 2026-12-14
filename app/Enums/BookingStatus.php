@@ -14,6 +14,10 @@ use Illuminate\Support\Carbon;
  * completion job, and the expiry job writes `cancelled`), so forBooking() derives them:
  * Completed = confirmed with the tour date passed, Expired = cancelled by the expiry job
  * (status history reason `expired`).
+ *
+ * A pending booking stays Open until that job has cancelled it, even when its reply deadline
+ * (expires_at) has passed, so the Guide Area and customer area show what admin shows (Trello #1029:
+ * staging runs no scheduler, and overdue pending rows showed "Expired" there).
  */
 enum BookingStatus: string
 {
@@ -44,7 +48,6 @@ enum BookingStatus: string
         $today ??= Carbon::today();
 
         return match ($stored) {
-            self::Open => $booking->expires_at && Carbon::parse($booking->expires_at)->isPast() ? self::Expired : self::Open,
             self::Confirmed => ($date = $booking->getBookingDate()) && $date->copy()->startOfDay()->lt($today) ? self::Completed : self::Confirmed,
             self::Cancelled => ! $booking->cancelled_by && $booking->expired_by_job ? self::Expired : self::Cancelled,
             default => $stored,

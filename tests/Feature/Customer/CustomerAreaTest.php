@@ -292,6 +292,19 @@ class CustomerAreaTest extends TestCase
             ->assertDontSee('#'.$open->id);
     }
 
+    public function test_a_pending_request_past_its_deadline_counts_as_open(): void
+    {
+        // Trello #1029: the stored status decides, as in admin; the expiry job cancels it later.
+        $customer = $this->customer();
+        $overdue = $this->booking($this->tour($this->guide()), $customer, 'pending', now()->addDays(3)->toDateString(), ['expires_at' => now()->subDay()]);
+
+        $this->actingAs($customer);
+        Livewire::test(Bookings::class)
+            ->assertViewHas('counts', fn (array $c) => $c['open'] === 1 && $c['closed'] === 0)
+            ->call('setStatus', 'open')
+            ->assertSee('#'.$overdue->id);
+    }
+
     public function test_favourites_list_and_remove_only_the_users_own_saved_tours(): void
     {
         $customer = $this->customer();

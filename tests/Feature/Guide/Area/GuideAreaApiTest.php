@@ -165,7 +165,8 @@ class GuideAreaApiTest extends TestCase
     public function test_an_expired_request_answers_410(): void
     {
         $guide = $this->guide();
-        $booking = $this->booking($this->tour($guide), 'pending', $this->day(10), ['expires_at' => now()->subMinute()]);
+        $booking = $this->booking($this->tour($guide), 'cancelled', $this->day(10), ['expires_at' => now()->subHour()]);
+        $booking->statusChanges()->create(['from_status' => 'pending', 'to_status' => 'cancelled', 'reason' => \App\Models\BookingStatusChange::REASON_EXPIRED]);
 
         Sanctum::actingAs($guide);
         $this->postJson(route('api.guide.bookings.accept', $booking->id))

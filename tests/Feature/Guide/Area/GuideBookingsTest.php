@@ -224,12 +224,29 @@ class GuideBookingsTest extends TestCase
         $tour = $this->tour($guide);
         $expired = $this->booking($tour, 'cancelled', $this->day(10), ['expires_at' => now()->subHour()]);
         $expired->statusChanges()->create(['from_status' => 'pending', 'to_status' => 'cancelled', 'reason' => BookingStatusChange::REASON_EXPIRED]);
-        $this->booking($tour, 'pending', $this->day(12), ['expires_at' => now()->subMinute()]);
 
         $page = app(GuideBookingService::class)->paginate($guide, ['status' => 'closed']);
         $statuses = $page->getCollection()->map(fn (Booking $b) => \App\Enums\BookingStatus::forBooking($b)->key())->all();
 
-        $this->assertSame(['expired', 'expired'], $statuses);
+        $this->assertSame(['expired'], $statuses);
+    }
+
+    public function test_a_pending_request_past_its_deadline_stays_open_until_the_expiry_job_runs(): void
+    {
+        // Trello #1029: staging runs no scheduler, so overdue rows stay `pending` there. The Guide
+        // Area shows the stored status, like admin, instead of guessing "Expired" from the deadline.
+        $guide = $this->guide();
+        $overdue = $this->booking($this->tour($guide), 'pending', $this->day(12), ['expires_at' => now()->subDay()]);
+        $service = app(GuideBookingService::class);
+
+        $open = $service->paginate($guide, ['status' => 'open'])->getCollection();
+        $this->assertSame([$overdue->id], $open->pluck('id')->all());
+        $this->assertSame('open', \App\Enums\BookingStatus::forBooking($open->first())->key());
+        $this->assertSame(0, $service->paginate($guide, ['status' => 'closed'])->total());
+        $this->assertSame(1, $service->counts($guide)['open']);
+        $this->assertSame(0, $service->counts($guide)['closed']);
+        $this->assertSame(1, $service->openCount($guide));
+        $this->assertSame([$overdue->id], $service->openRequests($guide)->pluck('id')->all());
     }
 
     public function test_accept_confirms_and_shows_the_guest_contact(): void
@@ -262,13 +279,29 @@ class GuideBookingsTest extends TestCase
         $this->assertSame('pending', $second->fresh()->status);
     }
 
-    public function test_accept_refuses_an_expired_request(): void
+    public function test_accept_still_works_after_the_deadline_until_the_expiry_job_runs(): void
     {
         $guide = $this->guide();
         $booking = $this->booking($this->tour($guide), 'pending', $this->day(10), ['expires_at' => now()->subMinute()]);
 
-        $this->expectException(GuideBookingActionException::class);
         app(GuideBookingService::class)->accept($booking);
+
+        $this->assertSame('accepted', $booking->fresh()->status);
+    }
+
+    public function test_accept_refuses_a_request_the_expiry_job_cancelled(): void
+    {
+        $guide = $this->guide();
+        $booking = $this->booking($this->tour($guide), 'cancelled', $this->day(10), ['expires_at' => now()->subHour()]);
+        $booking->statusChanges()->create(['from_status' => 'pending', 'to_status' => 'cancelled', 'reason' => BookingStatusChange::REASON_EXPIRED]);
+
+        try {
+            app(GuideBookingService::class)->accept($booking);
+            $this->fail('Expected the accept to be refused.');
+        } catch (GuideBookingActionException $e) {
+            $this->assertSame('expired', $e->reason);
+        }
+        $this->assertSame('cancelled', $booking->fresh()->status);
     }
 
     public function test_decline_forwards_to_the_existing_decline_page(): void

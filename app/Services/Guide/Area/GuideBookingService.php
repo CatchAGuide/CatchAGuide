@@ -64,11 +64,10 @@ class GuideBookingService
     public function counts(User $guide, array $filters = []): array
     {
         $today = Carbon::today()->toDateString();
-        $now = Carbon::now()->toDateTimeString();
         $row = $this->filtered($guide, ['status' => self::FILTER_ALL] + $filters, lean: true)
             ->toBase()
             ->selectRaw('COUNT(*) AS total_count')
-            ->selectRaw("SUM(CASE WHEN status = 'pending' AND (expires_at IS NULL OR expires_at > ?) THEN 1 ELSE 0 END) AS open_count", [$now])
+            ->selectRaw("SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS open_count")
             ->selectRaw("SUM(CASE WHEN status = 'accepted' AND ".self::TOUR_DATE.' >= ? THEN 1 ELSE 0 END) AS confirmed_count', [$today])
             ->selectRaw("SUM(CASE WHEN status = 'accepted' AND ".self::TOUR_DATE.' < ? THEN 1 ELSE 0 END) AS completed_count', [$today])
             ->first();
@@ -92,7 +91,6 @@ class GuideBookingService
     {
         return $this->base($guide)
             ->where('status', 'pending')
-            ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->orderBy('expires_at')
             ->orderBy('bookings.id')
             ->when($limit, fn (Builder $q) => $q->limit($limit))
@@ -103,7 +101,6 @@ class GuideBookingService
     {
         return $this->base($guide)
             ->where('status', 'pending')
-            ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->count();
     }
 
@@ -138,7 +135,9 @@ class GuideBookingService
 
     /**
      * Open → Confirmed. Locks the guide's bookings on that day so two accepts (two devices, or
-     * admin and guide) can't confirm the same day twice.
+     * admin and guide) can't confirm the same day twice. A pending request can still be accepted
+     * after its reply deadline until the expiry job has cancelled it (Trello #1029); once it has,
+     * the answer is `expired` instead of `not_open`.
      *
      * @throws GuideBookingActionException not_open | expired | day_taken
      */
@@ -148,10 +147,10 @@ class GuideBookingService
             $locked = Booking::with('guiding')->whereKey($booking->getKey())->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== 'pending') {
-                throw new GuideBookingActionException('not_open');
-            }
-            if ($locked->expires_at && Carbon::parse($locked->expires_at)->isPast()) {
-                throw new GuideBookingActionException('expired');
+                $expired = in_array($locked->status, BookingStatus::CANCELLED_STORED, true)
+                    && $locked->statusChanges()->where('reason', BookingStatus::expiryReason())->exists();
+
+                throw new GuideBookingActionException($expired ? 'expired' : 'not_open');
             }
             if ($this->dayTaken($locked)) {
                 throw new GuideBookingActionException('day_taken');
@@ -320,14 +319,11 @@ class GuideBookingService
                 ->orWhere(fn (Builder $w) => $w->where('is_guest', true)->whereHas('guestUser', fn (Builder $u) => $u->where(fn (Builder $n) => $n->where('firstname', 'like', $like)->orWhere('lastname', 'like', $like)))));
         }
 
-        $now = Carbon::now();
         match ($filters['status'] ?? self::FILTER_ALL) {
-            self::FILTER_OPEN => $query->where('status', 'pending')->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', $now)),
+            self::FILTER_OPEN => $query->where('status', 'pending'),
             self::FILTER_CONFIRMED => $query->where('status', 'accepted')->whereRaw(self::TOUR_DATE.' >= ?', [$today->toDateString()]),
             self::FILTER_COMPLETED => $query->where('status', 'accepted')->whereRaw(self::TOUR_DATE.' < ?', [$today->toDateString()]),
-            self::FILTER_CLOSED => $query->where(fn (Builder $q) => $q
-                ->whereNotIn('status', ['pending', 'accepted'])
-                ->orWhere(fn (Builder $p) => $p->where('status', 'pending')->where('expires_at', '<=', $now))),
+            self::FILTER_CLOSED => $query->whereNotIn('status', ['pending', 'accepted']),
             default => null,
         };
 
