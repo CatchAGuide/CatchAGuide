@@ -321,9 +321,6 @@
             <h3>@lang('profile.five')</h3>
             <p>@lang('profile.fees')<span style="color:red;">*</span><br>
                 <span style="color:red; font-size: 11px;">*@lang('profile.feeMsg')</span><br>
-                @lang('profile.feeMsg1')<br>
-                @lang('profile.feeMsg2')<br>
-                @lang('profile.feeMsg3')<br>
             </p>
             <hr class="mt-2">
             <div class="row">
