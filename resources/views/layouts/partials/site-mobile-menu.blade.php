@@ -1,6 +1,6 @@
 {{-- Shared mobile menu for cag-site-nav (homepage + migrated pages). --}}
 @php
-    $contactEmail = 'info.catchaguide@gmail.com';
+    $contactEmail = 'contact@catchaguide.com';
     $contactNumber = (string) config('cag.contact_num');
     $magazineActive = request()->routeIs('blog.*', 'blogde.*')
         || request()->is('angelmagazin*', 'fishing-magazine*');

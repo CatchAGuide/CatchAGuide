@@ -100,7 +100,7 @@
                         <li>
                             <div class="icon"><i class="fas fa-envelope" aria-hidden="true"></i></div>
                             <div class="text">
-                                <a href="mailto:info.catchaguide@gmail.com">info.catchaguide@gmail.com</a>
+                                <a href="mailto:contact@catchaguide.com">contact@catchaguide.com</a>
                             </div>
                         </li>
                     </ul>
@@ -146,7 +146,7 @@
                 <div class="cag-footer__contact cag-footer__contact--mobile">
                     <div class="cag-footer__contact-label">{{ __('homepage.footer_contact_label') }}</div>
                     <a href="tel:+49{{ config('cag.contact_num') }}">+49 (0) {{ config('cag.contact_num') }}</a>
-                    <a href="mailto:info.catchaguide@gmail.com">info.catchaguide@gmail.com</a>
+                    <a href="mailto:contact@catchaguide.com">contact@catchaguide.com</a>
                 </div>
 
                 <div class="cag-footer__newsletter">

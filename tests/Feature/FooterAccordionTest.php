@@ -60,7 +60,7 @@ class FooterAccordionTest extends TestCase
         $this->assertStringContainsString('instagram.com/catchaguide_official', $html);
         $this->assertStringContainsString('wa.me/', $html);
         $this->assertStringContainsString('footer-widget__social', $html);
-        $this->assertStringContainsString('info.catchaguide@gmail.com', $html);
+        $this->assertStringContainsString('contact@catchaguide.com', $html);
         $this->assertStringContainsString('cag-footer__langs', $html);
         $this->assertStringContainsString('cag-footer__lang is-active', $html);
         $this->assertStringContainsString('name="language"', $html);
