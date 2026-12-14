@@ -29,4 +29,21 @@ class TourEditorServiceFeeTextTest extends TestCase
         $this->assertStringNotContainsString('7.5%', $text);
         $this->assertStringNotContainsString('3%', $text);
     }
+
+    public function test_legacy_editor_fee_text_is_the_flat_service_fee(): void
+    {
+        $this->assertSame(
+            'Service-Gebühr: 10 % vom Gesamtpreis zzgl. USt., Rechnung nach der Tour.',
+            trans('profile.feeMsg', [], 'de')
+        );
+        $this->assertSame(
+            'Service fee: 10% of the total price plus VAT, invoiced after the tour.',
+            trans('profile.feeMsg', [], 'en')
+        );
+
+        foreach (['feeMsg1', 'feeMsg2', 'feeMsg3'] as $key) {
+            $this->assertSame('profile.'.$key, trans('profile.'.$key, [], 'de'));
+            $this->assertSame('profile.'.$key, trans('profile.'.$key, [], 'en'));
+        }
+    }
 }
