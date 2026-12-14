@@ -45,7 +45,8 @@ class CampCheckoutController extends Controller
         CampBookingConfirmationAccess $confirmations,
     ): JsonResponse {
         $camp = $request->camp();
-        $quote = $request->pricing()->quote($request->selection());
+        $selection = $request->selection();
+        $quote = $request->pricing()->quote($selection);
 
         try {
             $arrivalDate = $request->validated('arrival_date');
@@ -58,6 +59,7 @@ class CampCheckoutController extends Controller
                 $request->guestMessage(),
                 $request->user(),
                 app()->getLocale(),
+                $selection->tourDays,
             );
         } catch (Throwable $e) {
             Log::error('Camp checkout submission failed', ['camp_id' => $camp->id, 'error' => $e->getMessage()]);

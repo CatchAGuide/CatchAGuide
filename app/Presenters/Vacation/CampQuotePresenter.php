@@ -30,12 +30,26 @@ class CampQuotePresenter
             default => $line['name'],
         };
 
-        // "× 55 €" only when the amount really is quantity × rate (not a weekly rate).
         $unitPrice = $line['unit_price'] ?? null;
-        if (in_array($line['type'], ['accommodation', 'boat'], true)
-            && $unitPrice !== null
-            && abs($unitPrice * $quantity - (float) $line['amount']) < 0.01) {
+        $exact = $unitPrice !== null
+            && $quantity > 0
+            && abs($unitPrice * $quantity - (float) $line['amount']) < 0.01;
+
+        // Accommodation/boat already include the quantity word in the label.
+        if ($exact && in_array($line['type'], ['accommodation', 'boat'], true)) {
             return __('checkout.camp.line_rate', ['label' => $label, 'price' => $this->money($unitPrice)]);
+        }
+
+        // Tours and specials: "name · 3 guests × 150 €" or "name · 2 days × 450 €"
+        if ($exact && in_array($line['type'], ['tour', 'special'], true)) {
+            $countKey = ($line['basis'] ?? 'persons') === 'days'
+                ? 'checkout.camp.days_count'
+                : 'checkout.camp.persons_count';
+
+            return $label.' · '.__('checkout.camp.line_calc', [
+                'count' => trans_choice($countKey, $quantity, ['count' => $quantity]),
+                'price' => $this->money($unitPrice),
+            ]);
         }
 
         return $label;
@@ -80,8 +94,18 @@ class CampQuotePresenter
      *
      * @param  list<array{type: string, name: string, quantity: int, unit_price: ?float, amount: float}>  $lines
      */
-    public function summary(?string $arrival, int $nights, int $persons, array $lines, float $total, string $guestMessage): string
-    {
+    /**
+     * @param  list<int>  $tourDays
+     */
+    public function summary(
+        ?string $arrival,
+        int $nights,
+        int $persons,
+        array $lines,
+        float $total,
+        string $guestMessage,
+        array $tourDays = [],
+    ): string {
         $rows = [__('checkout.camp.summary.heading')];
 
         if ($formattedArrival = $this->date($arrival)) {
@@ -89,6 +113,11 @@ class CampQuotePresenter
         }
 
         $rows[] = __('checkout.camp.summary.stay').': '.$this->stay($nights, $persons);
+
+        if ($tourDays !== []) {
+            $labels = array_map(fn (int $day) => $this->tourDayLabel($day, $arrival), $tourDays);
+            $rows[] = __('checkout.camp.summary.tour_day').': '.implode(', ', $labels);
+        }
 
         foreach ($this->lines($lines) as $line) {
             $rows[] = '- '.$line['label'].': '.$line['amount'];
@@ -103,6 +132,20 @@ class CampQuotePresenter
         }
 
         return implode("\n", $rows);
+    }
+
+    public function tourDayLabel(int $tourDay, ?string $arrival = null): string
+    {
+        if ($arrival !== null && $arrival !== '') {
+            $date = Carbon::parse($arrival)->addDays($tourDay - 1);
+
+            return __('checkout.camp.tour_day_option_dated', [
+                'day' => $tourDay,
+                'date' => $this->date($date),
+            ]);
+        }
+
+        return __('checkout.camp.tour_day_option', ['day' => $tourDay]);
     }
 
     /**

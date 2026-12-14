@@ -8,6 +8,9 @@ namespace App\Services\Checkout\Camp;
  */
 final class CampCheckoutSelection
 {
+    /**
+     * @param  list<int>  $tourDays  Days of the stay for the tour (1 = arrival day). Empty = flexible (one day).
+     */
     public function __construct(
         public readonly int $nights,
         public readonly int $persons,
@@ -15,5 +18,12 @@ final class CampCheckoutSelection
         public readonly ?int $rentalBoatId = null,
         public readonly ?int $guidingId = null,
         public readonly ?int $specialOfferId = null,
+        public readonly array $tourDays = [],
     ) {}
+
+    /** How many tour days to charge: flexible (none picked) counts as one. */
+    public function tourDayCount(): int
+    {
+        return $this->tourDays === [] ? 1 : count($this->tourDays);
+    }
 }

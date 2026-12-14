@@ -61,6 +61,8 @@ class CampCheckoutRequest extends FormRequest
             ],
             'rental_boat_id' => ['nullable', 'integer', Rule::in($ids($pricing?->boats() ?? []))],
             'guiding_id' => ['nullable', 'integer', Rule::in($ids($pricing?->tours() ?? []))],
+            'tour_days' => ['nullable', 'array'],
+            'tour_days.*' => ['integer', 'min:1', 'max:'.CampCheckoutPricing::MAX_NIGHTS],
             'special_offer_id' => ['nullable', 'integer', Rule::in($ids($pricing?->specials() ?? []))],
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
@@ -86,6 +88,26 @@ class CampCheckoutRequest extends FormRequest
                 $minNights = $pricing->minNights($this->optionalId('accommodation_id'));
                 if ((int) $this->input('nights') < $minNights) {
                     $validator->errors()->add('nights', __('checkout.camp.errors.min_nights', ['count' => $minNights]));
+                }
+
+                $nights = (int) $this->input('nights');
+                $tourDays = $this->input('tour_days');
+                if (! is_array($tourDays) || $tourDays === []) {
+                    return;
+                }
+
+                if ($this->optionalId('guiding_id') === null) {
+                    $validator->errors()->add('tour_days', __('checkout.camp.errors.tour_day_invalid'));
+
+                    return;
+                }
+
+                foreach ($tourDays as $day) {
+                    $day = filter_var($day, FILTER_VALIDATE_INT);
+                    if ($day === false || $day < 1 || $day > $nights) {
+                        $validator->errors()->add('tour_days', __('checkout.camp.errors.tour_day_invalid'));
+                        break;
+                    }
                 }
             },
         ];
@@ -139,14 +161,40 @@ class CampCheckoutRequest extends FormRequest
 
     public function selection(): CampCheckoutSelection
     {
+        $nights = (int) $this->validated('nights');
+        $guidingId = $this->optionalId('guiding_id');
+
         return new CampCheckoutSelection(
-            nights: (int) $this->validated('nights'),
+            nights: $nights,
             persons: (int) $this->validated('persons'),
             accommodationId: $this->optionalId('accommodation_id'),
             rentalBoatId: $this->optionalId('rental_boat_id'),
-            guidingId: $this->optionalId('guiding_id'),
+            guidingId: $guidingId,
             specialOfferId: $this->optionalId('special_offer_id'),
+            tourDays: $guidingId !== null ? $this->normalizedTourDays($nights) : [],
         );
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function normalizedTourDays(int $nights): array
+    {
+        $raw = $this->validated('tour_days') ?? [];
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $days = [];
+        foreach ($raw as $day) {
+            $day = filter_var($day, FILTER_VALIDATE_INT);
+            if ($day !== false && $day >= 1 && $day <= $nights) {
+                $days[$day] = $day;
+            }
+        }
+        sort($days);
+
+        return array_values($days);
     }
 
     /**
@@ -185,6 +233,10 @@ class CampCheckoutRequest extends FormRequest
             if ($this->input($key) === '') {
                 $this->merge([$key => null]);
             }
+        }
+
+        if ($this->input('tour_days') === '' || $this->input('tour_days') === null) {
+            $this->merge(['tour_days' => []]);
         }
     }
 

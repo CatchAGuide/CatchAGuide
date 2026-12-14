@@ -23,6 +23,7 @@ $cc-sticky-top: 104px; // sticky site nav (80px) + breathing room
   --cc-cta: #c9472c;
   --cc-cta-hover: #b33d25;
   --cc-cta-active: #9e3620;
+  --cc-coral: #E8604C;
   --cc-error: #b42318;
   --cc-warn-bg: #fbf1de;
   --cc-warn-text: #6b4a12;
@@ -198,6 +199,76 @@ $cc-sticky-top: 104px; // sticky site nav (80px) + breathing room
 
   .cc-field {
     min-width: 0;
+  }
+
+  // Nested under a parent select (e.g. tour-day chips under the tour).
+  .cc-field--nested {
+    margin-top: -4px;
+    padding-left: 12px;
+    border-left: 2px solid var(--cc-border, #e5e7eb);
+
+    .cc-field__label {
+      font-weight: 500;
+    }
+
+    .cc-hint {
+      margin-top: 8px;
+    }
+  }
+
+  .cc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+
+    &.is-invalid .cc-chip {
+      border-color: var(--cc-error);
+    }
+  }
+
+  .cc-chip {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1.5px solid var(--cc-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--cc-ink);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    // Keep taps from selecting text on mobile.
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+
+    &:hover {
+      border-color: var(--cc-petrol);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cc-petrol);
+      outline-offset: 2px;
+    }
+
+    &.is-active {
+      border-color: var(--cc-petrol);
+      background: var(--cc-petrol);
+      color: #fff;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .cc-chip {
+      flex: 1 1 calc(50% - 8px);
+      min-width: 0;
+    }
   }
 
   .cc-field__label {
@@ -501,8 +572,7 @@ $cc-sticky-top: 104px; // sticky site nav (80px) + breathing room
 
   .cc-summary__line {
     display: flex;
-    align-items: baseline;
-    align-items: last baseline;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
     font-size: 14px;
@@ -512,17 +582,31 @@ $cc-sticky-top: 104px; // sticky site nav (80px) + breathing room
 
   .cc-summary__line-label {
     min-width: 0;
+    padding-top: 1px;
   }
 
-  // Keeps "· 3 Nächte × 55 €" together so a long unit name wraps before it, not inside it.
-  .cc-summary__line-detail {
-    white-space: nowrap;
+  .cc-summary__line-pricing {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    text-align: right;
   }
 
   .cc-summary__line-amount {
-    flex: none;
     font-weight: 500;
     line-height: 1.35;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // e.g. "3 guests × €900" under the line total
+  .cc-summary__line-calc {
+    font-size: 0.72rem;
+    line-height: 1.3;
+    font-weight: 400;
+    color: var(--cc-coral);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }

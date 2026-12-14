@@ -34,9 +34,18 @@ class CampBookingSubmissionService
         string $guestMessage,
         ?User $currentUser,
         string $locale,
+        array $tourDays = [],
     ): CampVacationBooking {
         $total = $quote->total();
-        $summary = $this->presenter->summary($arrivalDate, $quote->nights, $quote->persons, $quote->lines, $total, $guestMessage);
+        $summary = $this->presenter->summary(
+            $arrivalDate,
+            $quote->nights,
+            $quote->persons,
+            $quote->lines,
+            $total,
+            $guestMessage,
+            $tourDays,
+        );
 
         $booking = CampVacationBooking::create([
             'source_type' => CampVacationBooking::SOURCE_CAMP,
