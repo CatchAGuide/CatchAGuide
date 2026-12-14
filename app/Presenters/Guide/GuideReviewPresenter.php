@@ -30,6 +30,8 @@ class GuideReviewPresenter
             'comment' => trim((string) $review->comment),
             'is_automatic' => (bool) $review->is_automatic,
             'is_new' => $review->seen_by_guide_at === null,
+            // "Bewertung beanstanden": Notice & Takedown form, prefilled for this review.
+            'dispute_url' => route('law.notice-and-takedown', ['review' => $review->id]),
             // Display strings in the current locale (page only).
             'date' => $review->created_at?->translatedFormat('M j, Y'),
             'date_short' => $review->created_at?->translatedFormat('M j'),

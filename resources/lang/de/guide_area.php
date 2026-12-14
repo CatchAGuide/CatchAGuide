@@ -562,6 +562,8 @@ return [
         'all' => 'Alle Bewertungen',
         'new' => 'Neu',
         'automatic' => 'Automatische Bewertung durch Catch A Guide',
+        'dispute' => 'Bewertung beanstanden',
+        'dispute_title' => 'Diese Bewertung über „Hinweis & Entfernung“ melden',
         'guest' => 'Gast',
         'showing' => ':from–:to von :total Bewertungen',
     ],

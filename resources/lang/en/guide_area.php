@@ -562,6 +562,8 @@ return [
         'all' => 'All reviews',
         'new' => 'New',
         'automatic' => 'Automatic review by Catch A Guide',
+        'dispute' => 'Dispute review',
+        'dispute_title' => 'Report this review via Notice & Takedown',
         'guest' => 'Guest',
         'showing' => 'Showing :from–:to of :total reviews',
     ],

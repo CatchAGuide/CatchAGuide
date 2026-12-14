@@ -639,12 +639,36 @@
         font-size: $cag-fs-small;
     }
 
-    &__tour {
-        margin: auto 0 0;
+    &__foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: $cag-space-2;
+        margin-top: auto;
         padding-top: $cag-space-2;
         border-top: 1px solid $cag-border;
+    }
+
+    &__tour {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
         font-size: $cag-fs-caption;
         color: $cag-gray;
+    }
+
+    &__dispute {
+        flex: 0 0 auto;
+        margin-left: auto;
+        font-size: $cag-fs-caption;
+        color: $cag-gray;
+        text-decoration: underline;
+
+        &:hover,
+        &:focus-visible {
+            color: $cag-slate;
+        }
     }
 
     .ga-badge {

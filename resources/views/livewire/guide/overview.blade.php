@@ -155,6 +155,9 @@
                 <p class="ga-quote">“{{ str($latest['comment'])->limit(220) }}”</p>
             @endif
             <p class="ga-muted ga-small">{{ $latest['guest'] }}@if ($latest['tour']) · {{ $latest['tour'] }}@endif @if ($latest['date_short']) · {{ $latest['date_short'] }}@endif</p>
+            <a class="ga-review__dispute" href="{{ $latest['dispute_url'] }}" title="{{ __('guide_area.reviews.dispute_title') }}">
+                <i class="far fa-flag" aria-hidden="true"></i> {{ __('guide_area.reviews.dispute') }}
+            </a>
         @else
             <p class="ga-empty ga-empty--inline">{{ __('guide_area.overview.no_reviews') }}</p>
         @endif

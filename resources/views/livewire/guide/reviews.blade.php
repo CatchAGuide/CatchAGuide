@@ -59,9 +59,14 @@
                     @if ($review['is_automatic'])
                         <span class="ga-badge">{{ __('guide_area.reviews.automatic') }}</span>
                     @endif
-                    @if ($review['tour'] !== '')
-                        <p class="ga-review__tour">{{ $review['tour'] }}</p>
-                    @endif
+                    <div class="ga-review__foot">
+                        @if ($review['tour'] !== '')
+                            <p class="ga-review__tour">{{ $review['tour'] }}</p>
+                        @endif
+                        <a class="ga-review__dispute" href="{{ $review['dispute_url'] }}" title="{{ __('guide_area.reviews.dispute_title') }}">
+                            <i class="far fa-flag" aria-hidden="true"></i> {{ __('guide_area.reviews.dispute') }}
+                        </a>
+                    </div>
                 </li>
             @endforeach
         </ul>

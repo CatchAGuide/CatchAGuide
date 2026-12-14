@@ -23,6 +23,8 @@ return [
     'description_hint' => 'Please include enough detail for us to investigate (min. 20 characters).',
     'reported_url' => 'URL of the page you are reporting',
     'reported_url_hint' => 'Paste the full link to the listing or page.',
+    'review_dispute_intro' => 'You are disputing a review. We have filled in the tour and the review for you. Please tell us below why the review should be checked or removed.',
+    'review_dispute_description' => 'I dispute the review by :guest from :date on the tour ":tour" (review #:id). Reason: ',
     'submit' => 'Submit report',
     'success' => 'Thank you. Your report has been submitted. We have emailed you a confirmation and our team will review it.',
     'error' => 'Something went wrong. Please try again.',

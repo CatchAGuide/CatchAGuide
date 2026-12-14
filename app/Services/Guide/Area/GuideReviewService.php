@@ -50,6 +50,15 @@ class GuideReviewService
             ->paginate($perPage);
     }
 
+    /** One of the guide's own reviews, or null when it is someone else's. */
+    public function find(User $guide, int $reviewId): ?Review
+    {
+        return $this->query($guide)
+            ->with(['guiding:id,title,slug', 'booking.registeredUser:id,firstname,lastname', 'booking.guestUser:id,firstname,lastname'])
+            ->whereKey($reviewId)
+            ->first();
+    }
+
     public function latest(User $guide): ?Review
     {
         return $this->query($guide)

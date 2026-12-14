@@ -2917,12 +2917,32 @@ li:first-child .ga-link-list__item {
   margin: 0;
   font-size: 0.85rem;
 }
-.ga-review__tour {
-  margin: auto 0 0;
+.ga-review__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
   padding-top: 0.5rem;
   border-top: 1px solid #ece8e0;
+}
+.ga-review__tour {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
   font-size: 0.72rem;
   color: #787780;
+}
+.ga-review__dispute {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: #787780;
+  text-decoration: underline;
+}
+.ga-review__dispute:hover, .ga-review__dispute:focus-visible {
+  color: #313041;
 }
 .ga-review .ga-badge {
   align-self: flex-start;
