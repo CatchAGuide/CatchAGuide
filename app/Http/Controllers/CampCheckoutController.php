@@ -60,6 +60,7 @@ class CampCheckoutController extends Controller
                 $request->user(),
                 app()->getLocale(),
                 $selection->tourDays,
+                $selection->boatDays,
             );
         } catch (Throwable $e) {
             Log::error('Camp checkout submission failed', ['camp_id' => $camp->id, 'error' => $e->getMessage()]);

@@ -262,6 +262,19 @@ $cc-sticky-top: 104px; // sticky site nav (80px) + breathing room
       background: var(--cc-petrol);
       color: #fff;
     }
+
+    &.is-disabled,
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      border-color: var(--cc-border);
+      background: #f3f4f6;
+      color: var(--cc-muted);
+
+      &:hover {
+        border-color: var(--cc-border);
+      }
+    }
   }
 
   @media (max-width: 480px) {

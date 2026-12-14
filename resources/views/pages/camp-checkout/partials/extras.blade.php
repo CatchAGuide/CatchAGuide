@@ -66,6 +66,32 @@
             @endif
         </div>
 
+        @if ($key === 'boat')
+            <div class="cc-field cc-field--nested" x-show="boatId !== ''" x-cloak x-ref="field_boatDays">
+                <span class="cc-field__label" id="cc-boat-days-label">{{ __('checkout.camp.boat_day') }}</span>
+                <div
+                    class="cc-chips"
+                    role="group"
+                    aria-labelledby="cc-boat-days-label"
+                    :class="{ 'is-invalid': errors.boatDays }"
+                >
+                    <template x-for="day in boatDayOptions" :key="'boat-' + day.value">
+                        <button
+                            type="button"
+                            class="cc-chip"
+                            :class="{ 'is-active': isBoatDaySelected(day.value), 'is-disabled': isTourDaySelected(day.value) }"
+                            :aria-pressed="isBoatDaySelected(day.value).toString()"
+                            :disabled="isTourDaySelected(day.value)"
+                            @click="toggleBoatDay(day.value)"
+                            x-text="day.label"
+                        ></button>
+                    </template>
+                </div>
+                <p class="cc-hint">{{ __('checkout.camp.boat_days_hint') }}</p>
+                <p class="cc-field__error" x-show="errors.boatDays" x-text="errors.boatDays" x-cloak></p>
+            </div>
+        @endif
+
         @if ($key === 'tour')
             <div class="cc-field cc-field--nested" x-show="tourId !== ''" x-cloak x-ref="field_tourDays">
                 <span class="cc-field__label" id="cc-tour-days-label">{{ __('checkout.camp.tour_day') }}</span>
@@ -75,12 +101,13 @@
                     aria-labelledby="cc-tour-days-label"
                     :class="{ 'is-invalid': errors.tourDays }"
                 >
-                    <template x-for="day in tourDayOptions" :key="day.value">
+                    <template x-for="day in tourDayOptions" :key="'tour-' + day.value">
                         <button
                             type="button"
                             class="cc-chip"
-                            :class="{ 'is-active': isTourDaySelected(day.value) }"
+                            :class="{ 'is-active': isTourDaySelected(day.value), 'is-disabled': isBoatDaySelected(day.value) }"
                             :aria-pressed="isTourDaySelected(day.value).toString()"
+                            :disabled="isBoatDaySelected(day.value)"
                             @click="toggleTourDay(day.value)"
                             x-text="day.label"
                         ></button>

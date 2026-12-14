@@ -35,6 +35,7 @@ class CampBookingSubmissionService
         ?User $currentUser,
         string $locale,
         array $tourDays = [],
+        array $boatDays = [],
     ): CampVacationBooking {
         $total = $quote->total();
         $summary = $this->presenter->summary(
@@ -45,6 +46,7 @@ class CampBookingSubmissionService
             $total,
             $guestMessage,
             $tourDays,
+            $boatDays,
         );
 
         $booking = CampVacationBooking::create([

@@ -178,7 +178,7 @@ final class CampCheckoutViewModel
             'overCapacity' => 'over_capacity', 'boatOverCapacity' => 'boat_over_capacity',
             'minNights' => 'min_nights',
             'tourDayChip' => 'tour_day_chip', 'tourDayChipDated' => 'tour_day_chip_dated',
-            'tourDaysHint' => 'tour_days_hint',
+            'tourDaysHint' => 'tour_days_hint', 'boatDaysHint' => 'boat_days_hint',
         ];
 
         return array_map(fn (string $key) => __('checkout.camp.'.$key), $keys) + [
