@@ -1,0 +1,287 @@
+// Guide Area › Booking terms (Trello #1024): payment terms, payment methods, cancellation terms.
+
+.ga-terms {
+    // Save button stays top right next to the long intro (mockup), wraps only on phones.
+    .ga-page__header {
+        flex-wrap: nowrap;
+
+        > div {
+            max-width: 44rem;
+        }
+
+        .ga-btn {
+            flex: 0 0 auto;
+        }
+
+        @media (max-width: 767px) {
+            flex-wrap: wrap;
+        }
+    }
+
+    &__banner {
+        border: 1px solid rgba($cag-slate, 0.08);
+    }
+
+    &__head {
+        margin-bottom: $cag-space-3;
+        padding-bottom: $cag-space-3;
+        border-bottom: 1px solid $cag-border;
+
+        .ga-card__subtitle {
+            margin-bottom: 0;
+        }
+    }
+
+    // Numbered steps (deposit, remaining balance)
+    &__step {
+        display: flex;
+        gap: $cag-space-3;
+        padding: $cag-space-3 0;
+
+        & + & {
+            border-top: 1px solid $cag-border;
+        }
+    }
+
+    &__num {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: $cag-radius-pill;
+        background: $cag-slate;
+        color: $cag-white;
+        font-size: $cag-fs-caption;
+        font-weight: $cag-fw-bold;
+    }
+
+    &__body {
+        flex: 1 1 auto;
+        min-width: 0;
+
+        .ga-field {
+            margin-bottom: 0;
+        }
+    }
+
+    &__step-title {
+        margin: 0 0 $cag-space-2;
+        font-size: $cag-fs-body;
+        font-weight: $cag-fw-bold;
+        line-height: $cag-lh-ui;
+    }
+
+    &__text {
+        margin: 0;
+        font-size: $cag-fs-small;
+        color: $cag-gray;
+    }
+
+    &__inline {
+        display: flex;
+        align-items: center;
+        gap: $cag-space-2;
+        font-size: $cag-fs-small;
+        color: $cag-slate;
+    }
+
+    &__select {
+        width: auto;
+        min-width: 5.5rem;
+    }
+
+    &__hint {
+        margin: $cag-space-3 0;
+        padding: $cag-space-2 $cag-space-3;
+        border-radius: $cag-radius-md;
+        background: $cag-bg;
+        font-size: $cag-fs-small;
+        color: $cag-gray;
+    }
+
+    &__tip {
+        margin: $cag-space-3 0 0;
+    }
+
+    // Cancellation: read-only standard table
+    &__table {
+        width: 100%;
+        margin-bottom: $cag-space-2;
+        border: 1px solid $cag-border;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: $cag-radius-md;
+        font-size: $cag-fs-small;
+
+        th {
+            padding: $cag-space-2 $cag-space-3;
+            background: $cag-bg;
+            font-size: $cag-fs-caption;
+            font-weight: $cag-fw-bold;
+            letter-spacing: $cag-ls-caps;
+            text-transform: uppercase;
+            color: $cag-gray;
+        }
+
+        td {
+            padding: $cag-space-3;
+            border-top: 1px solid $cag-border;
+            color: $cag-slate;
+
+            & + td {
+                font-weight: $cag-fw-medium;
+            }
+
+            &.is-refund {
+                color: darken($cag-success, 14%);
+            }
+        }
+    }
+
+    // Cancellation: own steps
+    &__tiers {
+        display: flex;
+        flex-direction: column;
+        gap: $cag-space-2;
+    }
+
+    &__tier {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: $cag-space-2 $cag-space-4;
+        padding: $cag-space-3 $cag-space-4;
+        border-radius: $cag-radius-md;
+        background: $cag-bg;
+        font-size: $cag-fs-small;
+        color: $cag-slate;
+
+        label {
+            margin: 0;
+            font-weight: $cag-fw-regular;
+        }
+    }
+
+    &__tier-days,
+    &__tier-keep {
+        display: flex;
+        align-items: center;
+        gap: $cag-space-2;
+    }
+
+    &__days {
+        width: 4.5rem;
+    }
+
+    &__tier-error {
+        flex-basis: 100%;
+        margin: 0;
+    }
+
+    &__remove,
+    &__remove-spacer {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    &__remove {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: $cag-radius-pill;
+        background: transparent;
+        color: $cag-gray;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: $cag-white;
+            color: $cag-slate;
+        }
+    }
+
+    &__add {
+        padding: $cag-space-3 $cag-space-4;
+        border: 1px dashed $cag-border;
+        border-radius: $cag-radius-md;
+        background: $cag-white;
+        font-size: $cag-fs-small;
+        font-weight: $cag-fw-medium;
+        text-align: left;
+        color: $cag-coral;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            border-color: $cag-coral;
+        }
+    }
+
+    // Fixed rule for cancellations by the guide
+    &__locked {
+        display: flex;
+        gap: $cag-space-3;
+        margin-top: $cag-space-3;
+        padding: $cag-space-3 $cag-space-4;
+        border: 1px dashed $cag-border;
+        border-radius: $cag-radius-md;
+        font-size: $cag-fs-small;
+
+        i {
+            margin-top: 3px;
+            color: $cag-gray;
+        }
+
+        p {
+            margin: 0;
+            color: $cag-gray;
+        }
+    }
+
+    @media (max-width: 767px) {
+        &__tier {
+            padding: $cag-space-3;
+        }
+
+        &__tier-days,
+        &__tier-keep {
+            flex-wrap: wrap;
+        }
+    }
+}
+
+// Card header switch: Catch A Guide standard | My own terms
+.ga-modeswitch {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: $cag-space-1;
+    padding: $cag-space-1;
+    border-radius: $cag-radius-md;
+    background: $cag-bg;
+
+    &__option {
+        margin: 0;
+        padding: $cag-space-2 $cag-space-3;
+        border-radius: $cag-radius-sm;
+        font-size: $cag-fs-small;
+        font-weight: $cag-fw-medium;
+        white-space: nowrap;
+        color: $cag-slate;
+        cursor: pointer;
+        transition: background $cag-duration $cag-ease, color $cag-duration $cag-ease;
+
+        &.is-active {
+            background: $cag-slate;
+            color: $cag-white;
+        }
+
+        &:focus-within {
+            box-shadow: 0 0 0 3px rgba($cag-slate, 0.18);
+        }
+    }
+}

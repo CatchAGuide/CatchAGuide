@@ -210,7 +210,8 @@ class GuideOptimizationService
     private function paymentChecks(User $guide): array
     {
         $info = $guide->information;
-        $profile = route('guide.area.profile');
+        // Payment methods moved to Booking terms (Trello #1024).
+        $bookingTerms = route('guide.area.booking-terms');
         $account = route('profile.settings');
         $isCompany = $guide->guide_type === GuideType::COMPANY;
 
@@ -220,7 +221,7 @@ class GuideOptimizationService
             && app(GuideAccountService::class)->hasCompleteInvoiceAddress($guide);
 
         return [
-            $this->check('payment_method', (bool) $guide->bar_allowed || (bool) $guide->banktransfer_allowed || (bool) $guide->paypal_allowed, $profile.'#ga-pay-title'),
+            $this->check('payment_method', (bool) $guide->bar_allowed || (bool) $guide->banktransfer_allowed || (bool) $guide->paypal_allowed, $bookingTerms.'#ga-pay-title'),
             $this->check('vat', filled($guide->tax_id) || filled($info?->tax_number) || (bool) $info?->vat_not_registered, $account.'#billing'),
             $this->check('billing_address', $address, $account.'#billing'),
         ];

@@ -249,7 +249,7 @@ class GuideDashboardPagesTest extends TestCase
         $items = collect(GuideAreaNav::sections($guide))->pluck('items')->flatten(1)->keyBy('key');
 
         // Invoices are switched off for the launch (Trello #1009).
-        $this->assertSame(['overview', 'bookings', 'todos', 'calendar', 'tours', 'vouchers', 'reviews', 'profile', 'my_bookings', 'favourites', 'account'], $items->keys()->all());
+        $this->assertSame(['overview', 'bookings', 'todos', 'calendar', 'tours', 'booking_terms', 'vouchers', 'reviews', 'profile', 'my_bookings', 'favourites', 'account'], $items->keys()->all());
         $this->assertSame(route('profile.my-bookings'), $items['my_bookings']['url']);
         $this->assertSame(1, $items['bookings']['badge']);
         $this->assertSame(route('guide.area.vouchers.settings'), $items['vouchers']['url']);

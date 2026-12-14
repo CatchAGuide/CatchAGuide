@@ -231,61 +231,11 @@
         </section>
         @endif
 
-        {{-- Payment methods for guests --}}
-        <section class="ga-card" aria-labelledby="ga-pay-title">
-            <h2 id="ga-pay-title" class="ga-card__title">{{ __('guide_area.payments.title') }}</h2>
-            <p class="ga-card__subtitle">{{ __('guide_area.payments.subtitle') }}</p>
-
-            <div class="ga-note"><i class="fas fa-info-circle" aria-hidden="true"></i> {{ __('guide_area.payments.note') }}</div>
-
-            <div class="ga-methods" role="group" aria-label="{{ __('guide_area.payments.title') }}">
-                <label @class(['ga-method', 'is-checked' => $barAllowed])>
-                    <input type="checkbox" wire:model.live="barAllowed"> <span>{{ __('guide_area.payments.cash') }}</span>
-                </label>
-                <label @class(['ga-method', 'is-checked' => $bankAllowed])>
-                    <input type="checkbox" wire:model.live="bankAllowed"> <span>{{ __('guide_area.payments.bank') }}</span>
-                </label>
-                <label @class(['ga-method', 'is-checked' => $paypalAllowed])>
-                    <input type="checkbox" wire:model.live="paypalAllowed"> <span>{{ __('guide_area.payments.paypal') }}</span>
-                </label>
-            </div>
-            @error('paymentMethods') <p class="ga-error">{{ $message }}</p> @enderror
-
-            @if ($bankAllowed)
-                <div class="ga-subpanel">
-                    @if ($legacyBankDetails !== '')
-                        <p class="ga-help ga-help--block">{{ __('guide_area.payments.legacy_hint') }} <strong>{{ $legacyBankDetails }}</strong></p>
-                    @endif
-                    <div class="ga-grid-3">
-                        <div class="ga-field">
-                            <label class="ga-label" for="ga-holder">{{ __('guide_area.payments.account_holder') }}</label>
-                            <input id="ga-holder" type="text" class="ga-input" wire:model="bankHolder" maxlength="120" autocomplete="name">
-                            @error('bankHolder') <p class="ga-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div class="ga-field">
-                            <label class="ga-label" for="ga-iban">{{ __('guide_area.payments.iban') }}</label>
-                            <input id="ga-iban" type="text" class="ga-input ga-input--mono" wire:model="bankIban" maxlength="42" placeholder="DE00 0000 0000 0000 0000 00" autocomplete="off" spellcheck="false">
-                            @error('bankIban') <p class="ga-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div class="ga-field">
-                            <label class="ga-label" for="ga-bic">{{ __('guide_area.payments.bic') }} <span class="ga-optional">({{ __('guide_area.common.optional') }})</span></label>
-                            <input id="ga-bic" type="text" class="ga-input ga-input--mono" wire:model="bankBic" maxlength="11" autocomplete="off" spellcheck="false">
-                            @error('bankBic') <p class="ga-error">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            @if ($paypalAllowed)
-                <div class="ga-subpanel">
-                    <div class="ga-field">
-                        <label class="ga-label" for="ga-paypal">{{ __('guide_area.payments.paypal_details') }}</label>
-                        <input id="ga-paypal" type="text" class="ga-input" wire:model="paypalDetails" maxlength="255" placeholder="{{ __('guide_area.payments.paypal_placeholder') }}">
-                        @error('paypalDetails') <p class="ga-error">{{ $message }}</p> @enderror
-                    </div>
-                </div>
-            @endif
-        </section>
+        {{-- Payment methods for guests moved to Booking terms (Trello #1024); note for a transition period. --}}
+        <div class="ga-note" id="ga-pay-title">
+            <i class="fas fa-info-circle" aria-hidden="true"></i>
+            <span>{!! __('guide_area.booking_terms.moved_note', ['link' => '<a href="'.e(route('guide.area.booking-terms')).'#ga-pay-title">'.e(__('guide_area.nav.booking_terms')).'</a>']) !!}</span>
+        </div>
 
         <div class="ga-savebar">
             <p>{!! __('guide_area.profile.account_hint', ['link' => '<a href="'.e(route('profile.settings')).'">'.e(__('guide_area.nav.account')).'</a>']) !!}</p>
