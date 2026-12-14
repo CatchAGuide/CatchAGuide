@@ -88,102 +88,90 @@
 }
 
 .ga-voucher {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: $cag-space-4;
-    padding: $cag-space-4;
+    // Same single-column card rhythm as .ga-booking (head → title → facts → buyer → details → actions).
+    padding: $cag-space-4 $cag-space-5;
     border: 1px solid $cag-border;
     border-radius: $cag-radius-lg;
     background: $cag-white;
 
+    @media (max-width: 767px) {
+        padding: $cag-space-4;
+    }
+
     &__head {
-        display: flex;
-        gap: $cag-space-3;
-        font-size: $cag-fs-small;
-        color: $cag-gray;
-    }
-
-    &__id {
-        font-weight: $cag-fw-bold;
-        color: $cag-slate;
-    }
-
-    &__title {
-        margin: $cag-space-1 0 0;
-        font-size: $cag-fs-h3-mobile;
-        font-weight: $cag-fw-bold;
-        color: $cag-slate;
-    }
-
-    &__meta {
-        margin: $cag-space-1 0 $cag-space-2;
-        font-size: $cag-fs-small;
-        color: $cag-gray;
-    }
-
-    &__people {
-        display: grid;
-        gap: $cag-space-1;
-        margin: 0;
-        font-size: $cag-fs-small;
-
-        div {
-            display: flex;
-            flex-wrap: wrap;
-            gap: $cag-space-2;
-        }
-
-        dt {
-            min-width: 96px;
-            font-weight: $cag-fw-medium;
-            color: $cag-gray;
-        }
-
-        dd {
-            margin: 0;
-            color: $cag-slate;
-            overflow-wrap: anywhere;
-        }
-    }
-
-    // From / For / message etc.: what the guide puts on their own voucher.
-    &__details {
-        margin-top: $cag-space-3;
-        padding: $cag-space-3;
-        border-radius: $cag-radius-md;
-        background: $cag-sand;
-
-        .ga-details__head {
-            margin: 0;
-        }
-    }
-
-    &__details-head {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: $cag-space-2;
-        margin-bottom: $cag-space-2;
+    }
+
+    &__badges {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $cag-space-2;
+    }
+
+    &__date {
+        font-size: $cag-fs-small;
+        color: $cag-gray;
+    }
+
+    &__title {
+        margin: $cag-space-2 0 0;
+        font-size: $cag-fs-body;
+        font-weight: $cag-fw-bold;
+        color: $cag-slate;
+    }
+
+    &__buyer {
+        margin: $cag-space-3 0 0;
+        font-size: $cag-fs-small;
+        color: $cag-slate;
+        overflow-wrap: anywhere;
+
+        a {
+            color: $cag-slate;
+        }
+    }
+
+    &__buyer-label {
+        display: inline-block;
+        margin-right: $cag-space-2;
+        font-size: $cag-fs-caption;
+        font-weight: $cag-fw-bold;
+        letter-spacing: $cag-ls-caps;
+        text-transform: uppercase;
+        color: $cag-gray;
     }
 
     &__message {
         white-space: pre-line;
+        text-align: left;
+        max-width: 28rem;
     }
 
     &__actions {
         display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: $cag-space-3;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $cag-space-2;
+        margin-top: $cag-space-3;
+        padding-top: $cag-space-3;
+        border-top: 1px solid $cag-border;
     }
 
-    @media (max-width: 767px) {
-        grid-template-columns: minmax(0, 1fr);
+    &__cancel {
+        margin-left: auto;
+    }
 
-        &__actions {
-            flex-direction: row;
-            flex-wrap: wrap;
+    // Facts strip is usually 4 cols; voucher only has 3 values.
+    .ga-facts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        @media (max-width: 767px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 }

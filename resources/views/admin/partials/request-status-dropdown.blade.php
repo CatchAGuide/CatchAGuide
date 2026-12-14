@@ -30,7 +30,13 @@
             @if($value === 'done' && $withReasons)
                 <li><hr class="dropdown-divider"></li>
                 <li><h6 class="dropdown-header">{{ __('admin.done_reason.heading') }}</h6></li>
-                @foreach(\App\Enums\DoneReason::cases() as $reason)
+                @php
+                    $doneReasons = $item instanceof \App\Models\VoucherOrder
+                        && $item->kind === \App\Enums\VoucherOrderKind::Order
+                        ? \App\Enums\DoneReason::voucherOrderOutcomes()
+                        : \App\Enums\DoneReason::requestOutcomes();
+                @endphp
+                @foreach($doneReasons as $reason)
                     <li>
                         <a class="dropdown-item js-status-option request-status-option request-status-option--{{ $reason->value }} {{ $doneReason === $reason ? 'active' : '' }}"
                            href="#"

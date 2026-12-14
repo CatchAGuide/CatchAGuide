@@ -785,6 +785,8 @@ return [
         'booked_hint' => 'Der Gast hat gebucht',
         'no_reply' => 'Keine Antwort',
         'no_reply_hint' => 'Der Gast hat nie geantwortet',
+        'not_completed' => 'Nicht zustande gekommen',
+        'not_completed_hint' => 'Nicht gezahlt, widerrufen oder einvernehmlich aufgehoben',
         'count_booked' => ':count gebucht',
         'count_no_reply' => ':count ohne Antwort',
         'rate' => ':rate % gebucht',

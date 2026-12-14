@@ -40,6 +40,8 @@ class GuideVoucherOrderPresenter
             'paid_at' => $order->paid_at?->toIso8601String(),
             'is_sent' => (bool) $order->is_sent,
             'sent_at' => $order->sent_at?->toIso8601String(),
+            'is_cancelled' => (bool) $order->is_cancelled,
+            'cancelled_at' => $order->cancelled_at?->toIso8601String(),
             'pdf_url' => $order->design_type?->generatesPdf() ? route('profile.vouchers.orders.pdf', $order->id) : null,
             // Display strings in the current locale (page only; API clients format themselves).
             'created_label' => $order->created_at?->translatedFormat('j M Y'),

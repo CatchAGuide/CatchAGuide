@@ -158,12 +158,62 @@ class GuideVouchersTest extends TestCase
         $open = $this->order($guide, 'Open');
         $done = $this->order($guide, 'Done');
         $done->forceFill(['is_paid' => true, 'is_sent' => true])->save();
+        $cancelled = $this->order($guide, 'Cancelled');
+        $cancelled->forceFill(['is_cancelled' => true])->save();
 
         Livewire::actingAs($guide)->test(Vouchers::class)
-            ->assertViewHas('counts', ['all' => 2, 'todo' => 1, 'done' => 1])
+            ->assertViewHas('counts', ['all' => 3, 'todo' => 1, 'done' => 1, 'cancelled' => 1])
             ->call('setFilter', 'done')
             ->assertSee('done@example.com')
-            ->assertDontSee('open@example.com');
+            ->assertDontSee('open@example.com')
+            ->assertDontSee('cancelled@example.com')
+            ->call('setFilter', 'cancelled')
+            ->assertSee('cancelled@example.com')
+            ->assertDontSee('done@example.com');
+    }
+
+    public function test_cancel_marks_not_completed_and_leaves_todo(): void
+    {
+        $guide = $this->guide();
+        $order = $this->order($guide);
+
+        Livewire::actingAs($guide)->test(Vouchers::class)
+            ->assertSeeHtml('wire:click="askCancel('.$order->id.')"')
+            ->assertDontSee(__('guide_area.vouchers.cancel_title'))
+            ->call('askCancel', $order->id)
+            ->assertSet('confirmingCancel', $order->id)
+            ->assertSee(__('guide_area.vouchers.cancel_title'))
+            ->assertSee(__('guide_area.vouchers.cancel_submit'))
+            ->call('closeCancelConfirm')
+            ->assertSet('confirmingCancel', null)
+            ->assertDontSee(__('guide_area.vouchers.cancel_title'));
+
+        $this->assertFalse((bool) $order->fresh()->is_cancelled);
+
+        Livewire::actingAs($guide)->test(Vouchers::class)
+            ->call('askCancel', $order->id)
+            ->call('confirmCancel')
+            ->assertSet('confirmingCancel', null)
+            ->assertDontSeeHtml('wire:click="askCancel('.$order->id.')"')
+            ->assertSee(__('guide_area.vouchers.cancelled_badge'));
+
+        $order->refresh();
+        $this->assertTrue($order->is_cancelled);
+        $this->assertNotNull($order->cancelled_at);
+        $this->assertSame(VoucherOrder::STATUS_DONE, $order->status);
+        $this->assertSame(DoneReason::NotCompleted, $order->doneReason());
+        $this->assertSame(0, app(\App\Services\Guide\Area\GuideVoucherService::class)->counts($guide)['todo']);
+    }
+
+    public function test_cancelled_orders_ignore_paid_and_sent_toggles(): void
+    {
+        $guide = $this->guide();
+        $order = $this->order($guide);
+        $order->forceFill(['is_cancelled' => true, 'cancelled_at' => now(), 'status' => VoucherOrder::STATUS_DONE, 'done_reason' => DoneReason::NotCompleted->value])->save();
+
+        Livewire::actingAs($guide)->test(Vouchers::class)->call('togglePaid', $order->id);
+
+        $this->assertFalse((bool) $order->fresh()->is_paid);
     }
 
     public function test_guides_cannot_mark_other_guides_orders(): void
@@ -197,6 +247,12 @@ class GuideVouchersTest extends TestCase
             ->assertJsonPath('data.is_paid', true)
             ->assertJsonPath('data.is_sent', true);
         $this->assertSame(VoucherOrder::STATUS_DONE, $order->fresh()->status);
+
+        $toCancel = $this->order($guide, 'ApiCancel');
+        $this->patchJson(route('api.guide.voucher-orders.update', $toCancel), ['is_cancelled' => true])
+            ->assertOk()
+            ->assertJsonPath('data.is_cancelled', true);
+        $this->assertSame(DoneReason::NotCompleted, $toCancel->fresh()->doneReason());
     }
 
     public function test_settings_page_saves_design_and_tours(): void

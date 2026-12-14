@@ -75,11 +75,13 @@ class VoucherOrder extends Model implements HasDoneReasonContract
         'commission_rate' => 'decimal:4',
         'commission_amount' => 'decimal:2',
         'valid_until' => 'date',
-        // Guide Area › Vouchers; written by GuideVoucherOrders::mark(), not fillable.
+        // Guide Area › Vouchers; written by GuideVoucherService, not fillable.
         'is_paid' => 'boolean',
         'paid_at' => 'datetime',
         'is_sent' => 'boolean',
         'sent_at' => 'datetime',
+        'is_cancelled' => 'boolean',
+        'cancelled_at' => 'datetime',
     ];
 
     protected static function booted(): void

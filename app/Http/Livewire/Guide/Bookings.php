@@ -13,6 +13,7 @@ use App\Services\Guide\Area\GuideVoucherService;
 use Illuminate\Validation\Rule;
 use App\Support\GuideAreaNav;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -52,6 +53,9 @@ class Bookings extends Component
     public ?int $cancelling = null;
 
     public string $cancelReason = '';
+
+    /** Order id waiting on the not-completed confirmation modal (open-rail vouchers). */
+    public ?int $confirmingCancelVoucher = null;
 
     public function mount(GuideBookingService $bookings): void
     {
@@ -158,15 +162,53 @@ class Bookings extends Component
     public function toggleVoucherPaid(int $id, GuideVoucherService $vouchers): void
     {
         $order = $this->ownVoucher($id);
+        if ($order->is_cancelled) {
+            return;
+        }
         $vouchers->mark($order, paid: ! $order->is_paid);
         $this->toast(__($order->is_paid ? 'guide_area.vouchers.marked_paid' : 'guide_area.vouchers.unmarked_paid'));
+        $this->dispatch('guide-vouchers-changed');
     }
 
     public function toggleVoucherSent(int $id, GuideVoucherService $vouchers): void
     {
         $order = $this->ownVoucher($id);
+        if ($order->is_cancelled) {
+            return;
+        }
         $vouchers->mark($order, sent: ! $order->is_sent);
         $this->toast(__($order->is_sent ? 'guide_area.vouchers.marked_sent' : 'guide_area.vouchers.unmarked_sent'));
+        $this->dispatch('guide-vouchers-changed');
+    }
+
+    public function askCancelVoucher(int $id): void
+    {
+        $this->ownVoucher($id);
+        $this->confirmingCancelVoucher = $id;
+    }
+
+    public function closeCancelVoucherConfirm(): void
+    {
+        $this->confirmingCancelVoucher = null;
+    }
+
+    public function confirmCancelVoucher(GuideVoucherService $vouchers): void
+    {
+        if ($this->confirmingCancelVoucher === null) {
+            return;
+        }
+
+        $order = $this->ownVoucher($this->confirmingCancelVoucher);
+        $this->confirmingCancelVoucher = null;
+        $vouchers->cancel($order);
+        $this->toast(__('guide_area.vouchers.marked_cancelled'));
+        $this->dispatch('guide-vouchers-changed');
+    }
+
+    /** Embedded Vouchers tab / open-rail voucher actions — refresh open rail + tab counts. */
+    #[On('guide-vouchers-changed')]
+    public function refreshAfterVoucherChange(): void
+    {
     }
 
     public function render(GuideBookingService $bookings, GuideVoucherService $vouchers, GuideBookingPresenter $presenter, GuideVoucherOrderPresenter $voucherPresenter)

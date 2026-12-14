@@ -104,9 +104,9 @@ Tour status is the stored `guidings.status`: `2` draft, `1` live, `0` deactivate
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/guide/voucher-orders` | `filter` = `all`/`todo`/`done`, `search` (matches `G-0001`, code, tour, buyer), `per_page`. |
+| GET | `/api/guide/voucher-orders` | `filter` = `all`/`todo`/`done`/`cancelled`, `search` (matches `G-0001`, code, tour, buyer), `per_page`. |
 | GET | `/api/guide/voucher-orders/{id}` | Includes what goes on the voucher: `sender_name` (From), `recipient_names` (For), `personal_message`, `voucher_language`. |
-| PATCH | `/api/guide/voucher-orders/{id}` | `{is_paid?, is_sent?}`. The admin status follows: both → done (booked), one → in process, none → open. |
+| PATCH | `/api/guide/voucher-orders/{id}` | `{is_paid?, is_sent?}` or `{is_cancelled: true}`. Admin status: cancelled → done (not completed); both paid+sent → done (booked); one → in process; none → open. |
 
 ## Voucher settings
 

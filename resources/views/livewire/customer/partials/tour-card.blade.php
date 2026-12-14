@@ -65,43 +65,47 @@
         @endif
         <button type="button" class="ga-disclosure" @click="details = !details" :aria-expanded="details.toString()">
             <span x-text="details ? @js(__('guide_area.bookings.hide_details')) : @js(__('guide_area.bookings.show_details'))">{{ $focused ? __('guide_area.bookings.hide_details') : __('guide_area.bookings.show_details') }}</span>
-            <i class="fas fa-caret-down" :class="{ 'fa-rotate-180': details }" aria-hidden="true"></i>
+            <i class="fas fa-caret-down" :class="{ 'is-open': details }" aria-hidden="true"></i>
         </button>
     </div>
 
-    <div class="ga-details" x-show="details" @if (! $focused) x-cloak @endif>
-        <div class="ga-details__col">
-            <p class="ga-details__head">{{ __('guide_area.bookings.d_tour') }}</p>
-            <dl>
-                <div><dt>{{ __('guide_area.bookings.d_location') }}</dt><dd>{{ $item['location'] ?: '—' }}</dd></div>
-                <div><dt>{{ __('guide_area.bookings.d_meeting_point') }}</dt><dd>{{ $item['meeting_point'] ?: ($item['contact_placeholder'] ?? __('guide_area.customer.bookings.after_accept')) }}</dd></div>
-                <div><dt>{{ __('guide_area.bookings.d_duration') }}</dt><dd>{{ $item['duration'] ?? '—' }}</dd></div>
-            </dl>
-        </div>
-        <div class="ga-details__col">
-            <p class="ga-details__head">{{ __('guide_area.bookings.d_reservation') }}</p>
-            <dl>
-                <div><dt>{{ __('guide_area.bookings.d_booking_id') }}</dt><dd>#{{ $item['id'] }}</dd></div>
-                <div><dt>{{ __('guide_area.bookings.tour_date') }}</dt><dd>{{ $item['date_label'] }}</dd></div>
-                <div><dt>{{ __('guide_area.bookings.d_status') }}</dt><dd>{{ $item['status_label'] }}</dd></div>
-            </dl>
-        </div>
-        <div class="ga-details__col">
-            <p class="ga-details__head">{{ __('guide_area.customer.bookings.guide') }}</p>
-            <dl>
-                <div><dt>{{ __('guide_area.bookings.d_name') }}</dt><dd>{{ $item['guide']['name'] }}</dd></div>
-                <div><dt>{{ __('guide_area.bookings.d_email') }}</dt><dd>{{ $item['guide']['email'] ?? ($item['contact_placeholder'] ?? __('guide_area.customer.bookings.after_accept')) }}</dd></div>
-                <div><dt>{{ __('guide_area.bookings.d_phone') }}</dt><dd>{{ $item['guide']['phone'] ?? ($item['contact_placeholder'] ?? __('guide_area.customer.bookings.after_accept')) }}</dd></div>
-            </dl>
-        </div>
-        <div class="ga-details__col">
-            <p class="ga-details__head">{{ __('guide_area.bookings.d_price') }}</p>
-            <dl>
-                @foreach ($item['extras'] as $extra)
-                    <div><dt>{{ $extra['name'] }}</dt><dd class="ga-amount">{{ $extra['price_label'] }}</dd></div>
-                @endforeach
-                <div><dt>{{ __('guide_area.bookings.d_total') }}</dt><dd class="ga-amount">{{ $item['price_label'] }}</dd></div>
-            </dl>
+    <div @class(['ga-disclosure-panel', 'is-open' => $focused]) :class="{ 'is-open': details }" :aria-hidden="(!details).toString()">
+        <div class="ga-disclosure-panel__inner">
+            <div class="ga-details">
+                <div class="ga-details__col">
+                    <p class="ga-details__head">{{ __('guide_area.bookings.d_tour') }}</p>
+                    <dl>
+                        <div><dt>{{ __('guide_area.bookings.d_location') }}</dt><dd>{{ $item['location'] ?: '—' }}</dd></div>
+                        <div><dt>{{ __('guide_area.bookings.d_meeting_point') }}</dt><dd>{{ $item['meeting_point'] ?: ($item['contact_placeholder'] ?? __('guide_area.customer.bookings.after_accept')) }}</dd></div>
+                        <div><dt>{{ __('guide_area.bookings.d_duration') }}</dt><dd>{{ $item['duration'] ?? '—' }}</dd></div>
+                    </dl>
+                </div>
+                <div class="ga-details__col">
+                    <p class="ga-details__head">{{ __('guide_area.bookings.d_reservation') }}</p>
+                    <dl>
+                        <div><dt>{{ __('guide_area.bookings.d_booking_id') }}</dt><dd>#{{ $item['id'] }}</dd></div>
+                        <div><dt>{{ __('guide_area.bookings.tour_date') }}</dt><dd>{{ $item['date_label'] }}</dd></div>
+                        <div><dt>{{ __('guide_area.bookings.d_status') }}</dt><dd>{{ $item['status_label'] }}</dd></div>
+                    </dl>
+                </div>
+                <div class="ga-details__col">
+                    <p class="ga-details__head">{{ __('guide_area.customer.bookings.guide') }}</p>
+                    <dl>
+                        <div><dt>{{ __('guide_area.bookings.d_name') }}</dt><dd>{{ $item['guide']['name'] }}</dd></div>
+                        <div><dt>{{ __('guide_area.bookings.d_email') }}</dt><dd>{{ $item['guide']['email'] ?? ($item['contact_placeholder'] ?? __('guide_area.customer.bookings.after_accept')) }}</dd></div>
+                        <div><dt>{{ __('guide_area.bookings.d_phone') }}</dt><dd>{{ $item['guide']['phone'] ?? ($item['contact_placeholder'] ?? __('guide_area.customer.bookings.after_accept')) }}</dd></div>
+                    </dl>
+                </div>
+                <div class="ga-details__col">
+                    <p class="ga-details__head">{{ __('guide_area.bookings.d_price') }}</p>
+                    <dl>
+                        @foreach ($item['extras'] as $extra)
+                            <div><dt>{{ $extra['name'] }}</dt><dd class="ga-amount">{{ $extra['price_label'] }}</dd></div>
+                        @endforeach
+                        <div><dt>{{ __('guide_area.bookings.d_total') }}</dt><dd class="ga-amount">{{ $item['price_label'] }}</dd></div>
+                    </dl>
+                </div>
+            </div>
         </div>
     </div>
 </li>

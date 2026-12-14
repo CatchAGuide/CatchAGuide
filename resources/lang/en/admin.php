@@ -785,6 +785,8 @@ return [
         'booked_hint' => 'The guest booked',
         'no_reply' => 'No reply',
         'no_reply_hint' => 'The guest never answered',
+        'not_completed' => 'Not completed',
+        'not_completed_hint' => 'Not paid, withdrawn, or cancelled by agreement',
         'count_booked' => ':count booked',
         'count_no_reply' => ':count no reply',
         'rate' => ':rate% booked',

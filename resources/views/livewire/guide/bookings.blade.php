@@ -68,6 +68,12 @@
                                 <input type="checkbox" @checked($order['is_sent']) wire:click="toggleVoucherSent({{ $order['id'] }})">
                                 <span>{{ __('guide_area.vouchers.sent') }}</span>
                             </label>
+                            <button type="button"
+                                    class="ga-btn ga-btn--danger-outline ga-btn--sm"
+                                    wire:click="askCancelVoucher({{ $order['id'] }})"
+                                    wire:loading.attr="disabled">
+                                <i class="far fa-times-circle" aria-hidden="true"></i> {{ __('guide_area.vouchers.cancel') }}
+                            </button>
                             <button type="button" class="ga-link" wire:click="setTab('vouchers')">{{ __('guide_area.bookings.details') }}</button>
                         </div>
                     </li>
@@ -155,4 +161,11 @@
             {{ $bookings->links('livewire.guide.partials.pager') }}
         @endif
     @endif
+
+    @include('livewire.guide.partials.voucher-cancel-modal', [
+        'open' => $confirmingCancelVoucher !== null,
+        'close' => 'closeCancelVoucherConfirm',
+        'confirm' => 'confirmCancelVoucher',
+        'titleId' => 'ga-open-voucher-cancel-title',
+    ])
 </div>

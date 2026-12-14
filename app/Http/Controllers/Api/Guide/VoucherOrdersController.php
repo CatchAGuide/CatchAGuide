@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * /api/guide/voucher-orders — the guide's gift voucher orders with Paid / Sent flags.
+ * /api/guide/voucher-orders — the guide's gift voucher orders with Paid / Sent / cancel.
  */
 class VoucherOrdersController extends Controller
 {
@@ -62,13 +62,18 @@ class VoucherOrdersController extends Controller
         $data = $request->validate([
             'is_paid' => ['sometimes', 'boolean'],
             'is_sent' => ['sometimes', 'boolean'],
+            'is_cancelled' => ['sometimes', 'accepted'],
         ]);
 
-        $order = $this->vouchers->mark(
-            $voucherOrder,
-            array_key_exists('is_paid', $data) ? (bool) $data['is_paid'] : null,
-            array_key_exists('is_sent', $data) ? (bool) $data['is_sent'] : null,
-        );
+        if (! empty($data['is_cancelled'])) {
+            $order = $this->vouchers->cancel($voucherOrder);
+        } else {
+            $order = $this->vouchers->mark(
+                $voucherOrder,
+                array_key_exists('is_paid', $data) ? (bool) $data['is_paid'] : null,
+                array_key_exists('is_sent', $data) ? (bool) $data['is_sent'] : null,
+            );
+        }
 
         return response()->json(['data' => $this->presenter->present($order)]);
     }

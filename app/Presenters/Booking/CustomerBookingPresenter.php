@@ -120,6 +120,7 @@ class CustomerBookingPresenter
     {
         $status = (string) ($order->status ?: VoucherOrder::STATUS_OPEN);
         [$label, $tone] = match (true) {
+            (bool) $order->is_cancelled => [__('guide_area.customer.status.voucher_cancelled'), 'danger'],
             (bool) $order->is_sent => [__('guide_area.customer.status.voucher_sent'), 'success'],
             (bool) $order->is_paid => [__('guide_area.customer.status.voucher_paid'), 'success'],
             $status === VoucherOrder::STATUS_DONE => [__('guide_area.customer.status.request_done'), 'neutral'],

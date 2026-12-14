@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Guide\Area;
 
+use App\Enums\DoneReason;
 use App\Enums\GuideStatus;
+use App\Enums\VoucherDesign;
 use App\Events\BookingStatusChanged;
 use App\Http\Livewire\Guide\Bookings;
 use App\Models\Booking;
@@ -11,6 +13,7 @@ use App\Models\CalendarSchedule;
 use App\Models\FishingType;
 use App\Models\Guiding;
 use App\Models\User;
+use App\Models\VoucherOrder;
 use App\Presenters\Booking\GuideBookingPresenter;
 use App\Services\Guide\Area\GuideBookingActionException;
 use App\Services\Guide\Area\GuideBookingService;
@@ -391,6 +394,52 @@ class GuideBookingsTest extends TestCase
         $this->actingAs($guide)->get(route('guide.area.bookings', ['tab' => 'vouchers']))
             ->assertOk()
             ->assertSee(__('guide_area.vouchers.search'));
+    }
+
+    public function test_open_rail_voucher_cancel_requires_modal_confirm(): void
+    {
+        $guide = $this->guide();
+        $order = VoucherOrder::create([
+            'voucher_code' => 'CAG-V-'.strtoupper(substr(md5(uniqid('', true)), 0, 6)),
+            'status' => VoucherOrder::STATUS_OPEN,
+            'guiding_id' => 0,
+            'guide_id' => $guide->id,
+            'tour_title_snapshot' => 'Pike on the lake',
+            'number_of_guests' => 2,
+            'price_total' => 400,
+            'currency' => 'EUR',
+            'recipient_names' => 'Max',
+            'buyer_first_name' => 'Bea',
+            'buyer_last_name' => 'Buyer',
+            'buyer_email' => 'open-rail-cancel@example.com',
+            'buyer_phone_country_code' => '+49',
+            'buyer_phone' => '151 2345678',
+            'design_type' => VoucherDesign::GuideOwn,
+            'language' => 'en',
+            'voucher_language' => 'en',
+            'valid_until' => now()->addYears(3)->endOfYear(),
+        ]);
+
+        Livewire::actingAs($guide)->test(Bookings::class)
+            ->assertSeeHtml('wire:click="askCancelVoucher('.$order->id.')"')
+            ->assertDontSee(__('guide_area.vouchers.cancel_title'))
+            ->call('askCancelVoucher', $order->id)
+            ->assertSet('confirmingCancelVoucher', $order->id)
+            ->assertSee(__('guide_area.vouchers.cancel_title'))
+            ->call('closeCancelVoucherConfirm')
+            ->assertSet('confirmingCancelVoucher', null);
+
+        $this->assertFalse((bool) $order->fresh()->is_cancelled);
+
+        Livewire::actingAs($guide)->test(Bookings::class)
+            ->call('askCancelVoucher', $order->id)
+            ->call('confirmCancelVoucher')
+            ->assertSet('confirmingCancelVoucher', null)
+            ->assertDontSeeHtml('wire:click="askCancelVoucher('.$order->id.')"');
+
+        $order->refresh();
+        $this->assertTrue($order->is_cancelled);
+        $this->assertSame(DoneReason::NotCompleted, $order->doneReason());
     }
 
     public function test_one_booking_per_guide_per_day_on_the_public_calendar(): void

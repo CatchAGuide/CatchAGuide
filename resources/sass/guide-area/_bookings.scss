@@ -86,15 +86,6 @@
     cursor: pointer;
 }
 
-.ga-btn--danger {
-    background: $cag-danger;
-    color: $cag-white;
-
-    &:hover {
-        background: darken($cag-danger, 8%);
-    }
-}
-
 .ga-status--neutral {
     background: $cag-bg;
     color: $cag-slate;
@@ -459,6 +450,30 @@
     font-weight: $cag-fw-medium;
     color: $cag-slate;
     cursor: pointer;
+
+    i {
+        transition: transform $cag-duration $cag-ease;
+
+        &.is-open {
+            transform: rotate(180deg);
+        }
+    }
+}
+
+// Height accordion for booking / voucher details (grid 0fr → 1fr).
+.ga-disclosure-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s $cag-ease;
+
+    &.is-open {
+        grid-template-rows: 1fr;
+    }
+
+    &__inner {
+        overflow: hidden;
+        min-height: 0;
+    }
 }
 
 .ga-details {
@@ -468,6 +483,14 @@
     margin-top: $cag-space-3;
     padding-top: $cag-space-3;
     border-top: 1px solid $cag-border;
+    opacity: 0;
+    transform: translateY(-0.35rem);
+    transition: opacity 0.22s $cag-ease, transform 0.22s $cag-ease;
+
+    .ga-disclosure-panel.is-open & {
+        opacity: 1;
+        transform: translateY(0);
+    }
 
     @media (max-width: 991px) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -475,6 +498,23 @@
 
     @media (max-width: 575px) {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    &--voucher {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: $cag-space-2;
+        margin-bottom: $cag-space-2;
+
+        .ga-details__head {
+            margin-bottom: 0;
+        }
     }
 
     &__head {
