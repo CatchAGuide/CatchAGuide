@@ -203,12 +203,7 @@
             <div class="cag-partner-hub__price-grid">
                 <div class="cag-partner-hub__price-card">
                     <h3>{{ __('partner.price_tours_title') }}</h3>
-                    <p class="cag-partner-hub__price-eyebrow">{{ __('partner.price_tours_eyebrow') }}</p>
-                    <ul>
-                        <li>{{ __('partner.price_tours_1') }}</li>
-                        <li>{{ __('partner.price_tours_2') }}</li>
-                        <li>{{ __('partner.price_tours_3') }}</li>
-                    </ul>
+                    <p class="cag-partner-hub__price-flat">{{ __('partner.price_tours_rate') }}</p>
                     <p class="cag-partner-hub__price-note">{{ __('partner.price_tours_note') }}</p>
                 </div>
                 <div class="cag-partner-hub__price-card">

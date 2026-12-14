@@ -14,7 +14,6 @@ return [
 'settings-title' => 'Cookie-Einstellungen',
 'settings-intro' => 'Wählen Sie, welche Cookies wir verwenden dürfen. Notwendige Cookies sind immer aktiv.',
 'saved' => 'Ihre Auswahl ist gespeichert.',
-'save-btn' => 'Auswahl speichern',
 'always-on' => 'Immer aktiv',
 
 'necessary' => 'Notwendig',

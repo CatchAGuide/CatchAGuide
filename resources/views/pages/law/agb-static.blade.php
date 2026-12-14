@@ -65,11 +65,7 @@ HTML,
 <ol>
     <li>Anbieter können die Präsentation ihrer Waren und/oder Dienstleistungen in einem jeweils selbst administrierten Bereich gestalten.</li>
     <li>Wir behalten uns vor, im Zuge der Registrierung Unterlagen zur Verifikation von Identität und Gewerbebetrieb des Anbieters als Voraussetzung für die Registrierung anzufordern, bspw. eine Kopie des Personalausweises eines Einzelunternehmers oder Geschäftsführers, eine Gewerbeanmeldung, eine Umsatzsteuernummer, ggf. eine Handwerkskarte und/oder ggf. einen Gesellschaftervertrag (bei juristischen Personen).</li>
-    <li>Bei Bezahlung durch den Nutzer bei einem Verkauf auf der Plattform berechnen wir dem Anbieter eine Service-Gebühr, deren Höhe sich nach folgenden Maßgaben berechnet:
-        <br>- 10 % bei einer Gesamtsummer bis 350€
-        <br>- 7.5% bei einer Gesamtsummer von 350€ bis 1500€
-        <br>- 3% bei einer Gesamtsummer über 1500€
-        <br>der bezahlten Bruttosumme.
+    <li>Bei Bezahlung durch den Nutzer bei einem Verkauf auf der Plattform berechnen wir dem Anbieter eine Service-Gebühr in Höhe von 10 % der bezahlten Bruttosumme zzgl. USt.
         <br>Die Service-Gebühr wird bei der Auszahlung der Einnahmen des Anbieters an den Anbieter automatisch eingezogen. Die Zahlungsverwaltung wird bis zum Tag der gebuchten Dienstleistung von dem Unternehmen Online Payment Plattform organisiert.
     </li>
     <li>Der Anbieter erhält auf einer monatlichen Basis eine Rechnung mit seinen Erträgen und den angefallenen Service-Gebühren.</li>

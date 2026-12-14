@@ -4,10 +4,22 @@ use App\Http\Controllers\Admin\GuidesController;
 use App\Http\Controllers\Api\EventsController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\FileUploadController;
+use App\Http\Controllers\Guide\GuideCertificateFileController;
+use App\Http\Controllers\Guide\GuideInvoiceController;
 use App\Http\Controllers\GuideOnboardingController;
+use App\Http\Livewire\Guide\Bookings as GuideAreaBookings;
+use App\Http\Livewire\Guide\Calendar as GuideAreaCalendar;
+use App\Http\Livewire\Guide\Invoices as GuideAreaInvoices;
+use App\Http\Livewire\Guide\Overview as GuideAreaOverview;
+use App\Http\Livewire\Guide\Profile as GuideAreaProfile;
+use App\Http\Livewire\Guide\Reviews as GuideAreaReviews;
+use App\Http\Livewire\Guide\Todos as GuideAreaTodos;
+use App\Http\Livewire\Guide\Tours as GuideAreaTours;
+use App\Http\Livewire\Guide\VoucherSettings as GuideAreaVoucherSettings;
 use App\Http\Controllers\GuideVoucherSettingsController;
 use App\Http\Controllers\GuidingsController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SupportTicketsController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +47,10 @@ Route::prefix('profile')->name('profile.')->middleware('auth:web')->group(functi
     Route::get('/vouchers/orders/{voucherOrder}/pdf', [GuideVoucherSettingsController::class, 'orderPdf'])->name('vouchers.orders.pdf')->whereNumber('voucherOrder')->middleware('throttle:30,1');
     Route::put('/account', [ProfileController::class, 'accountUpdate'])->name('account');
     Route::get('/favoriteguides', [ProfileController::class, 'favoriteguides'])->name('favoriteguides');
+    // Support tickets (guides and customers).
+    Route::get('/support', [SupportTicketsController::class, 'index'])->name('support');
+    Route::get('/support/{ticket}', [SupportTicketsController::class, 'show'])->whereNumber('ticket')->name('support.show');
+    Route::get('/support/files/{attachment}', [SupportTicketsController::class, 'file'])->whereNumber('attachment')->middleware('throttle:60,1')->name('support.file');
     Route::get('/myguidings', [ProfileController::class, 'myguidings'])->name('myguidings');
 
     Route::get('/myguidings/activate/{guiding}', [ProfileController::class, 'activate'])->name('guiding.activate');
@@ -42,6 +58,8 @@ Route::prefix('profile')->name('profile.')->middleware('auth:web')->group(functi
 
     Route::get('/bookings', [ProfileController::class, 'bookings'])->name('bookings');
     Route::get('/bookings/load-more', [ProfileController::class, 'loadMoreBookings'])->name('bookings.load-more');
+    // The user's own bookings as a guest (customer page); guides reach it from the Guide Area sidebar.
+    Route::get('/my-bookings', [ProfileController::class, 'myBookings'])->name('my-bookings');
 
     Route::get('showbooking/{bookingid}', [ProfileController::class, 'showbooking'])->name('showbooking');
     Route::get('stornobooking/{bookingid}', [ProfileController::class, 'stornobooking'])->name('stornobooking');
@@ -72,6 +90,23 @@ Route::prefix('profile')->name('profile.')->middleware('auth:web')->group(functi
 Route::get('/guide/onboarding', [GuideOnboardingController::class, 'show'])->name('guide.onboarding');
 Route::post('/guide/onboarding', [GuideOnboardingController::class, 'store'])->name('guide.onboarding.store');
 
+// Guide Area redesign (beta): per-guide flag users.guide_area_beta, kill switch config('guide_area.enabled').
+Route::prefix('guide')->name('guide.area.')->middleware(['auth:web', 'guide.area'])->group(function () {
+    Route::get('/', GuideAreaOverview::class)->name('overview');
+    Route::get('/profile', GuideAreaProfile::class)->name('profile');
+    Route::get('/certificates/{certificate}/file', [GuideCertificateFileController::class, 'show'])->name('certificates.file');
+    Route::get('/tours', GuideAreaTours::class)->name('tours');
+    Route::get('/bookings', GuideAreaBookings::class)->name('bookings');
+    Route::get('/calendar', GuideAreaCalendar::class)->name('calendar');
+    Route::get('/todos', GuideAreaTodos::class)->name('todos');
+    Route::get('/reviews', GuideAreaReviews::class)->name('reviews');
+    Route::get('/invoices', GuideAreaInvoices::class)->name('invoices');
+    Route::get('/invoices/{invoice}', [GuideInvoiceController::class, 'show'])->whereNumber('invoice')->name('invoices.show');
+    // Voucher orders live in Bookings › Vouchers (spec 5); the sidebar's Vouchers item is the settings page.
+    Route::get('/vouchers', fn () => redirect()->route('guide.area.bookings', ['tab' => 'vouchers']))->name('vouchers');
+    Route::get('/vouchers/settings', GuideAreaVoucherSettings::class)->name('vouchers.settings');
+});
+
 Route::post('/guide', [GuidesController::class, 'store'])->middleware('auth:web')->name('guide');
 
 Route::middleware('auth:web')->group(function () {
@@ -85,6 +120,9 @@ Route::middleware('auth:web')->group(function () {
     })->name('chat.create');
 
     Route::get('wishlist/add-or-remove/{guiding}', [WishlistController::class, 'addOrRemove'])->name('wishlist.add-or-remove');
+    // The heart on listing cards (AJAX): saves or un-saves a tour, camp or trip.
+    Route::post('favourites/{type}/{id}', [WishlistController::class, 'toggle'])
+        ->whereIn('type', ['tour', 'camp', 'trip'])->whereNumber('id')->middleware('throttle:60,1')->name('favourites.toggle');
 
     Route::post('delete-image/{id}', [GuidingsController::class, 'deleteimage'])->name('delete-image');
 

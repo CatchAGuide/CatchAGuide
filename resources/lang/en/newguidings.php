@@ -325,15 +325,9 @@ return [
             include taxes, fees, and any applicable surcharges. Extras that can be added
             for an additional charge are excluded from this.
         </p>
-        <p>
-            Please note that a commission will be charged on the total booking price
-            after the tour has taken place. The commission is calculated as follows:
-        </p>
-        <ul>
-            <li>10% of the total price for bookings up to €350</li>
-            <li>7.5% of the total price for bookings between €350 and €1,500</li>
-            <li>3% of the total price for bookings over €1,500</li>
-        </ul>',
+        <p class="mb-0">
+            <strong>Service fee:</strong> 10% of the total price plus VAT, invoiced after the tour.
+        </p>',
 
     'pricing_extra_info_text' => 'You can add the extras to your booking during the reservation process',
     'new_guiding_offer_title' => 'New Guiding Offer',

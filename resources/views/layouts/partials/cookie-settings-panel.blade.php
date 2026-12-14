@@ -2,6 +2,7 @@
     Cookie on/off switches, used on /cookie-settings (pages.law.cookie-settings) and in Profile › Settings.
     The behaviour lives in layouts/partials/cookie-consent (it binds every [data-cookie-settings-panel]), and the
     popup stays closed on any page that shows this panel.
+    A switch saves as soon as it is flipped, so the panel has no Save / Accept all buttons (Trello #1010).
     Statistics (GA4 + Microsoft Clarity, cookie accept_analytics) and Marketing (Google Ads) are opt-in switches,
     off until the visitor turns them on (see tag-manager-head; Clarity follows the same consent in GTM).
 --}}
@@ -37,10 +38,6 @@
         @endforeach
     </div>
 
-    <div class="cag-cookie__actions cag-cookie__actions--row">
-        <button type="button" class="cag-cookie__btn cag-cookie__btn--outline" data-cookie-save>@lang('cookie.save-btn')</button>
-        <button type="button" class="cag-cookie__btn cag-cookie__btn--primary" data-cookie-accept-all>@lang('cookie.accept-all-btn')</button>
-    </div>
     <p class="cag-cookie-panel__saved" data-cookie-saved role="status" hidden>
         <i class="fas fa-check-circle" aria-hidden="true"></i> @lang('cookie.saved')
     </p>

@@ -110,6 +110,8 @@
 
             <span class="offers-card__badge offers-card__badge--{{ $type }}">{{ $badge }}</span>
 
+            <x-favourite-heart :type="$type" :id="$card['id'] ?? 0" />
+
             @if($imageBadge === 'top')
                 <span class="offers-card__ribbon">
                     <i class="fas fa-star" aria-hidden="true"></i>

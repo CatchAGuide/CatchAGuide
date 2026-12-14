@@ -4,6 +4,7 @@ namespace Tests\Feature\Guidings;
 
 use App\Enums\GuideStatus;
 use App\Enums\VoucherDesign;
+use App\Http\Livewire\Guide\VoucherSettings;
 use App\Models\Employee;
 use App\Models\FishingType;
 use App\Models\Guiding;
@@ -12,6 +13,7 @@ use App\Presenters\Voucher\VoucherOrderPresenter;
 use App\Services\Guide\GuideVoucherSettingsService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class GuideVoucherSettingsTest extends TestCase
@@ -86,6 +88,8 @@ class GuideVoucherSettingsTest extends TestCase
         $tour = $this->tour($guide);
         $draft = $this->tour($guide, ['status' => 2]);
         $other = $this->tour($this->guide());
+        // Old page: guides get the Guide Area version unless its kill switch is off.
+        config(['guide_area.enabled' => false]);
 
         $this->actingAs($guide)
             ->get(route('profile.vouchers'))
@@ -201,6 +205,36 @@ class GuideVoucherSettingsTest extends TestCase
         $this->assertSame('Martin Mustermann', $details['guideName']);
         $this->assertSame('+49 1234567890', $details['guidePhone']);
         $this->assertSame('beispiel@beispiel.com', $details['guideEmail']);
+    }
+
+    public function test_guide_area_lists_only_active_tours_and_keeps_hidden_switches(): void
+    {
+        $guide = $this->guide();
+        $live = $this->tour($guide, ['title' => 'Live pike tour', 'voucher_enabled' => true]);
+        $off = $this->tour($guide, ['title' => 'Old deactivated tour', 'status' => 0, 'voucher_enabled' => true]);
+
+        // Trello #1007: deactivated tours aren't listed, and switching all off leaves them alone.
+        Livewire::actingAs($guide)->test(VoucherSettings::class)
+            ->assertSee('Live pike tour')
+            ->assertDontSee('Old deactivated tour')
+            ->call('setAll', false)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertFalse((bool) $live->fresh()->voucher_enabled);
+        $this->assertTrue((bool) $off->fresh()->voucher_enabled);
+    }
+
+    public function test_voucher_preview_follows_the_page_language_not_the_guides(): void
+    {
+        $guide = $this->guide();
+        $guide->forceFill(['language' => 'de'])->save();
+        $tour = $this->tour($guide);
+
+        // Trello #1008: an English preview on catchaguide.com even for a German-speaking guide.
+        app()->setLocale('en');
+        $this->assertSame('en', app(GuideVoucherSettingsService::class)->sampleOrder($guide, $tour, 'en')->voucherLocale());
+        $this->assertSame('de', app(GuideVoucherSettingsService::class)->sampleOrder($guide, $tour)->voucherLocale());
     }
 
     public function test_create_tour_form_offers_vouchers_switched_on_by_default(): void
