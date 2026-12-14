@@ -6,10 +6,12 @@ use App\Enums\GuideStatus;
 use App\Models\Booking;
 use App\Models\FishingType;
 use App\Models\Guiding;
+use App\Models\Language;
 use App\Models\User;
 use App\Services\Checkout\TourBookingSubmissionService;
 use App\Services\Checkout\TourCheckoutQuote;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
@@ -120,6 +122,33 @@ class TourCheckoutTest extends TestCase
         $this->assertSame(3, $config['maxGuests']);
         $this->assertEquals(['1' => 449, '2' => 898, '3' => 1347], $config['pricing']['table']);
         $this->assertSame(route('checkout.store'), $config['submitUrl']);
+    }
+
+    public function test_checkout_summary_shows_translated_tour_title(): void
+    {
+        $guiding = $this->guiding([
+            'title' => 'Raubfischangeln auf dem Veluwemeer',
+            'language' => 'de',
+            'city' => 'Veluwemeer',
+        ]);
+
+        Language::query()->create([
+            'source_id' => $guiding->id,
+            'type' => 'guidings',
+            'language' => 'en',
+            'title' => 'Predator fishing on Lake Veluwe',
+            'json_data' => ['title' => 'Predator fishing on Lake Veluwe'],
+        ]);
+        Cache::forget('guiding_translation_'.$guiding->id.'_en');
+
+        $response = $this->withSession([
+            'locale' => 'en',
+            'guiding_id' => $guiding->id,
+        ])->get('/checkout');
+
+        $response->assertOk()
+            ->assertSee('Predator fishing on Lake Veluwe')
+            ->assertDontSee('Raubfischangeln auf dem Veluwemeer', false);
     }
 
     public function test_boot_config_cannot_break_out_of_its_script_tag(): void

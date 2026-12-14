@@ -116,7 +116,7 @@ class SiteNavTest extends TestCase
         $this->assertStringContainsString(__('homepage.header-become-guide'), $html);
         $this->assertStringContainsString('href="'.route('additional.partner').'"', $html);
         $this->assertStringNotContainsString('data-bs-target="#guideApplicationModal"', $html);
-        $this->assertStringContainsString('info.catchaguide@gmail.com', $html);
+        $this->assertStringContainsString('contact@catchaguide.com', $html);
         $this->assertStringContainsString('facebook.com/CatchAGuide', $html);
         $this->assertStringContainsString('instagram.com/catchaguide_official', $html);
         $this->assertStringContainsString('fa-book-open', $html);
