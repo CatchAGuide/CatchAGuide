@@ -53,6 +53,22 @@ class KnownCrawlerClassifierTest extends TestCase
         $this->assertSame('DataForSEO', $result->name);
     }
 
+    public function test_seo_and_ai_search_lane_is_never_stricter_than_a_normal_visitor(): void
+    {
+        $result = $this->classifier()->classify($this->request(
+            'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)',
+            '20.171.207.1'
+        ));
+        $this->assertSame(CrawlerLane::SeoCrawler, $result->lane);
+
+        $limits = $this->classifier()->limitsFor($result, []);
+        foreach (['search', 'general'] as $context) {
+            foreach (config("ddos.contexts.{$context}.limits") as $window => $visitorLimit) {
+                $this->assertGreaterThanOrEqual($visitorLimit, $limits[$window], "{$context}.{$window}");
+            }
+        }
+    }
+
     public function test_browser_user_is_not_a_crawler(): void
     {
         $result = $this->classifier()->classify($this->request(

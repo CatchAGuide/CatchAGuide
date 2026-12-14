@@ -453,10 +453,14 @@ return [
                 'hour' => 1500,
                 'day' => 8000,
             ],
+            // Above the normal-visitor limit on purpose: these bots never collect
+            // violations or blocks, so the cap only decides when they get a 429.
+            // At 40/min, AI search bots (ChatGPT, Perplexity, Claude) and site
+            // audits were throttled harder than a person browsing.
             'seo_crawler' => [
-                'minute' => 40,
-                'hour' => 800,
-                'day' => 5000,
+                'minute' => 120,
+                'hour' => 3000,
+                'day' => 20000,
             ],
             'spoofed_crawler' => [
                 'minute' => 15,
