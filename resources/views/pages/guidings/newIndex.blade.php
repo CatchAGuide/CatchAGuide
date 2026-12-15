@@ -614,8 +614,6 @@
             }
             
             .language-text-compact {
-                background: #E85B40;
-                color: white;
                 padding: 2px 6px;
                 border-radius: 10px;
                 font-size: 11px;
@@ -624,7 +622,6 @@
         }
         
         .payment-icon {
-            color: #E85B40;
             font-size: 1.1rem;
         }
 
@@ -664,8 +661,6 @@
         }
         
         .language-text-compact {
-            background: #E85B40;
-            color: white;
             padding: 2px 6px;
             border-radius: 10px;
             font-size: 11px;
