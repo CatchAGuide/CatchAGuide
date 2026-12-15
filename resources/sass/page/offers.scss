@@ -417,6 +417,17 @@ $muted: #787780;
       }
     }
 
+    // Product page: the search action sits beside the reserve button.
+    // Slate keeps coral for the booking CTA instead of painting both.
+    .offers-page-header__search-btn {
+      background: $slate;
+
+      &:hover {
+        background: $cag-slate-deep;
+        color: #fff;
+      }
+    }
+
     // Desktop search is WHERE | WHO | Search. Chips live outside that row
     // so they cannot occupy a 4th grid cell. Hide them (and the sheet /
     // compact button labels) unless the mobile sheet is open.
@@ -513,12 +524,13 @@ $muted: #787780;
         line-height: 1.35;
 
         a {
-          color: $coral;
+          color: rgba(255, 255, 255, 0.92);
           font-weight: 700;
-          text-decoration: none;
+          text-decoration: underline;
+          text-underline-offset: 0.15em;
 
           &:hover {
-            color: #ff7a66;
+            color: #fff;
           }
         }
       }
@@ -539,7 +551,7 @@ $muted: #787780;
         height: 2rem;
         padding: 0 0.4rem;
         border-radius: 0.45rem 0.45rem 0.45rem 0.15rem;
-        background: $coral;
+        background: rgba(255, 255, 255, 0.16);
         color: #fff;
         font-size: 0.85rem;
         font-weight: 700;
@@ -549,7 +561,7 @@ $muted: #787780;
         &:hover,
         &.rating-clickable:hover {
           color: #fff !important;
-          background: #E85B40;
+          background: rgba(255, 255, 255, 0.24);
           transform: none;
         }
       }
@@ -637,7 +649,7 @@ $muted: #787780;
         gap: 0.35rem;
         font-size: 0.82rem;
         font-weight: 700;
-        color: $coral;
+        color: $slate;
       }
 
       .mobile-search-sheet__backdrop {
