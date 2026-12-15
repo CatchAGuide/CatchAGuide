@@ -1041,10 +1041,6 @@
             || !empty($guiding->recommendations)
             || !empty($guiding->style_of_fishing)
             || !empty($guiding->tour_type);
-        $accordionOpenInclude = $hasInclusionsPanel;
-        $accordionOpenFishing = !$hasInclusionsPanel && $hasTourInfoPanel;
-        $accordionOpenBoat = !$hasInclusionsPanel && !$hasTourInfoPanel && $hasBoatPanel;
-        $accordionOpenInfo = !$hasInclusionsPanel && !$hasTourInfoPanel && !$hasBoatPanel && $hasAdditionalPanel;
     @endphp
 
     <div class="tour-panels mb-3" data-reveal>
@@ -1104,17 +1100,17 @@
             </div>
         </div>
 
-        {{-- Mobile accordion --}}
+        {{-- Mobile accordion: every section starts open and closes on its own (no data-bs-parent). --}}
         <div class="accordion tour-panels__accordion" id="guidings-accordion">
             @if($hasInclusionsPanel)
                 <div class="accordion-item tour-panels__item">
                     <h2 class="accordion-header" id="headingInclude">
-                        <button class="accordion-button {{ $accordionOpenInclude ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInclude" aria-expanded="{{ $accordionOpenInclude ? 'true' : 'false' }}" aria-controls="collapseInclude">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInclude" aria-expanded="true" aria-controls="collapseInclude">
                             <i class="fas fa-check-circle" aria-hidden="true"></i>
                             <span>@lang('guidings.Inclusions')</span>
                         </button>
                     </h2>
-                    <div id="collapseInclude" class="accordion-collapse collapse {{ $accordionOpenInclude ? 'show' : '' }}" aria-labelledby="headingInclude" data-bs-parent="#guidings-accordion">
+                    <div id="collapseInclude" class="accordion-collapse collapse show" aria-labelledby="headingInclude">
                         <div class="accordion-body">
                             @include('pages.guidings.partials.tour-panels.inclusions')
                         </div>
@@ -1125,12 +1121,12 @@
             @if($hasTourInfoPanel)
                 <div class="accordion-item tour-panels__item">
                     <h2 class="accordion-header" id="headingFishing">
-                        <button class="accordion-button {{ $accordionOpenFishing ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFishing" aria-expanded="{{ $accordionOpenFishing ? 'true' : 'false' }}" aria-controls="collapseFishing">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFishing" aria-expanded="true" aria-controls="collapseFishing">
                             <i class="fas fa-fish" aria-hidden="true"></i>
                             <span>@lang('guidings.Tour_Info')</span>
                         </button>
                     </h2>
-                    <div id="collapseFishing" class="accordion-collapse collapse {{ $accordionOpenFishing ? 'show' : '' }}" aria-labelledby="headingFishing" data-bs-parent="#guidings-accordion">
+                    <div id="collapseFishing" class="accordion-collapse collapse show" aria-labelledby="headingFishing">
                         <div class="accordion-body">
                             @include('pages.guidings.partials.tour-panels.fishing')
                         </div>
@@ -1141,12 +1137,12 @@
             @if($hasBoatPanel)
                 <div class="accordion-item tour-panels__item">
                     <h2 class="accordion-header" id="headingBoat">
-                        <button class="accordion-button {{ $accordionOpenBoat ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseBoat" aria-expanded="{{ $accordionOpenBoat ? 'true' : 'false' }}" aria-controls="collapseBoat">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseBoat" aria-expanded="true" aria-controls="collapseBoat">
                             <i class="fas fa-ship" aria-hidden="true"></i>
                             <span>@lang('guidings.Boat_Details')</span>
                         </button>
                     </h2>
-                    <div id="collapseBoat" class="accordion-collapse collapse {{ $accordionOpenBoat ? 'show' : '' }}" aria-labelledby="headingBoat" data-bs-parent="#guidings-accordion">
+                    <div id="collapseBoat" class="accordion-collapse collapse show" aria-labelledby="headingBoat">
                         <div class="accordion-body">
                             @include('pages.guidings.partials.tour-panels.boat', ['boatInformation' => $boatInformation])
                         </div>
@@ -1157,12 +1153,12 @@
             @if($hasAdditionalPanel)
                 <div class="accordion-item tour-panels__item">
                     <h2 class="accordion-header" id="headingInfo">
-                        <button class="accordion-button {{ $accordionOpenInfo ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInfo" aria-expanded="{{ $accordionOpenInfo ? 'true' : 'false' }}" aria-controls="collapseInfo">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInfo" aria-expanded="true" aria-controls="collapseInfo">
                             <i class="fas fa-info-circle" aria-hidden="true"></i>
                             <span>@lang('guidings.Additional_Info')</span>
                         </button>
                     </h2>
-                    <div id="collapseInfo" class="accordion-collapse collapse {{ $accordionOpenInfo ? 'show' : '' }}" aria-labelledby="headingInfo" data-bs-parent="#guidings-accordion">
+                    <div id="collapseInfo" class="accordion-collapse collapse show" aria-labelledby="headingInfo">
                         <div class="accordion-body">
                             @include('pages.guidings.partials.tour-panels.additional')
                         </div>
@@ -1194,11 +1190,9 @@
     </div>
 </div>
     
-        <!-- Right Column -->
+        <!-- Right column on desktop; on phones/tablets CSS places it right above the description. -->
         <div id="book-now" class="guidings-book">
-            @if(!$agent->ismobile())
-                @include('pages.guidings.content.bookguiding')
-            @endif
+            @include('pages.guidings.content.bookguiding')
         </div>
     </section>
 

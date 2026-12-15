@@ -6,6 +6,7 @@ import { initListingGalleryModals } from "./modules/listingGalleryModal";
 import { initPageLoader } from "./modules/pageLoader";
 import { initBottomNavViewport } from "./modules/bottomNavViewport";
 import { initListingMobileBookBar } from "./modules/listingMobileBookBar";
+import { initTourBookBarHandoff } from "./modules/tourBookBarHandoff";
 import { initScrollReveal } from "./modules/scrollReveal";
 import { createIcons, icons } from 'lucide';
 
@@ -22,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPageLoader();
   initBottomNavViewport();
   initListingMobileBookBar();
+  initTourBookBarHandoff();
   initScrollReveal();
   createIcons({ icons });
 });

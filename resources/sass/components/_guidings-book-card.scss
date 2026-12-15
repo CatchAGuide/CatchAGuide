@@ -290,9 +290,25 @@
         padding: 0.4rem 0.7rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
         background: transparent;
         pointer-events: none;
+        // Hidden until the in-page booking card is scrolled past (tourBookBarHandoff.js).
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(100%);
+        transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s;
 
-        .guidings-book-card {
-            pointer-events: auto;
+        &.is-visible {
+            visibility: visible;
+            opacity: 1;
+            transform: none;
+            transition-delay: 0s;
+
+            .guidings-book-card {
+                pointer-events: auto;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
         }
 
         // JS lifts the bar with `bottom` so it sits on the footer instead of covering it.

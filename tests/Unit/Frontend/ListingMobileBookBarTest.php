@@ -93,4 +93,39 @@ class ListingMobileBookBarTest extends TestCase
         $this->assertStringContainsString('max-width: 1199.98px', $source);
         $this->assertStringNotContainsString('max-width: 980px', $source);
     }
+
+    public function test_tour_booking_card_is_rendered_for_every_device(): void
+    {
+        $source = (string) file_get_contents($this->projectPath('resources/views/pages/guidings/newIndex.blade.php'));
+
+        $this->assertMatchesRegularExpression(
+            '/<div id="book-now" class="guidings-book">\s*@include\(\'pages\.guidings\.content\.bookguiding\'\)\s*<\/div>/',
+            $source
+        );
+    }
+
+    public function test_tour_bar_takes_over_once_the_booking_card_is_scrolled_past(): void
+    {
+        $module = (string) file_get_contents($this->projectPath('resources/js/modules/tourBookBarHandoff.js'));
+        $this->assertStringContainsString("'#booking-tour'", $module);
+        $this->assertStringContainsString("'.guidings-book-mobile'", $module);
+        $this->assertStringContainsString('!isIntersecting', $module);
+
+        $app = (string) file_get_contents($this->projectPath('resources/js/app.js'));
+        $this->assertStringContainsString('initTourBookBarHandoff();', $app);
+
+        $scss = (string) file_get_contents($this->projectPath('resources/sass/components/_guidings-book-card.scss'));
+        $this->assertStringContainsString('visibility: hidden', $scss);
+        $this->assertStringContainsString('&.is-visible', $scss);
+    }
+
+    public function test_guest_count_is_shared_between_the_card_and_the_bar(): void
+    {
+        $script = (string) file_get_contents(
+            $this->projectPath('resources/views/layouts/partials/guidings-booking-widget-script.blade.php')
+        );
+
+        $this->assertStringContainsString('applyPersonToWidgets(event.target.value)', $script);
+        $this->assertStringContainsString('copyPersonToCard(root)', $script);
+    }
 }
