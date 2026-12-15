@@ -40,16 +40,17 @@
 }
 
 .tour-guide {
-  &__intro {
-    display: flex;
-    align-items: flex-start;
-    gap: $cag-space-5;
+  &__layout {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    column-gap: $cag-space-4;
+    align-items: start;
   }
 
   &__avatar {
     flex: 0 0 auto;
-    width: 5.5rem;
-    height: 5.5rem;
+    width: 4.5rem;
+    height: 4.5rem;
     border-radius: $cag-radius-pill;
     overflow: hidden;
     background: $cag-sand;
@@ -62,9 +63,8 @@
     }
   }
 
-  &__identity {
+  &__main {
     min-width: 0;
-    flex: 1 1 auto;
   }
 
   &__eyebrow {
@@ -89,7 +89,8 @@
   }
 
   &__more {
-    display: inline-block;
+    display: block;
+    width: auto;
     margin-top: $cag-space-2;
     padding: 0;
     border: 0;
@@ -98,6 +99,7 @@
     font-size: $cag-fs-body-mobile;
     font-weight: $cag-fw-medium;
     line-height: $cag-lh-ui;
+    text-align: left;
     cursor: pointer;
 
     @media (min-width: 768px) {
@@ -112,6 +114,7 @@
   &__facts {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: $cag-space-2 $cag-space-6;
     margin: $cag-space-5 0 0;
     padding: 0;
@@ -270,8 +273,9 @@
 
   &__legal-row {
     display: grid;
-    grid-template-columns: minmax(7.5rem, 11rem) 1fr;
-    gap: $cag-space-2 $cag-space-5;
+    grid-template-columns: 9.5rem 1fr;
+    align-items: baseline;
+    gap: $cag-space-2 $cag-space-4;
     font-size: $cag-fs-small;
     line-height: $cag-lh-ui;
 
@@ -292,15 +296,6 @@
   }
 
   @media (max-width: 479px) {
-    &__intro {
-      gap: $cag-space-4;
-    }
-
-    &__avatar {
-      width: 4.5rem;
-      height: 4.5rem;
-    }
-
     &__legal-row {
       grid-template-columns: 1fr;
       gap: $cag-space-1;

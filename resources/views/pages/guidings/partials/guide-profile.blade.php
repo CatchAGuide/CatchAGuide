@@ -17,26 +17,25 @@
     $guideAboutText = $guideAbout !== '' ? translate($guideAbout) : '';
 @endphp
 
-<div class="tour-guide__intro">
+<div class="tour-guide__layout">
     <div class="tour-guide__avatar">
         <img src="{{ guide_profile_photo_url($guiding->user, $guiding) }}"
              alt="{{ $guideProfile['name'] }}"
-             width="88"
-             height="88"
+             width="72"
+             height="72"
              loading="lazy"
              decoding="async">
     </div>
-    <div class="tour-guide__identity">
+    <div class="tour-guide__main">
         <p class="tour-guide__eyebrow">{{ __('guidings.guide_your_guide') }}</p>
         <h2 id="tour-guide-name" class="tour-guide__name">{{ $guideProfile['name'] }}</h2>
-        @if($guideAboutText !== '')
-            <p class="tour-guide__bio js-trigger-more-text">{!! nl2br(e($guideAboutText)) !!}</p>
-            @if(mb_strlen(trim(preg_replace('/\s+/', ' ', $guideAboutText))) > 180)
-                <button type="button" class="tour-guide__more js-btn-more-text" onclick="moreOrLessFunction(this)">{{ __('guidings.More') }}</button>
-            @endif
-        @endif
-    </div>
-</div>
+
+@if($guideAboutText !== '')
+    <p class="tour-guide__bio js-trigger-more-text">{!! nl2br(e($guideAboutText)) !!}</p>
+    @if(mb_strlen(trim(preg_replace('/\s+/', ' ', $guideAboutText))) > 180)
+        <button type="button" class="tour-guide__more js-btn-more-text" onclick="moreOrLessFunction(this)">{{ __('guidings.More') }}</button>
+    @endif
+@endif
 
 @if($guideFacts !== [])
     <ul class="tour-guide__facts">
@@ -98,3 +97,5 @@
         </dl>
     </details>
 @endif
+    </div>
+</div>

@@ -24728,15 +24728,17 @@ input:-webkit-autofill:active {
   margin-right: 0.25rem;
 }
 
-.tour-guide__intro {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
+.tour-guide__layout {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  -moz-column-gap: 1rem;
+       column-gap: 1rem;
+  align-items: start;
 }
 .tour-guide__avatar {
   flex: 0 0 auto;
-  width: 5.5rem;
-  height: 5.5rem;
+  width: 4.5rem;
+  height: 4.5rem;
   border-radius: 999px;
   overflow: hidden;
   background: #faf5ee;
@@ -24748,9 +24750,8 @@ input:-webkit-autofill:active {
   -o-object-fit: cover;
      object-fit: cover;
 }
-.tour-guide__identity {
+.tour-guide__main {
   min-width: 0;
-  flex: 1 1 auto;
 }
 .tour-guide__eyebrow {
   margin: 0;
@@ -24790,7 +24791,8 @@ input:-webkit-autofill:active {
   -webkit-line-clamp: 4;
 }
 .tour-guide__more {
-  display: inline-block;
+  display: block;
+  width: auto;
   margin-top: 0.5rem;
   padding: 0;
   border: 0;
@@ -24799,6 +24801,7 @@ input:-webkit-autofill:active {
   font-size: 0.95rem;
   font-weight: 500;
   line-height: 1.4;
+  text-align: left;
   cursor: pointer;
 }
 @media (min-width: 768px) {
@@ -24812,6 +24815,7 @@ input:-webkit-autofill:active {
 .tour-guide__facts {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0.5rem 1.5rem;
   margin: 1.25rem 0 0;
   padding: 0;
@@ -24951,8 +24955,9 @@ input:-webkit-autofill:active {
 }
 .tour-guide__legal-row {
   display: grid;
-  grid-template-columns: minmax(7.5rem, 11rem) 1fr;
-  gap: 0.5rem 1.25rem;
+  grid-template-columns: 9.5rem 1fr;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
   font-size: 0.85rem;
   line-height: 1.4;
 }
@@ -24969,13 +24974,6 @@ input:-webkit-autofill:active {
   color: #313041;
 }
 @media (max-width: 479px) {
-  .tour-guide__intro {
-    gap: 1rem;
-  }
-  .tour-guide__avatar {
-    width: 4.5rem;
-    height: 4.5rem;
-  }
   .tour-guide__legal-row {
     grid-template-columns: 1fr;
     gap: 0.25rem;
