@@ -32,6 +32,15 @@ class TourPanelsTabsAccordionTest extends TestCase
         $this->assertStringNotContainsString('No information specified', $blade);
     }
 
+    public function test_mobile_accordion_sections_all_start_open_and_close_independently(): void
+    {
+        $blade = (string) file_get_contents($this->projectPath('resources/views/pages/guidings/newIndex.blade.php'));
+
+        $this->assertSame(4, substr_count($blade, 'class="accordion-collapse collapse show"'));
+        $this->assertStringNotContainsString('accordion-button collapsed', $blade);
+        $this->assertStringNotContainsString('data-bs-parent="#guidings-accordion"', $blade);
+    }
+
     public function test_panel_partials_use_scannable_chip_and_checklist_markup(): void
     {
         $fishing = (string) file_get_contents($this->projectPath('resources/views/pages/guidings/partials/tour-panels/fishing.blade.php'));

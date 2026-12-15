@@ -3723,10 +3723,8 @@ div#masonry-grid {
   .guidings-book {
     width: calc(35% - 8px);
 
-    // Tablet and phone: the fixed bar is the reserve control. Hide the side
-    // card so it cannot sit off-screen as a narrow strip.
     @media screen and (max-width: 1199.98px) {
-      display: none;
+      width: 100%;
     }
 
     .card-body {
@@ -3737,6 +3735,51 @@ div#masonry-grid {
     //   background-color: $primary-color;
     //   color: #fff;
     // }
+  }
+
+  // Phones and tablets: one column, with the booking card between the key facts
+  // and the description. `display: contents` lifts the description column's
+  // children into this flex column so the single card can be ordered among them.
+  // The fixed bar takes over once the card is scrolled past (tourBookBarHandoff.js).
+  &:has(> .guidings-book) {
+    @media screen and (max-width: 1199.98px) {
+      flex-direction: column;
+      gap: 0;
+
+      > .guidings-descriptions {
+        display: contents;
+
+        > * {
+          order: 3;
+          min-width: 0;
+        }
+
+        > .important-info {
+          order: 1;
+        }
+      }
+
+      > .guidings-book {
+        order: 2;
+        margin-bottom: 1rem;
+        scroll-margin-top: 5rem;
+
+        .tour-details-two__sticky {
+          position: static;
+          padding: 0;
+        }
+
+        // Old template CSS pads this box on phones; .card-body already does.
+        #booking-tour {
+          padding: 0;
+        }
+
+        // The contact card keeps its own place further down the page.
+        .contact-card {
+          display: none;
+        }
+      }
+    }
   }
 }
 
