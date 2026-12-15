@@ -4304,9 +4304,14 @@ div#masonry-grid {
 }
 
 .tour-details-two__about {
-  background: $card;
-  border-radius: var(--thm-border-radius);
-  padding: 30px;
+  background: $cag-white;
+  border: 1px solid $cag-border;
+  border-radius: $cag-radius-xl;
+  padding: $cag-space-6;
+
+  @media (min-width: 768px) {
+    padding: $cag-space-8;
+  }
 }
 
 .js-trigger-more-text {

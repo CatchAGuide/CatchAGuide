@@ -1223,92 +1223,13 @@
         </div>
     @endif
 
-    <div class="mb-5">
-        <div class="tour-details-two__about" data-reveal>
-            <div class="row">
-                <div class="col-md-3">
-                    <div class="about-one__left">
-                        <div class="about-one__img-box">
-                            <div class="tour-details__review-comment-top-img">
-                                <img class="center-block rounded-circle"
-                                     src="{{ guide_profile_photo_url($guiding->user, $guiding) }}"
-                                     alt="{{ $guideProfile['name'] ?? $guiding->user->firstname }}"
-                                     width="180"
-                                     height="180"
-                                     loading="lazy"
-                                     decoding="async">
-                            </div>
-                            <h4 class="mt-3"
-                                style="text-align: center">{{ $guideProfile['name'] ?? $guiding->user->firstname }}</h4>
-                            @if(! empty($guideProfile['verified_documents']))
-                                <ul class="guide-verified-docs list-unstyled">
-                                    @foreach($guideProfile['verified_documents'] as $document)
-                                        <li><i class="fa fa-check-circle" aria-hidden="true"></i> {{ __('guidings.guide_document_verified', ['document' => $document]) }}</li>
-                                    @endforeach
-                                </ul>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-9">
-                    <div class="text-left">
-                        <ul class="list-unstyled mb-3 tour-details-two__overview-bottom-list">
-                            <li>
-                                <div class="icon-small">
-                                    <i class="fa fa-check"></i>
-                                </div>
-                                <div class="text">
-                                    <p><b>{{ __('guidings.Favorite_fish') }}:</b> {{ translate($guiding->user->information['favorite_fish']) }}
-                                    </p>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="icon-small">
-                                    <i class="fa fa-check"></i>
-                                </div>
-                                <div class="text">
-                                    <p>
-                                        <b>{{ __('guidings.Languages') }}:</b> {{ translate($guiding->user->information['languages']) }}
-                                    </p>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="icon-small">
-                                    <i class="fa fa-check"></i>
-                                </div>
-                                <div class="text">
-                                    <p>
-                                        <b>{{ __('guidings.Fishing_since') }}:</b> {{ $guiding->user->information['fishing_start_year'] }}
-                                    </p>
-                                </div>
-                            </li>
-                        </ul>
-
-                        @foreach(['specialties' => 'guidings.guide_specialties', 'good_for' => 'guidings.guide_good_for'] as $tagKey => $tagHeading)
-                            @if(! empty($guideProfile[$tagKey]))
-                                <div class="guide-tags mb-3">
-                                    <b>{{ __($tagHeading) }}:</b>
-                                    <ul class="guide-tags__list list-unstyled">
-                                        @foreach($guideProfile[$tagKey] as $tagLabel)
-                                            <li class="guide-tags__chip">{{ $tagLabel }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            @endif
-                        @endforeach
-
-                        <p class="js-trigger-more-text"><b>{{ __('guidings.About_me') }}:</b>
-                            {!! translate($guiding->aboutme()[0]) !!}
-                            {!! translate($guiding->aboutme()[1]) !!}
-                        </p>
-                        <button class="thm-btn js-btn-more-text" onclick="moreOrLessFunction(this)">{{ __('guidings.More') }} </button>
-                    </div>
-
-
-                </div>
-            </div>
+    @if($guiding->user && ! empty($guideProfile))
+        <div class="mb-5">
+            <section class="tour-details-two__about tour-guide" data-reveal aria-labelledby="tour-guide-name">
+                @include('pages.guidings.partials.guide-profile')
+            </section>
         </div>
-    </div>
+    @endif
 
     <div class="guidings-rating mb-3">
         @include('partials.reviews.section', ['section' => $reviewSection ?? null, 'railId' => 'ratings-container'])
@@ -1632,19 +1553,16 @@ $(document).ready(function(){
 });
 
 
-const moreText = document.querySelector(".js-trigger-more-text");
-let expanded = false;
+const guideMoreLabel = @json(__('guidings.More'));
+const guideLessLabel = @json(__('guidings.less'));
 
 function moreOrLessFunction(e) {
-    if (!expanded) {
-        expanded = true;
-        moreText.classList.add('expand-text');
-        e.innerHTML = '{{__("guidings.Less")}}';
-    } else {
-        expanded = false;
-        moreText.classList.remove('expand-text');
-        e.innerHTML = '{{__("guidings.More")}}';
+    const moreText = document.querySelector('.js-trigger-more-text');
+    if (!moreText || !e) {
+        return;
     }
+    const expanded = moreText.classList.toggle('expand-text');
+    e.textContent = expanded ? guideLessLabel : guideMoreLabel;
 }
 
 document.addEventListener("DOMContentLoaded", function() {
