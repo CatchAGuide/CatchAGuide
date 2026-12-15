@@ -1177,42 +1177,7 @@
         </div>
     </div>
 
-    <!-- Payment Information Section -->
-    @php
-        $paymentMethods = collect([
-            $guiding->user->bar_allowed ? ['icon' => 'fas fa-money-bill-wave', 'label' => __('booking.cash')] : null,
-            $guiding->user->banktransfer_allowed ? ['icon' => 'fas fa-university', 'label' => __('booking.bank_transfer')] : null,
-            $guiding->user->paypal_allowed ? ['icon' => 'fab fa-paypal', 'label' => __('booking.paypal')] : null,
-        ])->filter()->values();
-    @endphp
-    @if($paymentMethods->isNotEmpty())
-        <div class="tour-payment mb-3" data-reveal>
-            <div class="tour-payment__card">
-                <h3 class="tour-payment__title">
-                    <i class="fas fa-wallet" aria-hidden="true"></i>
-                    <span>@lang('booking.how_you_can_pay')</span>
-                </h3>
-
-                <div class="tour-payment__highlight">
-                    <i class="fas fa-check-circle" aria-hidden="true"></i>
-                    <p>@lang('booking.no_payment_now')</p>
-                </div>
-
-                <p class="tour-payment__text">@lang('booking.payment_description')</p>
-
-                <ul class="tour-payment__methods">
-                    @foreach($paymentMethods as $method)
-                        <li class="tour-payment__method">
-                            <span class="tour-payment__method-icon" aria-hidden="true">
-                                <i class="{{ $method['icon'] }}"></i>
-                            </span>
-                            <span class="tour-payment__method-label">{{ $method['label'] }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
+    @include('pages.guidings.partials.tour-payment')
 
     <!-- Availability Section -->
     <div class="tour-availability" data-reveal>

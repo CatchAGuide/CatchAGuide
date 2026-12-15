@@ -29,6 +29,8 @@ use App\Mail\SearchRequestUserMail;
 use Illuminate\Support\Facades\Log;
 use App\Models\ExtrasPrice;
 use App\Presenters\Guiding\GuidePublicProfilePresenter;
+use App\Presenters\Guiding\TourPaymentTermsPresenter;
+use App\Services\Guide\BookingTerms\BookingTermsResolver;
 use App\Presenters\Reviews\ReviewSectionPresenter;
 use App\Services\CalendarScheduleService;
 use App\Models\BoatExtras;
@@ -201,6 +203,8 @@ class GuidingsController extends Controller
         private ListingSearchStateService $searchState,
         private ReviewSectionPresenter $reviewSections,
         private GuidePublicProfilePresenter $guidePublicProfile,
+        private BookingTermsResolver $bookingTerms,
+        private TourPaymentTermsPresenter $tourPaymentTerms,
     )
     {
         $this->initializeOptimizationServices();
@@ -419,6 +423,9 @@ class GuidingsController extends Controller
             'preselectedGuests' => $preselectedGuests,
             'productPageQuery' => $productPageQuery,
             'guideProfile' => $guiding->user ? $this->guidePublicProfile->present($guiding->user) : null,
+            'paymentTerms' => $guiding->user
+                ? $this->tourPaymentTerms->present($this->bookingTerms->effective($guiding->user))
+                : null,
         ]);
     }
 
