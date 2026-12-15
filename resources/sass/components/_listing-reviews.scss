@@ -5,9 +5,6 @@
 // Also: .listing-review-badge, the score pill beside a camp/trip product title.
 
 $lr-navy: $guidings-header-slate;
-$lr-coral: $primary-color;
-$lr-coral-dark: #c4411f;
-$lr-coral-tint: #fdebe6;
 $lr-ink: #2b2a35;
 $lr-muted: #6b6e78;
 $lr-faint: #9a9ca5;
@@ -72,9 +69,9 @@ $lr-green: #2f7d5b;
     gap: 2px;
     width: 104px;
     height: 104px;
-    border: 2px solid $lr-coral;
+    border: 2px solid rgba(255, 255, 255, 0.55);
     border-radius: 50%;
-    box-shadow: 0 0 0 6px rgba($lr-coral, 0.12);
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08);
   }
 
   &__score {
@@ -102,7 +99,7 @@ $lr-green: #2f7d5b;
   &__label {
     padding: 4px 12px;
     border-radius: 999px;
-    background: $lr-coral;
+    background: rgba(255, 255, 255, 0.16);
     color: #fff;
     font-size: 13px;
     font-weight: 700;
@@ -148,7 +145,7 @@ $lr-green: #2f7d5b;
       background: $lr-border;
 
       &.is-on {
-        background: $lr-coral;
+        background: $lr-navy;
       }
     }
   }
@@ -307,8 +304,8 @@ $lr-green: #2f7d5b;
     flex: none;
     padding: 3px 8px;
     border-radius: 999px;
-    background: $lr-coral-tint;
-    color: $lr-coral;
+    background: rgba($lr-navy, 0.06);
+    color: $lr-navy;
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
@@ -316,7 +313,7 @@ $lr-green: #2f7d5b;
     small {
       font-size: inherit;
       font-weight: 500;
-      color: #c99a90;
+      color: $lr-muted;
     }
   }
 
@@ -340,7 +337,7 @@ $lr-green: #2f7d5b;
     padding: 0;
     border: 0;
     background: none;
-    color: $lr-coral;
+    color: $lr-navy;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
