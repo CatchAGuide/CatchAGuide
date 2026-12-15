@@ -3,9 +3,6 @@
 // The desktop block (_listing-reviews.scss) is hidden below 768px and this one replaces it.
 
 $tr-navy: $guidings-header-slate;
-$tr-coral: $primary-color;
-$tr-coral-dark: #c4411f;
-$tr-coral-tint: #fdefeb;
 $tr-ink: #4a4f60;
 $tr-muted: #9aa0ae;
 $tr-on-navy-muted: #a9afc0;
@@ -143,7 +140,7 @@ $tr-green-ink: #41805f;
         background: $tr-tick-off;
 
         &.is-on {
-          background: $tr-coral;
+          background: $tr-navy;
         }
       }
     }
@@ -296,16 +293,16 @@ $tr-green-ink: #41805f;
       flex: none;
       padding: 5px 11px;
       border-radius: 999px;
-      background: $tr-coral-tint;
+      background: rgba($tr-navy, 0.06);
       font-size: 15px;
       font-weight: 700;
       line-height: 1;
-      color: $tr-coral-dark;
+      color: $tr-navy;
 
       small {
         font-size: 11.5px;
         font-weight: 500;
-        color: #b9593c;
+        color: $tr-muted;
       }
     }
 
@@ -334,7 +331,7 @@ $tr-green-ink: #41805f;
       font-size: 13px;
       font-weight: 500;
       line-height: 1;
-      color: $tr-coral;
+      color: $tr-navy;
       cursor: pointer;
 
       &[hidden] {
@@ -342,7 +339,7 @@ $tr-green-ink: #41805f;
       }
 
       &:active {
-        color: $tr-coral-dark;
+        color: $tr-navy;
         text-decoration: underline;
       }
     }
@@ -386,7 +383,7 @@ $tr-green-ink: #41805f;
 
       &.is-active {
         width: 20px;
-        background: $tr-coral;
+        background: $tr-navy;
       }
     }
 

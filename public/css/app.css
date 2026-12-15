@@ -4597,6 +4597,13 @@ body .main-menu .main-menu-wrapper__nav {
     display: inline;
   }
 }
+.offers-page-header--product .offers-page-header__search-btn {
+  background: #313041;
+}
+.offers-page-header--product .offers-page-header__search-btn:hover {
+  background: #1f1e2a;
+  color: #fff;
+}
 .offers-page-header--product .offers-page-header__search-row {
   display: contents;
 }
@@ -4676,12 +4683,13 @@ body .main-menu .main-menu-wrapper__nav {
     line-height: 1.35;
   }
   .offers-page-header--product .offers-page-header__place a {
-    color: #E8604C;
+    color: rgba(255, 255, 255, 0.92);
     font-weight: 700;
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
   .offers-page-header--product .offers-page-header__place a:hover {
-    color: #ff7a66;
+    color: #fff;
   }
   .offers-page-header--product .offers-page-header__rating {
     grid-area: rating;
@@ -4698,7 +4706,7 @@ body .main-menu .main-menu-wrapper__nav {
     height: 2rem;
     padding: 0 0.4rem;
     border-radius: 0.45rem 0.45rem 0.45rem 0.15rem;
-    background: #E8604C;
+    background: rgba(255, 255, 255, 0.16);
     color: #fff;
     font-size: 0.85rem;
     font-weight: 700;
@@ -4707,7 +4715,7 @@ body .main-menu .main-menu-wrapper__nav {
   }
   .offers-page-header--product .offers-page-header__score:hover, .offers-page-header--product .offers-page-header__score.rating-clickable:hover {
     color: #fff !important;
-    background: #E85B40;
+    background: rgba(255, 255, 255, 0.24);
     transform: none;
   }
   .offers-page-header--product .offers-page-header__reviews {
@@ -4777,7 +4785,7 @@ body .main-menu .main-menu-wrapper__nav {
     gap: 0.35rem;
     font-size: 0.82rem;
     font-weight: 700;
-    color: #E8604C;
+    color: #313041;
   }
   .offers-page-header--product .mobile-search-sheet__backdrop {
     display: none;
@@ -8530,23 +8538,37 @@ body .main-menu .main-menu-wrapper__nav {
 #guidings-page #guiding-tab .nav-link:last-child {
   border-right: 0;
 }
+#guidings-page #guiding-tab .nav-link {
+  position: relative;
+}
 #guidings-page #guiding-tab .nav-link i {
   color: #9a99a5;
   font-size: 0.9rem;
 }
 #guidings-page #guiding-tab .nav-link.active, #guidings-page #guiding-tab .nav-link:hover {
-  color: #E85B40;
+  color: #313041;
   background: #fff;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
-  box-shadow: inset 0 2px 0 #E85B40;
+  box-shadow: none;
 }
 #guidings-page #guiding-tab .nav-link.active i, #guidings-page #guiding-tab .nav-link:hover i {
-  color: #E85B40;
+  color: #313041;
+}
+#guidings-page #guiding-tab .nav-link.active::after, #guidings-page #guiding-tab .nav-link:hover::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2.5rem;
+  height: 2px;
+  border-radius: 2px;
+  background: #e8604c;
+  transform: translateX(-50%);
 }
 #guidings-page #guiding-tab .nav-link:focus {
   outline: none;
-  box-shadow: inset 0 2px 0 #E85B40;
+  box-shadow: none;
 }
 #guidings-page .tabs-container {
   overflow: hidden;
@@ -8582,7 +8604,7 @@ body .main-menu .main-menu-wrapper__nav {
   line-height: 1.3;
 }
 #guidings-page .tour-payment__title i {
-  color: #E85B40;
+  color: #313041;
   font-size: 1rem;
 }
 #guidings-page .tour-payment__highlight {
@@ -8592,13 +8614,13 @@ body .main-menu .main-menu-wrapper__nav {
   margin-bottom: 0.75rem;
   padding: 0.8rem 0.95rem;
   border-radius: 0.7rem;
-  background: rgba(232, 91, 64, 0.08);
-  border: 1px solid rgba(232, 91, 64, 0.16);
+  background: #faf5ee;
+  border: 1px solid #ece8e0;
 }
 #guidings-page .tour-payment__highlight i {
   flex-shrink: 0;
   margin-top: 0.1rem;
-  color: #E85B40;
+  color: #313041;
   font-size: 1rem;
 }
 #guidings-page .tour-payment__highlight p {
@@ -8640,8 +8662,8 @@ body .main-menu .main-menu-wrapper__nav {
   width: 2rem;
   height: 2rem;
   border-radius: 0.55rem;
-  background: rgba(232, 91, 64, 0.1);
-  color: #E85B40;
+  background: #f7f9fb;
+  color: #313041;
   font-size: 0.95rem;
 }
 #guidings-page .tour-payment__method-label {
@@ -8684,7 +8706,7 @@ body .main-menu .main-menu-wrapper__nav {
   line-height: 1.3;
 }
 #guidings-page .tour-panel__label i {
-  color: #E85B40;
+  color: #313041;
   width: 1rem;
   text-align: center;
   font-size: 0.9rem;
@@ -8748,13 +8770,13 @@ body .main-menu .main-menu-wrapper__nav {
   margin-bottom: 0.75rem;
   padding: 0.7rem 0.85rem;
   border-radius: 0.65rem;
-  background: rgba(232, 91, 64, 0.08);
+  background: #faf5ee;
   color: #4b4a57;
 }
 #guidings-page .tour-panel__callout i {
   flex-shrink: 0;
   margin-top: 0.1rem;
-  color: #E85B40;
+  color: #313041;
 }
 #guidings-page .tour-panel__callout small {
   font-size: 0.85rem;
@@ -8791,7 +8813,7 @@ body .main-menu .main-menu-wrapper__nav {
 }
 #guidings-page .tour-panel__extra-price {
   flex-shrink: 0;
-  color: #E85B40;
+  color: #313041;
   font-size: 0.9rem;
   font-weight: 700;
   white-space: nowrap;
@@ -8940,8 +8962,8 @@ body .main-menu .main-menu-wrapper__nav {
   width: auto;
 }
 #guidings-page .important-info i {
-  color: #E85B40;
-  fill: #E85B40;
+  color: #313041;
+  fill: #313041;
 }
 #guidings-page .description-container {
   border: 1px solid rgba(49, 48, 65, 0.08);
@@ -8962,7 +8984,7 @@ body .main-menu .main-menu-wrapper__nav {
   flex-shrink: 0;
   width: 1.15rem;
   text-align: center;
-  color: #E85B40;
+  color: #313041;
   font-size: 0.95rem;
 }
 #guidings-page .description-container .tour-overview__header span {
@@ -9106,7 +9128,7 @@ body .main-menu .main-menu-wrapper__nav {
 #guidings-page .description-container .description-item svg {
   width: 16px;
   height: 16px;
-  color: #E85B40;
+  color: #313041;
 }
 #guidings-page .description-container .description-item p {
   padding: 0;
@@ -9121,6 +9143,71 @@ body .main-menu .main-menu-wrapper__nav {
   display: flex;
   gap: 4px;
   justify-content: flex-end;
+}
+#guidings-page .title-right-buttons .btn-orange {
+  background: transparent;
+  color: #e8604c;
+  border: 1px solid rgba(232, 96, 76, 0.45);
+}
+#guidings-page .title-right-buttons .btn-orange:hover {
+  background: #313041;
+  border-color: #313041;
+  color: #fff;
+}
+#guidings-page .contact-card .contact-info i {
+  color: #313041;
+}
+#guidings-page .contact-card .contact-info:hover,
+#guidings-page .contact-card .contact-info:hover a,
+#guidings-page .contact-card .contact-info:hover i {
+  color: #313041;
+}
+#guidings-page .contact-card .btn-outline-orange {
+  background: transparent;
+  color: #313041;
+  border: 1px solid #ece8e0;
+  box-shadow: none;
+}
+#guidings-page .contact-card .btn-outline-orange:hover, #guidings-page .contact-card .btn-outline-orange:focus-visible {
+  background: #313041;
+  border-color: #313041;
+  color: #fff;
+  box-shadow: none;
+  transform: none;
+}
+#guidings-page #showMoreBtn.btn-orange,
+#guidings-page .guiding-similar-rail__see-all .btn-orange {
+  background: transparent;
+  color: #313041;
+  border: 1px solid #ece8e0;
+}
+#guidings-page #showMoreBtn.btn-orange:hover,
+#guidings-page .guiding-similar-rail__see-all .btn-orange:hover {
+  background: #313041;
+  border-color: #313041;
+  color: #fff;
+}
+#guidings-page .offers-card__price-amount {
+  color: #313041;
+}
+#guidings-page .text-orange,
+#guidings-page .tour-overview__toggle {
+  color: #313041;
+}
+#guidings-page .language-text-compact {
+  background: #f7f9fb;
+  color: #313041;
+  border: 1px solid #ece8e0;
+}
+#guidings-page .payment-icon {
+  color: #313041;
+}
+#guidings-page .progress-bar {
+  background-color: #313041;
+}
+#guidings-page .tour-details-two__overview-bottom-list .icon-small,
+#guidings-page .tour-details-two__overview-bottom-list .icon-small i {
+  color: #313041;
 }
 #guidings-page .guidings-rating .ratings-head {
   align-items: center;
@@ -9161,7 +9248,7 @@ body .main-menu .main-menu-wrapper__nav {
   border-radius: 100%;
 }
 #guidings-page .guidings-rating .owl-dots .owl-dot.active {
-  background-color: #E85B40;
+  background-color: #313041;
 }
 #guidings-page .ratings-item .ratings-comment-top {
   display: flex;
@@ -9263,7 +9350,7 @@ body .main-menu .main-menu-wrapper__nav {
           text-decoration-line: line-through;
 }
 #guidings-page div#lite-datepicker .litepicker .container__months.columns-2 .month-item .container__days .day-item.is-locked:hover, #guidings-page div#lite-datepicker .litepicker .container__months.columns-2 .month-item .container__days .day-item.is-today:hover {
-  border: 1px solid #E85B40;
+  border: 1px solid #313041;
 }
 #guidings-page div#lite-datepicker .litepicker .container__months.columns-2 .month-item .container__days .day-item:hover {
   border-radius: 50px;
@@ -9720,7 +9807,7 @@ div#masonry-grid img {
   justify-content: space-between;
 }
 .tours-list__right .inclusions-price .guiding-item-price span {
-  color: #E85B40;
+  color: #313041;
 }
 .tours-list__right .guidings-included {
   color: #444;
@@ -9869,12 +9956,12 @@ div#masonry-grid img {
   }
   #guidings-page #guidings-accordion .accordion-button i,
   #guidings-page .tour-panels__accordion .accordion-button i {
-    color: #E85B40;
+    color: #313041;
     font-size: 0.9rem;
   }
   #guidings-page #guidings-accordion .accordion-button:not(.collapsed),
   #guidings-page .tour-panels__accordion .accordion-button:not(.collapsed) {
-    color: #E85B40;
+    color: #313041;
     background-color: #fff;
     box-shadow: inset 0 -1px 0 rgba(49, 48, 65, 0.08);
   }
@@ -9978,7 +10065,7 @@ div#masonry-grid img {
     border-radius: 100%;
   }
   #guidings-page .tour-details-two .owl-dots .owl-dot.active {
-    background-color: #E85B40;
+    background-color: #313041;
   }
   #galleryModal #masonry-grid {
     padding: 4px;
@@ -41949,7 +42036,7 @@ html.booking-assistant-modal-open body {
     background: #e6e8ee;
   }
   .tour-reviews-m__ticks i.is-on {
-    background: #E85B40;
+    background: #313041;
   }
   .tour-reviews-m__metric-value {
     min-width: 46px;
@@ -42080,16 +42167,16 @@ html.booking-assistant-modal-open body {
     flex: none;
     padding: 5px 11px;
     border-radius: 999px;
-    background: #fdefeb;
+    background: rgba(49, 48, 65, 0.06);
     font-size: 15px;
     font-weight: 700;
     line-height: 1;
-    color: #c4411f;
+    color: #313041;
   }
   .tour-reviews-m__pill small {
     font-size: 11.5px;
     font-weight: 500;
-    color: #b9593c;
+    color: #9aa0ae;
   }
   .tour-reviews-m__text {
     display: -webkit-box;
@@ -42114,14 +42201,14 @@ html.booking-assistant-modal-open body {
     font-size: 13px;
     font-weight: 500;
     line-height: 1;
-    color: #E85B40;
+    color: #313041;
     cursor: pointer;
   }
   .tour-reviews-m__more[hidden] {
     display: none;
   }
   .tour-reviews-m__more:active {
-    color: #c4411f;
+    color: #313041;
     text-decoration: underline;
   }
   .tour-reviews-m__badge {
@@ -42160,7 +42247,7 @@ html.booking-assistant-modal-open body {
   }
   .tour-reviews-m__dot.is-active {
     width: 20px;
-    background: #E85B40;
+    background: #313041;
   }
   .tour-reviews-m__counter {
     font-size: 12.5px;
@@ -42242,9 +42329,9 @@ html.booking-assistant-modal-open body {
   gap: 2px;
   width: 104px;
   height: 104px;
-  border: 2px solid #E85B40;
+  border: 2px solid rgba(255, 255, 255, 0.55);
   border-radius: 50%;
-  box-shadow: 0 0 0 6px rgba(232, 91, 64, 0.12);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08);
 }
 .listing-reviews__score {
   font-size: 44px;
@@ -42267,7 +42354,7 @@ html.booking-assistant-modal-open body {
 .listing-reviews__label {
   padding: 4px 12px;
   border-radius: 999px;
-  background: #E85B40;
+  background: rgba(255, 255, 255, 0.16);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -42308,7 +42395,7 @@ html.booking-assistant-modal-open body {
   background: #e6e8ec;
 }
 .listing-reviews__ticks i.is-on {
-  background: #E85B40;
+  background: #313041;
 }
 .listing-reviews__metric-value {
   font-size: 13px;
@@ -42444,8 +42531,8 @@ html.booking-assistant-modal-open body {
   flex: none;
   padding: 3px 8px;
   border-radius: 999px;
-  background: #fdebe6;
-  color: #E85B40;
+  background: rgba(49, 48, 65, 0.06);
+  color: #313041;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -42453,7 +42540,7 @@ html.booking-assistant-modal-open body {
 .listing-reviews__pill small {
   font-size: inherit;
   font-weight: 500;
-  color: #c99a90;
+  color: #6b6e78;
 }
 .listing-reviews__text {
   display: -webkit-box;
@@ -42473,7 +42560,7 @@ html.booking-assistant-modal-open body {
   padding: 0;
   border: 0;
   background: none;
-  color: #E85B40;
+  color: #313041;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
