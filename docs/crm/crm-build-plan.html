@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sales CRM in Admin: Build Plan</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #23212e; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4px; font-weight: 700; }
+  h2 { font-size: 14pt; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #6e62e5; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 14px 0 6px; break-after: avoid; }
+  p { margin: 0 0 7px; }
+  ul, ol { margin: 0 0 8px; padding-left: 18px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9pt; }
+  th, td { border: 1px solid #d9d6e3; padding: 5px 6px; text-align: left; vertical-align: top; }
+  th { background: #f1f0f8; font-weight: 600; }
+  tr { break-inside: avoid; }
+  .num { text-align: right; white-space: nowrap; }
+  .muted { color: #5d596c; }
+  .cover { border-left: 6px solid #6e62e5; padding: 6px 0 6px 14px; margin-bottom: 14px; }
+  .meta { font-size: 9pt; color: #5d596c; }
+  .kpis { display: flex; gap: 8px; margin: 10px 0 12px; }
+  .kpi { flex: 1; border: 1px solid #d9d6e3; border-radius: 8px; padding: 8px 10px; }
+  .kpi b { display: block; font-size: 15pt; color: #3b30a8; }
+  .kpi span { font-size: 8.5pt; color: #5d596c; }
+  .box { border: 1px solid #d9d6e3; border-radius: 8px; padding: 8px 12px; margin: 8px 0; break-inside: avoid; }
+  .box.rule { border-color: #6e62e5; background: #f7f6fe; }
+  .box.warn { border-color: #e8a317; background: #fff8eb; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 600; border-radius: 4px; padding: 0 5px; background: #efedfd; color: #3b30a8; }
+  .tag.y { background: #fff1d1; color: #7a4b00; }
+  .tag.g { background: #dcf5e6; color: #17663e; }
+  .tag.r { background: #fde8e8; color: #a51d24; }
+  .gantt td { padding: 3px 2px; font-size: 8pt; text-align: center; }
+  .gantt td.l { text-align: left; padding-left: 6px; white-space: nowrap; }
+  .gantt td.on { background: #6e62e5; }
+  .gantt td.pilot { background: #9fd8b8; }
+  .gantt td.buf { background: #f3c76b; }
+  .pb { break-before: page; }
+  code { font-family: Consolas, monospace; font-size: 8.5pt; background: #f4f3f9; padding: 0 3px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div style="border:2px solid #b04a00;background:#fff4ec;padding:10px 14px;margin:0 0 14px;font-size:11pt"><b>SUPERSEDED on 16 Dec 2026.</b> Use Jonas's “CRM implementation project plan” (15 Dec 2026) together with <i>crm-1-discussion-pack</i> and <i>crm-2-data-mapping</i>. This plan still contains the rules editor, roles, inbound email and link tracking, which were dropped. Kept for reference only.</div>
+
+
+<div class="cover">
+  <h1>Sales CRM in Admin: Build Plan</h1>
+  <div style="font-size:12pt">Turning the CRM mockup (V2) into working software, alongside the current admin</div>
+  <div class="meta" style="margin-top:6px">Catch A Guide · prepared 14 Dec 2026 · reference: Claude Design canvas “CRM-Mockup Catch A Guide Admin”, pages “V2 – English” / “V2 – vereinfacht”</div>
+</div>
+
+<h2>1. Summary</h2>
+<p>The mockup describes a sales CRM inside the admin panel. Every request, booking and voucher becomes one <b>case</b> with a case number, an owner, a follow-up date and a 5-step process (New → Clarifying → Requested/Offer sent → Booked → Completed, then Closed or Lost). Three new menu pages carry it: <b>Today</b> (work list), <b>All requests</b> (list and archive) and <b>Rules &amp; logic</b> (configurable process per product). Behind them sit five case screens: Tour, Camp, Trip, Voucher and Contact.</p>
+<p>Most of the underlying data already exists in separate tables and admin pages: tour bookings, camp and trip requests, voucher orders, contact submissions, the offer builder, finance items and email logs. The CRM is therefore mostly <b>a new layer on top of existing data</b>, not a rewrite. That is why it can run next to the current admin without touching it.</p>
+
+<div class="kpis">
+  <div class="kpi"><b>≈ 117</b><span>developer days of build work</span></div>
+  <div class="kpi"><b>+ 20 %</b><span>contingency → ≈ 140 days</span></div>
+  <div class="kpi"><b>26–30 weeks</b><span>1 full-time developer, incl. pilot</span></div>
+  <div class="kpi"><b>7 phases</b><span>26 modules, each its own release</span></div>
+</div>
+
+<p><b>Scope assumptions</b> (confirmed): V2 screens only; the V1 Inbox (WhatsApp/Instagram syncing) is out of scope. One full-time developer. Customer email replies are captured <b>automatically</b> in v1. A <b>full role and permission system</b> for admin employees.</p>
+<p>For example, starting on 11 Jan 2027, the first usable CRM pages (read-only) arrive around week 7 (late Feb). The team can work cases from week 11 (late March). All case screens, inbound mail and the rules engine are done around week 26–28 (July 2027). The legacy admin stays live throughout.</p>
+
+<h2>2. What the mockup contains</h2>
+<table>
+  <tr><th style="width:26%">Screen</th><th>What it does</th></tr>
+  <tr><td><b>Navigation</b></td><td>New “Sales” group (Today with a badge, All requests, Rules &amp; logic). Existing menu items (Customers, Guides, Bookings, Finance, Listings, Reviews, Email templates, Employees) stay.</td></tr>
+  <tr><td><b>Screen 1 – Today</b></td><td>“To do today” list with reasons (Action needed, New, Overdue, Due today, No follow-up), “Mine only”, quick snooze (tomorrow / 3 days / next week / date), the next to-do per case. “Waiting on others” list (guide or customer). KPI tiles.</td></tr>
+  <tr><td><b>Screen 2a – All requests</b></td><td>Table of all cases. Filters: process step chips with counts, product, travel period, source/channel, wrap-up state, search. Sortable columns. Archive statistics for Closed/Lost (conversion rate, top lost reason, booking value).</td></tr>
+  <tr><td><b>Add request</b> (overlay)</td><td>Manual entry after a call, chat or email: channel (phone, WhatsApp, email, Instagram, Facebook, TikTok, in person), contact with duplicate check, country/region, period, guests, multi-product choice (Tour days, Camp accommodation/boats, Trip, Voucher), call note, “Offer” mode that opens the offer editor.</td></tr>
+  <tr><td><b>Shared case frame</b></td><td>Header with case number, status, product, channel and language chips. Edit panel (status, lost reason, owner, follow-up, email language, change product). Clickable process bar. “Next step” box with action buttons. Activity feed (comments, changes, events, emails). Previous/next navigation.</td></tr>
+  <tr><td><b>Screen 2b – Tour case</b></td><td>Accept or decline on the guide's behalf with the 48-h deadline, decline reason, cancellation with alternatives. Booking details edit (guests, date, tour price) with commission recalculation. Price breakdown with extras. System emails panel (7 templates for guest and guide: sent/scheduled/not triggered, preview, send again). Manual emails, “Record reply”. Contact-request tours: “Request from guide”.</td></tr>
+  <tr><td><b>Screen 2c – Camp case</b></td><td>Booking details (arrival, departure, nights, guests, services, commission). Offers list: versions, Duplicate, Preview, Mark accepted, Withdraw, Cancel with “reactivate other offers”. Inline offer editor with camp, accommodation, rental boats and guidings (formula pricing with manual override), valid-until, intro text, offer page preview. “Email with offers”.</td></tr>
+  <tr><td><b>Screen 2d – Trip case</b></td><td>The same offer-based flow as Camp, for trips (dates, packages).</td></tr>
+  <tr><td><b>Screen 2e – Voucher case</b></td><td>Request phase: landing-page data, call log (reached / not reached / mailbox / callback), an email hint after 3 misses, a “Tour suggestions” email with 1–3 tours and tracked order links (click counts), “Convert to voucher order”. Order phase: Paid / Sent checks that set the case to Completed automatically, booking details, voucher PDF preview.</td></tr>
+  <tr><td><b>Screen 2f – Contact case</b></td><td>General or page-linked contact message. “Assign product” continues the <i>same</i> case as Tour/Camp/Trip/Voucher. Case number and history are kept.</td></tr>
+  <tr><td><b>Screen 3 – Rules &amp; logic</b></td><td>For each of 7 product flows (Tour system, Tour manual, Camp, Trip, Voucher order, Voucher request, Contact) × 7 steps: use/skip, entry condition, start step, follow-up on entry (n working days/days, relative to event/date/arrival/valid-until), prioritised tasks with marker, keyword, task text, action buttons and “after the action” effect. Global switches, save/discard, change log.</td></tr>
+</table>
+<p class="muted">The V1 page (pipeline board, Vorgangsakte, Inbox, “Offene Posten”) is an earlier draft and is not part of this plan. All names and numbers in the mockup are sample data.</p>
+
+<h2>3. What already exists and gets reused</h2>
+<table>
+  <tr><th style="width:28%">Mockup concept</th><th style="width:36%">Existing in the codebase</th><th>Gap</th></tr>
+  <tr><td>Tour case (system booking)</td><td><code>bookings</code> (pending/accepted/rejected/cancelled, <code>expires_at</code>, <code>booking_number</code>), <code>BookingStatusChange</code> history, <code>BookingStatus</code> enum, admin Bookings pages, hourly expiry/reminder/review commands</td><td>Owner, follow-up, CRM status, wrap-up flags, accept/decline from admin on the guide's behalf (check that existing actions cover it)</td></tr>
+  <tr><td>Camp / Trip case</td><td><code>camp_vacation_bookings</code>, <code>trip_bookings</code> (status, <code>done_reason</code>, <code>admin_comment</code>), admin pages for both</td><td>Unified status, follow-up, owner</td></tr>
+  <tr><td>Offers in Camp/Trip cases</td><td>Offer builder <code>sales_documents</code> + items/revisions/events, duplicate/decline/cancel, <code>from-camp-request</code> / <code>from-trip-request</code>, <code>sales:expire-offers</code>, Sales texts</td><td>Embed it in the case. “Reactivate other offers” on cancel. Viewed/accepted tracking shown in the case.</td></tr>
+  <tr><td>Voucher case</td><td><code>voucher_orders</code> (kind order/request, <code>is_paid</code>/<code>is_sent</code>, code, landing requests), voucher PDF, admin Voucher orders page</td><td>Call log, tour-suggestion email with tracked links, convert request → order</td></tr>
+  <tr><td>Contact case</td><td><code>contact_submissions</code> (source_type/source_id, status, admin_comment), Contact requests page</td><td>Convert into product case</td></tr>
+  <tr><td>Commission invoice / reminders</td><td><code>finance_items</code> (invoice status/number, paid, <code>reminder_step</code>), Finance pages</td><td>Show and trigger from the case; drive the “Invoice sent / Paid” flags</td></tr>
+  <tr><td>System emails panel</td><td><code>email_logs</code>, existing mail classes and scheduled reminders/reviews</td><td>Link logs to a case; per-case preview and “send again”</td></tr>
+  <tr><td>Reviewed flag</td><td><code>reviews</code>, <code>vacation_reviews</code></td><td>Mapping to the case</td></tr>
+  <tr><td>Employees / owner</td><td><code>employees</code> (auth guard <code>employees</code>), no roles</td><td>Roles and permissions (full system, see M0.1)</td></tr>
+  <tr><td>Case number</td><td><code>bookings.booking_number</code> was added for Trello #1000 so the CRM could fill it later</td><td>Numbering scheme <code>CAG-YYYY-NNNN</code> for all case types</td></tr>
+</table>
+
+<h2>4. How old and new run side by side</h2>
+<div class="box rule">
+<b>Principle: the CRM is an additional layer. The legacy admin keeps working unchanged until the team signs off on switching.</b>
+<ol style="margin-top:6px">
+  <li><b>Own namespace.</b> Routes under <code>/admin/crm/*</code> in a new <code>routes/web/admin-crm.php</code> (loaded inside the admin group), controllers in <code>App\Http\Controllers\Admin\Crm</code>, Livewire in <code>app/Http/Livewire/Admin/Crm</code>, views in <code>resources/views/admin/crm</code>, services in <code>app/Services/Crm</code>, interfaces in <code>app/Contracts/Crm</code>.</li>
+  <li><b>New tables only.</b> The CRM stores its data in new <code>crm_*</code> tables that point at legacy rows. No legacy column is renamed, removed or repurposed. Any later additive column on a legacy table gets its own reviewed module.</li>
+  <li><b>One-way sync, legacy → CRM.</b> Observers on the legacy models queue a sync job that updates the case. The job is idempotent and wrapped so that a CRM failure can never block a booking, checkout or guide action.</li>
+  <li><b>CRM writes go through the existing services.</b> Accepting a tour, sending an offer or marking a voucher paid calls the same service the legacy page or the Guide Area uses. Emails, Guide Area, customer area and GTM conversions therefore behave identically whichever screen was used.</li>
+  <li><b>Feature flag + permission.</b> <code>CRM_ENABLED</code> and the <code>crm.view</code> permission. Switching off hides the menu and routes; legacy data stays untouched.</li>
+  <li><b>Cross-links both ways.</b> Every case links to its legacy record (“Open in old admin”), and the legacy pages get a small “Open case” link.</li>
+  <li><b>Reconciliation.</b> <code>crm:reconcile</code> compares case status with the legacy status every night and lists mismatches during the pilot.</li>
+  <li><b>Rollback.</b> Turn the flag off, then drop the <code>crm_*</code> tables if needed. No legacy data needs restoring.</li>
+</ol>
+</div>
+
+<h2 class="pb">5. Modules and effort</h2>
+<p class="muted">Effort in developer days (1 dev). Each module is a separate branch and PR, merged behind the flag, with PHPUnit coverage (Unit for services and rules, Feature for pages) and EN + DE language keys.</p>
+
+<h3>Phase 0 – Foundations (no visible change for staff)</h3>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:24%">Module</th><th>Work</th><th class="num" style="width:8%">Days</th></tr>
+  <tr><td>M0.1</td><td>Roles &amp; permissions</td><td>Add <code>spatie/laravel-permission</code> on the <code>employees</code> guard. Roles: Admin, Sales, Finance, Content. Permissions: <code>crm.view</code>, <code>crm.edit</code>, <code>crm.rules.edit</code>, <code>crm.reports</code>. <b>All current employees get Admin</b>, so no existing page changes. Employee admin UI for assigning roles. Restricting legacy admin sections is a later, separate step.</td><td class="num">5</td></tr>
+  <tr><td>M0.2</td><td>Flag &amp; route file</td><td><code>config/crm.php</code>, <code>CRM_ENABLED</code>, <code>routes/web/admin-crm.php</code> (load order documented), middleware.</td><td class="num">1</td></tr>
+  <tr><td>M0.3</td><td>CRM layout &amp; navigation</td><td>Admin layout variant with the new Sales group (Today, All requests, Rules &amp; logic), header breadcrumb, language. Shared Blade components: chips, status bar, KPI tile, table, activity feed.</td><td class="num">4</td></tr>
+  <tr><td></td><td colspan="2" style="text-align:right"><b>Phase 0</b></td><td class="num"><b>10</b></td></tr>
+</table>
+
+<h3>Phase 1 – Case data layer and read-only CRM</h3>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:24%">Module</th><th>Work</th><th class="num" style="width:8%">Days</th></tr>
+  <tr><td>M1.1</td><td>Schema</td><td><code>crm_cases</code> (case_number, product_flow, status, lost_reason, owner, follow_up_on, snoozed_until, reminder_count, language, channel, travel period, guests, value, flags), <code>crm_case_links</code> (polymorphic to bookings, camp/trip requests, voucher orders, contact submissions, sales documents, finance items), <code>crm_activities</code>, <code>crm_contacts</code> (email/phone dedupe), enums <code>CaseStatus</code>, <code>ProductFlow</code>, <code>LostReason</code>.</td><td class="num">4</td></tr>
+  <tr><td>M1.2</td><td>Source adapters</td><td>One <code>CaseSourceAdapter</code> per source that maps legacy status and fields to the case (e.g. tour pending → Requested, accepted → Booked, accepted with date passed → Completed, rejected/cancelled/expired → Lost). Kept per type, like the other listing-type services.</td><td class="num">7</td></tr>
+  <tr><td>M1.3</td><td>Sync &amp; backfill</td><td>Observers + queued <code>SyncCaseFromSource</code>. <code>crm:backfill --since=… --dry-run</code>, chunked and idempotent. Case numbers assigned; <code>bookings.booking_number</code> filled (Trello #1000).</td><td class="num">4</td></tr>
+  <tr><td>M1.4</td><td>All requests (read-only)</td><td>List with process chips and counts, product, period, source, wrap-up filters, search, sort, pagination; archive stats; read-only case page with “Open in old admin”.</td><td class="num">6</td></tr>
+  <tr><td>M1.5</td><td>Reconciliation</td><td><code>crm:reconcile</code> report + admin widget for mismatches.</td><td class="num">2</td></tr>
+  <tr><td></td><td colspan="2" style="text-align:right"><b>Phase 1</b></td><td class="num"><b>23</b></td></tr>
+</table>
+<p><span class="tag g">Milestone A</span> Pilot staff can see every request in one list, read-only, next to the legacy pages (≈ week 7).</p>
+
+<h3>Phase 2 – Working cases</h3>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:24%">Module</th><th>Work</th><th class="num" style="width:8%">Days</th></tr>
+  <tr><td>M2.1</td><td>Case frame (edit)</td><td>Status changes with allowed transitions, lost reason, owner, follow-up, language, comments, activity log, “New → Clarifying on first opening”, prev/next navigation.</td><td class="num">4</td></tr>
+  <tr><td>M2.2</td><td>Today</td><td>Reason engine (Action needed, New, Overdue, Due today, No follow-up), next to-do text, Mine only, quick snooze, Waiting on others, KPI tiles, menu badge.</td><td class="num">5</td></tr>
+  <tr><td>M2.3</td><td>Add request</td><td>Overlay form, channel, duplicate check, products, call note, “Save &amp; add next”, Offer mode → offer builder.</td><td class="num">4</td></tr>
+  <tr><td>M2.4</td><td>Contact case</td><td>Message view, “Assign product” / change product keeping the case number and history, undo.</td><td class="num">3</td></tr>
+  <tr><td></td><td colspan="2" style="text-align:right"><b>Phase 2</b></td><td class="num"><b>16</b></td></tr>
+</table>
+<p><span class="tag g">Milestone B</span> Sales can work their day in the CRM (≈ week 11). The legacy pages remain the fallback.</p>
+
+<h3>Phase 3 – Product case screens</h3>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:24%">Module</th><th>Work</th><th class="num" style="width:8%">Days</th></tr>
+  <tr><td>M3.1</td><td>Tour case</td><td>Accept/decline on the guide's behalf via the existing booking service, deadline banner, decline reasons, booking details edit with commission recalculation, price breakdown, system emails panel (from <code>email_logs</code> and schedules, preview, resend), manual tours: “Request from guide”, “Remind guide”.</td><td class="num">8</td></tr>
+  <tr><td>M3.2</td><td>Camp case</td><td>Booking details, offers list from <code>sales_documents</code> (versions, duplicate, preview, accept, withdraw, cancel + reactivate alternatives), offer editor embedded or opened in place, “Email with offers”, booking confirmation.</td><td class="num">7</td></tr>
+  <tr><td>M3.3</td><td>Trip case</td><td>Same pattern as Camp for trips (fixed dates vs wish window).</td><td class="num">5</td></tr>
+  <tr><td>M3.4</td><td>Voucher case</td><td>Call log with outcomes, tour-suggestion email (1–3 tours), <b>click tracking through a redirect endpoint</b> (see 6.4), convert request → order, Paid/Sent synced with <code>voucher_orders</code>, PDF preview.</td><td class="num">7</td></tr>
+  <tr><td>M3.5</td><td>Wrap-up</td><td>Flags Invoice sent / Paid / Reviewed / Photos linked to <code>finance_items</code> and reviews; auto Closed; Completed filter variants.</td><td class="num">3</td></tr>
+  <tr><td></td><td colspan="2" style="text-align:right"><b>Phase 3</b></td><td class="num"><b>30</b></td></tr>
+</table>
+
+<h3>Phase 4 – Email from the case</h3>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:24%">Module</th><th>Work</th><th class="num" style="width:8%">Days</th></tr>
+  <tr><td>M4.1</td><td>Outgoing case email</td><td>Compose to guest or guide, templates, DE/EN, preview in the CAG mail frame, case number in the subject, reply-to address that carries a case token, log in <code>email_logs</code> + activity.</td><td class="num">4</td></tr>
+  <tr><td>M4.2</td><td>Automatic inbound replies</td><td>Dedicated mailbox. Either IMAP polling (scheduled) or the mail provider's inbound webhook (preferred if the provider supports it). Match by reply token, then case number, then sender address. Attachments to media storage, size/spam limits, “unmatched” queue for manual assignment, GDPR retention.</td><td class="num">8</td></tr>
+  <tr><td>M4.3</td><td>Record reply (manual)</td><td>Fallback for WhatsApp/phone replies, as in the mockup.</td><td class="num">1</td></tr>
+  <tr><td></td><td colspan="2" style="text-align:right"><b>Phase 4</b></td><td class="num"><b>13</b></td></tr>
+</table>
+
+<h3>Phase 5 – Rules &amp; logic</h3>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:24%">Module</th><th>Work</th><th class="num" style="width:8%">Days</th></tr>
+  <tr><td>M5.1</td><td>Rule storage</td><td>Versioned rule set per product flow × step (use, entry, start step, follow-up, tasks, globals), change log, seeded with the mockup's defaults.</td><td class="num">3</td></tr>
+  <tr><td>M5.2</td><td>Rules engine</td><td>Conditions and actions as a <b>fixed catalogue of coded checks and handlers</b> (see 6.2), working-day calculation, follow-up on entry, “Next step” resolver used by Today and the case pages. Replaces the hard-coded logic from Phase 2/3.</td><td class="num">7</td></tr>
+  <tr><td>M5.3</td><td>Rules UI</td><td>Product tabs, step accordion, edit mode, task ordering, action buttons, save/discard with diff, change log. Gated by <code>crm.rules.edit</code>.</td><td class="num">5</td></tr>
+  <tr><td>M5.4</td><td>Scheduled automation</td><td>Daily job: follow-ups due, Booked → Completed the day after the date, voucher/offer expiry hooks. Reuses the existing 48-h expiry and reminder commands.</td><td class="num">2</td></tr>
+  <tr><td></td><td colspan="2" style="text-align:right"><b>Phase 5</b></td><td class="num"><b>17</b></td></tr>
+</table>
+
+<h3>Phase 6 – Hardening and rollout</h3>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:24%">Module</th><th>Work</th><th class="num" style="width:8%">Days</th></tr>
+  <tr><td>M6.1</td><td>Quality</td><td>Full filtered suites, one Playwright happy path per product case, query/index review (N+1, list of thousands of cases), DE/EN copy review, design pass.</td><td class="num">4</td></tr>
+  <tr><td>M6.2</td><td>Rollout</td><td>Documentation in <code>docs/crm/</code>, staff walkthrough, pilot support, switch the default menu to the CRM, keep legacy pages linked for at least 2–3 months.</td><td class="num">4</td></tr>
+  <tr><td></td><td colspan="2" style="text-align:right"><b>Phase 6</b></td><td class="num"><b>8</b></td></tr>
+</table>
+
+<table>
+  <tr><th>Total build</th><th class="num">≈ 117 days</th></tr>
+  <tr><td>Contingency (20 %) for unknowns in legacy data, review rounds, bug fixing on the live site in parallel</td><td class="num">≈ 23 days</td></tr>
+  <tr><td><b>Planned total</b></td><td class="num"><b>≈ 140 days ≈ 28 weeks</b></td></tr>
+</table>
+
+<h2 class="pb">Timeline (1 full-time developer)</h2>
+<table class="gantt">
+  <tr><th style="width:22%">Phase</th>
+    <th>2</th><th>4</th><th>6</th><th>8</th><th>10</th><th>12</th><th>14</th><th>16</th><th>18</th><th>20</th><th>22</th><th>24</th><th>26</th><th>28</th></tr>
+  <tr><td class="l">0 Foundations</td><td class="on"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td class="l">1 Data layer, read-only</td><td></td><td class="on"></td><td class="on"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td class="l">2 Working cases</td><td></td><td></td><td></td><td class="on"></td><td class="on"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td class="l">3 Product cases</td><td></td><td></td><td></td><td></td><td></td><td class="on"></td><td class="on"></td><td class="on"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td class="l">4 Email (out + in)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="on"></td><td class="on"></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td class="l">5 Rules &amp; logic</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="on"></td><td class="on"></td><td></td><td></td></tr>
+  <tr><td class="l">6 Hardening, rollout</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="on"></td><td></td></tr>
+  <tr><td class="l">Contingency</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="buf"></td><td class="buf"></td></tr>
+  <tr><td class="l">Pilot (parallel run)</td><td></td><td></td><td></td><td class="pilot"></td><td class="pilot"></td><td class="pilot"></td><td class="pilot"></td><td class="pilot"></td><td class="pilot"></td><td class="pilot"></td><td class="pilot"></td><td class="pilot"></td><td class="pilot"></td><td class="pilot"></td></tr>
+</table>
+<p class="muted">Columns are 2-week blocks. The pilot runs read-only from week 7 and with live case work from week 11. Each phase ends in something usable, so the order can change if the team needs, for example, the Voucher case before the Camp case.</p>
+
+<h2>6. Missing requirements: decisions needed before or during build</h2>
+
+<h3>6.1 Blocking before Phase 1</h3>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:30%">Question</th><th>Why it matters / suggestion</th></tr>
+  <tr><td>1</td><td>Status mapping per product</td><td>Each legacy status must map to exactly one CRM step. Example open points: when is a camp request “Requested/Offer sent” (offer created or sent)? Is a declined tour booking always Lost even when the guest rebooks? <i>Suggestion: we draft the mapping table, Sales signs it off.</i></td></tr>
+  <tr><td>2</td><td>Case numbering</td><td><code>CAG-2026-0444</code> per case, yearly counter? Is <code>bookings.booking_number</code> the same number or separate? What happens to old bookings: do they get numbers retroactively?</td></tr>
+  <tr><td>3</td><td>Backfill range</td><td>Which history becomes cases: all of 2026, or open items only? This affects statistics and the effort of cleaning data.</td></tr>
+  <tr><td>4</td><td>One request, several products</td><td>Add request allows Tour + Camp together, but each case screen is single-product. One case per product (linked), or one case with several products?</td></tr>
+  <tr><td>5</td><td>Closed criteria</td><td>Mockup: tours close when Paid + Reviewed; voucher orders when Paid. Camps/trips? What if a guest never reviews: auto-close after N days?</td></tr>
+</table>
+
+<h3>6.2 Needed before Phase 5 (Rules &amp; logic)</h3>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:30%">Question</th><th>Why it matters / suggestion</th></tr>
+  <tr><td>6</td><td>Conditions are free text in the mockup</td><td>“Offer ready, but not sent” or “48-h deadline passed” cannot run as typed text. The editor has to offer a <b>pick-list of predefined conditions and actions</b>. Adding a new condition stays a developer task. Sales needs to confirm that this is acceptable.</td></tr>
+  <tr><td>7</td><td>Who may change rules</td><td>Only Admin role, or also Sales leads? Do rule changes apply to open cases right away or only to new ones?</td></tr>
+  <tr><td>8</td><td>Holidays</td><td>“Working days” skip weekends. Should public holidays (DE) also be skipped?</td></tr>
+</table>
+
+<h3>6.3 Product and process details</h3>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:30%">Question</th><th>Why it matters / suggestion</th></tr>
+  <tr><td>9</td><td>Manual tour “Request from guide”</td><td>Does it create a real pending booking that the guide sees in the Guide Area with a 48-h deadline (like a website booking)? Then it also counts for GTM/finance. Needs a decision.</td></tr>
+  <tr><td>10</td><td>Accept/decline on the guide's behalf</td><td>Allowed for every guide? Logged as “Employee X for Guide Y”? Does the guide get notified?</td></tr>
+  <tr><td>11</td><td>Commission invoice from the case</td><td>Use the existing Finance flow (<code>finance_items</code>, reminders 7/14/21 days) rather than a new invoice. The auto-send job is currently commented out. Is it switched on with the CRM?</td></tr>
+  <tr><td>12</td><td>“Photos from guide” flag</td><td>No source data exists. Is it a manual tick, or should guides upload photos (a separate feature)?</td></tr>
+  <tr><td>13</td><td>Lost reasons</td><td>The lists differ per screen (tour, voucher, contact, archive). One master list per product flow is needed.</td></tr>
+  <tr><td>14</td><td>Owner assignment</td><td>Manual only, “first to open takes it” (mockup), or automatic by product/language?</td></tr>
+  <tr><td>15</td><td>Staff notifications</td><td>Not in the mockup: should new cases, inbound replies or overdue items notify the owner (email or admin bell)?</td></tr>
+  <tr><td>16</td><td>KPI definitions</td><td>Conversion rate = Closed / (Closed + Lost)? Which period? Booking value gross or commission?</td></tr>
+  <tr><td>17</td><td>Look of the CRM pages</td><td>The mockup uses IBM Plex Sans and the purple admin theme. Keep the current admin theme, or follow the mockup exactly?</td></tr>
+</table>
+
+<h3>6.4 Technical and compliance</h3>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:30%">Topic</th><th>Requirement</th></tr>
+  <tr><td>18</td><td>Inbound mailbox</td><td>Which address (e.g. <code>sales@catchaguide.de</code> with plus-addressing or a subdomain), which provider (IMAP access or inbound webhook), DNS changes on SiteGround. Credentials go in <code>.env</code> only.</td></tr>
+  <tr><td>19</td><td>Tracked voucher links</td><td>The mockup's link <code>/tour/…?gutschein=1&amp;ref=0441</code> breaks the SEO rule against query params on detail-page links. Use instead a redirect endpoint (e.g. <code>/go/v/{token}</code>) that logs the click and 302s to the clean tour URL, with the case reference kept in the session for the order.</td></tr>
+  <tr><td>20</td><td>GDPR</td><td>Contacts, call notes and stored emails are personal data: retention period, deletion on request (also from <code>crm_*</code> tables), access only for roles with <code>crm.view</code>. Update the privacy record if the inbound mail provider is new.</td></tr>
+  <tr><td>21</td><td>Roles rollout</td><td>A full role system affects every admin route. Plan: all current employees start as Admin (nothing changes). Restricting the legacy sections is a separate module after the CRM.</td></tr>
+  <tr><td>22</td><td>Tracking</td><td>Admin pages carry no GTM. If CRM actions create bookings or vouchers, they must not fire website conversions twice. Check this per action.</td></tr>
+</table>
+
+<h2>7. What else is required</h2>
+<ul>
+  <li><b>People:</b> one Sales contact (e.g. the person behind “Jonas” in the mockup) for the sign-offs in section 6, about 1–2 hours per week, plus 2–3 pilot users from week 7.</li>
+  <li><b>Accounts and infrastructure:</b> the inbound mailbox or provider webhook; the queue worker and scheduler running on production (sync, inbound mail, daily follow-ups); a staging environment with a recent database copy for the backfill dry run.</li>
+  <li><b>Package:</b> <code>spatie/laravel-permission</code> (plus an IMAP client such as <code>webklex/laravel-imap</code> if IMAP polling is chosen).</li>
+  <li><b>Data cleaning:</b> duplicate customers by email/phone and old mixed statuses (e.g. German <code>storniert</code>) surface during the backfill. Plan a few hours with Sales to resolve the reconciliation list.</li>
+  <li><b>Documentation:</b> CRM section in <code>CLAUDE.md</code>, rules reference, staff how-to (DE/EN).</li>
+  <li><b>Later phases, not in this plan:</b> V1 Inbox (WhatsApp Business API, Instagram), restricting legacy admin by role, removing legacy pages, guide photo upload, CRM reporting dashboards.</li>
+</ul>
+
+<h2>8. Risks</h2>
+<table>
+  <tr><th style="width:30%">Risk</th><th>Mitigation</th></tr>
+  <tr><td>Legacy statuses are inconsistent, so cases show the wrong step</td><td>Adapters per source, reconciliation report, pilot parallel run before anyone relies on it</td></tr>
+  <tr><td>The CRM breaks a live flow (booking, checkout, guide action)</td><td>Read-only first; observers queued and fault-tolerant; writes only via existing services; flag off as kill switch</td></tr>
+  <tr><td>The rules engine grows into a programming language</td><td>Fixed condition/action catalogue; new entries are code changes with tests</td></tr>
+  <tr><td>Inbound mail mis-assigned or spam in cases</td><td>Token matching first, unmatched queue, size/sender limits</td></tr>
+  <tr><td>The roles system locks people out of admin</td><td>Everyone starts as Admin; the CRM is the only gated area at first</td></tr>
+  <tr><td>One developer, parallel live bug fixing</td><td>20 % contingency; phases deliver usable parts, so priorities can shift without waste</td></tr>
+</table>
+
+<h2>9. Definition of done (per module)</h2>
+<ul>
+  <li>Behind <code>CRM_ENABLED</code> and the matching permission; legacy pages unchanged (checked by their existing tests).</li>
+  <li>PHPUnit coverage for the module's services and pages; tests that touch the dev database use <code>DatabaseTransactions</code>.</li>
+  <li>All copy in <code>resources/lang/en</code> and <code>/de</code>; no hard-coded text; SCSS only under <code>resources/sass</code>.</li>
+  <li>No N+1 on list pages; indexes on <code>status</code>, <code>owner</code>, <code>follow_up_on</code>, <code>case_number</code>.</li>
+  <li>Pilot user has tried the feature on staging; reconciliation shows no new mismatches.</li>
+</ul>
+
+<h2>Appendix: draft status mapping (to confirm, see 6.1 #1)</h2>
+<table>
+  <tr><th>Source</th><th>New</th><th>Clarifying</th><th>Requested / Offer sent</th><th>Booked</th><th>Completed</th><th>Lost</th></tr>
+  <tr><td>Tour – website booking</td><td>–</td><td>–</td><td>pending</td><td>accepted</td><td>accepted, date passed</td><td>rejected, cancelled, expired</td></tr>
+  <tr><td>Tour – manual / contact</td><td>created</td><td>opened</td><td>requested from guide</td><td>guide confirms</td><td>date passed</td><td>manual + reason</td></tr>
+  <tr><td>Camp / Trip request</td><td>received</td><td>opened</td><td>offer sent (sales document)</td><td>offer accepted</td><td>departure / trip end passed</td><td>done: no_reply, offer expired, manual</td></tr>
+  <tr><td>Voucher order</td><td>–</td><td>–</td><td>–</td><td>ordered</td><td>is_paid + is_sent</td><td>not sold (guide report)</td></tr>
+  <tr><td>Voucher request</td><td>received</td><td>opened / reached</td><td>suggestions sent</td><td>converted to order</td><td>paid + sent</td><td>not reached / no interest</td></tr>
+  <tr><td>Contact submission</td><td>received</td><td>opened</td><td colspan="3">continues as the assigned product's case</td><td>manual + reason</td></tr>
+</table>
+<p class="muted">Closed = Completed + wrap-up done (commission paid; tours also reviewed). Lost always carries a reason.</p>
+
+</body>
+</html>

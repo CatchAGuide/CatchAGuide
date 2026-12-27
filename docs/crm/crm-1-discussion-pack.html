@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>CRM discussion pack</title><style>@page{size:A4;margin:15mm 14mm 16mm}*{box-sizing:border-box}body{font:10pt/1.42 "Segoe UI",Arial,sans-serif;color:#22262b;margin:0}
+h1{font-size:20pt;margin:0 0 2px;color:#14324a}h2{font-size:14pt;color:#14324a;margin:20px 0 6px;padding-bottom:3px;border-bottom:2px solid #14324a;break-after:avoid}
+h3{font-size:11pt;margin:13px 0 5px;break-after:avoid}.sub{color:#5a6570;margin:0 0 10px}.note{font-size:9pt;color:#4b5560}
+.box{background:#eef4f8;border-left:4px solid #14324a;padding:9px 12px;margin:8px 0}
+table{width:100%;border-collapse:collapse;margin:5px 0 9px;font-size:9pt}th{background:#14324a;color:#fff;text-align:left;font-weight:600;padding:5px 7px}
+td{border:1px solid #d5dbe0;padding:5px 7px;vertical-align:top;overflow-wrap:break-word}tr{break-inside:avoid}
+code{font:8.5pt Consolas,monospace;background:#f1f3f5;padding:0 2px}ul{margin:4px 0 8px;padding-left:18px}li{margin:2px 0}
+table.q{table-layout:fixed}table.q th:first-child{width:28px}table.q th:last-child{width:15%}table.q2 th:nth-child(2){width:56px}
+table.f td:first-child{font-family:Consolas,monospace;font-size:8.5pt;width:27%}table.f td:nth-child(2){width:24%}
+table.t td:first-child{width:118px;font-weight:600}table.t td:nth-child(2){width:100px}
+table.m{table-layout:fixed}table.m th:first-child{width:33%}table.m th:nth-child(2){width:76px}
+.e{color:#17663e;font-weight:600}.n{color:#b04a00;font-weight:600}.c{color:#1f5fa8;font-weight:600}.x{color:#8a2b2b;font-weight:600}
+.p{background:#fff1cc;border:1px solid #e6c667;border-radius:3px;font-size:8pt;font-weight:600;padding:0 3px;white-space:nowrap}
+.cols{font:8pt/1.5 Consolas,monospace;margin:2px 0 4px;overflow-wrap:anywhere}.nl{color:#b04a00;font-weight:700}.sc{break-inside:avoid}</style></head><body>
+<h1>CRM: decisions and simplified build</h1>
+<p class="sub">Discussion pack for Jonas and Lester · 16 Dec 2026 · based on Jonas's implementation project plan (15 Dec 2026), checked against the code and database</p>
+<div class="box"><b>Goal:</b> everything in Jonas's plan, built with as few moving parts as possible. The plan is nearly ready. What's missing is <b>6 decisions that shape the database</b> (section 1), 10 smaller ones that can wait until their phase (section 2), and some corrections of facts (section 3). Section 4 shows how to build it simply.</div>
+<p class="note">Counts come from the local database copy (newest booking 13 Dec 2026). Confirm them on production before the import. Field and table details are in the second PDF, <i>CRM data mapping</i>.</p>
+
+<h2>1. Decide today: these shape the database</h2>
+<table class="q"><tr><th>#</th><th>Question and what we found</th><th>Proposal</th><th>Decision</th></tr>
+<tr><td>1</td><td><b>Contact message from a tour, camp or trip page: product case or contact case?</b><br>Phases 3–5 say product case, Phase 7 says contact case. 331 of 427 contact messages come from a product page (154 of 189 since 27 Feb 2026).</td><td><b>Product case straight away</b>, starting at New. Contact cases are only for the general form. Saves a manual "assign product" step for about 4 in 5 messages.</td><td></td></tr>
+<tr><td>2</td><td><b>Who is in charge of the status: the booking or the CRM?</b><br>The plan lets the team change any status by hand. If someone sets a tour to Booked in the CRM, the real booking would still be pending and expire.</td><td><b>The real record is in charge.</b> Tours reach Requested, Booked and Completed only through the booking itself. By hand: Clarifying, Lost, Closed, plus Booked for camps and trips (see 12). No two-way sync needed.</td><td></td></tr>
+<tr><td>3</td><td><b>How do we close a case that is neither paid nor lost?</b><br>Duplicates (D5), manual cases replaced by a website booking (D17) and handed-over contact cases have no fitting step: Closed means paid, Lost means not booked.</td><td>Keep the 7 steps and add a <b>close reason</b>: Paid, Duplicate, or Continued in another case (with its number).</td><td></td></tr>
+<tr><td>4</td><td><b>Which old records become cases?</b><br>514 accepted tours are in the past and none is marked paid. Importing all of them would put hundreds of invoice tasks in To do today. Since June, 208 past tours have no invoice recorded.</td><td><b>Open work only:</b> 91 records today (listed below the table), plus tours whose date passes after go-live. Older history stays in the current admin.</td><td></td></tr>
+<tr><td>5</td><td><b>Where are "Invoice sent" and "Paid" stored?</b><br>D20 says there is no invoice flow. There is one: the Finance pages already store both for tours, camps, trips and vouchers. 256 guide invoices were sent by the system, the last on 15 May 2026.</td><td>Keep invoicing in the accounting software, but let the two ticks <b>write to the existing Finance record</b>. One truth, and the Finance pages stay correct.</td><td></td></tr>
+<tr><td>6</td><td><b>Does every offer belong to a case?</b><br>10 of 33 offers have no request behind them. "Duplicate" also loses the link, so a second version would drop out of the case.</td><td><b>Yes.</b> Offers are created from a case, and a duplicate stays in the same case (small fix to the offer builder).</td><td></td></tr>
+</table>
+<p class="note"><b>The 91 open records (question 4):</b> 3 pending tours, 22 upcoming accepted tours, 28 camp requests, 2 trip requests, 8 booked camps, 4 booked trips, 2 voucher orders, 22 contact messages in process. The 238 contact messages still marked "open" are from before that field existed (27 Feb 2026), so they are left out.</p>
+
+<h2>2. Decide before the phase starts</h2>
+<table class="q q2"><tr><th>#</th><th>Phase</th><th>Question and what we found</th><th>Proposal</th><th>Decision</th></tr>
+<tr><td>7</td><td>3 Tour</td><td><b>Call the customer when the guide declines?</b> The plan only does this after an automatic cancellation. Since June, guides declined 77 requests (plus 15 that were rescheduled); 46 expired.</td><td>Same task for declined, expired, and cancelled by the guide. Not when the guest cancels.</td><td></td></tr>
+<tr><td>8</td><td>3 Tour</td><td><b>Lost is "final", but admin can reschedule</b> a declined or cancelled booking, which makes the same booking pending again.</td><td>The case reopens at Requested automatically.</td><td></td></tr>
+<tr><td>9</td><td>3 Tour</td><td><b>Declining for a guide needs more than a reason.</b> The system requires a message and at least one alternative date. The mockup shows only a reason list. On a decline, the guide gets no email today; only the guest and CaG do.</td><td>Use the same form the guide has. Change D21: the guide gets an email on accept, not on decline.</td><td></td></tr>
+<tr><td>10</td><td>3 Tour</td><td><b>Who owns a website booking?</b> Owner is set when a New case is opened, but website bookings skip New.</td><td>The first employee who opens it becomes the owner. "Mine" shows own plus all unassigned cases.</td><td></td></tr>
+<tr><td>11</td><td>4–5</td><td><b>Offer expired or declined:</b> no task is defined. Offers are valid for about 14 days by default.</td><td>Immediate task "Offer expired: call the customer or set to Lost". The case stays at Offer sent until the team decides.</td><td></td></tr>
+<tr><td>12</td><td>4–5</td><td><b>When is a camp or trip Booked?</b> Of 8 booked camps, only 1 has an accepted offer; 3 have none and 4 have a cancelled or expired one. Deals are agreed by phone or email. There is no "Mark as accepted" for the team.</td><td>Booked when the confirmation is sent, or when the team sets it by hand. Add "Mark as accepted" for employees.</td><td></td></tr>
+<tr><td>13</td><td>4–5</td><td><b>When has a camp or trip ended?</b> Camp requests before October have no number of nights. Trip requests store a wish period, not a start date plus nights (one booked trip: wish 6 Feb – 6 Mar, offer 6–12 Feb).</td><td>In this order: offer end date → arrival + nights (trips: nights of the trip listing) → the team enters the date when setting Booked.</td><td></td></tr>
+<tr><td>14</td><td>4–5</td><td><b>Commission on camps and trips:</b> Finance calculates from the listing's <i>lowest</i> price, not from what was agreed.</td><td>10 % of the accepted offer total in the case. Correct the Finance page the same way.</td><td></td></tr>
+<tr><td>15</td><td>4–6</td><td><b>Follow-up and tour-suggestion emails:</b> no texts exist in the plan.</td><td>Jonas writes one text each for first reminder, booking follow-up and tour suggestions, in German and English.</td><td></td></tr>
+<tr><td>16</td><td>2</td><td><b>Where do customer replies go?</b> The CRM doesn't read replies (D19), so nobody sees them in the case.</td><td>Name one inbox as reply address. The team logs a reply as a note in the case.</td><td></td></tr>
+</table>
+
+<h2>3. Corrections to the project plan</h2>
+<table><tr><th>Where</th><th>Plan says</th><th>The system does</th></tr>
+<tr><td>D18, Phase 3</td><td>Guide has 48 h</td><td>48 h only if the tour is more than 3 days away, otherwise 24 h. Since June: about 4 in 10 bookings had 24 h. Use the stored deadline, never a fixed 48.</td></tr>
+<tr><td>Phase 3 events</td><td>Guide reminders 24 h and 12 h before expiry</td><td>Right for 48 h bookings. With a 24 h deadline the "24 h" reminder goes out about 4 h before expiry, after the 12 h one.</td></tr>
+<tr><td>Phase 3 Booked</td><td>Tour reminder 1 day before</td><td>Guest reminder goes out 2 days before the tour date.</td></tr>
+<tr><td>Phase 3 mapping</td><td>Cancelled = guest or expired</td><td>The guide can also cancel after accepting. Who cancelled is only recorded since November 2026.</td></tr>
+<tr><td>Phase 4–5 mapping</td><td>"gebucht", "lost", "in Bearbeitung"</td><td>Stored values are <code>open</code>, <code>in_process</code>, <code>done</code> plus a reason (<code>booked</code> / <code>no_reply</code>). 100 of 147 finished camp and trip requests have no reason, so their result is unknown.</td></tr>
+<tr><td>Phase 6–7 "Open"</td><td>Voucher request and contact statuses to be listed</td><td>Same values: <code>open</code>, <code>in_process</code>, <code>done</code> + reason. Mapping is in the second PDF.</td></tr>
+<tr><td>Phase 6 screen</td><td>Request shows consent and comment</td><td>Neither is stored. Consent is mandatory in the form, so every request has it. Leave both fields out.</td></tr>
+<tr><td>Phase 4, 4.2</td><td>Booking confirmation: reuse if existing</td><td>It exists in the offer builder.</td></tr>
+<tr><td>Phase 2 test</td><td>20 cases of different products</td><td>Products are only imported in Phases 3–7. Test Phase 2 with hand-made cases and a small sample.</td></tr>
+<tr><td>1.4</td><td>D6, D21–D28 remaining</td><td>All are marked Decided in the table. Remove the line.</td></tr>
+</table>
+
+<h2>4. The simplified build</h2>
+<h3>Five ideas that keep it small</h3>
+<table><tr><th>Idea</th><th>What it replaces</th></tr>
+<tr><td><b>Two new tables.</b> <code>crm_cases</code> and <code>crm_activities</code>. No change to columns of existing tables.</td><td>Separate tables for contacts, links, rules, emails and invoices</td></tr>
+<tr><td><b>One sync function.</b> It reads a real record and creates or updates its case. The same function runs when a record changes, every night for all open cases, and for the import.</td><td>Separate import, live sync, nightly comparison and "date has passed" jobs</td></tr>
+<tr><td><b>One rules file per product</b> in code: start step, follow-up days, tasks. Five small files.</td><td>Rules engine and editor</td></tr>
+<tr><td><b>The timeline is put together when a case is opened</b>, from the status history, offer events and email log that already exist. Only notes, calls and CRM actions are stored new.</td><td>Copying old history into the CRM</td></tr>
+<tr><td><b>Existing actions are reused</b> for accept, decline, offers, vouchers and invoice ticks. Emails and the Guide Area behave as now.</td><td>Second versions of the same logic</td></tr></table>
+
+<h3>In the mockup, not in version 1</h3>
+<p>All of these either contradict Jonas's decisions or have a simple replacement:</p>
+<ul><li><b>Changing guests, date or price in the tour case:</b> link to the existing booking page.</li>
+<li><b>Offer editor inside the case:</b> open the existing offer builder and return to the case. Offers are listed in the case.</li>
+<li><b>"Change product":</b> replaced by a new case with a link (plan, Phase 7).</li>
+<li><b>Several products in Add case:</b> one case is created per ticked product (D4).</li>
+<li><b>Record reply, call results:</b> a note or call entry in the activity log.</li>
+<li><b>Known-contact hint, KPI tiles, "Waiting on others", reviewed and photo marks:</b> left out.</li></ul>
+
+<h3>Rules that protect the live site</h3>
+<ul><li>A CRM error never stops a booking, checkout or guide action: the sync runs after saving and logs its errors.</li>
+<li>One switch turns the CRM off. A product list controls which products are live, so each phase goes live on its own.</li>
+<li>The nightly run reports every case whose step didn't match its real record.</li>
+<li>Every phase ships with automated tests and English texts that are ready for translation.</li></ul>
+
+<h3>Build order</h3>
+<table><tr><th>Phase</th><th>What gets built</th><th>Done when</th></tr>
+<tr><td>1 Prepare</td><td>Decisions 1–6, backup with tested restore, staging <b>with the scheduler running</b>, on/off switch</td><td>Jonas sees current bookings on staging; an overdue test booking expires by itself</td></tr>
+<tr><td>2 Frame</td><td>Two tables, case numbers, sync function, All requests, To do today, case page with Next step, notes and timeline, Add case</td><td>A hand-made case goes from New to Lost and to Closed</td></tr>
+<tr><td>3 Tours</td><td>Tour rules, accept and decline, deadline banner, invoice and paid ticks</td><td>Plan 3.4 tests pass</td></tr>
+<tr><td>4 Camps</td><td>Camp rules, offers in the case, mark as accepted, reminders</td><td>Plan 4.4 tests pass</td></tr>
+<tr><td>5 Trips</td><td>End-date rule and trip fields; the rest comes from Phase 4</td><td>Plan 5.4 tests pass</td></tr>
+<tr><td>6 Vouchers</td><td>Paid and sent ticks, tour-suggestion email, convert request to order</td><td>Plan 6.4 tests pass</td></tr>
+<tr><td>7 Contacts</td><td>General form cases, assign product</td><td>Plan 7.4 tests pass</td></tr></table>
+<p class="note">Each phase ends with a usable part. Phase 3 is the real test of the idea; after it, Phases 4–7 repeat the same pattern.</p>
+
+<h2>5. After the meeting</h2>
+<table><tr><th>Who</th><th>What</th></tr>
+<tr><td>Jonas</td><td>Enter decisions 1–6 in the project plan, apply the corrections in section 3, name the reply inbox, write the email texts before Phase 4</td></tr>
+<tr><td>Lester</td><td>Repeat the counts on production, set up backup and staging with the scheduler, then start Phase 2</td></tr>
+<tr><td>Both</td><td>Review the new fields in the second PDF (section 1) and sign off the status mapping (section 2)</td></tr></table>
+</body></html>
