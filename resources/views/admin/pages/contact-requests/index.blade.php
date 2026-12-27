@@ -73,9 +73,9 @@
         @endif
 
         @php
-            $statsOpen = $contactRequests->where('status', 'open')->count();
-            $statsInProcess = $contactRequests->where('status', 'in_process')->count();
-            $statsDone = $contactRequests->where('status', 'done')->count();
+            $statsOpen = $contactRequests->where('status', 'new')->count();
+            $statsInProcess = $contactRequests->whereIn('status', ['clarifying', 'offer_sent'])->count();
+            $statsDone = $contactRequests->whereIn('status', ['booked', 'completed', 'closed', 'lost'])->count();
         @endphp
         <div class="cr-stats">
             <div class="cr-stat">
@@ -84,15 +84,15 @@
             </div>
             <div class="cr-stat">
                 <div class="cr-stat__value">{{ $statsOpen }}</div>
-                <div class="cr-stat__label">{{ \App\Models\ContactSubmission::statusOptions()['open'] ?? 'Open' }}</div>
+                <div class="cr-stat__label">{{ __('crm.legacy.stat_new') }}</div>
             </div>
             <div class="cr-stat">
                 <div class="cr-stat__value">{{ $statsInProcess }}</div>
-                <div class="cr-stat__label">{{ \App\Models\ContactSubmission::statusOptions()['in_process'] ?? 'In Process' }}</div>
+                <div class="cr-stat__label">{{ __('crm.legacy.stat_in_progress') }}</div>
             </div>
             <div class="cr-stat">
                 <div class="cr-stat__value">{{ $statsDone }}</div>
-                <div class="cr-stat__label">{{ \App\Models\ContactSubmission::statusOptions()['done'] ?? 'Done' }}</div>
+                <div class="cr-stat__label">{{ __('crm.legacy.stat_finished') }}</div>
                 <div class="mt-1">@include('admin.partials.done-split', ['requests' => $contactRequests])</div>
             </div>
         </div>
@@ -117,7 +117,7 @@
                                 </thead>
                                 <tbody>
                                     @forelse($contactRequests as $request)
-                                        @php $rowStatus = $request->status ?? 'open'; @endphp
+                                        @php $rowStatus = $request->status ?? 'new'; @endphp
                                         <tr class="contact-request-row" data-status="{{ $rowStatus }}">
                                             <td class="fw-semibold">#{{ $request->id }}</td>
                                             <td><span class="cr-row-contact" title="{{ e($request->name) }}">{{ $request->name ?: '—' }}</span></td>

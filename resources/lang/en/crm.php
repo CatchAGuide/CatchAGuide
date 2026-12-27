@@ -8,6 +8,16 @@ return [
         'add' => 'Add case',
     ],
 
+    'legacy' => [
+        'stat_new' => 'New',
+        'stat_in_progress' => 'In progress',
+        'stat_finished' => 'Finished',
+        'count_won' => ':count booked',
+        'count_lost' => ':count lost',
+        'rate' => ':rate% booked',
+        'rate_hint' => 'Share of finished requests that booked (booked, completed or closed vs. lost)',
+    ],
+
     'status' => [
         'new' => 'New',
         'clarifying' => 'Clarifying',

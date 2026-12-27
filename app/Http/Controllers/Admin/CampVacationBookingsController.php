@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\DoneReason;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreManualCampVacationBookingRequest;
 use App\Models\Camp;
@@ -61,15 +60,13 @@ class CampVacationBookingsController extends Controller
     public function updateStatus(Request $request, CampVacationBooking $campVacationBooking, BookingStatusHistory $history)
     {
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:open,in_process,done'],
-            'done_reason' => ['nullable', Rule::enum(DoneReason::class)],
+            'status' => ['required', 'string', Rule::in(array_keys(CampVacationBooking::statusOptions()))],
         ]);
 
         $history->change(
             $campVacationBooking,
             $validated['status'],
             $request->user('employees'),
-            doneReason: DoneReason::tryFrom((string) ($validated['done_reason'] ?? '')),
         );
 
         if ($request->wantsJson()) {
@@ -77,7 +74,7 @@ class CampVacationBookingsController extends Controller
                 'success' => true,
                 'status' => $campVacationBooking->status,
                 'status_label' => $campVacationBooking->statusLabel(),
-                'done_reason' => $campVacationBooking->doneReason()?->value,
+                'done_reason' => null,
                 'status_summary' => $history->summary($campVacationBooking),
             ]);
         }
@@ -122,7 +119,7 @@ class CampVacationBookingsController extends Controller
                 'phone_country_code' => $data['phone_country_code'] ?? null,
                 'phone' => $data['phone'] ?? null,
                 'message' => $data['message'] ?? null,
-                'status' => $data['status'] ?? CampVacationBooking::STATUS_OPEN,
+                'status' => $data['status'] ?? CampVacationBooking::STATUS_NEW,
             ]);
 
             $history->created($booking, $request->user('employees'));

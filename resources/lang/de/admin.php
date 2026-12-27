@@ -776,6 +776,7 @@ return [
         'pending' => 'Offen',
         'accepted' => 'Angenommen',
         'rejected' => 'Abgelehnt',
+        'expired' => 'Abgelaufen',
         'cancelled' => 'Storniert',
     ],
 

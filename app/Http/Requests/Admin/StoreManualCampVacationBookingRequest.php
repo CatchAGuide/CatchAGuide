@@ -30,9 +30,10 @@ class StoreManualCampVacationBookingRequest extends FormRequest
             'message' => ['nullable', 'string'],
 
             'status' => ['nullable', 'string', 'in:' . implode(',', [
-                CampVacationBooking::STATUS_OPEN,
-                CampVacationBooking::STATUS_IN_PROCESS,
-                CampVacationBooking::STATUS_DONE,
+                CampVacationBooking::STATUS_NEW,
+                CampVacationBooking::STATUS_CLARIFYING,
+                CampVacationBooking::STATUS_OFFER_SENT,
+                CampVacationBooking::STATUS_BOOKED,
             ])],
         ];
     }

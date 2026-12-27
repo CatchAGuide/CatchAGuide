@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use App\Contracts\Booking\HasDoneReasonContract;
-use App\Traits\HasDoneReason;
+use App\Contracts\Booking\HasStatusHistoryContract;
+use App\Enums\Crm\ProductType;
+use App\Traits\HasCrmStatus;
 use App\Traits\HasStatusHistory;
 use App\Traits\HasVacationReview;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,13 +12,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 
-class CampVacationBooking extends Model implements HasDoneReasonContract
+class CampVacationBooking extends Model implements HasStatusHistoryContract
 {
-    use HasDoneReason, HasFactory, HasStatusHistory, HasVacationReview;
+    use HasFactory, HasStatusHistory, HasVacationReview, HasCrmStatus {
+        HasCrmStatus::statusLabel insteadof HasStatusHistory;
+    }
 
-    public const STATUS_OPEN = 'open';
-    public const STATUS_IN_PROCESS = 'in_process';
-    public const STATUS_DONE = 'done';
+    public const STATUS_NEW = 'new';
+    public const STATUS_CLARIFYING = 'clarifying';
+    public const STATUS_OFFER_SENT = 'offer_sent';
+    public const STATUS_BOOKED = 'booked';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_CLOSED = 'closed';
+    public const STATUS_LOST = 'lost';
 
     public const SOURCE_CAMP = 'camp';
     public const SOURCE_VACATION = 'vacation';
@@ -59,6 +66,11 @@ class CampVacationBooking extends Model implements HasDoneReasonContract
         'estimated_total' => 'decimal:2',
         'price_breakdown' => 'array',
     ];
+
+    public static function crmProduct(): ProductType
+    {
+        return ProductType::Camp;
+    }
 
     public function camp(): BelongsTo
     {
@@ -108,14 +120,6 @@ class CampVacationBooking extends Model implements HasDoneReasonContract
         return app()->getLocale();
     }
 
-    public static function statusOptions(): array
-    {
-        return [
-            self::STATUS_OPEN => __('message.contact_request_status.open'),
-            self::STATUS_IN_PROCESS => __('message.contact_request_status.in_process'),
-            self::STATUS_DONE => __('message.contact_request_status.done'),
-        ];
-    }
 
     public static function sourceTypeLabel(string $type): string
     {

@@ -56,7 +56,8 @@ class UpdateBookingStatus extends Command
                 $guiding = $booking->guiding;
                 $guide = $guiding?->user;
 
-                $booking->status = 'cancelled';
+                // Not answered in time → expired (D33). 'cancelled' means an accepted tour cancelled later.
+                $booking->status = 'expired';
                 $booking->save();
 
                 if (!$user || !$guiding || !$guide) {

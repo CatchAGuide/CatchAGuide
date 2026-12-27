@@ -177,7 +177,7 @@ class VacationReviewService
     }
 
     /**
-     * Done camp and trip requests the guest hasn't reviewed yet, newest first, for the
+     * Booked, completed or closed camp and trip requests the guest hasn't reviewed yet, newest first, for the
      * "Open for review" list in Admin › Reviews. Listing titles are loaded in one query per
      * listing type.
      *
@@ -186,8 +186,7 @@ class VacationReviewService
     public function awaitingReview(?string $type = null, int $limit = 100): Collection
     {
         $query = fn (string $model) => $model::query()
-            ->where('status', $model::STATUS_DONE)
-            ->excludingNoReply()
+            ->won()
             ->whereDoesntHave('review')
             ->orderByDesc('updated_at')
             ->limit($limit)

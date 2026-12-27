@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\DoneReason;
 use App\Enums\VoucherOrderKind;
 use App\Http\Controllers\Controller;
 use App\Models\VoucherOrder;
@@ -19,7 +18,7 @@ use Illuminate\Validation\Rule;
  * payment and delivery) and the /guidings/voucher landing page requests (no tour yet; CaG follows
  * up). Both move through open → in process → done, logged like the other request lists. They
  * have no date, so they get their own list instead of a column in the tours table.
- * ?kind=order|request narrows the list, ?status=open|in_process|done either kind.
+ * ?kind=order|request narrows the list, ?status=<CRM step> either kind.
  */
 class VoucherOrdersController extends Controller
 {
@@ -56,21 +55,19 @@ class VoucherOrdersController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', 'string', Rule::in(array_keys(VoucherOrder::statusOptions()))],
-            'done_reason' => ['nullable', Rule::enum(DoneReason::class)],
         ]);
 
         $history->change(
             $voucherOrder,
             $validated['status'],
             $request->user('employees'),
-            doneReason: DoneReason::tryFrom((string) ($validated['done_reason'] ?? '')),
         );
 
         return response()->json([
             'success' => true,
             'status' => $voucherOrder->status,
             'status_label' => $voucherOrder->statusLabel(),
-            'done_reason' => $voucherOrder->doneReason()?->value,
+            'done_reason' => null,
             'status_summary' => $history->summary($voucherOrder),
         ]);
     }

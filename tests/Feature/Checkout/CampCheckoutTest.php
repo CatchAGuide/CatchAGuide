@@ -159,7 +159,7 @@ class CampCheckoutTest extends TestCase
         // 3 × 120 (2-guest tier) + 3 × 200 (boat per day)
         $this->assertSame('960.00', (string) $booking->estimated_total);
         $this->assertSame('Anna Fischer', $booking->name);
-        $this->assertSame(CampVacationBooking::STATUS_OPEN, $booking->status);
+        $this->assertSame(CampVacationBooking::STATUS_NEW, $booking->status);
         $this->assertStringContainsString('We bring our own rods.', $booking->message);
         $this->assertStringContainsString(__('checkout.camp.summary.arrival').':', $booking->message);
         $this->assertCount(2, $booking->price_breakdown);
@@ -272,7 +272,7 @@ class CampCheckoutTest extends TestCase
             'phone' => '151 2345678',
             'message' => 'Summary',
             'language' => 'de',
-            'status' => CampVacationBooking::STATUS_OPEN,
+            'status' => CampVacationBooking::STATUS_NEW,
         ]);
 
         $german = (new CampCheckoutGuestMail($booking, $camp, 'Wir bringen eigenes Tackle mit.'))->locale('de');
@@ -340,7 +340,7 @@ class CampCheckoutTest extends TestCase
             'phone' => '151 2345678',
             'message' => 'Summary',
             'language' => 'de',
-            'status' => CampVacationBooking::STATUS_OPEN,
+            'status' => CampVacationBooking::STATUS_NEW,
         ]);
         $booking->forceFill(['created_at' => '2026-10-01 14:32:00']);
 

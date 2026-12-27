@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\DoneReason;
 use App\Http\Controllers\Controller;
 use App\Models\ContactSubmission;
 use App\Services\Booking\BookingStatusHistory;
@@ -83,15 +82,13 @@ class ContactRequestsController extends Controller
     public function updateStatus(Request $request, ContactSubmission $contactSubmission, BookingStatusHistory $history)
     {
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:open,in_process,done'],
-            'done_reason' => ['nullable', Rule::enum(DoneReason::class)],
+            'status' => ['required', 'string', Rule::in(array_keys(ContactSubmission::statusOptions()))],
         ]);
 
         $history->change(
             $contactSubmission,
             $validated['status'],
             $request->user('employees'),
-            doneReason: DoneReason::tryFrom((string) ($validated['done_reason'] ?? '')),
         );
 
         if ($request->wantsJson()) {
@@ -99,7 +96,7 @@ class ContactRequestsController extends Controller
                 'success' => true,
                 'status' => $contactSubmission->status,
                 'status_label' => $contactSubmission->statusLabel(),
-                'done_reason' => $contactSubmission->doneReason()?->value,
+                'done_reason' => null,
                 'status_summary' => $history->summary($contactSubmission),
             ]);
         }

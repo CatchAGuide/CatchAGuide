@@ -44,7 +44,7 @@ class RequestStatusHistoryAdminTest extends TestCase
             'name' => 'History Guest',
             'email' => 'history-guest@example.com',
             'description' => 'Question about a tour.',
-            'status' => ContactSubmission::STATUS_OPEN,
+            'status' => ContactSubmission::STATUS_NEW,
         ]);
     }
 
@@ -65,19 +65,19 @@ class RequestStatusHistoryAdminTest extends TestCase
         $employee = $this->actingAsEmployee();
         $request = $this->createContactRequest();
 
-        $response = $this->patchJson(route('admin.contact-requests.update-status', $request), ['status' => ContactSubmission::STATUS_DONE])
+        $response = $this->patchJson(route('admin.contact-requests.update-status', $request), ['status' => ContactSubmission::STATUS_CLOSED])
             ->assertOk()
-            ->assertJson(['success' => true, 'status' => ContactSubmission::STATUS_DONE]);
+            ->assertJson(['success' => true, 'status' => ContactSubmission::STATUS_CLOSED]);
 
         $this->assertStringContainsString($employee->name, (string) $response->json('status_summary'));
-        $this->assertSame(ContactSubmission::STATUS_DONE, $request->fresh()->status);
+        $this->assertSame(ContactSubmission::STATUS_CLOSED, $request->fresh()->status);
 
         $change = BookingStatusChange::query()
             ->where('bookable_type', $request->getMorphClass())
             ->where('bookable_id', $request->id)
             ->sole();
-        $this->assertSame(ContactSubmission::STATUS_OPEN, $change->from_status);
-        $this->assertSame(ContactSubmission::STATUS_DONE, $change->to_status);
+        $this->assertSame(ContactSubmission::STATUS_NEW, $change->from_status);
+        $this->assertSame(ContactSubmission::STATUS_CLOSED, $change->to_status);
         $this->assertSame($employee->id, $change->employee_id);
     }
 
@@ -86,13 +86,13 @@ class RequestStatusHistoryAdminTest extends TestCase
         $employee = $this->actingAsEmployee();
         $request = $this->createContactRequest();
 
-        $this->patchJson(route('admin.contact-requests.update-status', $request), ['status' => ContactSubmission::STATUS_IN_PROCESS]);
+        $this->patchJson(route('admin.contact-requests.update-status', $request), ['status' => ContactSubmission::STATUS_CLARIFYING]);
         // Same status again: nothing new is logged.
-        $this->patchJson(route('admin.contact-requests.update-status', $request), ['status' => ContactSubmission::STATUS_IN_PROCESS]);
+        $this->patchJson(route('admin.contact-requests.update-status', $request), ['status' => ContactSubmission::STATUS_CLARIFYING]);
 
         $items = $this->getJson(route('admin.contact-requests.status-history', $request))->assertOk()->json('items');
 
-        $this->assertSame([ContactSubmission::STATUS_IN_PROCESS, 'created'], array_column($items, 'to'));
+        $this->assertSame([ContactSubmission::STATUS_CLARIFYING, 'created'], array_column($items, 'to'));
         $this->assertSame($employee->name, $items[0]['by']);
     }
 
@@ -100,7 +100,7 @@ class RequestStatusHistoryAdminTest extends TestCase
     {
         $employee = $this->actingAsEmployee();
         $request = $this->createContactRequest();
-        $this->patchJson(route('admin.contact-requests.update-status', $request), ['status' => ContactSubmission::STATUS_IN_PROCESS]);
+        $this->patchJson(route('admin.contact-requests.update-status', $request), ['status' => ContactSubmission::STATUS_CLARIFYING]);
 
         $this->get(route('admin.contact-requests.index'))
             ->assertOk()

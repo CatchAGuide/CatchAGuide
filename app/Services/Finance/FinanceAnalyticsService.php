@@ -484,7 +484,7 @@ class FinanceAnalyticsService
     {
         $accepted = (int) ($statusRows['accepted'] ?? 0);
         $rejected = (int) ($statusRows['rejected'] ?? 0);
-        $cancelled = (int) ($statusRows['cancelled'] ?? 0);
+        $cancelled = (int) ($statusRows['cancelled'] ?? 0) + (int) ($statusRows['expired'] ?? 0);
         $pending = (int) ($statusRows['pending'] ?? 0);
         $closed = max(1, $accepted + $rejected + $cancelled);
 

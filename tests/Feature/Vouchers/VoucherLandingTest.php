@@ -109,7 +109,7 @@ class VoucherLandingTest extends TestCase
         $response->assertRedirect(route('guidings.voucher.thank-you', ['orderId' => $order->id]).'#gutschein');
 
         $this->assertSame(VoucherOrderKind::Request, $order->kind);
-        $this->assertSame(VoucherOrder::STATUS_OPEN, $order->status);
+        $this->assertSame(VoucherOrder::STATUS_NEW, $order->status);
         $this->assertSame(['Spanien', 'Ebro', 'Mequinenza'], [$order->request_country, $order->request_region, $order->request_city]);
         $this->assertEquals(150, $order->price_total);
         $this->assertSame('Papa', $order->recipient_names);

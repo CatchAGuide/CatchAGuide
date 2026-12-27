@@ -2,7 +2,6 @@
 
 namespace App\Services\Guide\Area;
 
-use App\Enums\DoneReason;
 use App\Models\User;
 use App\Models\VoucherOrder;
 use App\Services\Booking\BookingStatusHistory;
@@ -95,18 +94,12 @@ class GuideVoucherService
 
             $order->forceFill($attributes)->save();
 
-            $status = match (true) {
-                $order->is_paid && $order->is_sent => VoucherOrder::STATUS_DONE,
-                $order->is_paid || $order->is_sent => VoucherOrder::STATUS_IN_PROCESS,
-                default => VoucherOrder::STATUS_OPEN,
-            };
-            $this->history->change(
-                $order,
-                $status,
-                null,
-                $status === VoucherOrder::STATUS_DONE ? null : 'guide_area',
-                $status === VoucherOrder::STATUS_DONE ? DoneReason::Booked : null,
-            );
+            // Paid and sent both ticked → Completed (plan v2, Phase 6); untick one → back to Booked.
+            // Closed is set by the team once the commission is paid, so the guide never undoes it.
+            if ($order->status !== VoucherOrder::STATUS_CLOSED) {
+                $status = $order->is_paid && $order->is_sent ? VoucherOrder::STATUS_COMPLETED : VoucherOrder::STATUS_BOOKED;
+                $this->history->change($order, $status, null, 'guide_area');
+            }
         });
 
         return $order->refresh();
@@ -128,13 +121,8 @@ class GuideVoucherService
                 'cancelled_at' => now(),
             ])->save();
 
-            $this->history->change(
-                $order,
-                VoucherOrder::STATUS_DONE,
-                null,
-                null,
-                DoneReason::NotCompleted,
-            );
+            // Guide reports "not sold" → Lost (plan v2, Phase 6).
+            $this->history->change($order, VoucherOrder::STATUS_LOST, null, 'guide_area');
         });
 
         return $order->refresh();

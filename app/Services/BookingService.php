@@ -295,7 +295,7 @@ class BookingService
      */
     public static function adminReschedulableStatuses(): array
     {
-        return ['rejected', 'cancelled', 'pending'];
+        return ['rejected', 'cancelled', 'expired', 'pending'];
     }
 
     private function releaseBookingCalendarSlot(Booking $booking): void

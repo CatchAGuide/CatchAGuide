@@ -2,6 +2,7 @@
 
 namespace App\Presenters\Booking;
 
+use App\Enums\Crm\CaseStatus;
 use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\CampVacationBooking;
@@ -118,12 +119,12 @@ class CustomerBookingPresenter
     /** @return array<string, mixed> */
     public function voucher(VoucherOrder $order): array
     {
-        $status = (string) ($order->status ?: VoucherOrder::STATUS_OPEN);
+        $status = $order->crmStatus();
         [$label, $tone] = match (true) {
             (bool) $order->is_cancelled => [__('guide_area.customer.status.voucher_cancelled'), 'danger'],
             (bool) $order->is_sent => [__('guide_area.customer.status.voucher_sent'), 'success'],
             (bool) $order->is_paid => [__('guide_area.customer.status.voucher_paid'), 'success'],
-            $status === VoucherOrder::STATUS_DONE => [__('guide_area.customer.status.request_done'), 'neutral'],
+            ! $status->isOpen() => [__('guide_area.customer.status.request_done'), 'neutral'],
             default => [__('guide_area.customer.status.voucher_open'), 'warning'],
         };
         $guide = $order->guide;
@@ -152,32 +153,34 @@ class CustomerBookingPresenter
     }
 
     /**
-     * Camp and trip requests share one shape: the CaG team handles them (open → in process →
-     * done), so there is no accept step and no guide contact to show.
+     * Camp and trip requests share one shape: the CaG team handles them through the CRM steps
+     * (received → in progress → booked → closed), so there is no accept step and no guide contact to show.
      *
      * @param  array<string, mixed>  $fields
      * @return array<string, mixed>
      */
     private function vacation(CampVacationBooking|TripBooking $request, string $type, array $fields): array
     {
-        $status = (string) ($request->status ?: CampVacationBooking::STATUS_OPEN);
-        $tone = match ($status) {
-            CampVacationBooking::STATUS_DONE => 'neutral',
-            CampVacationBooking::STATUS_IN_PROCESS => 'info',
-            default => 'warning',
+        $step = $request->crmStatus();
+        $status = $step->value;
+        [$labelKey, $tone] = match ($step) {
+            CaseStatus::New => ['request_open', 'warning'],
+            CaseStatus::Clarifying, CaseStatus::OfferSent => ['request_in_process', 'info'],
+            CaseStatus::Booked => ['request_booked', 'success'],
+            default => ['request_done', 'neutral'],
         };
 
         return $fields + [
             'type' => $type,
             'id' => (int) $request->id,
             'status' => $status,
-            'status_label' => __('guide_area.customer.status.request_'.(in_array($status, ['open', 'in_process', 'done'], true) ? $status : 'open')),
+            'status_label' => __('guide_area.customer.status.'.$labelKey),
             'status_tone' => $tone,
             'guests' => max(1, (int) $request->number_of_persons),
             'price_label' => (float) $request->estimated_total > 0 ? $this->money((float) $request->estimated_total) : null,
             'requested_label' => $request->created_at ? $this->day($request->created_at) : null,
             'message' => trim((string) $request->message),
-            'rate_url' => $status === CampVacationBooking::STATUS_DONE && filled($request->review_token) && $request->review_requested_at
+            'rate_url' => $request->isWon() && filled($request->review_token) && $request->review_requested_at
                 ? route('ratings.vacation.show', ['type' => $type, 'token' => $request->review_token])
                 : null,
         ];

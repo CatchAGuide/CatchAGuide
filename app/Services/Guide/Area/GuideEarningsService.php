@@ -88,8 +88,9 @@ class GuideEarningsService
         $accepted = (clone $requests)->where('status', 'accepted')->count();
         $declined = (clone $requests)->where('status', 'rejected')->count();
         $expired = (clone $requests)
-            ->whereIn('status', BookingStatus::CANCELLED_STORED)
-            ->whereHas('statusChanges', fn (Builder $q) => $q->where('reason', BookingStatus::expiryReason()))
+            ->where(fn (Builder $q) => $q->where('status', BookingStatus::Expired->value)
+                ->orWhere(fn (Builder $old) => $old->whereIn('status', BookingStatus::CANCELLED_STORED)
+                    ->whereHas('statusChanges', fn (Builder $h) => $h->where('reason', BookingStatus::expiryReason()))))
             ->count();
         $answered = $accepted + $declined + $expired;
 

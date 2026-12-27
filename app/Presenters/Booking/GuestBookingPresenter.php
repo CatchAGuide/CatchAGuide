@@ -107,7 +107,7 @@ class GuestBookingPresenter
         if ($bookable instanceof CampVacationBooking || $bookable instanceof TripBooking) {
             $from = $bookable->preferred_date?->copy()->startOfDay();
             $to = $type->lastDay($bookable);
-            if ($from === null || $to === null || $to->lt($today) || $bookable->status === CampVacationBooking::STATUS_DONE) {
+            if ($from === null || $to === null || $to->lt($today) || ! $bookable->crmStatus()->isOpen()) {
                 return null;
             }
 

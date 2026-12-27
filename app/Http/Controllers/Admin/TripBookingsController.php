@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\DoneReason;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreManualTripBookingRequest;
 use App\Models\EmailLog;
@@ -61,15 +60,13 @@ class TripBookingsController extends Controller
     public function updateStatus(Request $request, TripBooking $tripBooking, BookingStatusHistory $history)
     {
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:open,in_process,done'],
-            'done_reason' => ['nullable', Rule::enum(DoneReason::class)],
+            'status' => ['required', 'string', Rule::in(array_keys(TripBooking::statusOptions()))],
         ]);
 
         $history->change(
             $tripBooking,
             $validated['status'],
             $request->user('employees'),
-            doneReason: DoneReason::tryFrom((string) ($validated['done_reason'] ?? '')),
         );
 
         if ($request->wantsJson()) {
@@ -77,7 +74,7 @@ class TripBookingsController extends Controller
                 'success' => true,
                 'status' => $tripBooking->status,
                 'status_label' => $tripBooking->statusLabel(),
-                'done_reason' => $tripBooking->doneReason()?->value,
+                'done_reason' => null,
                 'status_summary' => $history->summary($tripBooking),
             ]);
         }
@@ -118,7 +115,7 @@ class TripBookingsController extends Controller
                 'phone_country_code' => $data['phone_country_code'] ?? null,
                 'phone' => $data['phone'] ?? null,
                 'message' => $data['message'] ?? null,
-                'status' => $data['status'] ?? TripBooking::STATUS_OPEN,
+                'status' => $data['status'] ?? TripBooking::STATUS_NEW,
             ]);
 
             $history->created($booking, $request->user('employees'));

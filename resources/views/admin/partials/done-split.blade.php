@@ -1,14 +1,18 @@
 {{--
-    "3 booked · 1 no reply · 75% booked" next to the Done stat of a request list.
-    Styles live in admin.partials.booking-status-history.
+    "3 booked · 1 lost · 75% booked" next to the finished count of a request list (CRM steps:
+    booked / completed / closed count as booked). Styles live in admin.partials.booking-status-history.
 
     @param \Illuminate\Support\Collection $requests
 --}}
-@php $split = \App\Enums\DoneReason::breakdown($requests); @endphp
+@php
+    $won = $requests->whereIn('status', ['booked', 'completed', 'closed'])->count();
+    $lost = $requests->where('status', 'lost')->count();
+    $rate = $won + $lost > 0 ? (int) round($won / ($won + $lost) * 100) : null;
+@endphp
 <span class="done-split">
-    <span title="{{ \App\Enums\DoneReason::Booked->hint() }}"><i class="fa fa-check-circle" aria-hidden="true"></i> {{ __('admin.done_reason.count_booked', ['count' => $split['booked']]) }}</span>
-    <span title="{{ \App\Enums\DoneReason::NoReply->hint() }}"><i class="fa fa-comment-slash" aria-hidden="true"></i> {{ __('admin.done_reason.count_no_reply', ['count' => $split['no_reply']]) }}</span>
-    @if($split['rate'] !== null)
-        <span title="{{ __('admin.done_reason.rate_hint') }}"><strong>{{ __('admin.done_reason.rate', ['rate' => $split['rate']]) }}</strong></span>
+    <span><i class="fa fa-check-circle" aria-hidden="true"></i> {{ __('crm.legacy.count_won', ['count' => $won]) }}</span>
+    <span><i class="fa fa-comment-slash" aria-hidden="true"></i> {{ __('crm.legacy.count_lost', ['count' => $lost]) }}</span>
+    @if($rate !== null)
+        <span title="{{ __('crm.legacy.rate_hint') }}"><strong>{{ __('crm.legacy.rate', ['rate' => $rate]) }}</strong></span>
     @endif
 </span>

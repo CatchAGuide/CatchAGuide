@@ -53,7 +53,7 @@ class VacationReviewRequestTest extends TestCase
             'phone' => '1700000000',
             'message' => 'Test request',
             'language' => 'de',
-            'status' => CampVacationBooking::STATUS_DONE,
+            'status' => CampVacationBooking::STATUS_CLOSED,
         ], $attributes));
     }
 
@@ -71,7 +71,7 @@ class VacationReviewRequestTest extends TestCase
             'phone' => '1700000001',
             'message' => 'Test request',
             'language' => 'en',
-            'status' => TripBooking::STATUS_DONE,
+            'status' => TripBooking::STATUS_CLOSED,
         ], $attributes));
     }
 
@@ -125,7 +125,7 @@ class VacationReviewRequestTest extends TestCase
     {
         Mail::fake();
         $this->actingAsEmployee();
-        $booking = $this->campBooking(['status' => CampVacationBooking::STATUS_IN_PROCESS]);
+        $booking = $this->campBooking(['status' => CampVacationBooking::STATUS_CLARIFYING]);
 
         $this->post(route('admin.camp-vacation-bookings.review-request', $booking))
             ->assertSessionHas('error');

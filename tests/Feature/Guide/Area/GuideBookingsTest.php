@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Guide\Area;
 
-use App\Enums\DoneReason;
+use App\Enums\BookingStatus;
 use App\Enums\GuideStatus;
 use App\Enums\VoucherDesign;
 use App\Events\BookingStatusChanged;
@@ -225,13 +225,16 @@ class GuideBookingsTest extends TestCase
     {
         $guide = $this->guide();
         $tour = $this->tour($guide);
-        $expired = $this->booking($tour, 'cancelled', $this->day(10), ['expires_at' => now()->subHour()]);
-        $expired->statusChanges()->create(['from_status' => 'pending', 'to_status' => 'cancelled', 'reason' => BookingStatusChange::REASON_EXPIRED]);
+        // A row from before CRM step 1.6: the job stored `cancelled` with the expired reason.
+        $old = $this->booking($tour, 'cancelled', $this->day(10), ['expires_at' => now()->subHour()]);
+        $old->statusChanges()->create(['from_status' => 'pending', 'to_status' => 'cancelled', 'reason' => BookingStatusChange::REASON_EXPIRED]);
+        // Since step 1.6 the job stores `expired`.
+        $this->booking($tour, 'expired', $this->day(11), ['expires_at' => now()->subHour()]);
 
         $page = app(GuideBookingService::class)->paginate($guide, ['status' => 'closed']);
-        $statuses = $page->getCollection()->map(fn (Booking $b) => \App\Enums\BookingStatus::forBooking($b)->key())->all();
+        $statuses = $page->getCollection()->map(fn (Booking $b) => BookingStatus::forBooking($b)->key())->all();
 
-        $this->assertSame(['expired'], $statuses);
+        $this->assertSame(['expired', 'expired'], $statuses);
     }
 
     public function test_a_pending_request_past_its_deadline_stays_open_until_the_expiry_job_runs(): void
@@ -401,7 +404,7 @@ class GuideBookingsTest extends TestCase
         $guide = $this->guide();
         $order = VoucherOrder::create([
             'voucher_code' => 'CAG-V-'.strtoupper(substr(md5(uniqid('', true)), 0, 6)),
-            'status' => VoucherOrder::STATUS_OPEN,
+            'status' => VoucherOrder::STATUS_BOOKED,
             'guiding_id' => 0,
             'guide_id' => $guide->id,
             'tour_title_snapshot' => 'Pike on the lake',
@@ -439,7 +442,7 @@ class GuideBookingsTest extends TestCase
 
         $order->refresh();
         $this->assertTrue($order->is_cancelled);
-        $this->assertSame(DoneReason::NotCompleted, $order->doneReason());
+        $this->assertSame(VoucherOrder::STATUS_LOST, $order->status);
     }
 
     public function test_one_booking_per_guide_per_day_on_the_public_calendar(): void

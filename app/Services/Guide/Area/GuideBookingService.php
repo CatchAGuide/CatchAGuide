@@ -147,8 +147,9 @@ class GuideBookingService
             $locked = Booking::with('guiding')->whereKey($booking->getKey())->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== 'pending') {
-                $expired = in_array($locked->status, BookingStatus::CANCELLED_STORED, true)
-                    && $locked->statusChanges()->where('reason', BookingStatus::expiryReason())->exists();
+                $expired = $locked->status === BookingStatus::Expired->value
+                    || (in_array($locked->status, BookingStatus::CANCELLED_STORED, true)
+                        && $locked->statusChanges()->where('reason', BookingStatus::expiryReason())->exists());
 
                 throw new GuideBookingActionException($expired ? 'expired' : 'not_open');
             }

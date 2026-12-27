@@ -8,6 +8,16 @@ return [
         'add' => 'Vorgang erfassen',
     ],
 
+    'legacy' => [
+        'stat_new' => 'Neu',
+        'stat_in_progress' => 'In Bearbeitung',
+        'stat_finished' => 'Erledigt',
+        'count_won' => ':count gebucht',
+        'count_lost' => ':count verloren',
+        'rate' => ':rate% gebucht',
+        'rate_hint' => 'Anteil der erledigten Anfragen, die gebucht haben (gebucht, durchgeführt oder abgeschlossen gegenüber verloren)',
+    ],
+
     'status' => [
         'new' => 'Neu',
         'clarifying' => 'In Klärung',

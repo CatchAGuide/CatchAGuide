@@ -42,7 +42,7 @@ class VoucherRequestService
         $order = VoucherOrder::create([
             'voucher_code' => $this->codes->generate(),
             'kind' => VoucherOrderKind::Request,
-            'status' => VoucherOrder::STATUS_OPEN,
+            'status' => VoucherOrder::STATUS_NEW,
             'user_id' => $currentUser?->getKey(),
             'request_country' => $country,
             'request_region' => $region,

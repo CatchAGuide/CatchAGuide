@@ -71,7 +71,7 @@ class ZoisController extends Controller
                 'phone_country_code' => $request->countryCode,
                 'phone' => $request->phone,
                 'message' => $description,
-                'status' => CampVacationBooking::STATUS_OPEN,
+                'status' => CampVacationBooking::STATUS_NEW,
             ]);
         } elseif (strtolower((string) $sourceType) === TripBooking::SOURCE_TRIP && $sourceId && $hasBookingDetails) {
             TripBooking::create([
@@ -84,7 +84,7 @@ class ZoisController extends Controller
                 'phone_country_code' => $request->countryCode,
                 'phone' => $request->phone,
                 'message' => $description,
-                'status' => TripBooking::STATUS_OPEN,
+                'status' => TripBooking::STATUS_NEW,
             ]);
         } else {
             ContactSubmission::create([

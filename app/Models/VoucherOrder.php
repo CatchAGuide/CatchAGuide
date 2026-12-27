@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
-use App\Contracts\Booking\HasDoneReasonContract;
+use App\Contracts\Booking\HasStatusHistoryContract;
+use App\Enums\Crm\ProductType;
 use App\Enums\VoucherDesign;
 use App\Enums\VoucherOrderKind;
-use App\Traits\HasDoneReason;
+use App\Traits\HasCrmStatus;
 use App\Traits\HasStatusHistory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -26,19 +27,24 @@ use Illuminate\Database\UniqueConstraintViolationException;
  * list shows what is still open and what the guide has already settled. Every change is logged
  * (HasStatusHistory).
  */
-class VoucherOrder extends Model implements HasDoneReasonContract
+class VoucherOrder extends Model implements HasStatusHistoryContract
 {
-    use HasDoneReason, HasStatusHistory;
+    use HasStatusHistory, HasCrmStatus {
+        HasCrmStatus::statusLabel insteadof HasStatusHistory;
+    }
 
-    public const STATUS_OPEN = 'open';
-    public const STATUS_IN_PROCESS = 'in_process';
-    public const STATUS_DONE = 'done';
+    public const STATUS_NEW = 'new';
+    public const STATUS_CLARIFYING = 'clarifying';
+    public const STATUS_OFFER_SENT = 'offer_sent';
+    public const STATUS_BOOKED = 'booked';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_CLOSED = 'closed';
+    public const STATUS_LOST = 'lost';
 
     protected $fillable = [
         'voucher_code',
         'kind',
         'status',
-        'done_reason',
         'guiding_id',
         'guide_id',
         'user_id',
@@ -83,6 +89,11 @@ class VoucherOrder extends Model implements HasDoneReasonContract
         'is_cancelled' => 'boolean',
         'cancelled_at' => 'datetime',
     ];
+
+    public static function crmProduct(): ProductType
+    {
+        return ProductType::Voucher;
+    }
 
     protected static function booted(): void
     {
@@ -136,14 +147,6 @@ class VoucherOrder extends Model implements HasDoneReasonContract
     }
 
     /** Same labels as the other admin request lists. */
-    public static function statusOptions(): array
-    {
-        return [
-            self::STATUS_OPEN => __('message.contact_request_status.open'),
-            self::STATUS_IN_PROCESS => __('message.contact_request_status.in_process'),
-            self::STATUS_DONE => __('message.contact_request_status.done'),
-        ];
-    }
 
     /** Tour vouchers bought at checkout; finance and the guide's lists only ever see these. */
     public function scopeOrders(Builder $query): Builder

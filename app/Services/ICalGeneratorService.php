@@ -299,6 +299,7 @@ class ICalGeneratorService
                     $content .= "STATUS:CONFIRMED\r\n";
                     break;
                 case 'cancelled':
+                case 'expired':
                     $content .= "STATUS:CANCELLED\r\n";
                     break;
                 case 'pending':

@@ -37,6 +37,7 @@ class Booking extends Model implements HasStatusHistoryContract
             'pending' => __('admin.guiding_booking_status.pending'),
             'accepted' => __('admin.guiding_booking_status.accepted'),
             'rejected' => __('admin.guiding_booking_status.rejected'),
+            'expired' => __('admin.guiding_booking_status.expired'),
             'cancelled' => __('admin.guiding_booking_status.cancelled'),
         ];
     }

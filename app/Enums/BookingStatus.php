@@ -8,12 +8,12 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
- * Guide Area view of a tour booking's bookings.status. Stored values stay as they are
- * (pending / accepted / rejected / cancelled, no data rewrite); the spec's names map onto
- * them: Open, Confirmed, Declined, Cancelled. Completed and Expired are not stored yet (no
- * completion job, and the expiry job writes `cancelled`), so forBooking() derives them:
- * Completed = confirmed with the tour date passed, Expired = cancelled by the expiry job
- * (status history reason `expired`).
+ * Guide Area view of a tour booking's bookings.status: pending / accepted / rejected /
+ * expired / cancelled map onto Open, Confirmed, Declined, Expired, Cancelled. Since the CRM step
+ * 1.6 (27 Dec 2026, D33) the expiry job stores `expired`, and `cancelled` only means an accepted
+ * tour cancelled later by the guest or guide. Completed is not stored: forBooking() derives it
+ * (confirmed with the tour date passed). Rows from before step 1.6 may still be `cancelled` by
+ * the expiry job (status history reason `expired`), which forBooking() also reads as Expired.
  *
  * A pending booking stays Open until that job has cancelled it, even when its reply deadline
  * (expires_at) has passed, so the Guide Area and customer area show what admin shows (Trello #1029:

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Guide\Area;
 
-use App\Enums\DoneReason;
 use App\Enums\GuideStatus;
 use App\Enums\VoucherDesign;
 use App\Enums\VoucherOrderKind;
@@ -47,7 +46,7 @@ class GuideVouchersTest extends TestCase
     {
         return VoucherOrder::create([
             'voucher_code' => 'CAG-V-'.strtoupper(substr(md5(uniqid('', true)), 0, 6)),
-            'status' => VoucherOrder::STATUS_OPEN,
+            'status' => VoucherOrder::STATUS_BOOKED,
             'guiding_id' => 0,
             'guide_id' => $guide->id,
             'tour_title_snapshot' => 'Pike on the lake',
@@ -137,19 +136,19 @@ class GuideVouchersTest extends TestCase
         $order->refresh();
         $this->assertTrue($order->is_paid);
         $this->assertNotNull($order->paid_at);
-        $this->assertSame(VoucherOrder::STATUS_IN_PROCESS, $order->status);
+        $this->assertSame(VoucherOrder::STATUS_BOOKED, $order->status, 'Paid alone keeps the order Booked.');
+        $this->assertSame(0, $order->statusChanges()->count());
 
         $page->call('toggleSent', $order->id);
         $order->refresh();
-        $this->assertSame(VoucherOrder::STATUS_DONE, $order->status);
-        $this->assertSame(DoneReason::Booked, $order->doneReason());
-        $this->assertSame(2, $order->statusChanges()->count(), 'Both changes are in the admin history.');
+        $this->assertSame(VoucherOrder::STATUS_COMPLETED, $order->status, 'Paid and sent → Completed (plan v2, Phase 6).');
+        $this->assertSame(1, $order->statusChanges()->count(), 'The change is in the admin history.');
 
         $page->call('togglePaid', $order->id)->call('toggleSent', $order->id);
         $order->refresh();
         $this->assertFalse($order->is_paid);
         $this->assertNull($order->paid_at);
-        $this->assertSame(VoucherOrder::STATUS_OPEN, $order->status);
+        $this->assertSame(VoucherOrder::STATUS_BOOKED, $order->status);
     }
 
     public function test_filters_and_counts(): void
@@ -200,8 +199,7 @@ class GuideVouchersTest extends TestCase
         $order->refresh();
         $this->assertTrue($order->is_cancelled);
         $this->assertNotNull($order->cancelled_at);
-        $this->assertSame(VoucherOrder::STATUS_DONE, $order->status);
-        $this->assertSame(DoneReason::NotCompleted, $order->doneReason());
+        $this->assertSame(VoucherOrder::STATUS_LOST, $order->status);
         $this->assertSame(0, app(\App\Services\Guide\Area\GuideVoucherService::class)->counts($guide)['todo']);
     }
 
@@ -209,7 +207,7 @@ class GuideVouchersTest extends TestCase
     {
         $guide = $this->guide();
         $order = $this->order($guide);
-        $order->forceFill(['is_cancelled' => true, 'cancelled_at' => now(), 'status' => VoucherOrder::STATUS_DONE, 'done_reason' => DoneReason::NotCompleted->value])->save();
+        $order->forceFill(['is_cancelled' => true, 'cancelled_at' => now(), 'status' => VoucherOrder::STATUS_LOST])->save();
 
         Livewire::actingAs($guide)->test(Vouchers::class)->call('togglePaid', $order->id);
 
@@ -246,13 +244,13 @@ class GuideVouchersTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.is_paid', true)
             ->assertJsonPath('data.is_sent', true);
-        $this->assertSame(VoucherOrder::STATUS_DONE, $order->fresh()->status);
+        $this->assertSame(VoucherOrder::STATUS_COMPLETED, $order->fresh()->status);
 
         $toCancel = $this->order($guide, 'ApiCancel');
         $this->patchJson(route('api.guide.voucher-orders.update', $toCancel), ['is_cancelled' => true])
             ->assertOk()
             ->assertJsonPath('data.is_cancelled', true);
-        $this->assertSame(DoneReason::NotCompleted, $toCancel->fresh()->doneReason());
+        $this->assertSame(VoucherOrder::STATUS_LOST, $toCancel->fresh()->status);
     }
 
     public function test_settings_page_saves_design_and_tours(): void

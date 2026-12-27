@@ -195,9 +195,9 @@
         </div>
 
         @php
-            $statsOpen = $bookingRequests->where('status', 'open')->count();
-            $statsInProcess = $bookingRequests->where('status', 'in_process')->count();
-            $statsDone = $bookingRequests->where('status', 'done')->count();
+            $statsOpen = $bookingRequests->where('status', 'new')->count();
+            $statsInProcess = $bookingRequests->whereIn('status', ['clarifying', 'offer_sent'])->count();
+            $statsDone = $bookingRequests->whereIn('status', ['booked', 'completed', 'closed', 'lost'])->count();
         @endphp
 
         <div class="row row-sm mb-3">
@@ -205,9 +205,9 @@
                 <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between">
                     <div class="d-flex flex-wrap gap-3">
                         <span class="meta-pill"><i class="fa fa-inbox"></i> Total: <strong>{{ $bookingRequests->count() }}</strong></span>
-                        <span class="meta-pill"><i class="fa fa-folder-open"></i> Open: <strong>{{ $statsOpen }}</strong></span>
-                        <span class="meta-pill"><i class="fa fa-spinner"></i> In process: <strong>{{ $statsInProcess }}</strong></span>
-                        <span class="meta-pill"><i class="fa fa-check-circle"></i> Done: <strong>{{ $statsDone }}</strong> @include('admin.partials.done-split', ['requests' => $bookingRequests])</span>
+                        <span class="meta-pill"><i class="fa fa-folder-open"></i> {{ __('crm.legacy.stat_new') }}: <strong>{{ $statsOpen }}</strong></span>
+                        <span class="meta-pill"><i class="fa fa-spinner"></i> {{ __('crm.legacy.stat_in_progress') }}: <strong>{{ $statsInProcess }}</strong></span>
+                        <span class="meta-pill"><i class="fa fa-check-circle"></i> {{ __('crm.legacy.stat_finished') }}: <strong>{{ $statsDone }}</strong> @include('admin.partials.done-split', ['requests' => $bookingRequests])</span>
                     </div>
                     <div class="ms-auto">
                         <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#manualCampVacationBookingModal">
@@ -240,7 +240,7 @@
                                 <tbody>
                                     @forelse($bookingRequests as $request)
                                         @php
-                                            $rowStatus = $request->status ?? 'open';
+                                            $rowStatus = $request->status ?? 'new';
                                             $sourceType = strtolower($request->source_type);
                                             $frontUrl = $request->getSourceFrontUrl();
                                             $thumbUrl = $request->getSourceThumbnailUrl();
@@ -454,9 +454,10 @@
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">Initial status</label>
                                             <select name="status" class="form-control">
-                                                <option value="open" selected>Open</option>
-                                                <option value="in_process">In process</option>
-                                                <option value="done">Done</option>
+                                                @foreach(\App\Models\CampVacationBooking::statusOptions() as $value => $label)
+                                                    @continue(in_array($value, ['completed', 'closed', 'lost'], true))
+                                                    <option value="{{ $value }}" @selected($value === 'new')>{{ $label }}</option>
+                                                @endforeach
                                             </select>
                                         </div>
                                         <div class="col-12 mb-3">

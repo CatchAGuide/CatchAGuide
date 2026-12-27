@@ -60,7 +60,7 @@ class CampBookingSubmissionService
             'phone_country_code' => $contact['country_code'],
             'phone' => $contact['phone'],
             'message' => $summary,
-            'status' => CampVacationBooking::STATUS_OPEN,
+            'status' => CampVacationBooking::STATUS_NEW,
         ]);
 
         $booking->setRelation('user', $currentUser);

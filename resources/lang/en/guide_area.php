@@ -917,6 +917,7 @@ return [
             'expired' => 'No answer',
             'request_open' => 'Request received',
             'request_in_process' => 'In progress',
+            'request_booked' => 'Booked',
             'request_done' => 'Closed',
             'voucher_open' => 'Waiting for payment',
             'voucher_paid' => 'Paid',

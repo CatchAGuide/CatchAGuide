@@ -219,11 +219,11 @@ class GuestBookingLinkTest extends TestCase
 
     public function test_camp_trip_and_voucher_pages(): void
     {
-        $camp = CampVacationBooking::create(['source_type' => 'camp', 'source_id' => 0, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'message' => 'Two anglers', 'email' => 'mia.guest@example.com', 'number_of_persons' => 3, 'status' => 'open', 'preferred_date' => now()->addMonth()->toDateString(), 'nights' => 4]);
-        $trip = TripBooking::create(['source_type' => 'trip', 'source_id' => 0, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'message' => 'Hello', 'email' => 'mia.guest@example.com', 'number_of_persons' => 2, 'status' => 'in_process', 'preferred_date' => now()->addMonths(2)->toDateString()]);
+        $camp = CampVacationBooking::create(['source_type' => 'camp', 'source_id' => 0, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'message' => 'Two anglers', 'email' => 'mia.guest@example.com', 'number_of_persons' => 3, 'status' => 'new', 'preferred_date' => now()->addMonth()->toDateString(), 'nights' => 4]);
+        $trip = TripBooking::create(['source_type' => 'trip', 'source_id' => 0, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'message' => 'Hello', 'email' => 'mia.guest@example.com', 'number_of_persons' => 2, 'status' => 'clarifying', 'preferred_date' => now()->addMonths(2)->toDateString()]);
         $tour = $this->tour();
         $voucher = new VoucherOrder;
-        $voucher->forceFill(['kind' => 'order', 'status' => 'open', 'guiding_id' => $tour->id, 'guide_id' => $tour->user_id, 'number_of_guests' => 2, 'price_total' => 400, 'buyer_email' => 'mia.guest@example.com', 'buyer_first_name' => 'Mia', 'buyer_phone' => '1705551234', 'language' => 'en', 'voucher_code' => 'GB-'.uniqid(), 'tour_title_snapshot' => $tour->title])->save();
+        $voucher->forceFill(['kind' => 'order', 'status' => 'booked', 'guiding_id' => $tour->id, 'guide_id' => $tour->user_id, 'number_of_guests' => 2, 'price_total' => 400, 'buyer_email' => 'mia.guest@example.com', 'buyer_first_name' => 'Mia', 'buyer_phone' => '1705551234', 'language' => 'en', 'voucher_code' => 'GB-'.uniqid(), 'tour_title_snapshot' => $tour->title])->save();
 
         $this->get($this->open($this->tokens()->urlFor($camp)))->assertOk()->assertSee(__('guide_area.customer.status.request_open'))->assertSee('Two anglers');
         $this->get($this->open($this->tokens()->urlFor($trip)))->assertOk()->assertSee(__('guide_area.customer.status.request_in_process'));
@@ -237,7 +237,7 @@ class GuestBookingLinkTest extends TestCase
     public function test_bookings_without_an_email_or_unsaved_samples_get_no_link(): void
     {
         $this->assertNull($this->tokens()->urlFor(new CampVacationBooking(['email' => 'x@example.com'])));
-        $camp = CampVacationBooking::create(['source_type' => 'camp', 'source_id' => 0, 'name' => 'No Mail', 'phone' => '1', 'phone_country_code' => '+49', 'message' => '', 'email' => '', 'number_of_persons' => 1, 'status' => 'open']);
+        $camp = CampVacationBooking::create(['source_type' => 'camp', 'source_id' => 0, 'name' => 'No Mail', 'phone' => '1', 'phone_country_code' => '+49', 'message' => '', 'email' => '', 'number_of_persons' => 1, 'status' => 'new']);
         $this->assertNull($this->tokens()->urlFor($camp));
     }
 
@@ -248,7 +248,7 @@ class GuestBookingLinkTest extends TestCase
         $this->assertStringContainsString(__('guest_bookings.mail.button', [], 'en'), $html);
         $this->assertStringContainsString($this->tokens()->urlFor($booking), $html);
 
-        $camp = CampVacationBooking::create(['source_type' => 'camp', 'source_id' => 0, 'name' => 'Mia Berg', 'first_name' => 'Mia', 'phone' => '1', 'phone_country_code' => '+49', 'message' => '', 'email' => 'mia.guest@example.com', 'number_of_persons' => 2, 'status' => 'open', 'preferred_date' => now()->addMonth()->toDateString(), 'nights' => 3, 'language' => 'de']);
+        $camp = CampVacationBooking::create(['source_type' => 'camp', 'source_id' => 0, 'name' => 'Mia Berg', 'first_name' => 'Mia', 'phone' => '1', 'phone_country_code' => '+49', 'message' => '', 'email' => 'mia.guest@example.com', 'number_of_persons' => 2, 'status' => 'new', 'preferred_date' => now()->addMonth()->toDateString(), 'nights' => 3, 'language' => 'de']);
         $campModel = (new Camp)->forceFill(['title' => 'Welscamp', 'slug' => 'welscamp-'.uniqid(), 'city' => 'Mequinenza', 'country' => 'Spain']);
         $html = (new CampCheckoutGuestMail($camp, $campModel))->locale('de')->render();
         $this->assertStringContainsString(__('guest_bookings.mail.button', [], 'de'), $html);

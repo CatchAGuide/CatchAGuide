@@ -119,10 +119,10 @@ class CustomerAreaTest extends TestCase
         // A guest booking whose user_guests id equals this user's id is not theirs.
         $guestCollision = $this->booking($tour, $customer, 'pending', now()->addDays(12)->toDateString(), ['is_guest' => true]);
 
-        CampVacationBooking::create(['source_type' => 'camp', 'source_id' => 0, 'user_id' => $customer->id, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'message' => 'Hello', 'email' => $customer->email, 'number_of_persons' => 4, 'status' => 'open', 'preferred_date' => now()->addMonth()->toDateString()]);
-        TripBooking::create(['source_type' => 'trip', 'source_id' => 0, 'user_id' => $customer->id, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'message' => 'Hello', 'email' => $customer->email, 'number_of_persons' => 2, 'status' => 'in_process', 'preferred_date' => now()->addMonths(2)->toDateString()]);
+        CampVacationBooking::create(['source_type' => 'camp', 'source_id' => 0, 'user_id' => $customer->id, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'message' => 'Hello', 'email' => $customer->email, 'number_of_persons' => 4, 'status' => 'new', 'preferred_date' => now()->addMonth()->toDateString()]);
+        TripBooking::create(['source_type' => 'trip', 'source_id' => 0, 'user_id' => $customer->id, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'message' => 'Hello', 'email' => $customer->email, 'number_of_persons' => 2, 'status' => 'clarifying', 'preferred_date' => now()->addMonths(2)->toDateString()]);
         $voucher = new VoucherOrder;
-        $voucher->forceFill(['kind' => 'order', 'status' => 'open', 'guiding_id' => $tour->id, 'guide_id' => $tour->user_id, 'user_id' => $customer->id, 'number_of_guests' => 2, 'price_total' => 400, 'buyer_email' => $customer->email, 'buyer_first_name' => 'Mia', 'buyer_phone' => '1705551234', 'language' => 'en', 'voucher_code' => 'CUST-'.uniqid(), 'tour_title_snapshot' => $tour->title])->save();
+        $voucher->forceFill(['kind' => 'order', 'status' => 'booked', 'guiding_id' => $tour->id, 'guide_id' => $tour->user_id, 'user_id' => $customer->id, 'number_of_guests' => 2, 'price_total' => 400, 'buyer_email' => $customer->email, 'buyer_first_name' => 'Mia', 'buyer_phone' => '1705551234', 'language' => 'en', 'voucher_code' => 'CUST-'.uniqid(), 'tour_title_snapshot' => $tour->title])->save();
 
         $this->actingAs($customer);
 
@@ -165,7 +165,7 @@ class CustomerAreaTest extends TestCase
     public function test_vacations_list_camps_and_trips_newest_first_and_old_tab_links_still_work(): void
     {
         $customer = $this->customer();
-        $base = ['source_id' => 0, 'user_id' => $customer->id, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'email' => $customer->email, 'number_of_persons' => 2, 'status' => 'open', 'preferred_date' => now()->addMonth()->toDateString()];
+        $base = ['source_id' => 0, 'user_id' => $customer->id, 'name' => 'Mia Berg', 'phone' => '1705551234', 'phone_country_code' => '+49', 'email' => $customer->email, 'number_of_persons' => 2, 'status' => 'new', 'preferred_date' => now()->addMonth()->toDateString()];
         $oldCamp = CampVacationBooking::create($base + ['source_type' => 'camp', 'message' => 'old camp']);
         $oldCamp->forceFill(['created_at' => now()->subDays(3)])->save();
         $trip = TripBooking::create($base + ['source_type' => 'trip', 'message' => 'trip']);

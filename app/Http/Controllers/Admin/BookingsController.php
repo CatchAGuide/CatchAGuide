@@ -143,8 +143,8 @@ class BookingsController extends Controller
      */
     private function allowedStatusTargets(Booking $booking): array
     {
-        if (in_array($booking->status, ['pending', 'rejected', 'cancelled'], true)) {
-            return ['pending', 'accepted', 'rejected', 'cancelled'];
+        if (in_array($booking->status, ['pending', 'rejected', 'cancelled', 'expired'], true)) {
+            return ['pending', 'accepted', 'rejected', 'expired', 'cancelled'];
         }
 
         if ($booking->status === 'accepted') {
@@ -161,7 +161,7 @@ class BookingsController extends Controller
         $data = $request->validate([
             'email' => 'nullable|email',
             'phone' => 'nullable|string|max:255',
-            'status' => 'nullable|string|in:pending,accepted,rejected,cancelled',
+            'status' => 'nullable|string|in:pending,accepted,rejected,expired,cancelled',
             'admin_comment' => 'nullable|string|max:10000',
         ]);
 

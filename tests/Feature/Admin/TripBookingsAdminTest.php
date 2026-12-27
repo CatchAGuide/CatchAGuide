@@ -33,7 +33,7 @@ class TripBookingsAdminTest extends TestCase
         return $employee;
     }
 
-    private function createBooking(string $status = TripBooking::STATUS_OPEN): TripBooking
+    private function createBooking(string $status = TripBooking::STATUS_NEW): TripBooking
     {
         return TripBooking::query()->create([
             'source_type' => TripBooking::SOURCE_TRIP,
@@ -87,17 +87,17 @@ class TripBookingsAdminTest extends TestCase
 
         $response = $this->postJson(
             route('admin.trip-bookings.update-status', $booking),
-            ['status' => TripBooking::STATUS_IN_PROCESS]
+            ['status' => TripBooking::STATUS_CLARIFYING]
         );
 
         $response->assertOk();
         $response->assertJson([
             'success' => true,
-            'status' => TripBooking::STATUS_IN_PROCESS,
+            'status' => TripBooking::STATUS_CLARIFYING,
         ]);
 
         $this->assertSame(
-            TripBooking::STATUS_IN_PROCESS,
+            TripBooking::STATUS_CLARIFYING,
             $booking->fresh()->status
         );
     }
@@ -109,7 +109,7 @@ class TripBookingsAdminTest extends TestCase
 
         $response = $this->patchJson(
             route('admin.trip-bookings.update-status', $booking),
-            ['status' => TripBooking::STATUS_DONE]
+            ['status' => TripBooking::STATUS_CLOSED]
         );
 
         $response->assertOk();
@@ -119,8 +119,8 @@ class TripBookingsAdminTest extends TestCase
             ->where('bookable_type', $booking->getMorphClass())
             ->where('bookable_id', $booking->id)
             ->sole();
-        $this->assertSame(TripBooking::STATUS_OPEN, $change->from_status);
-        $this->assertSame(TripBooking::STATUS_DONE, $change->to_status);
+        $this->assertSame(TripBooking::STATUS_NEW, $change->from_status);
+        $this->assertSame(TripBooking::STATUS_CLOSED, $change->to_status);
         $this->assertSame($employee->id, $change->employee_id);
     }
 
@@ -129,7 +129,7 @@ class TripBookingsAdminTest extends TestCase
         $this->actingAsEmployee();
         $booking = $this->createBooking();
 
-        $this->patchJson(route('admin.trip-bookings.update-status', $booking), ['status' => TripBooking::STATUS_OPEN])->assertOk();
+        $this->patchJson(route('admin.trip-bookings.update-status', $booking), ['status' => TripBooking::STATUS_NEW])->assertOk();
 
         $this->assertSame(0, $booking->statusChanges()->count());
     }
@@ -139,15 +139,15 @@ class TripBookingsAdminTest extends TestCase
         $employee = $this->actingAsEmployee();
         $booking = $this->createBooking();
 
-        $this->patchJson(route('admin.trip-bookings.update-status', $booking), ['status' => TripBooking::STATUS_IN_PROCESS]);
-        $this->patchJson(route('admin.trip-bookings.update-status', $booking), ['status' => TripBooking::STATUS_DONE]);
+        $this->patchJson(route('admin.trip-bookings.update-status', $booking), ['status' => TripBooking::STATUS_CLARIFYING]);
+        $this->patchJson(route('admin.trip-bookings.update-status', $booking), ['status' => TripBooking::STATUS_CLOSED]);
 
         $items = $this->getJson(route('admin.trip-bookings.status-history', $booking))
             ->assertOk()
             ->json('items');
 
         $this->assertCount(3, $items);
-        $this->assertSame([TripBooking::STATUS_DONE, TripBooking::STATUS_IN_PROCESS, 'created'], array_column($items, 'to'));
+        $this->assertSame([TripBooking::STATUS_CLOSED, TripBooking::STATUS_CLARIFYING, 'created'], array_column($items, 'to'));
         $this->assertSame($employee->name, $items[0]['by']);
         $this->assertSame(__('admin.booking_status_history.received'), $items[2]['to_label']);
     }
@@ -156,7 +156,7 @@ class TripBookingsAdminTest extends TestCase
     {
         $employee = $this->actingAsEmployee();
         $booking = $this->createBooking();
-        $this->patchJson(route('admin.trip-bookings.update-status', $booking), ['status' => TripBooking::STATUS_IN_PROCESS]);
+        $this->patchJson(route('admin.trip-bookings.update-status', $booking), ['status' => TripBooking::STATUS_CLARIFYING]);
 
         $this->get(route('admin.trip-bookings.index'))
             ->assertOk()

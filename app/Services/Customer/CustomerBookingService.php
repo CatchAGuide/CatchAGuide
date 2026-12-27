@@ -151,7 +151,7 @@ class CustomerBookingService
     /** Camp and trip requests the team is still working on, newest first. */
     public function openVacationRequests(User|BookingOwner $owner, int $limit = 3): Collection
     {
-        $open = [CampVacationBooking::STATUS_OPEN, CampVacationBooking::STATUS_IN_PROCESS];
+        $open = [CampVacationBooking::STATUS_NEW, CampVacationBooking::STATUS_CLARIFYING, CampVacationBooking::STATUS_OFFER_SENT];
 
         return $this->camps($owner)->whereIn('status', $open)->with('camp')->latest()->limit($limit)->get()
             ->concat($this->trips($owner)->whereIn('status', $open)->with('trip')->latest()->limit($limit)->get())

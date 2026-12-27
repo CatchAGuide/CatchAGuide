@@ -116,7 +116,7 @@
                                                         $status = strtolower($booking->status);
                                                         $statusClass = match ($status) {
                                                             'accepted' => 'booking-table__status-pill--accepted',
-                                                            'rejected', 'cancelled' => 'booking-table__status-pill--danger',
+                                                            'rejected', 'cancelled', 'expired' => 'booking-table__status-pill--danger',
                                                             default => 'booking-table__status-pill--pending',
                                                         };
                                                     @endphp
@@ -126,6 +126,7 @@
                                                                 @case('accepted') fa-check-circle @break
                                                                 @case('rejected') fa-times-circle @break
                                                                 @case('cancelled') fa-times-circle @break
+                                                                @case('expired') fa-clock @break
                                                                 @default fa-hourglass-half
                                                             @endswitch
                                                         me-1"></i>
@@ -747,7 +748,9 @@
                                                     <option value="pending">Pending</option>
                                                     <option value="accepted">Accepted</option>
                                                     <option value="rejected">Rejected</option>
-                                                    <option value="cancelled">Cancelled</option>
+                                                    <option value="expired">Expired</option>
+                                                    <option value="expired">Expired</option>
+                                <option value="cancelled">Cancelled</option>
                                                 </select>
                                             </div>
                                             <div class="col-12 mb-3">
@@ -951,6 +954,7 @@
                                 <option value="pending">Pending</option>
                                 <option value="accepted">Accepted</option>
                                 <option value="rejected">Rejected</option>
+                                <option value="expired">Expired</option>
                                 <option value="cancelled">Cancelled</option>
                             </select>
                         </div>

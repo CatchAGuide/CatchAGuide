@@ -69,7 +69,7 @@ class TripBookingSubmissionService
             'phone_country_code' => $contact['country_code'],
             'phone' => $contact['phone'],
             'message' => $summary,
-            'status' => TripBooking::STATUS_OPEN,
+            'status' => TripBooking::STATUS_NEW,
         ]);
 
         $booking->setRelation('user', $currentUser);

@@ -776,6 +776,7 @@ return [
         'pending' => 'Pending',
         'accepted' => 'Accepted',
         'rejected' => 'Rejected',
+        'expired' => 'Expired',
         'cancelled' => 'Cancelled',
     ],
 
