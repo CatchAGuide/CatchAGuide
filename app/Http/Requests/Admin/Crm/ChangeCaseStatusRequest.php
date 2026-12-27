@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Crm;
 
 use App\Enums\Crm\CaseStatus;
+use App\Models\Crm\CrmCase;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,9 +20,22 @@ class ChangeCaseStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['required', Rule::enum(CaseStatus::class)],
+            'status' => ['required', Rule::in($this->allowedSteps())],
             'lost_reason' => ['nullable', 'string', 'max:2000', Rule::requiredIf($this->input('status') === CaseStatus::Lost->value)],
         ];
+    }
+
+    /**
+     * The steps of the case's product (contact cases have no Offer sent, Booked or Completed).
+     *
+     * @return list<string>
+     */
+    private function allowedSteps(): array
+    {
+        $case = $this->route('crmCase');
+        $steps = $case instanceof CrmCase ? $case->product_type->steps() : CaseStatus::cases();
+
+        return array_map(fn (CaseStatus $step) => $step->value, $steps);
     }
 
     public function attributes(): array

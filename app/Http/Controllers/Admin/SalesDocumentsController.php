@@ -37,8 +37,13 @@ class SalesDocumentsController extends Controller
         ]);
     }
 
-    public function create(SalesCatalog $catalog): View
+    public function create(SalesCatalog $catalog): View|RedirectResponse
     {
+        // With the CRM on, an offer is made from its case (D31).
+        if (config('crm.enabled')) {
+            return redirect()->route('admin.sales.crm.cases.index')->with('crm_notice', __('crm.offers.from_case'));
+        }
+
         return $this->builder(null, $catalog);
     }
 

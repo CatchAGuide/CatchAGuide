@@ -14,6 +14,7 @@ enum ActivityType: string
     case FollowUp = 'follow_up';
     case Owner = 'owner';
     case Link = 'link';
+    case Email = 'email';
 
     public function label(): string
     {

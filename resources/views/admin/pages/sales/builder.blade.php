@@ -96,6 +96,14 @@
             });
         </script>
 
+        @isset($case)
+            {{-- Offer opened from its CRM case (D31): the way back to the case. --}}
+            <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 mb-0">
+                <span>{{ __('crm.offers.in_case', ['number' => $case->case_number, 'name' => $case->customer_name ?? '–']) }}</span>
+                <a href="{{ route('admin.sales.crm.cases.show', $case) }}" class="btn btn-outline-primary btn-sm"><i class="fe fe-arrow-left me-1"></i>{{ __('crm.offers.back_to_case') }}</a>
+            </div>
+        @endisset
+
         @livewire('admin.sales-document-builder', ['document' => $document])
     </div>
 </div>

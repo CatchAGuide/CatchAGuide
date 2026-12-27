@@ -5,6 +5,7 @@ namespace App\Services\Voucher;
 use App\Enums\VoucherOrderKind;
 use App\Models\User;
 use App\Models\VoucherOrder;
+use App\Services\Legal\TermsConsentRecorder;
 
 /**
  * Stores a /guidings/voucher request as a voucher_orders row with status Requested (destination
@@ -29,6 +30,7 @@ class VoucherRequestService
     public function __construct(
         private readonly VoucherCodeGenerator $codes,
         private readonly VoucherMailer $mailer,
+        private readonly TermsConsentRecorder $consents,
     ) {}
 
     /**
@@ -57,6 +59,8 @@ class VoucherRequestService
             'language' => $locale,
             'voucher_language' => $locale,
         ]);
+
+        $this->consents->record($order, $locale);
 
         if (! app()->environment('local')) {
             $this->mailer->requestReceived($order);

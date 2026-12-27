@@ -69,19 +69,11 @@ class CaseWorkflow
             throw new InvalidArgumentException('A lost case needs a reason.');
         }
 
-        return DB::transaction(function () use ($case, $from, $to, $by, $reason) {
-            $case->status = $to;
-            $case->status_changed_at = Carbon::now();
-            $case->lost_reason = $to === CaseStatus::Lost ? $reason : null;
-            $case->follow_up_date = $this->rules->for($case->product_type)->followUpOnEntry($case, $to);
-            $case->save();
-
-            $this->log($case, ActivityType::Status, $by, $reason ?: null, meta: [
-                'from' => $from?->value,
-                'to' => $to->value,
-            ]);
+        return DB::transaction(function () use ($case, $to, $by, $reason) {
+            $this->enterStatus($case, $to, $reason, $by);
 
             // The case is saved first, so the sync that follows the legacy write finds it unchanged.
+            // An adapter that can't write this step throws CaseStatusNotWritable: all of it rolls back.
             $record = $this->sources->recordOf($case);
             if ($record !== null) {
                 $this->sources->forType($case->source_type)->writeStatus($record, $to, $by, $reason);
@@ -89,6 +81,29 @@ class CaseWorkflow
 
             return $case;
         });
+    }
+
+    /**
+     * Moves the case into a step and logs it: the step's follow-up from the rules, the reminder
+     * count back to 0, the lost reason kept only on Lost. Used by changeStatus() and by CaseSync
+     * (a change that came from the legacy record, $by null). Writes nothing to the legacy record.
+     */
+    public function enterStatus(CrmCase $case, CaseStatus $to, ?string $reason, ?Employee $by): void
+    {
+        $from = $case->exists ? $case->getOriginal('status') : null;
+        $from = $from instanceof CaseStatus ? $from : CaseStatus::tryFrom((string) $from);
+
+        $case->status = $to;
+        $case->status_changed_at = Carbon::now();
+        $case->lost_reason = $to === CaseStatus::Lost ? $reason : null;
+        $case->reminder_count = 0;
+        $case->follow_up_date = $this->rules->for($case->product_type)->followUpOnEntry($case, $to);
+        $case->save();
+
+        $this->log($case, ActivityType::Status, $by, $reason ?: null, meta: [
+            'from' => $from?->value,
+            'to' => $to->value,
+        ]);
     }
 
     public function setFollowUp(CrmCase $case, ?CarbonInterface $date, Employee $by): CrmCase
@@ -139,6 +154,9 @@ class CaseWorkflow
 
         return DB::transaction(function () use ($case, $task, $by) {
             $this->log($case, ActivityType::TaskDone, $by, $task->text, taskKey: $task->key);
+            if ($task->countsAsReminder) {
+                $case->increment('reminder_count');
+            }
             if ($task->followUpDaysWhenDone !== null) {
                 $this->setFollowUp($case, Carbon::today()->addDays($task->followUpDaysWhenDone), $by);
             }

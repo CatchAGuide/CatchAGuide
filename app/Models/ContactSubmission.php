@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Contracts\Booking\HasStatusHistoryContract;
-use App\Enums\Crm\CaseStatus;
 use App\Enums\Crm\ProductType;
 use App\Traits\HasCrmStatus;
 use App\Traits\HasStatusHistory;
@@ -37,7 +36,7 @@ class ContactSubmission extends Model implements HasStatusHistoryContract
     /** Contact messages skip Offer sent, Booked and Completed: they are handed over or lost (D29). */
     public static function crmSteps(): array
     {
-        return [CaseStatus::New, CaseStatus::Clarifying, CaseStatus::Closed, CaseStatus::Lost];
+        return ProductType::Contact->steps();
     }
 
     /**
@@ -200,6 +199,7 @@ class ContactSubmission extends Model implements HasStatusHistoryContract
         'name',
         'email',
         'phone',
+        'language',
         'description',
         'source_type',
         'source_id',

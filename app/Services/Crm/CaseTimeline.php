@@ -39,6 +39,8 @@ class CaseTimeline
 
         $emails = EmailLog::query()
             ->whereIn('target', $this->emailTargets($case))
+            // "Write email" is an activity with its author; skip its email_logs row.
+            ->where('type', '!=', 'crm_case_email')
             ->latest('created_at')
             ->limit(self::EMAIL_LIMIT)
             ->get(['id', 'email', 'subject', 'type', 'target', 'created_at'])
@@ -87,6 +89,7 @@ class CaseTimeline
                 'to' => $this->date($meta['to'] ?? null),
             ]),
             ActivityType::TaskDone => __('crm.activity.task_done', ['task' => $activity->body]),
+            ActivityType::Email => __('crm.activity.email', ['email' => $meta['to'] ?? '–']),
             default => $activity->type->label(),
         };
     }

@@ -77,6 +77,9 @@ class Kernel extends ConsoleKernel
         // Offers past their "valid until" date become expired (Admin › Sales › Offers).
         $schedule->command('sales:expire-offers')->dailyAt('01:10')->withoutOverlapping();
 
+        // CRM: travelled Booked cases become Completed (no-op while CRM_ENABLED is off).
+        $schedule->command('crm:daily')->dailyAt('01:40')->withoutOverlapping();
+
         // Purge threat_intelligence rows older than retention window (default 7 days)
         $schedule->command('threat-intelligence:cleanup')
                 ->dailyAt('03:30')

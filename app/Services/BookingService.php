@@ -9,6 +9,7 @@ use App\Models\CalendarSchedule;
 use App\Models\Guiding;
 use App\Models\User;
 use App\Models\UserGuest;
+use App\Services\Legal\TermsConsentRecorder;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -124,6 +125,11 @@ class BookingService
 
         if ($sendEmails && !app()->environment('local')) {
             SendCheckoutEmail::dispatch($booking, $user, $guiding, $guiding->user);
+        }
+
+        // A booking the team enters by hand has no checkout, so no terms consent (CRM D41).
+        if ($createdSource !== 'admin') {
+            app(TermsConsentRecorder::class)->record($booking, $data['language'] ?? null);
         }
 
         event(new BookingCreated($booking, $sendEmails, $createdSource));

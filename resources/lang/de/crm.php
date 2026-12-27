@@ -66,6 +66,51 @@ return [
             'keyword' => 'Kunde antworten',
             'text' => 'Frage des Kunden beantworten, Angebote senden, Alternativen anbieten',
         ],
+        'first_reminder' => [
+            'keyword' => '1. Erinnerung',
+            'text' => 'Anrufen oder eine einfache Nachfass-E-Mail senden',
+        ],
+        'call_customer' => [
+            'keyword' => 'Kunde anrufen',
+            'text' => 'Den Kunden anrufen',
+        ],
+        'create_invoice' => [
+            'keyword' => 'Rechnung erstellen',
+            'text' => 'Provisionsrechnung in der Buchhaltung erstellen, dann diese Aufgabe als erledigt markieren',
+            'text_with_amount' => 'Provisionsrechnung (:amount) in der Buchhaltung erstellen, dann diese Aufgabe als erledigt markieren',
+        ],
+        'check_payment' => [
+            'keyword' => 'Zahlung prüfen',
+            'text' => 'Zahlung prüfen und eine Zahlungserinnerung senden',
+        ],
+        'call_guide' => [
+            'keyword' => 'Guide anrufen',
+            'text' => 'Der Guide hat nicht reagiert und die Anfrage läuft bald ab: Guide anrufen und um Antwort bitten',
+        ],
+        'call_guest' => [
+            'keyword' => 'Gast anrufen',
+            'text' => 'Abgelehnt, abgelaufen oder storniert: Gast anrufen und eine Alternative finden (eine Alternative wird ein neuer Fall)',
+        ],
+        'send_confirmation' => [
+            'keyword' => 'Bestätigung senden',
+            'text' => 'Das Angebot wurde angenommen: Buchungsbestätigung aus dem Angebot senden',
+        ],
+        'offer_ended' => [
+            'keyword' => 'Angebot beendet',
+            'text' => 'Das Angebot ist abgelaufen oder wurde abgelehnt: Kunden anrufen oder den Fall auf Verloren setzen',
+        ],
+        'ask_guide' => [
+            'keyword' => 'Guide fragen',
+            'text' => 'Guide fragen: Hat der Kunde bezahlt und wurde der Gutschein verschickt?',
+        ],
+        'approve_product' => [
+            'keyword' => 'Produkt bestätigen',
+            'text' => 'Dem Kunden antworten und das Produkt der Seite bestätigen, von der die Nachricht kam',
+        ],
+        'assign_product' => [
+            'keyword' => 'Produkt zuordnen',
+            'text' => 'Dem Kunden antworten und ein Produkt zuordnen',
+        ],
     ],
 
     'today' => [
@@ -166,7 +211,6 @@ return [
             'boats' => 'Boote',
         ],
         'yes' => 'Ja',
-        'product_details_later' => 'Die Produktdetails dieses Vorgangs kommen mit der Phase seines Produkts.',
         'activity' => 'Verlauf',
         'activity_empty' => 'Noch kein Verlauf.',
         'add_note' => 'Hinzufügen',
@@ -190,6 +234,7 @@ return [
             'follow_up' => 'Wiedervorlage',
             'owner' => 'Zuständig',
             'link' => 'Verknüpfter Vorgang',
+            'email' => 'E-Mail',
         ],
         'created' => 'Vorgang angelegt: :status',
         'status' => 'Status: :from → :to',
@@ -234,6 +279,141 @@ return [
             'boats' => 'Boote',
             'request' => 'Anfrage',
             'call_note' => 'Gesprächsnotiz',
+        ],
+    ],
+
+    'panel' => [
+        'listing' => 'Angebot',
+        'commission' => 'CaG-Provision',
+        'terms' => 'AGB',
+        'terms_accepted' => 'Akzeptiert am :date (Version :version)',
+        'terms_none' => 'Keine Zustimmung gespeichert (älterer Datensatz oder von Hand angelegt)',
+    ],
+
+    'tour' => [
+        'heading' => 'Buchung',
+        'no_booking' => 'Dieser Fall hat noch keine Buchung.',
+        'booking' => 'Buchung',
+        'guide' => 'Guide',
+        'date' => 'Tourdatum',
+        'new_date' => 'Neues Datum',
+        'price' => 'Preis',
+        'message' => 'Nachricht des Gastes',
+        'deadline' => 'Der Guide muss bis :date reagieren.',
+        'accept_for_guide' => 'Für den Guide annehmen',
+        'decline_for_guide' => 'Für den Guide ablehnen',
+        'accepted' => 'Die Buchung wurde für den Guide angenommen.',
+        'accepted_for' => 'Für Guide :guide angenommen',
+        'send_emails' => 'Buchungsanfrage-E-Mails erneut senden',
+        'reschedule_hint' => 'Das Datum lässt sich nur ändern, solange die Buchung angefragt, abgelehnt, abgelaufen oder storniert ist.',
+        'edit' => [
+            'heading' => 'Gäste, Preis oder Datum ändern',
+            'saved' => 'Die Buchung wurde aktualisiert.',
+            'changed_guests_price' => 'Gäste :guests_from → :guests_to, Preis :price_from € → :price_to €',
+            'changed_date' => 'Datum :from → :to (Buchung erneut angefragt)',
+        ],
+        'ended' => [
+            'declined' => 'Vom Guide abgelehnt',
+            'expired' => 'Abgelaufen: Der Guide hat nicht rechtzeitig reagiert',
+            'cancelled' => 'Storniert',
+            'cancelled_by' => 'Storniert durch den :by',
+        ],
+        'by' => [
+            'guide' => 'Guide',
+            'guest' => 'Gast',
+        ],
+        'errors' => [
+            'no_booking' => 'Dieser Fall hat keine Buchung.',
+            'reschedule_first' => 'Nur eine angefragte Buchung kann angenommen werden. Um sie erneut zu buchen, zuerst das Datum ändern.',
+            'decline_with_form' => 'Eine angefragte Buchung wird mit „Für den Guide ablehnen“ abgelehnt, damit der Gast die Absage-E-Mail bekommt.',
+            'not_accepted' => 'Nur eine angenommene Buchung kann auf diesen Schritt gesetzt werden.',
+            'not_reschedulable' => 'Das Datum einer angenommenen Buchung lässt sich hier nicht ändern.',
+            'tour_over' => 'Das Tourdatum ist vorbei: Gäste und Preis lassen sich nicht mehr ändern.',
+        ],
+    ],
+
+    'offers' => [
+        'heading' => 'Angebote',
+        'request' => 'Anfrage #:id',
+        'none' => 'Noch kein Angebot.',
+        'create' => 'Angebot erstellen',
+        'number' => 'Nummer',
+        'status' => 'Status',
+        'total' => 'Summe',
+        'valid_until' => 'Gültig bis',
+        'listing_id_camp' => 'Camp-ID',
+        'listing_id_trip' => 'Reise-ID',
+        'in_case' => 'Angebot im Fall :number · :name',
+        'back_to_case' => 'Zurück zum Fall',
+        'from_case' => 'Angebote werden jetzt in einem Camp- oder Reise-Fall erstellt.',
+        'errors' => [
+            'listing_missing' => 'Zuerst das Camp oder die Reise eintragen.',
+            'customer_missing' => 'Zuerst Name und E-Mail des Kunden eintragen.',
+        ],
+    ],
+
+    'voucher' => [
+        'heading' => 'Gutschein',
+        'code' => 'Gutscheincode',
+        'tour' => 'Tour',
+        'tour_id' => 'Tour-ID',
+        'price' => 'Preis',
+        'paid' => 'An den Guide bezahlt',
+        'sent' => 'Gutschein verschickt',
+        'no' => 'Nein',
+        'recipient_names' => 'Namen der Beschenkten',
+        'convert' => 'In Bestellung umwandeln',
+        'convert_button' => 'In Bestellung umwandeln',
+        'convert_hint' => 'Legt die Gutscheinbestellung für die gewählte Tour an; der Guide bekommt die Bestell-E-Mail.',
+        'converted' => 'Die Anfrage ist jetzt eine Gutscheinbestellung.',
+    ],
+
+    'contact' => [
+        'heading' => 'Nachricht',
+        'booking_details' => 'Wunschtermin: :date · Personen: :persons',
+    ],
+
+    'handover' => [
+        'product' => 'Produkt',
+        'listing_id' => 'Angebots-ID',
+        'approve' => 'Bestätigen',
+        'assign' => 'Produkt zuordnen',
+        'hint' => 'Legt einen neuen Fall in diesem Produkt an, beginnend bei In Klärung, und schließt diesen Kontaktfall.',
+        'done' => 'Aus Kontaktanfrage :number erstellt.',
+        'continued_as' => 'Weitergeführt als :number',
+        'created_from' => 'Aus Kontaktanfrage :number erstellt',
+    ],
+
+    'mail' => [
+        'heading' => 'E-Mail',
+        'write' => 'E-Mail an :email schreiben',
+        'subject' => 'Betreff',
+        'body' => 'Nachricht',
+        'suggestions' => 'Diese E-Mail enthält Tourvorschläge (setzt den Fall auf Vorschläge gesendet)',
+        'reply_to' => 'Antworten gehen an :email.',
+        'send' => 'Senden',
+        'sent' => 'Die E-Mail wurde gesendet.',
+        'errors' => [
+            'no_email' => 'Dieser Fall hat keine E-Mail-Adresse.',
+        ],
+    ],
+
+    'details' => [
+        'edit' => 'Kunde und Anfrage bearbeiten',
+        'saved' => 'Die Angaben wurden gespeichert.',
+        'changed' => 'Geändert: :fields',
+        'fields' => [
+            'customer_name' => 'Name',
+            'customer_email' => 'E-Mail',
+            'customer_phone' => 'Telefon',
+            'language' => 'Sprache',
+            'listing_id' => 'Angebots-ID',
+            'guests' => 'Gäste',
+            'travel_from' => 'Reise von',
+            'travel_to' => 'Reise bis',
+        ],
+        'errors' => [
+            'has_record' => 'Dieser Fall hat seine Buchung oder Anfrage; die Angaben dort ändern.',
         ],
     ],
 ];

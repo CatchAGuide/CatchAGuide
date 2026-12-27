@@ -56,7 +56,10 @@ class BookingAcceptedListener  implements ShouldQueue
        }
 
         if ($event->status === 'cancelled') {
-            if ($bookingUserEmail && !CheckEmailLog('booking_cancelled_mail', 'booking_' . $event->booking->id, $bookingUserEmail)) {
+            // The guest cancelled (set by the team in the CRM): they know, so only the guide and the
+            // office are told (CRM decision OP2).
+            $cancelledByGuest = $event->booking->cancelled_by === 'guest';
+            if (! $cancelledByGuest && $bookingUserEmail && !CheckEmailLog('booking_cancelled_mail', 'booking_' . $event->booking->id, $bookingUserEmail)) {
                 Mail::to($bookingUserEmail)->locale($guestLocale)->send(new BookingCancelledMail($event->booking));
             }
 

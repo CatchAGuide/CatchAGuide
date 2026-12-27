@@ -26,6 +26,19 @@ enum ProductType: string
     }
 
     /**
+     * The steps a case of this product can be set to. Contact cases skip Offer sent, Booked and
+     * Completed: they are handed over to a product case or lost (plan v2, Phase 7).
+     *
+     * @return list<CaseStatus>
+     */
+    public function steps(): array
+    {
+        return $this === self::Contact
+            ? [CaseStatus::New, CaseStatus::Clarifying, CaseStatus::Closed, CaseStatus::Lost]
+            : CaseStatus::cases();
+    }
+
+    /**
      * Process type of a case entered by hand.
      */
     public function manualProcess(): ProcessType

@@ -88,7 +88,60 @@
                                 <dd class="col-sm-8 text-break">@if($value === true){{ __('crm.case.yes') }}@else{!! nl2br(e($value)) !!}@endif</dd>
                             @endforeach
                         </dl>
-                        <p class="text-muted small mt-3 mb-0">{{ __('crm.case.product_details_later') }}</p>
+                        @if($panel['detailsEditable'])
+                            <details class="mt-3" @if($errors->hasAny(['customer_name', 'customer_email', 'customer_phone', 'travel_to'])) open @endif>
+                                <summary class="mb-2">{{ __('crm.details.edit') }}</summary>
+                                <form method="POST" action="{{ route('admin.sales.crm.cases.details', $case) }}" class="row g-2">
+                                    @csrf
+                                    @foreach(['customer_name' => 'text', 'customer_email' => 'email', 'customer_phone' => 'text', 'listing_id' => 'number', 'guests' => 'number', 'travel_from' => 'date', 'travel_to' => 'date'] as $field => $type)
+                                        <div class="col-6 col-md-4">
+                                            <label class="form-label small mb-1" for="crm-details-{{ $field }}">{{ __('crm.details.fields.'.$field) }}</label>
+                                            <input id="crm-details-{{ $field }}" type="{{ $type }}" name="{{ $field }}" value="{{ old($field, in_array($type, ['date'], true) ? $case->{$field}?->format('Y-m-d') : $case->{$field}) }}" class="form-control form-control-sm">
+                                        </div>
+                                    @endforeach
+                                    <div class="col-6 col-md-4">
+                                        <label class="form-label small mb-1" for="crm-details-language">{{ __('crm.details.fields.language') }}</label>
+                                        <select id="crm-details-language" name="language" class="form-select form-select-sm">
+                                            <option value="">–</option>
+                                            @foreach(['de', 'en'] as $language)
+                                                <option value="{{ $language }}" @selected(old('language', $case->language) === $language)>{{ __('crm.add.language.'.$language) }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-12"><button class="btn btn-primary btn-sm">{{ __('crm.case.save') }}</button></div>
+                                </form>
+                            </details>
+                        @endif
+                    </div>
+                </section>
+
+                @include($panel['view'])
+
+                <section class="card" aria-labelledby="crm-mail">
+                    <div class="card-header"><h2 id="crm-mail" class="card-title mb-0">{{ __('crm.mail.heading') }}</h2></div>
+                    <div class="card-body">
+                        @if($case->customer_email)
+                            <details @if($errors->hasAny(['subject', 'body'])) open @endif>
+                                <summary class="mb-2">{{ __('crm.mail.write', ['email' => $case->customer_email]) }}</summary>
+                                <form method="POST" action="{{ route('admin.sales.crm.cases.email', $case) }}">
+                                    @csrf
+                                    <label class="form-label small mb-1" for="crm-mail-subject">{{ __('crm.mail.subject') }}</label>
+                                    <input id="crm-mail-subject" type="text" name="subject" maxlength="200" value="{{ old('subject') }}" class="form-control form-control-sm mb-2" required>
+                                    <label class="form-label small mb-1" for="crm-mail-body">{{ __('crm.mail.body') }}</label>
+                                    <textarea id="crm-mail-body" name="body" rows="8" class="form-control form-control-sm mb-2" required>{{ old('body') }}</textarea>
+                                    @if($panel['takesSuggestions'])
+                                        <div class="form-check mb-2">
+                                            <input id="crm-mail-suggestions" type="checkbox" name="suggestions" value="1" class="form-check-input" @checked(old('suggestions'))>
+                                            <label class="form-check-label small" for="crm-mail-suggestions">{{ __('crm.mail.suggestions') }}</label>
+                                        </div>
+                                    @endif
+                                    <p class="small text-muted mb-2">{{ __('crm.mail.reply_to', ['email' => config('crm.reply_to')]) }}</p>
+                                    <button class="btn btn-primary btn-sm"><i class="fe fe-send me-1"></i>{{ __('crm.mail.send') }}</button>
+                                </form>
+                            </details>
+                        @else
+                            <p class="text-muted mb-0">{{ __('crm.mail.errors.no_email') }}</p>
+                        @endif
                     </div>
                 </section>
 

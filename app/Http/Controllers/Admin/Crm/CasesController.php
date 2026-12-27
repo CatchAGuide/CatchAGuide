@@ -12,6 +12,7 @@ use App\Models\Crm\CrmCase;
 use App\Models\Employee;
 use App\Services\Crm\CaseCreator;
 use App\Services\Crm\CaseListQuery;
+use App\Services\Crm\CaseProductPanel;
 use App\Services\Crm\CaseTimeline;
 use App\Services\Crm\CaseWorkflow;
 use Illuminate\Http\RedirectResponse;
@@ -59,7 +60,7 @@ class CasesController extends Controller
     /**
      * Opening the case is what moves a New case to Clarifying and sets its owner (D10, D15).
      */
-    public function show(Request $request, CrmCase $crmCase, CaseWorkflow $workflow, CaseTimeline $timeline): View
+    public function show(Request $request, CrmCase $crmCase, CaseWorkflow $workflow, CaseTimeline $timeline, CaseProductPanel $panel): View
     {
         $workflow->open($crmCase, $request->user('employees'));
         $crmCase->load(['owner:id,name', 'createdBy:id,name', 'linkedCase:id,case_number']);
@@ -68,8 +69,9 @@ class CasesController extends Controller
             'case' => $crmCase,
             'task' => $crmCase->status->isOpen() ? $workflow->nextTask($crmCase) : null,
             'timeline' => $timeline->for($crmCase),
-            'statuses' => CaseStatus::cases(),
+            'statuses' => $crmCase->product_type->steps(),
             'employees' => $this->employees(),
+            'panel' => $panel->for($crmCase),
             'followUpPicks' => array_keys(SetFollowUpRequest::PICKS),
         ]);
     }

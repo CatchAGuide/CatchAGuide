@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Crm;
 
 use App\Enums\Crm\ActivityType;
 use App\Enums\Crm\CaseStatus;
+use App\Exceptions\Crm\CaseStatusNotWritable;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Crm\AddCaseNoteRequest;
 use App\Http\Requests\Admin\Crm\AssignCaseOwnerRequest;
@@ -26,12 +27,17 @@ class CaseActionsController extends Controller
 
     public function status(ChangeCaseStatusRequest $request, CrmCase $crmCase): RedirectResponse
     {
-        $this->workflow->changeStatus(
-            $crmCase,
-            CaseStatus::from($request->validated('status')),
-            $request->user('employees'),
-            $request->validated('lost_reason'),
-        );
+        try {
+            $this->workflow->changeStatus(
+                $crmCase,
+                CaseStatus::from($request->validated('status')),
+                $request->user('employees'),
+                $request->validated('lost_reason'),
+            );
+        } catch (CaseStatusNotWritable $e) {
+            // The legacy record refused the step (e.g. a pending tour set to Lost): nothing changed.
+            return redirect()->route('admin.sales.crm.cases.show', $crmCase)->with('crm_error', $e->getMessage())->withInput();
+        }
 
         return $this->back($crmCase, 'crm.case.saved_status');
     }

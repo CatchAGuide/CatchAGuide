@@ -34,6 +34,7 @@ use App\Http\Controllers\Admin\NewsletterSubscribersController;
 use App\Http\Controllers\Admin\OfferSendoutController;
 use App\Http\Controllers\Admin\PageAttributeController;
 use App\Http\Controllers\Admin\Crm\CaseActionsController;
+use App\Http\Controllers\Admin\Crm\CaseProductController;
 use App\Http\Controllers\Admin\Crm\CasesController;
 use App\Http\Controllers\Admin\Crm\TodayController;
 use App\Http\Controllers\Admin\PaymentsController as AdminPaymentsController;
@@ -427,6 +428,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::post('/owner', 'owner')->name('owner');
                 Route::post('/notes', 'note')->name('note');
                 Route::post('/tasks/{taskKey}/done', 'taskDone')->where('taskKey', '[a-z0-9_]+')->name('task-done');
+            });
+            Route::controller(CaseProductController::class)->prefix('/cases/{crmCase}')->whereNumber('crmCase')->name('cases.')->group(function () {
+                Route::post('/tour/accept', 'acceptTour')->name('tour.accept');
+                Route::post('/tour', 'updateTour')->name('tour.update');
+                Route::post('/offers', 'startOffer')->name('offers.store');
+                Route::get('/offers/{document}', 'editOffer')->whereNumber('document')->name('offers.edit');
+                Route::post('/voucher/convert', 'convertVoucher')->name('voucher.convert');
+                Route::post('/hand-over', 'handOver')->name('hand-over');
+                Route::post('/email', 'email')->name('email');
+                Route::post('/details', 'details')->name('details');
             });
         });
 

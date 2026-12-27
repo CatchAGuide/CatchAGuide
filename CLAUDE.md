@@ -297,6 +297,14 @@ messages store the CRM step as their `status` (`new` … `lost`, trait `HasCrmSt
 cancelled later. Product reports keep `open`/`in_process`/`done`. The CRM goes live as a whole (D43), so keep it switched off in production
 until every phase is accepted. `App\Listeners\RestrictMailRecipients` keeps staging (a production copy) from
 mailing real guests and guides: outside production it drops recipients not in `MAIL_RECIPIENT_ALLOWLIST`.
+Adapters (`app/Services/Crm/Sources/`): `BookingCaseSource` (tours; Requested = `pending`, Lost on a pending
+request must go through the guide's decline page, Lost on an accepted tour is a guest cancellation, Closed sets
+`is_paid`), `Camp`/`TripRequestCaseSource`, `VoucherCaseSource`, `ContactCaseSource`. `CrmServiceProvider` syncs
+on every `eloquent.saved` of an adapter's model, only while `CRM_ENABLED` is on. With the CRM on, every contact form
+message becomes a contact case first (D29; date and party size go into its text), and offers are made only from a
+case (`admin.sales.offers.create` redirects, D31). A hand-made case gets its legacy row with its first offer
+(`CaseOfferStarter`) or voucher order (`VoucherRequestConverter::convertCase`). `crm:daily` (01:40) completes
+travelled Booked cases. Checkouts write `terms_consents` through `TermsConsentRecorder` (D41).
 
 ### Guide status
 

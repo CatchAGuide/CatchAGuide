@@ -13,6 +13,9 @@ final class CaseTask
      * @param  string  $text  Full task text in the case.
      * @param  bool  $immediate  Shows in To do today as Immediate, whatever the follow-up.
      * @param  int|null  $followUpDaysWhenDone  Next follow-up after "Done", in calendar days (D8).
+     * @param  bool  $repeatable  Comes back after "Done" whenever the case is due again (payment
+     *     reminders, follow-up calls); the rules only offer it when the follow-up has come.
+     * @param  bool  $countsAsReminder  "Done" adds one to the case's reminder count (offer reminders).
      */
     public function __construct(
         public readonly string $key,
@@ -20,6 +23,8 @@ final class CaseTask
         public readonly string $text,
         public readonly bool $immediate = false,
         public readonly ?int $followUpDaysWhenDone = null,
+        public readonly bool $repeatable = false,
+        public readonly bool $countsAsReminder = false,
     ) {
     }
 }

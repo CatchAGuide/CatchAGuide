@@ -66,6 +66,51 @@ return [
             'keyword' => 'Answer customer',
             'text' => 'Answer the customer’s question, send offers, provide alternatives',
         ],
+        'first_reminder' => [
+            'keyword' => '1st reminder',
+            'text' => 'Call or send a plain follow-up email',
+        ],
+        'call_customer' => [
+            'keyword' => 'Call customer',
+            'text' => 'Call the customer',
+        ],
+        'create_invoice' => [
+            'keyword' => 'Create invoice',
+            'text' => 'Create the commission invoice in the accounting software, then mark this task done',
+            'text_with_amount' => 'Create the commission invoice (:amount) in the accounting software, then mark this task done',
+        ],
+        'check_payment' => [
+            'keyword' => 'Check payment',
+            'text' => 'Check the payment and send a payment reminder',
+        ],
+        'call_guide' => [
+            'keyword' => 'Call guide',
+            'text' => 'The guide has not responded and the request expires soon: call the guide and ask them to respond',
+        ],
+        'call_guest' => [
+            'keyword' => 'Call guest',
+            'text' => 'Declined, expired or cancelled: call the guest to find an alternative (an alternative becomes a new case)',
+        ],
+        'send_confirmation' => [
+            'keyword' => 'Send confirmation',
+            'text' => 'The offer was accepted: send the booking confirmation from the offer',
+        ],
+        'offer_ended' => [
+            'keyword' => 'Offer ended',
+            'text' => 'The offer expired or was declined: call the customer or set the case to Lost',
+        ],
+        'ask_guide' => [
+            'keyword' => 'Ask guide',
+            'text' => 'Ask the guide: has the customer paid, and was the voucher sent?',
+        ],
+        'approve_product' => [
+            'keyword' => 'Approve product',
+            'text' => 'Answer the customer and approve the product of the page the message came from',
+        ],
+        'assign_product' => [
+            'keyword' => 'Assign product',
+            'text' => 'Answer the customer and assign a product',
+        ],
     ],
 
     'today' => [
@@ -166,7 +211,6 @@ return [
             'boats' => 'Boats',
         ],
         'yes' => 'Yes',
-        'product_details_later' => 'The product details of this case are added with its product phase.',
         'activity' => 'Activity',
         'activity_empty' => 'No activity yet.',
         'add_note' => 'Add',
@@ -190,6 +234,7 @@ return [
             'follow_up' => 'Follow-up',
             'owner' => 'Owner',
             'link' => 'Linked case',
+            'email' => 'Email',
         ],
         'created' => 'Case created: :status',
         'status' => 'Status: :from → :to',
@@ -234,6 +279,141 @@ return [
             'boats' => 'boats',
             'request' => 'request',
             'call_note' => 'call note',
+        ],
+    ],
+
+    'panel' => [
+        'listing' => 'Listing',
+        'commission' => 'CaG commission',
+        'terms' => 'Terms (AGB)',
+        'terms_accepted' => 'Accepted on :date (version :version)',
+        'terms_none' => 'No consent stored (older record or entered by hand)',
+    ],
+
+    'tour' => [
+        'heading' => 'Booking',
+        'no_booking' => 'This case has no booking yet.',
+        'booking' => 'Booking',
+        'guide' => 'Guide',
+        'date' => 'Tour date',
+        'new_date' => 'New date',
+        'price' => 'Price',
+        'message' => 'Guest’s message',
+        'deadline' => 'The guide must respond by :date.',
+        'accept_for_guide' => 'Accept for the guide',
+        'decline_for_guide' => 'Decline for the guide',
+        'accepted' => 'The booking was accepted for the guide.',
+        'accepted_for' => 'Accepted for guide :guide',
+        'send_emails' => 'Send the booking request emails again',
+        'reschedule_hint' => 'The date can only be changed while the booking is requested, declined, expired or cancelled.',
+        'edit' => [
+            'heading' => 'Edit guests, price or date',
+            'saved' => 'The booking was updated.',
+            'changed_guests_price' => 'Guests :guests_from → :guests_to, price :price_from € → :price_to €',
+            'changed_date' => 'Date :from → :to (booking requested again)',
+        ],
+        'ended' => [
+            'declined' => 'Declined by the guide',
+            'expired' => 'Expired: the guide did not respond in time',
+            'cancelled' => 'Cancelled',
+            'cancelled_by' => 'Cancelled by the :by',
+        ],
+        'by' => [
+            'guide' => 'guide',
+            'guest' => 'guest',
+        ],
+        'errors' => [
+            'no_booking' => 'This case has no booking.',
+            'reschedule_first' => 'Only a requested booking can be accepted. To book it again, change its date first.',
+            'decline_with_form' => 'A requested booking is declined with “Decline for the guide”, so the guest gets the decline email.',
+            'not_accepted' => 'Only an accepted booking can be set to this step.',
+            'not_reschedulable' => 'The date of an accepted booking cannot be changed here.',
+            'tour_over' => 'The tour date has passed: guests and price can no longer be changed.',
+        ],
+    ],
+
+    'offers' => [
+        'heading' => 'Offers',
+        'request' => 'Request #:id',
+        'none' => 'No offer yet.',
+        'create' => 'Create offer',
+        'number' => 'Number',
+        'status' => 'Status',
+        'total' => 'Total',
+        'valid_until' => 'Valid until',
+        'listing_id_camp' => 'Camp ID',
+        'listing_id_trip' => 'Trip ID',
+        'in_case' => 'Offer in case :number · :name',
+        'back_to_case' => 'Back to the case',
+        'from_case' => 'Offers are now created inside a camp or trip case.',
+        'errors' => [
+            'listing_missing' => 'Enter the camp or trip first.',
+            'customer_missing' => 'Enter the customer’s name and email first.',
+        ],
+    ],
+
+    'voucher' => [
+        'heading' => 'Voucher',
+        'code' => 'Voucher code',
+        'tour' => 'Tour',
+        'tour_id' => 'Tour ID',
+        'price' => 'Price',
+        'paid' => 'Paid to the guide',
+        'sent' => 'Voucher sent',
+        'no' => 'No',
+        'recipient_names' => 'Recipient names',
+        'convert' => 'Convert to order',
+        'convert_button' => 'Convert to order',
+        'convert_hint' => 'Creates the voucher order for the chosen tour; the guide gets the order email.',
+        'converted' => 'The request is now a voucher order.',
+    ],
+
+    'contact' => [
+        'heading' => 'Message',
+        'booking_details' => 'Preferred date: :date · Persons: :persons',
+    ],
+
+    'handover' => [
+        'product' => 'Product',
+        'listing_id' => 'Listing ID',
+        'approve' => 'Approve',
+        'assign' => 'Assign product',
+        'hint' => 'Creates a new case in that product, starting at Clarifying, and closes this contact case.',
+        'done' => 'Created from contact request :number.',
+        'continued_as' => 'Continued as :number',
+        'created_from' => 'Created from contact request :number',
+    ],
+
+    'mail' => [
+        'heading' => 'Email',
+        'write' => 'Write email to :email',
+        'subject' => 'Subject',
+        'body' => 'Message',
+        'suggestions' => 'This email contains tour suggestions (moves the case to Suggestions sent)',
+        'reply_to' => 'Replies go to :email.',
+        'send' => 'Send',
+        'sent' => 'The email was sent.',
+        'errors' => [
+            'no_email' => 'This case has no email address.',
+        ],
+    ],
+
+    'details' => [
+        'edit' => 'Edit customer and request',
+        'saved' => 'The details were saved.',
+        'changed' => 'Changed: :fields',
+        'fields' => [
+            'customer_name' => 'Name',
+            'customer_email' => 'Email',
+            'customer_phone' => 'Phone',
+            'language' => 'Language',
+            'listing_id' => 'Listing ID',
+            'guests' => 'Guests',
+            'travel_from' => 'Travel from',
+            'travel_to' => 'Travel to',
+        ],
+        'errors' => [
+            'has_record' => 'This case has its booking or request; change the details there.',
         ],
     ],
 ];

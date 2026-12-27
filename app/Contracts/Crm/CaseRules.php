@@ -31,4 +31,9 @@ interface CaseRules
      * a guide running out of time). Null when the product has none.
      */
     public function immediateCandidates(): ?Builder;
+
+    /**
+     * CaG's commission shown in the case (D21), e.g. "€ 120,00"; null when not known yet.
+     */
+    public function commissionLabel(CrmCase $case): ?string;
 }

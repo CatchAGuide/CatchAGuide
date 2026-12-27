@@ -187,6 +187,7 @@ return [
         App\Providers\ICalGeneratorServiceProvider::class,
         App\Providers\RentalBoatServiceProvider::class,
         App\Providers\MediaStorageServiceProvider::class,
+        App\Providers\CrmServiceProvider::class,
 
         Spatie\Geocoder\GeocoderServiceProvider::class,
     ],

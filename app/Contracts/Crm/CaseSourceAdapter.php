@@ -26,8 +26,15 @@ interface CaseSourceAdapter
     public function modelClass(): string;
 
     /**
+     * False for records that get no case (for example tour bookings without a status).
+     */
+    public function syncs(Model $record): bool;
+
+    /**
      * Case columns copied from the record: product_type, process_type, channel, customer_*,
-     * language, listing_*, travel_*, guests.
+     * language, listing_*, travel_*, guests. Two optional keys are not copied on every sync:
+     * case_number (an existing number of the record, used once when the case is created) and
+     * lost_reason (why the record ended, used when the record moves the case to Lost).
      *
      * @return array<string, mixed>
      */
