@@ -114,6 +114,28 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Recipient allowlist outside production
+    |--------------------------------------------------------------------------
+    |
+    | Staging runs on a copy of production data, so its bookings, offers and
+    | reminder jobs would mail real guests and guides. Outside production,
+    | App\Listeners\RestrictMailRecipients drops every recipient not listed
+    | here (comma-separated addresses, or "@domain.com" for a whole domain).
+    | On by default on staging, where an empty list sends nothing at all;
+    | elsewhere set MAIL_RESTRICT_RECIPIENTS=true to turn it on. Never active
+    | in production.
+    |
+    */
+
+    'restrict_recipients' => (bool) env('MAIL_RESTRICT_RECIPIENTS', env('APP_ENV') === 'staging'),
+
+    'recipient_allowlist' => array_values(array_filter(array_map(
+        fn (string $entry) => strtolower(trim($entry)),
+        explode(',', (string) env('MAIL_RECIPIENT_ALLOWLIST', ''))
+    ))),
+
+    /*
+    |--------------------------------------------------------------------------
     | Markdown Mail Settings
     |--------------------------------------------------------------------------
     |

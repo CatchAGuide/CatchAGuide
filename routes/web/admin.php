@@ -33,6 +33,9 @@ use App\Http\Controllers\Admin\MonthlyHighlightController;
 use App\Http\Controllers\Admin\NewsletterSubscribersController;
 use App\Http\Controllers\Admin\OfferSendoutController;
 use App\Http\Controllers\Admin\PageAttributeController;
+use App\Http\Controllers\Admin\Crm\CaseActionsController;
+use App\Http\Controllers\Admin\Crm\CasesController;
+use App\Http\Controllers\Admin\Crm\TodayController;
 use App\Http\Controllers\Admin\PaymentsController as AdminPaymentsController;
 use App\Http\Controllers\Admin\ProductReportsController;
 use App\Http\Controllers\Admin\ReviewsController;
@@ -60,6 +63,7 @@ use App\Http\Controllers\Admin\GuideCertificatesController;
 use App\Http\Controllers\Admin\GuideBillingVerificationsController;
 use App\Http\Controllers\GuideRequestsController;
 use App\Http\Controllers\VacationsController;
+use App\Http\Middleware\EnsureCrmEnabled;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -408,6 +412,22 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('/{document}/cancel', 'cancel')->whereNumber('document')->name('cancel');
             Route::post('/from-camp-request/{campVacationBooking}', 'fromCampRequest')->name('from-camp-request');
             Route::post('/from-trip-request/{tripBooking}', 'fromTripRequest')->name('from-trip-request');
+        });
+
+        // Sales CRM (Admin › Sales): To do today, All requests, case page, Add case. Behind CRM_ENABLED.
+        Route::prefix('sales/crm')->name('sales.crm.')->middleware(EnsureCrmEnabled::class)->group(function () {
+            Route::get('/today', TodayController::class)->name('today');
+            Route::get('/cases', [CasesController::class, 'index'])->name('cases.index');
+            Route::get('/cases/create', [CasesController::class, 'create'])->name('cases.create');
+            Route::post('/cases', [CasesController::class, 'store'])->name('cases.store');
+            Route::get('/cases/{crmCase}', [CasesController::class, 'show'])->whereNumber('crmCase')->name('cases.show');
+            Route::controller(CaseActionsController::class)->prefix('/cases/{crmCase}')->whereNumber('crmCase')->name('cases.')->group(function () {
+                Route::post('/status', 'status')->name('status');
+                Route::post('/follow-up', 'followUp')->name('follow-up');
+                Route::post('/owner', 'owner')->name('owner');
+                Route::post('/notes', 'note')->name('note');
+                Route::post('/tasks/{taskKey}/done', 'taskDone')->where('taskKey', '[a-z0-9_]+')->name('task-done');
+            });
         });
 
         // Editable customer texts of the offer builder (Admin › Sales › Texts).

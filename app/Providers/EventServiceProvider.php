@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
 use App\Listeners\AddPlainTextAlternative;
+use App\Listeners\RestrictMailRecipients;
 use App\Listeners\LogSentEmail;
 
 use App\Events\BookingStatusChanged;
@@ -31,6 +32,7 @@ class EventServiceProvider extends ServiceProvider
             BookingAcceptedListener::class,
         ],
         MessageSending::class => [
+            RestrictMailRecipients::class,
             AddPlainTextAlternative::class,
         ],
         MessageSent::class => [

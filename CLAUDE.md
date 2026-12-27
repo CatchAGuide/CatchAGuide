@@ -280,6 +280,21 @@ per page. Migrate a component onto tokens when you touch it, never in bulk. To f
 check). Cursor gets the same rules from `.cursor/rules/design-system.mdc`. If you change a token, update the doc,
 `_tokens.scss` and the audit script's constants together.
 
+### Sales CRM (Admin › Sales, behind `CRM_ENABLED`)
+
+Spec: Jonas's "CRM implementation project plan" v2 (decisions D1–D43) wins over the claude.ai mockup; the
+analysis is in `docs/crm/` (PDF 2 = data mapping, PDF 3 = tables and migrations). Legacy tables stay the source
+(D1): `crm_cases` points to a legacy record via `source_type`/`source_id`, and a status set in the CRM writes back
+to it (D30). Each product phase (3–7) plugs in two classes and touches nothing shared: an adapter implementing
+`App\Contracts\Crm\CaseSourceAdapter` (listed in `config('crm.sources')`) and rules implementing
+`App\Contracts\Crm\CaseRules` (`config('crm.rules')`, usually extending `SharedCaseRules`). Rules are hard-coded,
+no rule editor (D12); the Next step box has no action buttons (D11). All case changes go through
+`App\Services\Crm\CaseWorkflow` so they land in the activity log; legacy → case goes through `CaseSync`, which runs
+after the legacy save so a CRM error never blocks a booking. Case numbers: `CaseNumberGenerator` (`CAG-YYMM-XXXX`,
+shared with `bookings.booking_number`). The CRM goes live as a whole (D43), so keep it switched off in production
+until every phase is accepted. `App\Listeners\RestrictMailRecipients` keeps staging (a production copy) from
+mailing real guests and guides: outside production it drops recipients not in `MAIL_RECIPIENT_ALLOWLIST`.
+
 ### Guide status
 
 `app/Enums/GuideStatus.php` + `app/Services/Guide/GuideStatusService.php` (with a `HasGuideStatus` trait) model the
