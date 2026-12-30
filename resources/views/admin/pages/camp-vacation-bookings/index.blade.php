@@ -1,4 +1,5 @@
 @extends('admin.layouts.app')
+@use('App\Models\CampVacationBooking')
 
 @section('title', 'Camp/Vacation Booking Requests')
 
@@ -454,7 +455,7 @@
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">Initial status</label>
                                             <select name="status" class="form-control">
-                                                @foreach(\App\Models\CampVacationBooking::statusOptions() as $value => $label)
+                                                @foreach(CampVacationBooking::statusOptions() as $value => $label)
                                                     @continue(in_array($value, ['completed', 'closed', 'lost'], true))
                                                     <option value="{{ $value }}" @selected($value === 'new')>{{ $label }}</option>
                                                 @endforeach

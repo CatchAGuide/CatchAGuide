@@ -349,6 +349,7 @@ return [
         'errors' => [
             'listing_missing' => 'Zuerst das Camp oder die Reise eintragen.',
             'customer_missing' => 'Zuerst Name und E-Mail des Kunden eintragen.',
+            'confirm_first' => 'Ein Camp oder eine Reise ist erst gebucht, wenn die Buchungsbestätigung aus dem Angebot versendet wurde.',
         ],
     ],
 

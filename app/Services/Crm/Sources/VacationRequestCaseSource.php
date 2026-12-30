@@ -9,6 +9,7 @@ use App\Enums\Crm\ProcessType;
 use App\Enums\Crm\ProductType;
 use App\Enums\GuestBookingType;
 use App\Enums\Sales\SalesDocumentStatus;
+use App\Exceptions\Crm\CaseStatusNotWritable;
 use App\Models\BookingStatusChange;
 use App\Models\CampVacationBooking;
 use App\Models\Crm\CrmCase;
@@ -81,6 +82,11 @@ abstract class VacationRequestCaseSource implements CaseSourceAdapter
      */
     public function writeStatus(Model $record, CaseStatus $status, ?Employee $by, ?string $reason): void
     {
+        // Booked comes from sending the confirmation (SyncOfferToCase), never from the Status field (D35).
+        if ($status === CaseStatus::Booked && $this->confirmedOffer($record) === null) {
+            throw CaseStatusNotWritable::because('crm.offers.errors.confirm_first');
+        }
+
         // The daily check (no employee) completes a request whose travel has ended.
         $historyReason = $status === CaseStatus::Completed && $by === null ? BookingStatusChange::REASON_TRAVEL_ENDED : null;
 

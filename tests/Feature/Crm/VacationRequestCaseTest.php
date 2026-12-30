@@ -110,6 +110,20 @@ class VacationRequestCaseTest extends CrmTestCase
         $this->assertStringContainsString('240', app(VacationRequestCaseRules::class)->commissionLabel($case), '10 % of the offer total');
     }
 
+    public function test_booked_cannot_be_set_by_hand_before_the_confirmation_is_sent(): void
+    {
+        $request = $this->campRequest(['status' => CampVacationBooking::STATUS_OFFER_SENT]);
+        $this->offer($request, ['status' => SalesDocumentStatus::Accepted->value, 'total_amount' => 2400]);
+        $case = $this->caseOf($request);
+
+        $this->actingAs($this->employee(), 'employees')
+            ->post(route('admin.sales.crm.cases.status', $case), ['status' => CaseStatus::Booked->value])
+            ->assertSessionHas('crm_error', __('crm.offers.errors.confirm_first'));
+
+        $this->assertSame(CaseStatus::OfferSent, $case->refresh()->status);
+        $this->assertSame(CampVacationBooking::STATUS_OFFER_SENT, $request->refresh()->status);
+    }
+
     public function test_declined_offer_asks_to_call_or_set_lost(): void
     {
         $request = $this->campRequest(['status' => CampVacationBooking::STATUS_OFFER_SENT]);

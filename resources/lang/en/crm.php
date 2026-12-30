@@ -349,6 +349,7 @@ return [
         'errors' => [
             'listing_missing' => 'Enter the camp or trip first.',
             'customer_missing' => 'Enter the customer’s name and email first.',
+            'confirm_first' => 'A camp or trip is Booked only once the booking confirmation is sent from its offer.',
         ],
     ],
 
