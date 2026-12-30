@@ -298,6 +298,7 @@ class GuideBookingTermsTest extends TestCase
 
     public function test_confirming_a_booking_stores_a_snapshot_of_the_terms(): void
     {
+        config(['crm.enabled' => false]); // the copy below would repeat the CRM's booking number
         $this->assertContains(SnapshotBookingTerms::class, Event::getRawListeners()[BookingStatusChanged::class] ?? []);
 
         $guide = $this->guide();

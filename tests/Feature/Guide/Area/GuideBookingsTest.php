@@ -164,6 +164,7 @@ class GuideBookingsTest extends TestCase
 
     public function test_booking_id_is_the_booking_number_with_the_id_as_fallback(): void
     {
+        config(['crm.enabled' => false]); // with the CRM on every booking gets a number
         $guide = $this->guide();
         $tour = $this->tour($guide);
         $numbered = $this->booking($tour, 'accepted', $this->day(10), ['booking_number' => 'BK-2027-00042']);
