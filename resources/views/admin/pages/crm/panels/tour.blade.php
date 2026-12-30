@@ -13,7 +13,7 @@
             @endif
             <dl class="row mb-3">
                 <dt class="col-sm-4">{{ __('crm.tour.booking') }}</dt>
-                <dd class="col-sm-8">#{{ $booking->id }} · {{ $booking->booking_number ?? '–' }} · {{ $booking->status ?: '–' }}</dd>
+                <dd class="col-sm-8">#{{ $booking->id }} · {{ $booking->booking_number ?? '–' }} · {{ $panel['statusLabel'] }}</dd>
                 <dt class="col-sm-4">{{ __('crm.tour.guide') }}</dt>
                 <dd class="col-sm-8">
                     {{ trim(($panel['guide']?->firstname ?? '').' '.($panel['guide']?->lastname ?? '')) ?: '–' }}

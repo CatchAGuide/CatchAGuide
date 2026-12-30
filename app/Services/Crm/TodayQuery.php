@@ -87,8 +87,8 @@ class TodayQuery
             if ($immediate === null) {
                 continue;
             }
-            $immediate->whereIn('status', CaseStatus::openValues())
-                ->whereNotIn('id', $cases->keys())
+            // Each rule set scopes its own statuses: a tour's "call the guest" is on a Lost case.
+            $immediate->whereNotIn('id', $cases->keys())
                 ->with('owner:id,name')
                 ->limit($limit)
                 ->get()

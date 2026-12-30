@@ -21,6 +21,7 @@ use App\Services\Crm\Rules\CaseRulesRegistry;
 use App\Services\Legal\TermsConsentRecorder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Data of the product panel on the case page: the booking of a tour case, the request and offers
@@ -79,6 +80,7 @@ class CaseProductPanel
             'booking' => $booking,
             'guide' => $booking->guiding?->user,
             'pending' => $pending,
+            'statusLabel' => $this->bookingStatusLabel((string) $booking->status),
             'expiresAt' => $pending ? $expires : null,
             'runningOut' => $pending && $expires !== null && $expires->lte(Carbon::now()->addHours(6)),
             'declineUrl' => $pending && $booking->token ? route('booking.reject', $booking->token) : null,
@@ -160,5 +162,12 @@ class CaseProductPanel
             'title' => '#'.$case->listing_id.($listing?->title ? ' · '.$listing->title : ''),
             'url' => $listing !== null ? route($route, $listing->id) : null,
         ];
+    }
+
+    private function bookingStatusLabel(string $status): string
+    {
+        $key = 'admin.guiding_booking_status.'.strtolower($status);
+
+        return $status === '' ? '–' : (Lang::has($key) ? __($key) : $status);
     }
 }

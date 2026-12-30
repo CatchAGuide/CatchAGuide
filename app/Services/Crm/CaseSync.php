@@ -58,6 +58,10 @@ class CaseSync
                     'source_id' => $record->getKey(),
                 ]);
                 $case->case_number = $this->usableNumber($number) ?? $this->numbers->generate($record->created_at ?? null);
+                if ($record->created_at !== null) {
+                    // "Received" is when the request came in, also for records imported later (D2).
+                    $case->created_at = $record->created_at;
+                }
                 if ($closedBefore !== null && in_array($status, [CaseStatus::Booked, CaseStatus::Completed], true)
                     && $record->created_at !== null && $record->created_at->lt($closedBefore)) {
                     $status = CaseStatus::Closed;

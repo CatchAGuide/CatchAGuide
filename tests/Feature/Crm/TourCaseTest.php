@@ -124,6 +124,31 @@ class TourCaseTest extends CrmTestCase
         $task = app(CaseWorkflow::class)->nextTask($case);
         $this->assertSame(TourCaseRules::TASK_CALL_GUEST, $task->key);
         $this->assertTrue($task->immediate);
+
+        // The Lost case shows the call on its page and on To do today until it is done.
+        $employee = $this->employee();
+        $this->actingAs($employee, 'employees')
+            ->get(route('admin.sales.crm.cases.show', $case))
+            ->assertOk()
+            ->assertSee(__('crm.task.call_guest.text'));
+        $this->get(route('admin.sales.crm.today'))->assertOk()->assertSee($case->case_number);
+
+        $this->post(route('admin.sales.crm.cases.task-done', [$case, TourCaseRules::TASK_CALL_GUEST]))->assertRedirect();
+        $this->get(route('admin.sales.crm.today'))->assertOk()->assertDontSee($case->case_number);
+    }
+
+    public function test_panel_shows_the_booking_status_and_commission_in_the_admin_language(): void
+    {
+        $booking = $this->booking('pending', 10);
+        $case = $this->caseOf($booking);
+        $case->forceFill(['language' => 'en'])->save();
+
+        $this->actingAs($this->employee(), 'employees')
+            ->withSession(['locale' => 'de'])
+            ->get(route('admin.sales.crm.cases.show', $case))
+            ->assertOk()
+            ->assertSee(__('admin.guiding_booking_status.pending', [], 'de'))
+            ->assertSee('34,00 €');
     }
 
     public function test_expired_request_is_lost_as_expired(): void

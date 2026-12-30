@@ -67,7 +67,7 @@ class CasesController extends Controller
 
         return view('admin.pages.crm.show', [
             'case' => $crmCase,
-            'task' => $crmCase->status->isOpen() ? $workflow->nextTask($crmCase) : null,
+            'task' => $workflow->nextTask($crmCase),
             'timeline' => $timeline->for($crmCase),
             'statuses' => $crmCase->product_type->steps(),
             'employees' => $this->employees(),

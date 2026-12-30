@@ -12,6 +12,7 @@ use App\Services\Sales\SalesFormat;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\App;
 
 /**
  * Tour rules (plan v2, Phase 3). Requested and Booked have no follow-up: the system reminds the
@@ -110,7 +111,7 @@ class TourCaseRules extends SharedCaseRules
         $booking = $this->sources->recordOf($case);
 
         return $booking instanceof Booking && $booking->cag_percent !== null
-            ? SalesFormat::money((float) $booking->cag_percent, $case->language ?? 'de')
+            ? SalesFormat::money((float) $booking->cag_percent, App::getLocale())
             : null;
     }
 }

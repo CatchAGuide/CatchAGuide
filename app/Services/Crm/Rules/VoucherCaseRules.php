@@ -9,6 +9,7 @@ use App\Services\Crm\CaseSources;
 use App\Services\Sales\SalesFormat;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\App;
 
 /**
  * Voucher rules (plan v2, Phase 6). Booked (an order, or a converted request): follow-up +3 days
@@ -51,7 +52,7 @@ class VoucherCaseRules extends SharedCaseRules
             return null;
         }
 
-        return SalesFormat::money((float) $order->commission_amount, $case->language ?? 'de');
+        return SalesFormat::money((float) $order->commission_amount, App::getLocale());
     }
 
     /**

@@ -14,6 +14,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\App;
 
 /**
  * Camp and trip rules (plan v2, Phases 4 and 5). Offer sent: follow-up +3 days, never later than
@@ -79,7 +80,7 @@ class VacationRequestCaseRules extends SharedCaseRules
             return null;
         }
 
-        return SalesFormat::money(round((float) $offer->total_amount * self::COMMISSION_RATE, 2), $case->language ?? 'de');
+        return SalesFormat::money(round((float) $offer->total_amount * self::COMMISSION_RATE, 2), App::getLocale());
     }
 
     /**

@@ -5,7 +5,7 @@
         @php($voucher = $panel['voucher'])
         @if($voucher)
             <dl class="row mb-3">
-                <dt class="col-sm-4">{{ __('crm.voucher.code') }}</dt><dd class="col-sm-8">{{ $voucher->voucher_code }} · {{ $voucher->kind->value }}</dd>
+                <dt class="col-sm-4">{{ __('crm.voucher.code') }}</dt><dd class="col-sm-8">{{ $voucher->voucher_code }} · {{ __('crm.process.'.$voucher->kind->value) }}</dd>
                 @if($voucher->guiding)
                     <dt class="col-sm-4">{{ __('crm.voucher.tour') }}</dt><dd class="col-sm-8">#{{ $voucher->guiding->id }} · {{ $voucher->guiding->title }}</dd>
                 @endif

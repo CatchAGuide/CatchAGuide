@@ -96,7 +96,9 @@ class CaseSyncTest extends CrmTestCase
 
         $sync = app(CaseSync::class);
         $closedBefore = Carbon::parse('2026-01-01');
-        $this->assertSame(CaseStatus::Closed, $sync->sync($old, true, $closedBefore)->status);
+        $closed = $sync->sync($old, true, $closedBefore);
+        $this->assertSame(CaseStatus::Closed, $closed->status);
+        $this->assertSame('2025-03-01', $closed->created_at->toDateString(), 'received = when the request came in');
         $this->assertSame(CaseStatus::Booked, $sync->sync($recent, true, $closedBefore)->status);
         $this->assertSame(CampVacationBooking::STATUS_BOOKED, $old->refresh()->status, 'the import does not write back');
     }
