@@ -292,7 +292,11 @@ pages stay in the shell they were opened in. Scripts that build URLs by hand use
 `/admin/`. The backoffice sidebar is `App\Support\Backoffice\BackofficeMenu` (groups from the CRM mockup, plus
 Content/Settings for modules the mockup lacks); a new admin page needs an entry there and in the old
 `sticky-sidebar`. Its look is `resources/sass/backoffice/` (mockup tokens), which restyles the shared Bootstrap/Sash
-components under `body.bo`, so the old `/admin` is untouched. The CRM exists only in the backoffice.
+components under `body.bo`, so the old `/admin` is untouched. The CRM exists only in the backoffice. A few pages have their own backoffice markup in the mockup's layout (`bo-*` classes from
+`resources/sass/backoffice/_pages.scss`): the dashboard (`backoffice.pages.dashboard`, chosen by
+`AdminController@index` through `AdminShell::isBackoffice()`, same figures as the old one) and the CRM pages. Rebuild
+`public/css/backoffice.css` with `npx sass --style=compressed --no-source-map` and update its id in
+`public/mix-manifest.json`; `npm run dev` rewrites every compiled asset.
 
 ### Sales CRM (Backoffice › Sales, behind `CRM_ENABLED`)
 

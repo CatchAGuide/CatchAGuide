@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\AdminNotificationService;
+use App\Services\Crm\SalesOverview;
 use App\Support\Backoffice\AdminShell;
 use App\Support\Backoffice\BackofficeMenu;
 use App\Support\Backoffice\ShellAwareUrlGenerator;
@@ -26,6 +27,14 @@ class BackofficeServiceProvider extends ServiceProvider
         // A handful of page scripts build admin URLs by hand.
         View::composer(['admin.*', 'backoffice.*'], function ($view) {
             $view->with('adminPath', AdminShell::basePath());
+        });
+
+        // Sales tiles and the short "To do today" list on the dashboard, while the CRM is on.
+        View::composer('backoffice.pages.dashboard', function ($view) {
+            $employee = auth('employees')->user();
+            $view->with('salesOverview', config('crm.enabled') && $employee
+                ? app(SalesOverview::class)->for($employee)
+                : null);
         });
 
         View::composer('backoffice.layouts.app', function ($view) {

@@ -165,6 +165,20 @@ return [
     ],
 
     'case' => [
+        'back_overview' => 'Back to overview',
+        'position' => ':position of :total',
+        'previous' => 'Previous',
+        'next' => 'Next',
+        'process' => 'Process',
+        'closed_banner' => 'Closed: completed, paid and reviewed. The case now only counts for statistics.',
+        'lost_banner' => 'Lost · Reason: :reason. To reopen, set a step under Edit.',
+        'lost_banner_no_reason' => 'Lost. To reopen, set a step under Edit.',
+        'edit_hint' => 'Changes apply immediately and are logged in the activity.',
+        'write_email' => 'Write email',
+        'customer_request' => 'Customer & request',
+        'facts_request' => 'Request',
+        'follow_up_none_short' => 'No follow-up',
+        'received' => 'received :date',
         'title' => 'Case :number',
         'back' => 'All requests',
         'product' => 'Product',
@@ -292,6 +306,7 @@ return [
 
     'tour' => [
         'heading' => 'Booking',
+        'pending_title' => 'Booking request waiting for confirmation',
         'no_booking' => 'This case has no booking yet.',
         'booking' => 'Booking',
         'guide' => 'Guide',
@@ -386,6 +401,10 @@ return [
     ],
 
     'mail' => [
+        'new' => 'New email',
+        'preview' => 'Preview',
+        'to' => 'To',
+        'none_yet' => 'No email written from this case yet. Automatic emails are listed in the activity.',
         'heading' => 'Email',
         'write' => 'Write email to :email',
         'subject' => 'Subject',

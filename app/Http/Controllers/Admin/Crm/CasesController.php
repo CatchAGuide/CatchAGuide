@@ -12,6 +12,7 @@ use App\Models\Crm\CrmCase;
 use App\Models\Employee;
 use App\Services\Crm\CaseCreator;
 use App\Services\Crm\CaseListQuery;
+use App\Services\Crm\CaseNeighbours;
 use App\Services\Crm\CaseProductPanel;
 use App\Services\Crm\CaseTimeline;
 use App\Services\Crm\CaseWorkflow;
@@ -60,7 +61,7 @@ class CasesController extends Controller
     /**
      * Opening the case is what moves a New case to Clarifying and sets its owner (D10, D15).
      */
-    public function show(Request $request, CrmCase $crmCase, CaseWorkflow $workflow, CaseTimeline $timeline, CaseProductPanel $panel): View
+    public function show(Request $request, CrmCase $crmCase, CaseWorkflow $workflow, CaseTimeline $timeline, CaseProductPanel $panel, CaseNeighbours $neighbours): View
     {
         $workflow->open($crmCase, $request->user('employees'));
         $crmCase->load(['owner:id,name', 'createdBy:id,name', 'linkedCase:id,case_number']);
@@ -73,6 +74,7 @@ class CasesController extends Controller
             'employees' => $this->employees(),
             'panel' => $panel->for($crmCase),
             'followUpPicks' => array_keys(SetFollowUpRequest::PICKS),
+            'neighbours' => $neighbours->for($crmCase),
         ]);
     }
 

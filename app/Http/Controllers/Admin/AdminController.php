@@ -11,6 +11,7 @@ use App\Models\UserGuest;
 use App\Models\VacationBooking;
 use App\Models\Vacation;
 use App\Models\VacationPackage;
+use App\Support\Backoffice\AdminShell;
 use Illuminate\Support\Facades\DB;
 
 
@@ -224,7 +225,8 @@ class AdminController extends Controller
         $seasonalTrends = $this->getSeasonalTrends($completedApprovedBookings);
         $vacationStats = $this->getVacationStats();
 
-        return view('admin.pages.index', compact(
+        // The backoffice has its own dashboard layout (CRM mockup) over the same figures.
+        return view(AdminShell::isBackoffice() ? 'backoffice.pages.dashboard' : 'admin.pages.index', compact(
             'totalBookings',
             'guestBookings',
             'monthlyRevenue',

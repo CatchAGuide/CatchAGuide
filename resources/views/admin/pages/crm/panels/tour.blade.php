@@ -1,79 +1,85 @@
-{{-- Phase 3: the booking behind a tour case. --}}
-<section class="card" aria-labelledby="crm-panel">
-    <div class="card-header"><h2 id="crm-panel" class="card-title mb-0">{{ __('crm.tour.heading') }}</h2></div>
-    <div class="card-body">
-        @if(! $panel['booking'])
-            <p class="text-muted mb-0">{{ __('crm.tour.no_booking') }}</p>
-        @else
-            @php($booking = $panel['booking'])
+{{-- Phase 3: the booking behind a tour case (mockup: pending box, then "Booking details"). --}}
+@php($booking = $panel['booking'])
+@if($booking && ($panel['canAccept'] || $panel['declineUrl'] || $panel['expiresAt']))
+    <section class="bo-card bo-pending {{ $panel['runningOut'] ? 'bo-pending--urgent' : '' }}" aria-labelledby="crm-pending">
+        <div>
+            <h2 id="crm-pending" class="bo-pending__title">{{ $panel['canAccept'] ? __('crm.tour.pending_title') : $panel['statusLabel'] }}</h2>
             @if($panel['expiresAt'])
-                <div class="alert {{ $panel['runningOut'] ? 'alert-danger' : 'alert-warning' }} py-2">
-                    {{ __('crm.tour.deadline', ['date' => $panel['expiresAt']->format('d.m.Y H:i')]) }}
-                </div>
+                <div class="bo-pending__deadline">{{ __('crm.tour.deadline', ['date' => $panel['expiresAt']->format('d.m.Y H:i')]) }}</div>
             @endif
-            <dl class="row mb-3">
-                <dt class="col-sm-4">{{ __('crm.tour.booking') }}</dt>
-                <dd class="col-sm-8">#{{ $booking->id }} · {{ $booking->booking_number ?? '–' }} · {{ $panel['statusLabel'] }}</dd>
-                <dt class="col-sm-4">{{ __('crm.tour.guide') }}</dt>
-                <dd class="col-sm-8">
-                    {{ trim(($panel['guide']?->firstname ?? '').' '.($panel['guide']?->lastname ?? '')) ?: '–' }}
-                    @if($panel['guide']?->email) · <a href="mailto:{{ $panel['guide']->email }}">{{ $panel['guide']->email }}</a>@endif
-                    @if($panel['guide']?->phone) · {{ $panel['guide']->phone }}@endif
-                </dd>
-                <dt class="col-sm-4">{{ __('crm.tour.date') }}</dt><dd class="col-sm-8">{{ $panel['bookingDate']?->format('d.m.Y') ?? '–' }}</dd>
-                <dt class="col-sm-4">{{ __('crm.case.guests') }}</dt><dd class="col-sm-8">{{ $booking->count_of_users }}</dd>
-                <dt class="col-sm-4">{{ __('crm.tour.price') }}</dt><dd class="col-sm-8">{{ number_format((float) $booking->price, 2, ',', '.') }} €</dd>
-                @if($booking->additional_information)
-                    <dt class="col-sm-4">{{ __('crm.tour.message') }}</dt><dd class="col-sm-8 text-break">{!! nl2br(e($booking->additional_information)) !!}</dd>
-                @endif
-            </dl>
-
-            @if($panel['canAccept'] || $panel['declineUrl'])
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    @if($panel['canAccept'])
-                        <form method="POST" action="{{ route('backoffice.sales.cases.tour.accept', $case) }}">
-                            @csrf
-                            <button class="btn btn-success btn-sm">{{ __('crm.tour.accept_for_guide') }}</button>
-                        </form>
-                    @endif
-                    @if($panel['declineUrl'])
-                        <a href="{{ $panel['declineUrl'] }}" target="_blank" rel="noopener" class="btn btn-outline-danger btn-sm">{{ __('crm.tour.decline_for_guide') }}</a>
-                    @endif
-                </div>
-            @endif
-
-            @if($panel['canEdit'])
-                <details>
-                    <summary class="mb-2">{{ __('crm.tour.edit.heading') }}</summary>
-                    <form method="POST" action="{{ route('backoffice.sales.cases.tour.update', $case) }}" class="row g-2 align-items-end">
+        </div>
+        @if($panel['canAccept'] || $panel['declineUrl'])
+            <div class="bo-inline">
+                @if($panel['canAccept'])
+                    <form method="POST" action="{{ route('backoffice.sales.cases.tour.accept', $case) }}">
                         @csrf
-                        <div class="col-6 col-md-3">
-                            <label class="form-label small mb-1" for="crm-tour-guests">{{ __('crm.case.guests') }}</label>
-                            <input id="crm-tour-guests" type="number" name="guests" min="1" max="99" value="{{ old('guests', $booking->count_of_users) }}" class="form-control form-control-sm" required>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <label class="form-label small mb-1" for="crm-tour-price">{{ __('crm.tour.price') }}</label>
-                            <input id="crm-tour-price" type="number" step="0.01" min="0" name="price" value="{{ old('price', $booking->price) }}" class="form-control form-control-sm" required>
-                        </div>
-                        @if($panel['canReschedule'])
-                            <div class="col-6 col-md-3">
-                                <label class="form-label small mb-1" for="crm-tour-date">{{ __('crm.tour.new_date') }}</label>
-                                <input id="crm-tour-date" type="date" name="date" min="{{ now()->toDateString() }}" value="{{ old('date') }}" class="form-control form-control-sm">
-                            </div>
-                            <div class="col-6 col-md-3">
-                                <div class="form-check">
-                                    <input id="crm-tour-mails" type="checkbox" name="send_emails" value="1" class="form-check-input" @checked(old('send_emails'))>
-                                    <label class="form-check-label small" for="crm-tour-mails">{{ __('crm.tour.send_emails') }}</label>
-                                </div>
-                            </div>
-                        @else
-                            <p class="col-12 small text-muted mb-0">{{ __('crm.tour.reschedule_hint') }}</p>
-                        @endif
-                        <div class="col-12"><button class="btn btn-primary btn-sm">{{ __('crm.case.save') }}</button></div>
+                        <button class="bo-btn bo-btn--success">✓ {{ __('crm.tour.accept_for_guide') }}</button>
                     </form>
-                </details>
-            @endif
+                @endif
+                @if($panel['declineUrl'])
+                    <a href="{{ $panel['declineUrl'] }}" target="_blank" rel="noopener" class="bo-btn bo-btn--danger-outline">✕ {{ __('crm.tour.decline_for_guide') }}</a>
+                @endif
+            </div>
         @endif
-        @include('admin.pages.crm.panels.common')
+    </section>
+@endif
+
+<section class="bo-card bo-section" aria-labelledby="crm-panel">
+    <div class="bo-section__head">
+        <div class="bo-inline">
+            <h2 id="crm-panel" class="bo-section__title">{{ __('crm.tour.heading') }}</h2>
+            @if($booking)<span class="bo-muted">#{{ $booking->id }} · {{ $booking->booking_number ?? '–' }}</span>@endif
+        </div>
+        @if($booking)<span class="bo-tag">{{ $panel['statusLabel'] }}</span>@endif
     </div>
+    @if(! $booking)
+        <p class="bo-hint">{{ __('crm.tour.no_booking') }}</p>
+    @else
+        @php($guideName = trim(($panel['guide']?->firstname ?? '').' '.($panel['guide']?->lastname ?? '')))
+        <dl class="bo-facts">
+            <div>
+                <dt>{{ __('crm.tour.guide') }}</dt>
+                <dd class="bo-strong">{{ $guideName ?: '–' }}</dd>
+                @if($panel['guide']?->email)<dd><a href="mailto:{{ $panel['guide']->email }}">{{ $panel['guide']->email }}</a></dd>@endif
+                @if($panel['guide']?->phone)<dd class="bo-muted">{{ $panel['guide']->phone }}</dd>@endif
+            </div>
+            <div><dt>{{ __('crm.tour.date') }}</dt><dd class="bo-strong">{{ $panel['bookingDate']?->format('d.m.Y') ?? '–' }}</dd></div>
+            <div><dt>{{ __('crm.case.guests') }}</dt><dd class="bo-strong">{{ $booking->count_of_users }}</dd></div>
+            <div><dt>{{ __('crm.tour.price') }}</dt><dd class="bo-strong">{{ number_format((float) $booking->price, 2, ',', '.') }} €</dd></div>
+            @if($booking->additional_information)
+                <div class="bo-facts__wide"><dt>{{ __('crm.tour.message') }}</dt><dd><div class="bo-quote">{{ $booking->additional_information }}</div></dd></div>
+            @endif
+        </dl>
+
+        @if($panel['canEdit'])
+            <details class="bo-disclosure" @if($errors->hasAny(['guests', 'price', 'date'])) open @endif>
+                <summary>{{ __('crm.tour.edit.heading') }}</summary>
+                <form method="POST" action="{{ route('backoffice.sales.cases.tour.update', $case) }}" class="bo-form-grid">
+                    @csrf
+                    <label class="bo-field">
+                        <span>{{ __('crm.case.guests') }}</span>
+                        <input id="crm-tour-guests" type="number" name="guests" min="1" max="99" value="{{ old('guests', $booking->count_of_users) }}" class="form-control" required>
+                    </label>
+                    <label class="bo-field">
+                        <span>{{ __('crm.tour.price') }}</span>
+                        <input id="crm-tour-price" type="number" step="0.01" min="0" name="price" value="{{ old('price', $booking->price) }}" class="form-control" required>
+                    </label>
+                    @if($panel['canReschedule'])
+                        <label class="bo-field">
+                            <span>{{ __('crm.tour.new_date') }}</span>
+                            <input id="crm-tour-date" type="date" name="date" min="{{ now()->toDateString() }}" value="{{ old('date') }}" class="form-control">
+                        </label>
+                        <label class="bo-check">
+                            <input id="crm-tour-mails" type="checkbox" name="send_emails" value="1" class="form-check-input" @checked(old('send_emails'))>
+                            <span>{{ __('crm.tour.send_emails') }}</span>
+                        </label>
+                    @else
+                        <p class="bo-hint bo-form-grid__full">{{ __('crm.tour.reschedule_hint') }}</p>
+                    @endif
+                    <div class="bo-form-grid__actions"><button class="bo-btn bo-btn--primary">{{ __('crm.case.save') }}</button></div>
+                </form>
+            </details>
+        @endif
+    @endif
+    @include('admin.pages.crm.panels.common')
 </section>

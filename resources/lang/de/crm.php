@@ -165,6 +165,20 @@ return [
     ],
 
     'case' => [
+        'back_overview' => 'Zurück zur Übersicht',
+        'position' => ':position von :total',
+        'previous' => 'Zurück',
+        'next' => 'Weiter',
+        'process' => 'Ablauf',
+        'closed_banner' => 'Abgeschlossen: durchgeführt, bezahlt und bewertet. Der Vorgang zählt jetzt nur noch für die Statistik.',
+        'lost_banner' => 'Verloren · Grund: :reason. Zum Wiedereröffnen unter Bearbeiten einen Schritt setzen.',
+        'lost_banner_no_reason' => 'Verloren. Zum Wiedereröffnen unter Bearbeiten einen Schritt setzen.',
+        'edit_hint' => 'Änderungen gelten sofort und werden in der Aktivität protokolliert.',
+        'write_email' => 'E-Mail schreiben',
+        'customer_request' => 'Kunde & Anfrage',
+        'facts_request' => 'Anfrage',
+        'follow_up_none_short' => 'Keine Wiedervorlage',
+        'received' => 'eingegangen :date',
         'title' => 'Vorgang :number',
         'back' => 'Alle Anfragen',
         'product' => 'Produkt',
@@ -292,6 +306,7 @@ return [
 
     'tour' => [
         'heading' => 'Buchung',
+        'pending_title' => 'Buchungsanfrage wartet auf Bestätigung',
         'no_booking' => 'Dieser Fall hat noch keine Buchung.',
         'booking' => 'Buchung',
         'guide' => 'Guide',
@@ -386,6 +401,10 @@ return [
     ],
 
     'mail' => [
+        'new' => 'Neue E-Mail',
+        'preview' => 'Vorschau',
+        'to' => 'An',
+        'none_yet' => 'Aus diesem Vorgang wurde noch keine E-Mail geschrieben. Automatische E-Mails stehen in der Aktivität.',
         'heading' => 'E-Mail',
         'write' => 'E-Mail an :email schreiben',
         'subject' => 'Betreff',
