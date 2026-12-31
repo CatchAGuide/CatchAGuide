@@ -31,7 +31,7 @@
             @if($panel['canAccept'] || $panel['declineUrl'])
                 <div class="d-flex flex-wrap gap-2 mb-3">
                     @if($panel['canAccept'])
-                        <form method="POST" action="{{ route('admin.sales.crm.cases.tour.accept', $case) }}">
+                        <form method="POST" action="{{ route('backoffice.sales.cases.tour.accept', $case) }}">
                             @csrf
                             <button class="btn btn-success btn-sm">{{ __('crm.tour.accept_for_guide') }}</button>
                         </form>
@@ -45,7 +45,7 @@
             @if($panel['canEdit'])
                 <details>
                     <summary class="mb-2">{{ __('crm.tour.edit.heading') }}</summary>
-                    <form method="POST" action="{{ route('admin.sales.crm.cases.tour.update', $case) }}" class="row g-2 align-items-end">
+                    <form method="POST" action="{{ route('backoffice.sales.cases.tour.update', $case) }}" class="row g-2 align-items-end">
                         @csrf
                         <div class="col-6 col-md-3">
                             <label class="form-label small mb-1" for="crm-tour-guests">{{ __('crm.case.guests') }}</label>

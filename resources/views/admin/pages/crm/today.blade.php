@@ -10,7 +10,7 @@
                 <h1 class="page-title mb-1">{{ __('crm.today.heading') }}</h1>
                 <p class="text-muted small mb-0">{{ __('crm.today.subheading') }}</p>
             </div>
-            <a href="{{ route('admin.sales.crm.cases.create') }}" class="btn btn-primary btn-sm"><i class="fe fe-plus me-1"></i>{{ __('crm.menu.add') }}</a>
+            <a href="{{ route('backoffice.sales.cases.create') }}" class="btn btn-primary btn-sm"><i class="fe fe-plus me-1"></i>{{ __('crm.menu.add') }}</a>
         </div>
 
         @include('admin.pages.crm.partials.notices')
@@ -19,14 +19,14 @@
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <nav class="btn-group btn-group-sm" aria-label="{{ __('crm.today.heading') }}">
                     @foreach($filters as $key)
-                        <a href="{{ route('admin.sales.crm.today', array_filter(['filter' => $key === 'all' ? null : $key, 'mine' => $mine ? 1 : null])) }}"
+                        <a href="{{ route('backoffice.sales.today', array_filter(['filter' => $key === 'all' ? null : $key, 'mine' => $mine ? 1 : null])) }}"
                            class="btn {{ $filter === $key ? 'btn-primary' : 'btn-outline-primary' }}"
                            @if($filter === $key) aria-current="page" @endif>
                             {{ __('crm.today.filter.'.$key) }} <span class="badge bg-light text-dark ms-1">{{ $counts[$key] ?? 0 }}</span>
                         </a>
                     @endforeach
                 </nav>
-                <a href="{{ route('admin.sales.crm.today', array_filter(['filter' => $filter === 'all' ? null : $filter, 'mine' => $mine ? null : 1])) }}"
+                <a href="{{ route('backoffice.sales.today', array_filter(['filter' => $filter === 'all' ? null : $filter, 'mine' => $mine ? null : 1])) }}"
                    class="btn btn-sm {{ $mine ? 'btn-secondary' : 'btn-outline-secondary' }}" title="{{ __('crm.today.mine_hint') }}" @if($mine) aria-pressed="true" @endif>
                     <i class="fe fe-user me-1"></i>{{ __('crm.today.mine') }}
                 </a>
@@ -51,7 +51,7 @@
                         @forelse($rows as $row)
                             @php($case = $row['case'])
                             <tr>
-                                <td><a href="{{ route('admin.sales.crm.cases.show', $case) }}" class="fw-bold">{{ $case->case_number }}</a></td>
+                                <td><a href="{{ route('backoffice.sales.cases.show', $case) }}" class="fw-bold">{{ $case->case_number }}</a></td>
                                 <td>
                                     <div>{{ $case->customer_name }}</div>
                                     <div class="text-muted small">{{ $case->customer_email ?? $case->customer_phone }}</div>

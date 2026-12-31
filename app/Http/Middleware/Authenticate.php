@@ -16,7 +16,7 @@ class Authenticate extends Middleware
     {
         if (! $request->expectsJson()) {
 
-            if(\Route::is('admin.*')) {
+            if(\Route::is('admin.*', 'backoffice.*')) {
                 return route('admin.auth.logins'); // Login
             }
 

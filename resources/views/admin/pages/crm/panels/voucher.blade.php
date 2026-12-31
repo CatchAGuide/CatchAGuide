@@ -21,7 +21,7 @@
         @if($panel['canConvert'])
             <details @if($errors->hasAny(['guiding_id', 'price'])) open @endif>
                 <summary class="mb-2">{{ __('crm.voucher.convert') }}</summary>
-                <form method="POST" action="{{ route('admin.sales.crm.cases.voucher.convert', $case) }}" class="row g-2 align-items-end">
+                <form method="POST" action="{{ route('backoffice.sales.cases.voucher.convert', $case) }}" class="row g-2 align-items-end">
                     @csrf
                     <div class="col-6 col-md-3">
                         <label class="form-label small mb-1" for="crm-voucher-tour">{{ __('crm.voucher.tour_id') }}</label>

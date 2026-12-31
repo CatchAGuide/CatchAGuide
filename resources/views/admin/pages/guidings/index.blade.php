@@ -670,7 +670,7 @@
                 var $btn = $(this);
                 $btn.prop('disabled', true);
                 $.ajax({
-                    url: '{{ url("admin/guidings") }}/' + id + '/language',
+                    url: '{{ url($adminPath.'/guidings') }}/' + id + '/language',
                     method: 'POST',
                     data: { language: language, _token: '{{ csrf_token() }}' },
                     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
@@ -761,7 +761,7 @@
             var bsModal = new bootstrap.Modal(guidingDetailsModal);
             var currentDetails = null;
             var currentGuidingId = null;
-            var showBaseUrl = '{{ url("admin/guidings") }}';
+            var showBaseUrl = '{{ url($adminPath.'/guidings') }}';
             var labels = (window.guidingDetailsTranslations && window.guidingDetailsTranslations.labels) || {};
             var stepsConfig = (window.guidingDetailsTranslations && window.guidingDetailsTranslations.steps) || [];
             var fieldMeta = (window.guidingDetailsTranslations && window.guidingDetailsTranslations.fieldMeta) || {};
@@ -781,7 +781,7 @@
                 $('#guidingDetailsLangSwitch').empty().append('<option value="">—</option>');
                 bsModal.show();
 
-                $.get('{{ url("admin/guidings") }}/' + id + '/details')
+                $.get('{{ url($adminPath.'/guidings') }}/' + id + '/details')
                     .done(function(res) {
                         if (res && res.error) {
                             $('#guidingDetailsLoading').addClass('d-none');

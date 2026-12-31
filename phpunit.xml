@@ -14,8 +14,9 @@
     <server name="APP_URL" value="http://cag.local"/>
     <server name="BCRYPT_ROUNDS" value="4"/>
     <server name="CACHE_DRIVER" value="array"/>
-    <!-- The CRM is off unless a test turns it on (tests/Feature/Crm/CrmTestCase), whatever .env says. -->
+    <!-- The CRM and the backoffice are off unless a test turns them on, whatever .env says. -->
     <server name="CRM_ENABLED" value="false"/>
+    <server name="BACKOFFICE_ENABLED" value="false"/>
     <!-- <server name="DB_CONNECTION" value="sqlite"/> -->
     <!-- <server name="DB_DATABASE" value=":memory:"/> -->
     <server name="MAIL_MAILER" value="array"/>

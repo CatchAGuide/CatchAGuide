@@ -188,6 +188,7 @@ return [
         App\Providers\RentalBoatServiceProvider::class,
         App\Providers\MediaStorageServiceProvider::class,
         App\Providers\CrmServiceProvider::class,
+        App\Providers\BackofficeServiceProvider::class,
 
         Spatie\Geocoder\GeocoderServiceProvider::class,
     ],

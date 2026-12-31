@@ -192,7 +192,7 @@
 @section('js_after')
 <script>
     function productReportCommentUrl(id) {
-        return `{{ url('/admin/product-reports') }}/${id}/comment`;
+        return `{{ url($adminPath.'/product-reports') }}/${id}/comment`;
     }
 
     function showProductReportCommentModal(id) {

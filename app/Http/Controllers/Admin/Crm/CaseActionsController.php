@@ -36,7 +36,7 @@ class CaseActionsController extends Controller
             );
         } catch (CaseStatusNotWritable $e) {
             // The legacy record refused the step (e.g. a pending tour set to Lost): nothing changed.
-            return redirect()->route('admin.sales.crm.cases.show', $crmCase)->with('crm_error', $e->getMessage())->withInput();
+            return redirect()->route('backoffice.sales.cases.show', $crmCase)->with('crm_error', $e->getMessage())->withInput();
         }
 
         return $this->back($crmCase, 'crm.case.saved_status');
@@ -73,7 +73,7 @@ class CaseActionsController extends Controller
         try {
             $this->workflow->completeTask($crmCase, $taskKey, $request->user('employees'));
         } catch (InvalidArgumentException) {
-            return redirect()->route('admin.sales.crm.cases.show', $crmCase)->with('crm_error', __('crm.case.task_gone'));
+            return redirect()->route('backoffice.sales.cases.show', $crmCase)->with('crm_error', __('crm.case.task_gone'));
         }
 
         return $this->back($crmCase, 'crm.case.saved_task');
@@ -81,6 +81,6 @@ class CaseActionsController extends Controller
 
     private function back(CrmCase $crmCase, string $message): RedirectResponse
     {
-        return redirect()->route('admin.sales.crm.cases.show', $crmCase)->with('crm_notice', __($message));
+        return redirect()->route('backoffice.sales.cases.show', $crmCase)->with('crm_notice', __($message));
     }
 }

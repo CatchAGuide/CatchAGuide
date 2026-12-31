@@ -280,7 +280,21 @@ per page. Migrate a component onto tokens when you touch it, never in bulk. To f
 check). Cursor gets the same rules from `.cursor/rules/design-system.mdc`. If you change a token, update the doc,
 `_tokens.scss` and the audit script's constants together.
 
-### Sales CRM (Admin › Sales, behind `CRM_ENABLED`)
+### Two admin shells: `/admin` (old) and `/backoffice` (new, behind `BACKOFFICE_ENABLED`)
+
+Both shells serve the same controllers and page views: every admin page route lives once in
+`routes/web/admin/panel.php`, which `routes/web/admin.php` loads as `admin.*` and `routes/web/backoffice.php` as
+`backoffice.*`. Add new admin pages there, not to either shell file. Page views keep
+`@extends('admin.layouts.app')`, which picks the layout through `App\Support\Backoffice\AdminShell`: the old
+Sash layout (`admin.layouts.legacy`) or the mockup's shell (`backoffice.layouts.app`). Inside the backoffice,
+`ShellAwareUrlGenerator` maps `route('admin.x')` (and `redirect()->route()`) to `backoffice.x` when that exists, so
+pages stay in the shell they were opened in. Scripts that build URLs by hand use `$adminPath`, never a literal
+`/admin/`. The backoffice sidebar is `App\Support\Backoffice\BackofficeMenu` (groups from the CRM mockup, plus
+Content/Settings for modules the mockup lacks); a new admin page needs an entry there and in the old
+`sticky-sidebar`. Its look is `resources/sass/backoffice/` (mockup tokens), which restyles the shared Bootstrap/Sash
+components under `body.bo`, so the old `/admin` is untouched. The CRM exists only in the backoffice.
+
+### Sales CRM (Backoffice › Sales, behind `CRM_ENABLED`)
 
 Spec: Jonas's "CRM implementation project plan" v2 (decisions D1–D43) wins over the claude.ai mockup; the
 analysis is in `docs/crm/` (PDF 2 = data mapping, PDF 3 = tables and migrations). Legacy tables stay the source

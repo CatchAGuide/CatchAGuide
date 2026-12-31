@@ -621,7 +621,7 @@
 @section('js_after')
 <script>
 function campBookingCommentUrl(id) {
-    return `{{ url('/admin/camp-vacation-bookings') }}/${id}/comment`;
+    return `{{ url($adminPath.'/camp-vacation-bookings') }}/${id}/comment`;
 }
 
 function showCampBookingCommentModal(id) {

@@ -8,7 +8,7 @@
     <div class="main-container container-fluid">
         <div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-                <a href="{{ route('admin.sales.crm.cases.index') }}" class="small"><i class="fe fe-arrow-left me-1"></i>{{ __('crm.case.back') }}</a>
+                <a href="{{ route('backoffice.sales.cases.index') }}" class="small"><i class="fe fe-arrow-left me-1"></i>{{ __('crm.case.back') }}</a>
                 <h1 class="page-title mb-1">{{ __('crm.case.title', ['number' => $case->case_number]) }}</h1>
                 <div class="d-flex flex-wrap align-items-center gap-2 small">
                     <span class="badge bg-light text-dark">{{ $case->product_type->label() }} · {{ $case->process_type->label() }}</span>
@@ -33,7 +33,7 @@
                                     @if($task->immediate)<span class="badge bg-danger me-1">{{ __('crm.today.priority.immediate') }}</span>@endif
                                     <strong>{{ $task->text }}</strong>
                                 </div>
-                                <form method="POST" action="{{ route('admin.sales.crm.cases.task-done', [$case, $task->key]) }}">
+                                <form method="POST" action="{{ route('backoffice.sales.cases.task-done', [$case, $task->key]) }}">
                                     @csrf
                                     <button class="btn btn-success btn-sm"><i class="fe fe-check me-1"></i>{{ __('crm.case.done') }}</button>
                                 </form>
@@ -45,13 +45,13 @@
                         @if($case->status->isOpen())
                             <div class="d-flex flex-wrap align-items-end gap-2">
                                 @foreach($followUpPicks as $pick)
-                                    <form method="POST" action="{{ route('admin.sales.crm.cases.follow-up', $case) }}">
+                                    <form method="POST" action="{{ route('backoffice.sales.cases.follow-up', $case) }}">
                                         @csrf
                                         <input type="hidden" name="pick" value="{{ $pick }}">
                                         <button class="btn btn-outline-primary btn-sm">{{ __('crm.case.follow_up_picks.'.$pick) }}</button>
                                     </form>
                                 @endforeach
-                                <form method="POST" action="{{ route('admin.sales.crm.cases.follow-up', $case) }}" class="d-flex align-items-end gap-1">
+                                <form method="POST" action="{{ route('backoffice.sales.cases.follow-up', $case) }}" class="d-flex align-items-end gap-1">
                                     @csrf
                                     <input type="hidden" name="pick" value="date">
                                     <div>
@@ -61,7 +61,7 @@
                                     <button class="btn btn-outline-primary btn-sm">{{ __('crm.case.follow_up_set') }}</button>
                                 </form>
                                 @if($case->follow_up_date)
-                                    <form method="POST" action="{{ route('admin.sales.crm.cases.follow-up', $case) }}">
+                                    <form method="POST" action="{{ route('backoffice.sales.cases.follow-up', $case) }}">
                                         @csrf
                                         <input type="hidden" name="pick" value="none">
                                         <button class="btn btn-link btn-sm text-muted">{{ __('crm.case.follow_up_clear') }}</button>
@@ -91,7 +91,7 @@
                         @if($panel['detailsEditable'])
                             <details class="mt-3" @if($errors->hasAny(['customer_name', 'customer_email', 'customer_phone', 'travel_to'])) open @endif>
                                 <summary class="mb-2">{{ __('crm.details.edit') }}</summary>
-                                <form method="POST" action="{{ route('admin.sales.crm.cases.details', $case) }}" class="row g-2">
+                                <form method="POST" action="{{ route('backoffice.sales.cases.details', $case) }}" class="row g-2">
                                     @csrf
                                     @foreach(['customer_name' => 'text', 'customer_email' => 'email', 'customer_phone' => 'text', 'listing_id' => 'number', 'guests' => 'number', 'travel_from' => 'date', 'travel_to' => 'date'] as $field => $type)
                                         <div class="col-6 col-md-4">
@@ -123,7 +123,7 @@
                         @if($case->customer_email)
                             <details @if($errors->hasAny(['subject', 'body'])) open @endif>
                                 <summary class="mb-2">{{ __('crm.mail.write', ['email' => $case->customer_email]) }}</summary>
-                                <form method="POST" action="{{ route('admin.sales.crm.cases.email', $case) }}">
+                                <form method="POST" action="{{ route('backoffice.sales.cases.email', $case) }}">
                                     @csrf
                                     <label class="form-label small mb-1" for="crm-mail-subject">{{ __('crm.mail.subject') }}</label>
                                     <input id="crm-mail-subject" type="text" name="subject" maxlength="200" value="{{ old('subject') }}" class="form-control form-control-sm mb-2" required>
@@ -148,7 +148,7 @@
                 <section class="card" aria-labelledby="crm-activity">
                     <div class="card-header"><h2 id="crm-activity" class="card-title mb-0">{{ __('crm.case.activity') }}</h2></div>
                     <div class="card-body">
-                        <form method="POST" action="{{ route('admin.sales.crm.cases.note', $case) }}" class="mb-4">
+                        <form method="POST" action="{{ route('backoffice.sales.cases.note', $case) }}" class="mb-4">
                             @csrf
                             <div class="row g-2 align-items-start">
                                 <div class="col-12 col-md-2">
@@ -185,7 +185,7 @@
                 <section class="card" aria-labelledby="crm-edit">
                     <div class="card-header"><h2 id="crm-edit" class="card-title mb-0">{{ __('crm.case.edit') }}</h2></div>
                     <div class="card-body">
-                        <form method="POST" action="{{ route('admin.sales.crm.cases.status', $case) }}" class="mb-4">
+                        <form method="POST" action="{{ route('backoffice.sales.cases.status', $case) }}" class="mb-4">
                             @csrf
                             <label class="form-label small mb-1" for="crm-status">{{ __('crm.case.status') }}</label>
                             <select id="crm-status" name="status" class="form-select form-select-sm mb-2">
@@ -198,7 +198,7 @@
                             <button class="btn btn-primary btn-sm">{{ __('crm.case.save') }}</button>
                         </form>
 
-                        <form method="POST" action="{{ route('admin.sales.crm.cases.owner', $case) }}">
+                        <form method="POST" action="{{ route('backoffice.sales.cases.owner', $case) }}">
                             @csrf
                             <label class="form-label small mb-1" for="crm-owner">{{ __('crm.case.owner') }}</label>
                             <div class="d-flex gap-1">
@@ -228,7 +228,7 @@
                             @endif
                             @if($case->linkedCase)
                                 <dt class="col-5">{{ __('crm.case.linked_case') }}</dt>
-                                <dd class="col-7"><a href="{{ route('admin.sales.crm.cases.show', $case->linkedCase) }}">{{ $case->linkedCase->case_number }}</a></dd>
+                                <dd class="col-7"><a href="{{ route('backoffice.sales.cases.show', $case->linkedCase) }}">{{ $case->linkedCase->case_number }}</a></dd>
                             @endif
                         </dl>
                     </div>

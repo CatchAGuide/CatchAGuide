@@ -10,7 +10,7 @@
                 <h1 class="page-title mb-1">{{ __('crm.list.heading') }}</h1>
                 <p class="text-muted small mb-0">{{ __('crm.list.subheading') }}</p>
             </div>
-            <a href="{{ route('admin.sales.crm.cases.create') }}" class="btn btn-primary btn-sm"><i class="fe fe-plus me-1"></i>{{ __('crm.menu.add') }}</a>
+            <a href="{{ route('backoffice.sales.cases.create') }}" class="btn btn-primary btn-sm"><i class="fe fe-plus me-1"></i>{{ __('crm.menu.add') }}</a>
         </div>
 
         @include('admin.pages.crm.partials.notices')
@@ -85,7 +85,7 @@
                     <tbody>
                         @forelse($cases as $case)
                             <tr>
-                                <td><a href="{{ route('admin.sales.crm.cases.show', $case) }}" class="fw-bold">{{ $case->case_number }}</a></td>
+                                <td><a href="{{ route('backoffice.sales.cases.show', $case) }}" class="fw-bold">{{ $case->case_number }}</a></td>
                                 <td>
                                     <div>{{ $case->customer_name }}</div>
                                     <div class="text-muted small">{{ $case->customer_email ?? $case->customer_phone }}</div>

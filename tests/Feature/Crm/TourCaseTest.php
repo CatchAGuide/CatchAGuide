@@ -69,8 +69,8 @@ class TourCaseTest extends CrmTestCase
         $case = $this->caseOf($booking);
 
         $this->actingAs($employee, 'employees')
-            ->post(route('admin.sales.crm.cases.tour.accept', $case))
-            ->assertRedirect(route('admin.sales.crm.cases.show', $case))
+            ->post(route('backoffice.sales.cases.tour.accept', $case))
+            ->assertRedirect(route('backoffice.sales.cases.show', $case))
             ->assertSessionHas('crm_notice', __('crm.tour.accepted'));
 
         $this->assertSame('accepted', $booking->refresh()->status);
@@ -85,13 +85,13 @@ class TourCaseTest extends CrmTestCase
         $case = $this->caseOf($booking);
 
         $this->actingAs($this->employee(), 'employees')
-            ->post(route('admin.sales.crm.cases.status', $case), ['status' => 'lost', 'lost_reason' => 'No time'])
+            ->post(route('backoffice.sales.cases.status', $case), ['status' => 'lost', 'lost_reason' => 'No time'])
             ->assertSessionHas('crm_error', __('crm.tour.errors.decline_with_form'));
 
         $this->assertSame('pending', $booking->refresh()->status);
         $this->assertSame(CaseStatus::OfferSent, $case->refresh()->status, 'rolled back');
 
-        $this->get(route('admin.sales.crm.cases.show', $case))->assertOk()
+        $this->get(route('backoffice.sales.cases.show', $case))->assertOk()
             ->assertSee(route('booking.reject', $booking->token), false)
             ->assertSee(__('crm.tour.accept_for_guide'));
     }
@@ -128,13 +128,13 @@ class TourCaseTest extends CrmTestCase
         // The Lost case shows the call on its page and on To do today until it is done.
         $employee = $this->employee();
         $this->actingAs($employee, 'employees')
-            ->get(route('admin.sales.crm.cases.show', $case))
+            ->get(route('backoffice.sales.cases.show', $case))
             ->assertOk()
             ->assertSee(__('crm.task.call_guest.text'));
-        $this->get(route('admin.sales.crm.today'))->assertOk()->assertSee($case->case_number);
+        $this->get(route('backoffice.sales.today'))->assertOk()->assertSee($case->case_number);
 
-        $this->post(route('admin.sales.crm.cases.task-done', [$case, TourCaseRules::TASK_CALL_GUEST]))->assertRedirect();
-        $this->get(route('admin.sales.crm.today'))->assertOk()->assertDontSee($case->case_number);
+        $this->post(route('backoffice.sales.cases.task-done', [$case, TourCaseRules::TASK_CALL_GUEST]))->assertRedirect();
+        $this->get(route('backoffice.sales.today'))->assertOk()->assertDontSee($case->case_number);
     }
 
     public function test_panel_shows_the_booking_status_and_commission_in_the_admin_language(): void
@@ -145,7 +145,7 @@ class TourCaseTest extends CrmTestCase
 
         $this->actingAs($this->employee(), 'employees')
             ->withSession(['locale' => 'de'])
-            ->get(route('admin.sales.crm.cases.show', $case))
+            ->get(route('backoffice.sales.cases.show', $case))
             ->assertOk()
             ->assertSee(__('admin.guiding_booking_status.pending', [], 'de'))
             ->assertSee('34,00 €');
@@ -194,7 +194,7 @@ class TourCaseTest extends CrmTestCase
         $case = $this->caseOf($booking);
 
         $this->actingAs($this->employee(), 'employees')
-            ->post(route('admin.sales.crm.cases.tour.update', $case), ['guests' => 3, 'price' => 500])
+            ->post(route('backoffice.sales.cases.tour.update', $case), ['guests' => 3, 'price' => 500])
             ->assertSessionHas('crm_notice', __('crm.tour.edit.saved'));
 
         $booking->refresh();
@@ -211,7 +211,7 @@ class TourCaseTest extends CrmTestCase
         $case = $this->caseOf($booking);
 
         $this->actingAs($this->employee(), 'employees')
-            ->post(route('admin.sales.crm.cases.tour.update', $case), ['guests' => 2, 'price' => 340, 'date' => now()->addDays(20)->toDateString()])
+            ->post(route('backoffice.sales.cases.tour.update', $case), ['guests' => 2, 'price' => 340, 'date' => now()->addDays(20)->toDateString()])
             ->assertSessionHas('crm_error', __('crm.tour.errors.not_reschedulable'));
     }
 

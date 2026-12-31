@@ -102,6 +102,11 @@
                                         </div>
                                     </div>
                                     <div class="dropdown-divider m-0"></div>
+                                    @if(config('backoffice.enabled'))
+                                        <a class="dropdown-item" href="{{ route('backoffice.index') }}">
+                                            <i class="dropdown-icon fe fe-grid"></i> {{ __('admin.backoffice.switch_to_new') }}
+                                        </a>
+                                    @endif
                                     <a class="dropdown-item" href="javascript:void(0)" onclick="$('#logoutForm').submit()">
                                         <i class="dropdown-icon fe fe-alert-circle"></i> Abmelden
                                     </a>

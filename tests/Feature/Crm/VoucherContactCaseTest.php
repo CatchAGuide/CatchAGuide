@@ -66,7 +66,7 @@ class VoucherContactCaseTest extends CrmTestCase
         $tour = $this->tour();
 
         $this->actingAs($this->employee(), 'employees')
-            ->post(route('admin.sales.crm.cases.voucher.convert', $case), ['guiding_id' => $tour->id, 'guests' => 2, 'price' => 300, 'recipient_names' => 'Max'])
+            ->post(route('backoffice.sales.cases.voucher.convert', $case), ['guiding_id' => $tour->id, 'guests' => 2, 'price' => 300, 'recipient_names' => 'Max'])
             ->assertSessionHas('crm_notice', __('crm.voucher.converted'));
 
         $request->refresh();
@@ -84,7 +84,7 @@ class VoucherContactCaseTest extends CrmTestCase
         $tour = $this->tour();
 
         $this->actingAs($this->employee(), 'employees')
-            ->post(route('admin.sales.crm.cases.voucher.convert', $case), ['guiding_id' => $tour->id, 'guests' => 1, 'price' => 150])
+            ->post(route('backoffice.sales.cases.voucher.convert', $case), ['guiding_id' => $tour->id, 'guests' => 1, 'price' => 150])
             ->assertSessionHas('crm_notice');
 
         $case->refresh();
@@ -101,7 +101,7 @@ class VoucherContactCaseTest extends CrmTestCase
         $case = $this->voucherCase($request);
 
         $this->actingAs($this->employee('Mail Sender'), 'employees')
-            ->post(route('admin.sales.crm.cases.email', $case), ['subject' => 'Tour ideas', 'body' => "Hello,\nhere are three tours.", 'suggestions' => '1'])
+            ->post(route('backoffice.sales.cases.email', $case), ['subject' => 'Tour ideas', 'body' => "Hello,\nhere are three tours.", 'suggestions' => '1'])
             ->assertSessionHas('crm_notice', __('crm.mail.sent'));
 
         $messages = app('mailer')->getSymfonyTransport()->messages();
@@ -121,7 +121,7 @@ class VoucherContactCaseTest extends CrmTestCase
         $case = $this->handMadeCase(ProductType::Camp, ProcessType::Manual, ['customer_email' => null]);
 
         $this->actingAs($this->employee(), 'employees')
-            ->post(route('admin.sales.crm.cases.email', $case), ['subject' => 'Hi', 'body' => 'Text'])
+            ->post(route('backoffice.sales.cases.email', $case), ['subject' => 'Hi', 'body' => 'Text'])
             ->assertSessionHas('crm_error', __('crm.mail.errors.no_email'));
     }
 
@@ -144,7 +144,7 @@ class VoucherContactCaseTest extends CrmTestCase
         $case = $this->contactCase($this->contact());
 
         $this->actingAs($this->employee(), 'employees')
-            ->post(route('admin.sales.crm.cases.status', $case), ['status' => 'booked'])
+            ->post(route('backoffice.sales.cases.status', $case), ['status' => 'booked'])
             ->assertSessionHasErrors('status');
     }
 
@@ -154,12 +154,12 @@ class VoucherContactCaseTest extends CrmTestCase
         $contact = $this->contactCase($message);
         $employee = $this->employee();
 
-        $response = $this->actingAs($employee, 'employees')->post(route('admin.sales.crm.cases.hand-over', $contact), [
+        $response = $this->actingAs($employee, 'employees')->post(route('backoffice.sales.cases.hand-over', $contact), [
             'product' => 'camp', 'listing_id' => 55, 'guests' => 4, 'travel_from' => '2027-08-01', 'travel_to' => '2027-08-08',
         ]);
 
         $product = CrmCase::query()->where('linked_case_id', $contact->id)->firstOrFail();
-        $response->assertRedirect(route('admin.sales.crm.cases.show', $product));
+        $response->assertRedirect(route('backoffice.sales.cases.show', $product));
         $this->assertSame(ProductType::Camp, $product->product_type);
         $this->assertSame(CaseStatus::Clarifying, $product->status);
         $this->assertSame(55, $product->listing_id);
@@ -173,7 +173,7 @@ class VoucherContactCaseTest extends CrmTestCase
         $this->assertTrue($contact->activities()->where('type', ActivityType::Link->value)->where('body', __('crm.handover.continued_as', ['number' => $product->case_number]))->exists());
         $this->assertTrue($product->activities()->where('type', ActivityType::Link->value)->where('body', __('crm.handover.created_from', ['number' => $contact->case_number]))->exists());
 
-        $this->get(route('admin.sales.crm.cases.show', $product))->assertOk()->assertSee($contact->case_number);
+        $this->get(route('backoffice.sales.cases.show', $product))->assertOk()->assertSee($contact->case_number);
     }
 
     public function test_contact_form_with_the_crm_on_stores_a_contact_message_in_the_site_language(): void
@@ -206,7 +206,7 @@ class VoucherContactCaseTest extends CrmTestCase
         $this->assertSame('en', $recorder->for($order)->language);
 
         $this->actingAs($this->employee(), 'employees')
-            ->get(route('admin.sales.crm.cases.show', $this->voucherCase($order)))
+            ->get(route('backoffice.sales.cases.show', $this->voucherCase($order)))
             ->assertOk()
             ->assertSee(__('crm.panel.terms'));
     }
@@ -217,11 +217,11 @@ class VoucherContactCaseTest extends CrmTestCase
         $contact = $this->contactCase($this->contact(['source_type' => ContactSubmission::SOURCE_GUIDING, 'source_id' => 5, 'description' => 'Is the 5th free?']));
         $request = $this->voucherCase($this->voucher(VoucherOrderKind::Request, VoucherOrder::STATUS_NEW));
 
-        $this->get(route('admin.sales.crm.cases.show', $contact))->assertOk()
+        $this->get(route('backoffice.sales.cases.show', $contact))->assertOk()
             ->assertSee('Is the 5th free?')
             ->assertSee(__('crm.handover.approve'))
             ->assertDontSee(__('crm.panel.terms_none'));
-        $this->get(route('admin.sales.crm.cases.show', $request))->assertOk()
+        $this->get(route('backoffice.sales.cases.show', $request))->assertOk()
             ->assertSee(__('crm.voucher.convert'))
             ->assertSee(__('crm.mail.suggestions'));
     }

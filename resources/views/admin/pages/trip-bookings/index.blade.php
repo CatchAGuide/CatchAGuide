@@ -604,7 +604,7 @@
 @section('js_after')
 <script>
 function tripBookingCommentUrl(id) {
-    return `{{ url('/admin/trip-bookings') }}/${id}/comment`;
+    return `{{ url($adminPath.'/trip-bookings') }}/${id}/comment`;
 }
 
 function showTripBookingCommentModal(id) {

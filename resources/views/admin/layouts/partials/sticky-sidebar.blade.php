@@ -140,11 +140,6 @@
                         <i class="angle fe fe-chevron-right"></i>
                     </a>
                     <ul class="slide-menu">
-                        @if(config('crm.enabled'))
-                            <li><a href="{{ route('admin.sales.crm.today') }}" class="slide-item {{ request()->routeIs('admin.sales.crm.today') ? 'active' : '' }}">{{ __('crm.menu.today') }}</a></li>
-                            <li><a href="{{ route('admin.sales.crm.cases.index') }}" class="slide-item {{ request()->routeIs('admin.sales.crm.cases.index', 'admin.sales.crm.cases.show') ? 'active' : '' }}">{{ __('crm.menu.cases') }}</a></li>
-                            <li><a href="{{ route('admin.sales.crm.cases.create') }}" class="slide-item {{ request()->routeIs('admin.sales.crm.cases.create') ? 'active' : '' }}">{{ __('crm.menu.add') }}</a></li>
-                        @endif
                         <li><a href="{{ route('admin.sales.offers.index') }}" class="slide-item {{ request()->routeIs('admin.sales.offers.*') ? 'active' : '' }}">{{ __('sales.list.menu') }}</a></li>
                         <li><a href="{{ route('admin.sales.texts.index') }}" class="slide-item {{ request()->routeIs('admin.sales.texts.*') ? 'active' : '' }}">{{ __('sales.texts.menu') }}</a></li>
                     </ul>

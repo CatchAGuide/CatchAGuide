@@ -222,7 +222,7 @@ function viewOfferDetails(offerId) {
     modal.show();
     
     // Fetch offer details
-    fetch(`/admin/offer-sendout/custom-camp-offers/${offerId}`)
+    fetch(`{{ $adminPath }}/offer-sendout/custom-camp-offers/${offerId}`)
         .then(response => response.json())
         .then(data => {
             if (data.success) {
@@ -388,7 +388,7 @@ function sendFollowUpEmail(offerId) {
 function updateOfferStatus(offerId, status) {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
     if (!csrf) return;
-    fetch(`/admin/offer-sendout/custom-camp-offers/${offerId}/status`, {
+    fetch(`{{ $adminPath }}/offer-sendout/custom-camp-offers/${offerId}/status`, {
         method: 'PATCH',
         headers: {
             'Content-Type': 'application/json',

@@ -33,16 +33,16 @@ class VacationRequestCaseTest extends CrmTestCase
         $case = $this->caseOf($request);
         $this->actingAs($this->employee(), 'employees');
 
-        $response = $this->post(route('admin.sales.crm.cases.offers.store', $case));
+        $response = $this->post(route('backoffice.sales.cases.offers.store', $case));
         $document = SalesDocument::query()->where('source_type', SalesDocument::SOURCE_CAMP_REQUEST)->where('source_id', $request->id)->firstOrFail();
-        $response->assertRedirect(route('admin.sales.crm.cases.offers.edit', [$case, $document]));
+        $response->assertRedirect(route('backoffice.sales.cases.offers.edit', [$case, $document]));
 
         $this->assertSame(CampVacationBooking::STATUS_CLARIFYING, $request->refresh()->status);
         $this->assertSame(CaseStatus::Clarifying, $case->refresh()->status);
 
-        $this->get(route('admin.sales.crm.cases.offers.edit', [$case, $document]))->assertOk()
+        $this->get(route('backoffice.sales.cases.offers.edit', [$case, $document]))->assertOk()
             ->assertSee(__('crm.offers.back_to_case'));
-        $this->get(route('admin.sales.crm.cases.show', $case))->assertOk()->assertSee($document->number);
+        $this->get(route('backoffice.sales.cases.show', $case))->assertOk()->assertSee($document->number);
     }
 
     public function test_an_offer_of_another_case_is_not_opened(): void
@@ -50,10 +50,10 @@ class VacationRequestCaseTest extends CrmTestCase
         $case = $this->caseOf($this->campRequest());
         $other = $this->campRequest();
         $this->actingAs($this->employee(), 'employees');
-        $this->post(route('admin.sales.crm.cases.offers.store', $this->caseOf($other)));
+        $this->post(route('backoffice.sales.cases.offers.store', $this->caseOf($other)));
         $document = SalesDocument::query()->where('source_id', $other->id)->where('source_type', SalesDocument::SOURCE_CAMP_REQUEST)->firstOrFail();
 
-        $this->get(route('admin.sales.crm.cases.offers.edit', [$case, $document]))->assertNotFound();
+        $this->get(route('backoffice.sales.cases.offers.edit', [$case, $document]))->assertNotFound();
     }
 
     public function test_first_offer_of_a_hand_made_case_creates_its_request(): void
@@ -61,9 +61,9 @@ class VacationRequestCaseTest extends CrmTestCase
         $case = $this->handMadeCase(ProductType::Trip, ['travel_from' => '2027-05-01', 'travel_to' => '2027-05-08', 'guests' => 2, 'customer_phone' => '+49 170 1234567']);
         $this->actingAs($this->employee(), 'employees');
 
-        $this->post(route('admin.sales.crm.cases.offers.store', $case))->assertSessionHas('crm_error', __('crm.offers.errors.listing_missing'));
+        $this->post(route('backoffice.sales.cases.offers.store', $case))->assertSessionHas('crm_error', __('crm.offers.errors.listing_missing'));
 
-        $this->post(route('admin.sales.crm.cases.offers.store', $case), ['listing_id' => 4242])->assertRedirect();
+        $this->post(route('backoffice.sales.cases.offers.store', $case), ['listing_id' => 4242])->assertRedirect();
         $case->refresh();
         $this->assertSame(TripRequestCaseSource::SOURCE_TYPE, $case->source_type);
         $request = TripBooking::query()->findOrFail($case->source_id);
@@ -117,7 +117,7 @@ class VacationRequestCaseTest extends CrmTestCase
         $case = $this->caseOf($request);
 
         $this->actingAs($this->employee(), 'employees')
-            ->post(route('admin.sales.crm.cases.status', $case), ['status' => CaseStatus::Booked->value])
+            ->post(route('backoffice.sales.cases.status', $case), ['status' => CaseStatus::Booked->value])
             ->assertSessionHas('crm_error', __('crm.offers.errors.confirm_first'));
 
         $this->assertSame(CaseStatus::OfferSent, $case->refresh()->status);
@@ -168,7 +168,7 @@ class VacationRequestCaseTest extends CrmTestCase
     public function test_offers_list_create_redirects_to_the_cases_when_the_crm_is_on(): void
     {
         $this->actingAs($this->employee(), 'employees');
-        $this->get(route('admin.sales.offers.create'))->assertRedirect(route('admin.sales.crm.cases.index'));
+        $this->get(route('admin.sales.offers.create'))->assertRedirect(route('backoffice.sales.cases.index'));
 
         config(['crm.enabled' => false]);
         $this->get(route('admin.sales.offers.create'))->assertOk();

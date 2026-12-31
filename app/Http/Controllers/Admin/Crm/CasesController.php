@@ -53,8 +53,8 @@ class CasesController extends Controller
         $notice = __('crm.add.created', ['numbers' => $cases->pluck('case_number')->implode(', ')]);
 
         return $cases->count() === 1
-            ? redirect()->route('admin.sales.crm.cases.show', $cases->first())->with('crm_notice', $notice)
-            : redirect()->route('admin.sales.crm.cases.index')->with('crm_notice', $notice);
+            ? redirect()->route('backoffice.sales.cases.show', $cases->first())->with('crm_notice', $notice)
+            : redirect()->route('backoffice.sales.cases.index')->with('crm_notice', $notice);
     }
 
     /**

@@ -390,7 +390,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Guidings modal - populate when opened
     const guidingsModal = document.getElementById('guidingsModal');
-    const guidingsEditBaseUrl = '{{ url("admin/guidings") }}';
+    const guidingsEditBaseUrl = '{{ url($adminPath.'/guidings') }}';
     if (guidingsModal) {
         guidingsModal.addEventListener('show.bs.modal', function(event) {
             const button = event.relatedTarget;

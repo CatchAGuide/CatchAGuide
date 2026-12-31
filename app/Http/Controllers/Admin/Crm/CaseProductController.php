@@ -74,7 +74,7 @@ class CaseProductController extends Controller
             return $this->failed($crmCase, $e->getMessage());
         }
 
-        return redirect()->route('admin.sales.crm.cases.offers.edit', [$crmCase, $document]);
+        return redirect()->route('backoffice.sales.cases.offers.edit', [$crmCase, $document]);
     }
 
     /**
@@ -132,7 +132,7 @@ class CaseProductController extends Controller
             return $this->failed($crmCase, $e->getMessage());
         }
 
-        return redirect()->route('admin.sales.crm.cases.show', $case)
+        return redirect()->route('backoffice.sales.cases.show', $case)
             ->with('crm_notice', __('crm.handover.done', ['number' => $crmCase->case_number]));
     }
 
@@ -171,11 +171,11 @@ class CaseProductController extends Controller
 
     private function done(CrmCase $case, string $message): RedirectResponse
     {
-        return redirect()->route('admin.sales.crm.cases.show', $case)->with('crm_notice', __($message));
+        return redirect()->route('backoffice.sales.cases.show', $case)->with('crm_notice', __($message));
     }
 
     private function failed(CrmCase $case, string $message): RedirectResponse
     {
-        return redirect()->route('admin.sales.crm.cases.show', $case)->with('crm_error', $message)->withInput();
+        return redirect()->route('backoffice.sales.cases.show', $case)->with('crm_error', $message)->withInput();
     }
 }

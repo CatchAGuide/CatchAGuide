@@ -351,13 +351,13 @@ input[type=number] {
 
     @if(isset($city) && is_object($city))
     languageSwitchConfig.entityId = '{{ $city->id }}';
-    languageSwitchConfig.endpoint = '/admin/category/city/{{ $city->id }}/translation';
+    languageSwitchConfig.endpoint = '{{ $adminPath }}/category/city/{{ $city->id }}/translation';
     @elseif(isset($region) && is_object($region))
     languageSwitchConfig.entityId = '{{ $region->id }}';
-    languageSwitchConfig.endpoint = '/admin/category/region/{{ $region->id }}/translation';
+    languageSwitchConfig.endpoint = '{{ $adminPath }}/category/region/{{ $region->id }}/translation';
     @elseif(isset($country) && is_object($country))
     languageSwitchConfig.entityId = '{{ $country->id }}';
-    languageSwitchConfig.endpoint = '/admin/category/country/{{ $country->id }}/translation';
+    languageSwitchConfig.endpoint = '{{ $adminPath }}/category/country/{{ $country->id }}/translation';
     @endif
 
     @if($method != '')

@@ -50,7 +50,7 @@
                                 </div>
                                 <div class="card-footer text-end">
                                     <button type="submit" class=" btn btn-success my-1">Speichern</button>
-                                    <a href="/admin/faq/{{$page}}" class="btn btn-danger my-1">Abbrechen</a>
+                                    <a href="{{ $adminPath }}/faq/{{$page}}" class="btn btn-danger my-1">Abbrechen</a>
                                 </div>
                             </form>
 

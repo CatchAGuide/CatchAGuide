@@ -1234,7 +1234,7 @@
             confirmBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Sending...';
             confirmBtn.disabled = true;
 
-            fetch(`/admin/bookings/${currentBookingId}/send-booking-request-emails`, {
+            fetch(`{{ $adminPath }}/bookings/${currentBookingId}/send-booking-request-emails`, {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': csrfToken,
@@ -1277,7 +1277,7 @@
         }
 
         function showEmailPreview(bookingId) {
-            fetch(`/admin/bookings/${bookingId}/email-preview`)
+            fetch(`{{ $adminPath }}/bookings/${bookingId}/email-preview`)
                 .then(response => response.json())
                 .then(data => {
                     // Guest emails
@@ -1428,11 +1428,11 @@
         });
 
         function adminBookingSaveUrl(bookingId) {
-            return `{{ url('/admin/bookings') }}/${bookingId}/save`;
+            return `{{ url($adminPath.'/bookings') }}/${bookingId}/save`;
         }
 
         function showBookingNotesModal(bookingId) {
-            fetch(`/admin/bookings/${bookingId}/edit`, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+            fetch(`{{ $adminPath }}/bookings/${bookingId}/edit`, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
                 .then(response => response.json())
                 .then(data => {
                     document.getElementById('booking-notes-id').value = data.id;
@@ -1480,7 +1480,7 @@
         }
 
         function showEditBookingModal(bookingId) {
-            fetch(`/admin/bookings/${bookingId}/edit`)
+            fetch(`{{ $adminPath }}/bookings/${bookingId}/edit`)
                 .then(response => response.json())
                 .then(data => {
                     document.getElementById('edit-booking-id').value = data.id;
@@ -1757,7 +1757,7 @@
             const modal = new bootstrap.Modal(document.getElementById('rescheduleBookingModal'));
             modal.show();
 
-            fetch(`/admin/bookings/${bookingId}/reschedule-data`, {
+            fetch(`{{ $adminPath }}/bookings/${bookingId}/reschedule-data`, {
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
             })
                 .then(function (response) {
@@ -1837,7 +1837,7 @@
 
             setRescheduleSubmitLoading(true);
 
-            fetch(`/admin/bookings/${rescheduleBookingId}/reschedule`, {
+            fetch(`{{ $adminPath }}/bookings/${rescheduleBookingId}/reschedule`, {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': csrfTokenElement.getAttribute('content'),
@@ -1889,7 +1889,7 @@
             previewLoading.classList.remove('d-none');
             previewNotAvailable.classList.add('d-none');
 
-            fetch(`/admin/bookings/${bookingId}/guide-invoice-preview`)
+            fetch(`{{ $adminPath }}/bookings/${bookingId}/guide-invoice-preview`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.success && data.html) {
@@ -1934,7 +1934,7 @@
             confirmBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Sending...';
             confirmBtn.disabled = true;
 
-            fetch(`/admin/bookings/${currentInvoiceBookingId}/send-guide-invoice`, {
+            fetch(`{{ $adminPath }}/bookings/${currentInvoiceBookingId}/send-guide-invoice`, {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': csrfTokenElement.getAttribute('content'),
@@ -1974,7 +1974,7 @@
                 return;
             }
 
-            fetch(`/admin/bookings/${bookingId}/update-guide-billing-status`, {
+            fetch(`{{ $adminPath }}/bookings/${bookingId}/update-guide-billing-status`, {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': csrfTokenElement.getAttribute('content'),

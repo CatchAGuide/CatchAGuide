@@ -37,6 +37,7 @@ mix.sass("resources/sass/admin/_sales-builder.scss", "public/css/admin-sales-bui
 mix.sass("resources/sass/admin/auth.scss", "public/css/admin-auth.css");
 mix.sass("resources/sass/admin/layout.scss", "public/css/admin-layout.css");
 mix.sass("resources/sass/admin/_category-pages.scss", "public/css/admin-category-pages.css");
+mix.sass("resources/sass/backoffice/backoffice.scss", "public/css/backoffice.css");
 // creates 'dist/app.css'
 
 mix.js("resources/js/app.js", "public/js/app.js");

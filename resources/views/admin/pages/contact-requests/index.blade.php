@@ -284,7 +284,7 @@
 @section('js_after')
 <script>
     function contactRequestCommentUrl(id) {
-        return `{{ url('/admin/contact-requests') }}/${id}/comment`;
+        return `{{ url($adminPath.'/contact-requests') }}/${id}/comment`;
     }
 
     function showContactRequestCommentModal(id) {

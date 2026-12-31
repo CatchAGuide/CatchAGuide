@@ -14,7 +14,7 @@
 
         @include('admin.pages.crm.partials.notices')
 
-        <form method="POST" action="{{ route('admin.sales.crm.cases.store') }}" class="row">
+        <form method="POST" action="{{ route('backoffice.sales.cases.store') }}" class="row">
             @csrf
             <div class="col-12 col-xl-8">
                 <section class="card" aria-labelledby="crm-add-customer">

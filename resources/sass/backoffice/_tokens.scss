@@ -1,0 +1,52 @@
+// Backoffice design tokens, taken from the CRM mockup (artifact 5orTRSYxU8xHyMKSd4jTas).
+// The public site's tokens (settings/_tokens.scss) are a different design; don't mix them.
+
+$bo-font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+$bo-text: #2f2b3d;
+$bo-text-2: #3b374a;
+$bo-muted: #5d596c;
+$bo-faint: #8a879a;
+
+$bo-bg: #f4f4f9;
+$bo-bg-2: #eeedf7;
+$bo-surface: #fff;
+$bo-surface-soft: #faf9fd;
+$bo-surface-hover: #f7f6fe;
+
+$bo-border: #e7e5ef;
+$bo-border-row: #f0eff5;
+$bo-border-input: #d9d6e3;
+
+$bo-primary: #6e62e5;
+$bo-primary-2: #9a90f2;
+$bo-primary-strong: #4b3fc4;
+$bo-primary-ink: #3b30a8;
+$bo-primary-soft: #efedfd;
+$bo-link: #5b4fd9;
+$bo-link-hover: #3f33b8;
+
+$bo-success-bg: #dcf5e6;
+$bo-success: #17663e;
+$bo-info-bg: #e1eefc;
+$bo-info: #0f5aa8;
+$bo-warning-bg: #fff1d1;
+$bo-warning: #7a4b00;
+$bo-danger-bg: #fde8e8;
+$bo-danger: #a51d24;
+$bo-teal-bg: #dff3f5;
+$bo-teal: #0b5d69;
+$bo-neutral-bg: #f1f0f5;
+
+$bo-radius-sm: 6px;
+$bo-radius: 8px;
+$bo-radius-lg: 12px;
+$bo-shadow: 0 2px 6px rgba(47, 43, 61, .06);
+$bo-shadow-pop: 0 8px 24px rgba(47, 43, 61, .14);
+$bo-shadow-active: 0 3px 10px rgba(110, 98, 229, .35);
+
+$bo-gradient: linear-gradient(90deg, $bo-primary, $bo-primary-2);
+
+$bo-nav-width: 232px;
+$bo-header-height: 60px;
+$bo-breakpoint-nav: 992px;

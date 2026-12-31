@@ -23,7 +23,7 @@ abstract class CrmTestCase extends TestCase
     {
         parent::setUp();
 
-        config(['crm.enabled' => true, 'app.url' => 'http://cag.local']);
+        config(['crm.enabled' => true, 'backoffice.enabled' => true, 'app.url' => 'http://cag.local']);
         URL::forceRootUrl('http://cag.local');
     }
 

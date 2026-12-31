@@ -22,7 +22,7 @@
                     <tbody>
                         @foreach($panel['offers'] as $offer)
                             <tr>
-                                <td><a href="{{ route('admin.sales.crm.cases.offers.edit', [$case, $offer]) }}">{{ $offer->number }}</a></td>
+                                <td><a href="{{ route('backoffice.sales.cases.offers.edit', [$case, $offer]) }}">{{ $offer->number }}</a></td>
                                 <td><span class="badge {{ $offer->status->badge() }}">{{ $offer->status->label() }}</span></td>
                                 <td class="text-end">{{ number_format((float) $offer->total_amount, 2, ',', '.') }} €</td>
                                 <td>{{ $offer->valid_until?->format('d.m.Y') ?? '–' }}</td>
@@ -36,7 +36,7 @@
         @endif
 
         @if($panel['canCreateOffer'] && $panel['offers']->isEmpty())
-            <form method="POST" action="{{ route('admin.sales.crm.cases.offers.store', $case) }}" class="d-flex flex-wrap align-items-end gap-2">
+            <form method="POST" action="{{ route('backoffice.sales.cases.offers.store', $case) }}" class="d-flex flex-wrap align-items-end gap-2">
                 @csrf
                 @if($panel['needsListing'])
                     <div>

@@ -7,7 +7,7 @@
         @endif
 
         @if($panel['canHandOver'])
-            <form method="POST" action="{{ route('admin.sales.crm.cases.hand-over', $case) }}" class="row g-2 align-items-end">
+            <form method="POST" action="{{ route('backoffice.sales.cases.hand-over', $case) }}" class="row g-2 align-items-end">
                 @csrf
                 <div class="col-6 col-md-3">
                     <label class="form-label small mb-1" for="crm-handover-product">{{ __('crm.handover.product') }}</label>
