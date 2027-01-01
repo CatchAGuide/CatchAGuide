@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Beitrag bearbeiten')
+@section('title', __('admin.legacy.post_edit'))
 
 @section('content')
     <div class="side-app">
@@ -41,7 +41,7 @@
                                 <div class="row">
                                     <div class="col">
                                         <div class="form-group">
-                                            <label for="title">Language</label>
+                                            <label for="title">{{ __('admin.legacy.language') }}</label>
                                             @php 
                                                 $lang = 'de';
                                                 if($thread->language == 'en'){
@@ -68,7 +68,7 @@
                                 <div class="row">
                                     <div class="col-12">
                                         <div class="form-group">
-                                            <label for="threadImage">Thumbnail</label><br/>
+                                            <label for="threadImage">{{ __('admin.legacy.thumbnail') }}</label><br/>
                                             <input id="threadImage" type="file" name="threadImage">
                                         </div>
                                     </div>
@@ -76,29 +76,29 @@
                                 <div class="row">
                                     <div class="col-lg-6 col-md-12">
                                         <div class="form-group">
-                                            <label for="title">Titel</label>
+                                            <label for="title">{{ __('admin.legacy.title') }}</label>
                                             <input type="text" class="form-control" id="title" name="title" value="{{$thread->title}}" required>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="form-group">
-                                    <label for="excerpt">Excerpt</label>
+                                    <label for="excerpt">{{ __('admin.legacy.excerpt') }}</label>
                                     <textarea id="excerpt" cols="20" rows="2" class="form-control" name="excerpt">{{$thread->excerpt}}</textarea>
                                 </div>
                                 <div class="form-group">
-                                    <label for="body">Inhalt</label>
+                                    <label for="body">{{ __('admin.legacy.content') }}</label>
                                     <textarea id="body" cols="30" rows="10" class="form-control" name="body">{{$thread->body}}</textarea>
                                 </div>
                                 <div class="row">
                                     <div class="col-lg-6 col-md-12">
                                         <div class="form-group">
-                                            <label for="autor">Autor</label>
+                                            <label for="autor">{{ __('admin.legacy.author') }}</label>
                                             <input type="text" class="form-control" id="author" name="author" value="{{$thread->author}}" required>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="form-group">
-                                    <label for="category">Kategorie</label>
+                                    <label for="category">{{ __('admin.legacy.category') }}</label>
                                     <select id="category" name="category_id" class="form-control" name="category_id">
                                         @foreach($categories as $category)
                                             <option {{$thread->category_id == $category->id ? 'selected' : ''}} value="{{ $category->id }}">{{ $category->name }}</option>
@@ -110,15 +110,15 @@
                                         <div class="form-group">
                                             <label for="cache">Cache</label>
                                             <select id="cache" name="cache" class="form-control">
-                                                <option value="0" {{ (empty($thread->cache)? "selected" : "" ) }}>No</option>
-                                                <option value="1" {{ (($thread->cache == 1)? "selected" : "" ) }}>Yes</option>
+                                                <option value="0" {{ (empty($thread->cache)? "selected" : "" ) }}>{{ __('admin.legacy.no') }}</option>
+                                                <option value="1" {{ (($thread->cache == 1)? "selected" : "" ) }}>{{ __('admin.legacy.yes') }}</option>
                                             </select>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="card-footer text-end">
-                                <button type="submit" class="btn btn-success my-1">Speichern</button>
+                                <button type="submit" class="btn btn-success my-1">{{ __('admin.legacy.save') }}</button>
                             </div>
                         </form>
                     </div>

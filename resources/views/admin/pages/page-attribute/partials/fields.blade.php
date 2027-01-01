@@ -5,7 +5,7 @@
 @endif
 
 <div class="mb-3">
-<label class="form-label">Page</label>
+<label class="form-label">{{ __('admin.legacy.page') }}</label>
 <input type="text" class="form-control" id="page" value="{{old('page',$row->page)}}" name="page">
 </div>
 
@@ -23,16 +23,16 @@
 </div>
 
 <div class="mb-3">
-<label for="page" class="form-label">Meta Type</label>
+<label for="page" class="form-label">{{ __('admin.legacy.meta_type') }}</label>
 <select name="meta_type" class="form-select">
-    <option {{$row->meta_type ? $row->meta_type == 'title' ? 'selected'  : '' : ''  }} value="title">Title</option>
-    <option {{$row->meta_type ? $row->meta_type == 'description' ? 'selected'  : '' : ''  }}  value="description">Description</option>
-    <option  {{$row->meta_type ? $row->meta_type == 'keywords' ? 'selected'  : '' : ''  }}  value="keywords">Keywords</option>
+    <option {{$row->meta_type ? $row->meta_type == 'title' ? 'selected'  : '' : ''  }} value="title">{{ __('admin.legacy.meta_title') }}</option>
+    <option {{$row->meta_type ? $row->meta_type == 'description' ? 'selected'  : '' : ''  }}  value="description">{{ __('admin.legacy.meta_description') }}</option>
+    <option  {{$row->meta_type ? $row->meta_type == 'keywords' ? 'selected'  : '' : ''  }}  value="keywords">{{ __('admin.legacy.meta_keywords') }}</option>
 </select>
 </div>
 <div class="mb-3">
-<label for="uri" class="form-label">Content</label>
+<label for="uri" class="form-label">{{ __('admin.legacy.content') }}</label>
 <textarea  class="form-control" name="content" id="" cols="30" rows="5">{{old('content',$row->content)}}</textarea>
 </div>
 
-<button type="submit" class="btn btn-primary">Speichern</button>
+<button type="submit" class="btn btn-primary">{{ __('admin.legacy.save') }}</button>

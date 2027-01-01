@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'FAQ erstellen')
+@section('title', __('admin.legacy.faq_create'))
 
 @section('content')
     <div class="side-app">
@@ -32,25 +32,25 @@
                                 @csrf
                                 <input type="hidden" name="page" value="{{$page}}">
                                 <div class="form-group">
-                                    <label for="question">Language</label>
+                                    <label for="question">{{ __('admin.legacy.language') }}</label>
                                     <select class="form-select" name="language" required>
-                                        <option selected hidden>Select Language</option>
-                                        <option value="de">German</option>
-                                        <option value="en">English</option>
+                                        <option selected hidden>{{ __('admin.legacy.select_language') }}</option>
+                                        <option value="de">{{ __('admin.legacy.german') }}</option>
+                                        <option value="en">{{ __('admin.legacy.english') }}</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label for="question">Frage</label>
-                                    <input type="text" class="form-control" id="question"  name="question" placeholder="Frage" required>
+                                    <label for="question">{{ __('admin.legacy.question') }}</label>
+                                    <input type="text" class="form-control" id="question"  name="question" placeholder="{{ __('admin.legacy.question') }}" required>
                                 </div>
                                 <div class="form-group">
-                                    <label for="answer">Antwort</label>
+                                    <label for="answer">{{ __('admin.legacy.answer') }}</label>
                                     <textarea id="body" cols="30" rows="10" class="form-control" name="answer" required></textarea>
 
                                 </div>
                                 <div class="card-footer text-end">
-                                    <button type="submit" class=" btn btn-success my-1">Speichern</button>
-                                    <a href="{{ $adminPath }}/faq/{{$page}}" class="btn btn-danger my-1">Abbrechen</a>
+                                    <button type="submit" class=" btn btn-success my-1">{{ __('admin.legacy.save') }}</button>
+                                    <a href="{{ $adminPath }}/faq/{{$page}}" class="btn btn-danger my-1">{{ __('admin.legacy.cancel') }}</a>
                                 </div>
                             </form>
 

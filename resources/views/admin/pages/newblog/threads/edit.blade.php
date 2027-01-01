@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Beitrag bearbeiten')
+@section('title', __('admin.legacy.post_edit'))
 
 @section('content')
     <div class="side-app">
@@ -41,7 +41,7 @@
                                 <div class="row">
                                     <div class="col">
                                         <div class="form-group">
-                                            <label for="title">Language</label>
+                                            <label for="title">{{ __('admin.legacy.language') }}</label>
                                             @php
                                                 $lang = 'de';
                                                 if($thread->language == 'en'){
@@ -68,7 +68,7 @@
                                 <div class="row">
                                     <div class="col-12">
                                         <div class="form-group">
-                                            <label for="threadImage">Thumbnail</label><br/>
+                                            <label for="threadImage">{{ __('admin.legacy.thumbnail') }}</label><br/>
                                             <input id="threadImage" type="file" name="threadImage">
                                         </div>
                                     </div>
@@ -76,27 +76,27 @@
                                 <div class="row">
                                     <div class="col-lg-6 col-md-12">
                                         <div class="form-group">
-                                            <label for="title">Titel</label>
+                                            <label for="title">{{ __('admin.legacy.title') }}</label>
                                             <input type="text" class="form-control" id="title" name="title" value="{{$thread->title}}" required>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="form-group">
-                                    <label for="excerpt">Excerpt</label>
+                                    <label for="excerpt">{{ __('admin.legacy.excerpt') }}</label>
                                     <textarea id="excerpt" cols="20" rows="2" class="form-control" name="excerpt">{{$thread->excerpt}}</textarea>
                                 </div>
                                 <div class="form-group">
-                                    <label for="introduction">Introduction</label>
+                                    <label for="introduction">{{ __('admin.legacy.introduction') }}</label>
                                     <textarea id="introduction" cols="20" rows="10" class="form-control" name="introduction">{{$thread->introduction}}</textarea>
                                 </div>
                                 <div class="form-group">
-                                    <label for="body">Inhalt</label>
+                                    <label for="body">{{ __('admin.legacy.content') }}</label>
                                     <textarea id="body" cols="30" rows="10" class="form-control" name="body">{{$thread->body}}</textarea>
                                 </div>
                                 <div class="row">
                                     <div class="col-lg-6 col-md-12">
                                         <div class="form-group">
-                                            <label for="autor">Autor</label>
+                                            <label for="autor">{{ __('admin.legacy.author') }}</label>
                                             <input type="text" class="form-control" id="author" name="author" value="{{$thread->author}}" required>
                                         </div>
                                     </div>
@@ -108,8 +108,8 @@
                                 <div class="row">
                                     <div class="col-4">
                                         <div class="form-group">
-                                            <label for="location">Location</label>
-                                            <input id="searchPlace" class="form-control" type="text" placeholder="Search Location" value="{{$filters->place ?? ''}}" name="filters[place]" autocomplete="on">
+                                            <label for="location">{{ __('admin.legacy.location') }}</label>
+                                            <input id="searchPlace" class="form-control" type="text" placeholder="{{ __('admin.legacy.search_location') }}" value="{{$filters->place ?? ''}}" name="filters[place]" autocomplete="on">
                                             <input type="hidden" id="placeLat"  value="{{$filters->placeLat ?? ''}}" name="filters[placeLat]"/>
                                             <input type="hidden" id="placeLng" value="{{$filters->placeLng ?? ''}}" name="filters[placeLng]"/>
                                             <input type="hidden" id="country" value="{{$filters->country ?? ''}}"  name="filters[country]"/>
@@ -118,7 +118,7 @@
                                     </div>
                                     <div class="col-4">
                                         <div class="form-group">
-                                            <label for="target_fish">Target Fish</label>
+                                            <label for="target_fish">{{ __('admin.legacy.target_fish') }}</label>
 
                                             <select class="form-control" name="filters[target_fish][]" id="target-fish" multiple="multiple">
                                                 @foreach($alltargets as $target)
@@ -132,7 +132,7 @@
                                     </div>
                                     <div class="col-4">
                                         <div class="form-group">
-                                            <label for="">Methods</label>
+                                            <label for="">{{ __('admin.legacy.methods') }}</label>
 
                                             <select class="form-control" name="filters[methods][]" id="methods" multiple="multiple">
                                                 @foreach($allmethods as $method)
@@ -147,7 +147,7 @@
 
                             </div>
                             <div class="card-footer text-end">
-                                <button type="submit" class="btn btn-success my-1">Speichern</button>
+                                <button type="submit" class="btn btn-success my-1">{{ __('admin.legacy.save') }}</button>
                             </div>
                         </form>
                     </div>
@@ -169,11 +169,11 @@
     <script>
 
         $('#target-fish').select2({
-            placeholder: "Select",
+            placeholder: @json(__('admin.legacy.select')),
             allowClear: true
         });
         $('#methods').select2({
-            placeholder: "Select",
+            placeholder: @json(__('admin.legacy.select')),
             allowClear: true
         });
 

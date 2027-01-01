@@ -14,7 +14,7 @@
                 <h1 class="page-title">@yield('title')</h1>
                 <div>
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">Verwaltung</a></li>
+                        <li class="breadcrumb-item"><a href="#">{{ __('admin.legacy.admin') }}</a></li>
                         <li class="breadcrumb-item active" aria-current="page">@yield('title')</li>
                     </ol>
                 </div>
@@ -44,9 +44,9 @@
                                     <tr>
                                         <th class="wd-15p border-bottom-0">ID</th>
                                         <th class="wd-15p border-bottom-0">Name</th>
-                                        <th class="wd-20p border-bottom-0">E-Mail Adresse</th>
+                                        <th class="wd-20p border-bottom-0">{{ __('admin.legacy.email_address') }}</th>
                                         <th class="wd-25p border-bottom-0 text-center">{{ __('admin.customers.fields.role') }}</th>
-                                        <th class="wd-25p border-bottom-0 text-center">Aktionen</th>
+                                        <th class="wd-25p border-bottom-0 text-center">{{ __('admin.legacy.actions') }}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -72,7 +72,7 @@
                                                             <a href="{{ route('admin.guides.change-status', $customer) }}" title="Guide Zugang aktivieren" class="btn btn-sm btn-success"><i class="fa fa-check"></i></a>
                                                         @endif
                                                         <a title="Kunden ansehen" href="{{ route('admin.customers.edit', $customer) }}" class="btn btn-sm btn-secondary"><i class="fa fa-pen"></i></a>
-                                                        <a title="Kunden löschen" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deletemodal{{$customer->id}}">
+                                                        <a title="{{ __('admin.legacy.delete_customer') }}" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deletemodal{{$customer->id}}">
                                                             <i style="color:white;" class="fa fa-trash"></i>
                                                         </a>
 
@@ -81,16 +81,16 @@
                                                             <div class="modal-dialog modal-dialog-centered">
                                                                 <div class="modal-content">
                                                                     <div class="modal-header">
-                                                                        <h5 class="modal-title" id="exampleModalLabel">Kunden löschen</h5>
+                                                                        <h5 class="modal-title" id="exampleModalLabel">{{ __('admin.legacy.delete_customer') }}</h5>
                                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                                     </div>
                                                                     <div class="modal-body">
-                                                                    Willst Du den Kunden {{$customer->firstname}} {{$customer->lastname}} wirklich löschen?
+                                                                    {{ __('admin.legacy.delete_customer_confirm', ['name' => $customer->firstname.' '.$customer->lastname]) }}
                                                                     </div>
                                                                     <div class="modal-footer">
-                                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zurück</button>
+                                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('admin.legacy.back') }}</button>
                                                                         <a href="{{route('admin.customersdelete', $customer->id)}}">
-                                                                            <button type="button" class="btn btn-danger">Löschen</button>
+                                                                            <button type="button" class="btn btn-danger">{{ __('admin.legacy.delete') }}</button>
                                                                         </a>
 
                                                                     </div>

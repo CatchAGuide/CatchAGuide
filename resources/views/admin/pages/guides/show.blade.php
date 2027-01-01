@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Guide#' . $guides->id)
+@section('title', __('admin.legacy.guide_show', ['id' => $guides->id]))
 
 @section('content')
 
@@ -14,7 +14,7 @@
                 <h1 class="page-title">@yield('title')</h1>
                 <div>
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">Show</a></li>
+                        <li class="breadcrumb-item"><a href="#">{{ __('admin.legacy.details') }}</a></li>
                         <li class="breadcrumb-item"><a href="#">Guide</a></li>
                         <li class="breadcrumb-item active" aria-current="page">@yield('title')</li>
                     </ol>
@@ -33,20 +33,20 @@
                                 <div class="row">
                                     <div class="col-lg-6 col-md-12">
                                         <div class="form-group">
-                                            <label for="firstname">Vorname</label>
-                                            <input type="text" class="form-control" id="firstname" name="firstname" placeholder="Vorname" disabled value="{{ $guides->firstname }}">
+                                            <label for="firstname">{{ __('admin.legacy.firstname') }}</label>
+                                            <input type="text" class="form-control" id="firstname" name="firstname" placeholder="{{ __('admin.legacy.firstname') }}" disabled value="{{ $guides->firstname }}">
                                         </div>
                                     </div>
                                     <div class="col-lg-6 col-md-12">
                                         <div class="form-group">
-                                            <label for="lastname">Nachname</label>
-                                            <input type="text" class="form-control" id="lastname" name="lastname" placeholder="Nachname" disabled value="{{ $guides->lastname }}">
+                                            <label for="lastname">{{ __('admin.legacy.lastname') }}</label>
+                                            <input type="text" class="form-control" id="lastname" name="lastname" placeholder="{{ __('admin.legacy.lastname') }}" disabled value="{{ $guides->lastname }}">
                                         </div>
                                     </div>
                                 </div>
                                 <div class="form-group">
-                                    <label for="email">Email Adresse</label>
-                                    <input type="email" class="form-control" id="email"  name="email" placeholder="Email Adresse" disabled value="{{ $guides-> email}}">
+                                    <label for="email">{{ __('admin.legacy.email_address') }}</label>
+                                    <input type="email" class="form-control" id="email"  name="email" placeholder="{{ __('admin.legacy.email_address') }}" disabled value="{{ $guides-> email}}">
                                 </div>
                             <div class="row row-sm">
                                 <div class="col-lg-12">
@@ -57,23 +57,23 @@
                                                     <thead>
                                                     <tr>
                                                         <th class="wd-15p border-bottom-0">ID</th>
-                                                        <th class="wd-15p border-bottom-0">Name des Guidings</th>
-                                                        <th class="wd-15p border-bottom-0">Region / Bundesland</th>
-                                                        <th class="wd-20p border-bottom-0">Empfohlen für</th>
-                                                        <th class="wd-15p border-bottom-0">Maximail Gast anzahl</th>
-                                                        <th class="wd-10p border-bottom-0">Dauer</th>
-                                                        <th class="wd-10p border-bottom-0">Guide ID</th>
-                                                        <th class="wd-10p border-bottom-0">Guide Name</th>
-                                                        <th class="wd-25p border-bottom-0">Erforderliche Lizenz</th>
-                                                        <th class="wd-25p border-bottom-0">Zielfisch</th>
-                                                        <th class="wd-25p border-bottom-0">Gewässer</th>
-                                                        <th class="wd-25p border-bottom-0">Beschreibung</th>
-                                                        <th class="wd-25p border-bottom-0"> Benötigte Ausrüstung</th>
-                                                        <th class="wd-25p border-bottom-0">Bereitgestellte Ausrüstung</th>
-                                                        <th class="wd-25p border-bottom-0">Zusätzliche Information</th>
-                                                        <th class="wd-25p border-bottom-0">Preis pro Person</th>
-                                                        <th class="wd-25p border-bottom-0">Preis 2 Personen</th>
-                                                        <th class="wd-25p border-bottom-0">Preis 3 Personen</th>
+                                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.tour_name') }}</th>
+                                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.region') }}</th>
+                                                        <th class="wd-20p border-bottom-0">{{ __('admin.legacy.recommended_for') }}</th>
+                                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.max_guests') }}</th>
+                                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.duration') }}</th>
+                                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.guide_id') }}</th>
+                                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.guide_name') }}</th>
+                                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.required_license') }}</th>
+                                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.target_fish') }}</th>
+                                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.water') }}</th>
+                                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.description') }}</th>
+                                                        <th class="wd-25p border-bottom-0"> {{ __('admin.legacy.required_equipment') }}</th>
+                                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.provided_equipment') }}</th>
+                                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.additional_info') }}</th>
+                                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.price_per_person') }}</th>
+                                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.price_two') }}</th>
+                                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.price_three') }}</th>
                                                     </tr>
                                                     </thead>
                                                     <tbody>

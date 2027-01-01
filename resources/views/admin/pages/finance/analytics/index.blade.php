@@ -631,7 +631,7 @@ window.financeAnalyticsDashboard = function (raw) {
                     + {!! json_encode(app()->getLocale() === 'de' ? '. Touren ohne akzeptierte Buchung: ' : '. Tours without accepted booking: ') !!} + (b.tours_without_bookings || 0);
             }
             const avg = b.bookings ? (b.gmv / b.bookings).toFixed(0) : 0;
-            return (b.label || '') + ': GMV ' + this.fmtEuro(b.gmv) + ', Ø ' + avg + ' € / Buchung. ' + (b.tours_without_bookings || 0)
+            return (b.label || '') + ': GMV ' + this.fmtEuro(b.gmv) + ', Ø ' + avg + ' € ' + @json(__('admin.legacy.per_booking')) + '. ' + (b.tours_without_bookings || 0)
                 + {!! json_encode(app()->getLocale() === 'de' ? ' Touren ohne Buchung.' : ' tours with no booking yet.') !!};
         },
         get supplyKpiList() {

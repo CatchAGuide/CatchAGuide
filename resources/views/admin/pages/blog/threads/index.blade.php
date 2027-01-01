@@ -26,18 +26,18 @@
                 <div class="col-lg-12">
                     <div class="card">
                         <div class="card-header">
-                            <a href="{{ route('admin.blog.threads.create') }}" class="btn btn-primary">Beitrag erstellen</a>
+                            <a href="{{ route('admin.blog.threads.create') }}" class="btn btn-primary">{{ __('admin.legacy.post_create') }}</a>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
                                 <table class="table blog-table table-bordered text-nowrap border-bottom" id="responsive-datatable">
                                     <thead>
                                     <tr>
-                                        <th class="w-0 border-bottom-0">Language</th>
-                                        <th class="wd-15p border-bottom-0">Titel</th>
+                                        <th class="w-0 border-bottom-0">{{ __('admin.legacy.language') }}</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.title') }}</th>
                                         <th class="wd-15p border-bottom-0">Slug</th>
-                                        <th class="wd-20p border-bottom-0">Kategorie</th>
-                                        <th class="wd-15p border-bottom-0">Aktionen</th>
+                                        <th class="wd-20p border-bottom-0">{{ __('admin.legacy.category') }}</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                     </tr>
                                     </thead>
                                     <tbody>

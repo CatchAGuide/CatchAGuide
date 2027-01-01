@@ -443,13 +443,13 @@
                                     <thead>
                                     <tr>
                                         <th class="wd-15p border-bottom-0">ID</th>
-                                        <th class="wd-15p border-bottom-0">Name des Guidings</th>
-                                        <th class="wd-15p border-bottom-0">Ort</th>
-                                        <th class="wd-10p border-bottom-0">Guide Name</th>
-                                        <th class="wd-25p border-bottom-0">Preis pro Person</th>
-                                        <th class="wd-25p border-bottom-0">Preis 2 Personen</th>
-                                        <th class="wd-25p border-bottom-0">Preis 3 Personen</th>
-                                        <th class="wd-25p border-bottom-0">Aktionen</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.tour_name') }}</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.place') }}</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.guide_name') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.price_per_person') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.price_two') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.price_three') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                     </tr>
                                     </thead>
                                     <tbody>

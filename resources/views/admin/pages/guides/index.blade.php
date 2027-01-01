@@ -13,7 +13,7 @@
                 <h1 class="page-title">@yield('title')</h1>
                 <div>
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">Verwaltung</a></li>
+                        <li class="breadcrumb-item"><a href="#">{{ __('admin.legacy.admin') }}</a></li>
                         <li class="breadcrumb-item active" aria-current="page">@yield('title')</li>
                     </ol>
                 </div>
@@ -31,11 +31,11 @@
                                     <tr>
                                         <th class="wd-15p border-bottom-0">ID</th>
                                         <th class="wd-15p border-bottom-0">Name</th>
-                                        <th class="wd-20p border-bottom-0">E-Mail Adresse</th>
-                                        <th class="wd-20p border-bottom-0">Telefonnummer</th>
-                                        <th class="wd-20p border-bottom-0">Adresse</th>
-                                        <th class="wd-20p border-bottom-0">Steuer-ID</th>
-                                        <th class="wd-25p border-bottom-0 text-center">Aktionen</th>
+                                        <th class="wd-20p border-bottom-0">{{ __('admin.legacy.email_address') }}</th>
+                                        <th class="wd-20p border-bottom-0">{{ __('admin.legacy.phone') }}</th>
+                                        <th class="wd-20p border-bottom-0">{{ __('admin.legacy.address') }}</th>
+                                        <th class="wd-20p border-bottom-0">{{ __('admin.legacy.tax_id') }}</th>
+                                        <th class="wd-25p border-bottom-0 text-center">{{ __('admin.legacy.actions') }}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -50,7 +50,7 @@
                                                 @if($guide->tax_id)
                                                     {{ $guide->tax_id }}
                                                 @else
-                                                    Keine Steuer-ID vorhanden
+                                                    {{ __('admin.legacy.no_tax_id') }}
                                                 @endif
                                             </td>
                                             <td class="text-center">

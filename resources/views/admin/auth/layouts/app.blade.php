@@ -16,7 +16,7 @@
     <link rel="shortcut icon" type="image/x-icon" href="{{ asset('assets/images/favicon.png') }}" />
 
     <!-- TITLE -->
-    <title>@yield('title', 'Bitte Title setzen') - {{ config('app.name') }}</title>
+    <title>@yield('title', 'Admin') - {{ config('app.name') }}</title>
 
     @include('admin.auth.layouts.includes.styles')
 

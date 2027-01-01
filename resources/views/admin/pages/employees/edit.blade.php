@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Mitarbeiter #' . $employee->id . ' editieren')
+@section('title', __('admin.legacy.employee_edit', ['id' => $employee->id]))
 
 @section('content')
     <div class="side-app">
@@ -14,7 +14,7 @@
                 <div>
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="#">System</a></li>
-                        <li class="breadcrumb-item"><a href="#">Mitarbeiter</a></li>
+                        <li class="breadcrumb-item"><a href="#">{{ __('admin.legacy.employees') }}</a></li>
                         <li class="breadcrumb-item active" aria-current="page">@yield('title')</li>
                     </ol>
                 </div>
@@ -36,18 +36,18 @@
                                     <div class="col-lg-6 col-md-12">
                                         <div class="form-group">
                                             <label for="name">Name</label>
-                                            <input type="text" class="form-control" id="name" name="name" placeholder="Vorname" value="{{ $employee->name }}">
+                                            <input type="text" class="form-control" id="name" name="name" placeholder="{{ __('admin.legacy.name') }}" value="{{ $employee->name }}">
                                         </div>
                                     </div>
 
                                 </div>
                                 <div class="form-group">
-                                    <label for="email">Email Adresse</label>
-                                    <input type="email" class="form-control" id="emial" name="email" placeholder="Email Adresse" value="{{ $employee->email }}">
+                                    <label for="email">{{ __('admin.legacy.email_address') }}</label>
+                                    <input type="email" class="form-control" id="emial" name="email" placeholder="{{ __('admin.legacy.email_address') }}" value="{{ $employee->email }}">
                                 </div>
                                 <div class="card-footer text-end">
-                                    <button type="submit" class="btn btn-success my-1"> Speichern</button>
-                                    <a href="{{ route('admin.employees.index') }}" class="btn btn-danger my-1">Abbrechen</a>
+                                    <button type="submit" class="btn btn-success my-1"> {{ __('admin.legacy.save') }}</button>
+                                    <a href="{{ route('admin.employees.index') }}" class="btn btn-danger my-1">{{ __('admin.legacy.cancel') }}</a>
                                 </div>
                             </form>
 

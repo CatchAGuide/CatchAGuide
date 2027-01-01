@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Guide #' . $guide->id . ' editieren')
+@section('title', __('admin.legacy.guide_edit', ['id' => $guide->id]))
 
 @section('content')
     <div class="side-app">
@@ -13,7 +13,7 @@
                 <h1 class="page-title">@yield('title')</h1>
                 <div>
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">Verwaltung</a></li>
+                        <li class="breadcrumb-item"><a href="#">{{ __('admin.legacy.admin') }}</a></li>
                         <li class="breadcrumb-item"><a href="#">Guide</a></li>
                         <li class="breadcrumb-item active" aria-current="page">@yield('title')</li>
                     </ol>
@@ -38,70 +38,70 @@
                                 <div class="row">
                                     <div class="col-lg-4 col-md-12">
                                         <div class="form-group">
-                                            <label for="firstname">Vorname</label>
+                                            <label for="firstname">{{ __('admin.legacy.firstname') }}</label>
                                             <input type="text" class="form-control" id="firstname" name="firstname"
-                                                   placeholder="Vorname" value="{{ $guide->firstname }}">
+                                                   placeholder="{{ __('admin.legacy.firstname') }}" value="{{ $guide->firstname }}">
                                         </div>
                                     </div>
                                     <div class="col-lg-4 col-md-12">
                                         <div class="form-group">
-                                            <label for="lastname">Nachname</label>
+                                            <label for="lastname">{{ __('admin.legacy.lastname') }}</label>
                                             <input type="text" class="form-control" id="lastname" name="lastname"
-                                                   placeholder="Nachname" value="{{ $guide->lastname }}">
+                                                   placeholder="{{ __('admin.legacy.lastname') }}" value="{{ $guide->lastname }}">
                                         </div>
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label for="birthday">Geburtstag</label>
+                                        <label for="birthday">{{ __('admin.legacy.birthday') }}</label>
                                         <input type="date" max="{{ Carbon\Carbon::now()->format('Y-m-d') }}" class="form-control" id="birthday" name="information[birthday]"
-                                               placeholder="Geburtstag" value="{{ $guide->information?->birthday?->format('Y-m-d') ?? '' }}">
+                                               placeholder="{{ __('admin.legacy.birthday') }}" value="{{ $guide->information?->birthday?->format('Y-m-d') ?? '' }}">
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="form-group col-md-4">
-                                        <label for="address">Straße<span style="color: #e8604c">*</span></label>
-                                        <input type="text" class="form-control" id="address" placeholder="Straße" required
+                                        <label for="address">{{ __('admin.legacy.street') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="text" class="form-control" id="address" placeholder="{{ __('admin.legacy.street') }}" required
                                                name="information[address]" value="{{$guide->information->address ?? ''}}">
                                     </div>
                                     <div class="form-group col-md-2">
-                                        <label for="address_number">Nr.<span style="color: #e8604c">*</span></label>
-                                        <input type="number" class="form-control" id="address_number" placeholder="Nr."
+                                        <label for="address_number">{{ __('admin.legacy.house_number') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="number" class="form-control" id="address_number" placeholder="{{ __('admin.legacy.house_number') }}"
                                                name="information[address_number]"
                                                value="{{$guide->information->address_number ?? ''}}" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="form-group col-md-4">
-                                        <label for="postal">PLZ<span style="color: #e8604c">*</span></label>
-                                        <input type="text" class="form-control" id="postal" name="information[postal]" placeholder="PLZ"
+                                        <label for="postal">{{ __('admin.legacy.postal') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="text" class="form-control" id="postal" name="information[postal]" placeholder="{{ __('admin.legacy.postal') }}"
                                                value="{{$guide->information->postal ?? ''}}" required>
                                     </div>
                                     <div class="form-group col-md-8">
-                                        <label for="city">Stadt<span style="color: #e8604c">*</span></label>
-                                        <input type="text" class="form-control" id="city" name="information[city]" placeholder="Stadt"
+                                        <label for="city">{{ __('admin.legacy.city') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="text" class="form-control" id="city" name="information[city]" placeholder="{{ __('admin.legacy.city') }}"
                                                value="{{$guide->information->city ?? ''}}" required>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="form-group col-md-6">
-                                        <label for="phone">Telefonnummer<span style="color: #e8604c">*</span></label>
-                                        <input type="text" class="form-control" id="phone" name="information[phone]" placeholder="Telefonnummer"
+                                        <label for="phone">{{ __('admin.legacy.phone') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="text" class="form-control" id="phone" name="information[phone]" placeholder="{{ __('admin.legacy.phone') }}"
                                                value="{{$guide->information->phone ?? ''}}" required>
                                     </div>
                                     <div class="form-group col-md-6">
-                                        <label for="Email">Email<span style="color: #e8604c">*</span></label>
-                                        <input type="text" class="form-control" id="city" name="email" placeholder="Email"
+                                        <label for="Email">{{ __('admin.legacy.email') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="text" class="form-control" id="city" name="email" placeholder="{{ __('admin.legacy.email') }}"
                                                value="{{$guide->email ?? ''}}" required>
                                     </div>
                                     <div class="form-group col-md-6">
-                                        <label for="taxId">Umsatzsteuer-Identifikationsnummer</label>
-                                        <input type="text" class="form-control" id="taxId" name="taxId" placeholder="Umsatzsteuer-Identifikationsnummer"
+                                        <label for="taxId">{{ __('admin.legacy.vat_id') }}</label>
+                                        <input type="text" class="form-control" id="taxId" name="taxId" placeholder="{{ __('admin.legacy.vat_id') }}"
                                                value="{{$guide->tax_id ?? ''}}">
                                     </div>
                                 </div>
                                 <div class="card-footer text-end">
-                                    <button type="submit" class=" btn btn-success my-1">Speichern</button>
+                                    <button type="submit" class=" btn btn-success my-1">{{ __('admin.legacy.save') }}</button>
                                     <a href="{{ route('admin.customers.index') }}"
-                                       class="btn btn-danger my-1">Abbrechen</a>
+                                       class="btn btn-danger my-1">{{ __('admin.legacy.cancel') }}</a>
                                 </div>
                             </form>
 

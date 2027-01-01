@@ -42,7 +42,7 @@
                                     <th width="22%" class="border-bottom-0">Region</th>
                                     <th width="22%" class="border-bottom-0">City</th>
                                     <th width="12%" class="border-bottom-0 text-center">Languages</th>
-                                    <th width="18%" class="border-bottom-0">Aktionen</th>
+                                    <th width="18%" class="border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                 </tr>
                                 </thead>
                                 <tbody>

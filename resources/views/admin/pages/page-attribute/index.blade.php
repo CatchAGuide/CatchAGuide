@@ -25,19 +25,19 @@
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-header">
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAttribute"><i class="fa fa-plus" ></i> Page Attribute</button>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAttribute"><i class="fa fa-plus" ></i> {{ __('admin.legacy.page_attribute') }}</button>
                         </div>
                         <div class="card-body table-responsive">
                             <table id="attributeTable" class="table">
                                 <thead>
                                     <tr>
-                                        <th class="wd-15p border-bottom-0">Page</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.page') }}</th>
                                         <th class="wd-10p border-bottom-0">Domain</th>
-                                        <th class="wd-10p border-bottom-0">Uri</th>
-                                        <th class="wd-10p border-bottom-0">Type</th>
-                                        <th class="wd-10p border-bottom-0">Content</th>
-                                        <th class="wd-10p border-bottom-0">Deleted At</th>
-                                        <th class="wd-25p border-bottom-0">Aktionen</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.uri') }}</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.type') }}</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.content') }}</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.deleted_at') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -94,7 +94,7 @@
                             </form>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zurück</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('admin.legacy.back') }}</button>
                         </div>
                     </div>
                 </div>
@@ -117,7 +117,7 @@
                             </form>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zurück</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('admin.legacy.back') }}</button>
                         </div>
                     </div>
                 </div>

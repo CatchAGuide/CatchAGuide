@@ -41,7 +41,7 @@
                                     <th width="35%" class="border-bottom-0">Name</th>
                                     <th width="15%" class="border-bottom-0 text-center">Languages</th>
                                     <th width="25%" class="border-bottom-0">Slug</th>
-                                    <th width="15%" class="border-bottom-0">Aktionen</th>
+                                    <th width="15%" class="border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                 </tr>
                                 </thead>
                                 <tbody>

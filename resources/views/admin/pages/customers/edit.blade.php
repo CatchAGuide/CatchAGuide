@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Kunde #' . $customer->id . ' editieren')
+@section('title', __('admin.legacy.customer_edit', ['id' => $customer->id]))
 
 @section('content')
     <div class="side-app">
@@ -13,8 +13,8 @@
                 <h1 class="page-title">@yield('title')</h1>
                 <div>
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="#">Verwaltung</a></li>
-                        <li class="breadcrumb-item"><a href="#">Kunden</a></li>
+                        <li class="breadcrumb-item"><a href="#">{{ __('admin.legacy.admin') }}</a></li>
+                        <li class="breadcrumb-item"><a href="#">{{ __('admin.legacy.customers') }}</a></li>
                         <li class="breadcrumb-item active" aria-current="page">@yield('title')</li>
                     </ol>
                 </div>
@@ -36,30 +36,30 @@
                                 <!-- Profile Image -->
                                 <div class="row mb-4">
                                     <div class="col-md-6">
-                                        <label for="profile_image">Profilbild auswählen</label>
+                                        <label for="profile_image">{{ __('admin.legacy.profile_image_choose') }}</label>
                                         <input type="file" class="form-control" id="profile_image" name="profile_image" accept="image/*">
-                                        <small class="text-muted">Unterstützte Formate: JPG, PNG, GIF (max. 2MB)</small>
+                                        <small class="text-muted">{{ __('admin.legacy.profile_image_formats') }}</small>
                                     </div>
                                     <div class="col-md-6">
                                         <div id="image-preview-container" class="text-center">
                                             <label id="current-image-label">
                                                 @if($customer->profil_image)
-                                                    Aktuelles Profilbild
+                                                    {{ __('admin.legacy.profile_image_current') }}
                                                 @else
-                                                    Profilbild Vorschau
+                                                    {{ __('admin.legacy.profile_image_preview') }}
                                                 @endif
                                             </label>
                                             <div class="text-center mt-2">
                                                 @if($customer->profil_image)
                                                     <img id="profile_preview" 
                                                          src="{{ guide_profile_photo_url($customer) }}" 
-                                                         alt="Profilbild" class="img-thumbnail" style="max-height: 120px; max-width: 120px;">
+                                                         alt="{{ __('admin.legacy.profile_image') }}" class="img-thumbnail" style="max-height: 120px; max-width: 120px;">
                                                 @else
                                                     <div id="profile_preview" class="d-inline-block p-3 border rounded" style="color: #6c757d;">
                                                         <svg width="60" height="60" viewBox="0 0 24 24" fill="currentColor">
                                                             <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                                                         </svg>
-                                                        <p class="mt-1 mb-0 small">Kein Bild</p>
+                                                        <p class="mt-1 mb-0 small">{{ __('admin.legacy.no_image') }}</p>
                                                     </div>
                                                 @endif
                                             </div>
@@ -71,23 +71,23 @@
                                 <div class="row">
                                     <div class="col-lg-4 col-md-12">
                                         <div class="form-group">
-                                            <label for="firstname">Vorname<span style="color: #e8604c">*</span></label>
+                                            <label for="firstname">{{ __('admin.legacy.firstname') }}<span style="color: #e8604c">*</span></label>
                                             <input type="text" class="form-control" id="firstname" name="firstname"
-                                                   placeholder="Vorname" value="{{ $customer->firstname }}" required>
+                                                   placeholder="{{ __('admin.legacy.firstname') }}" value="{{ $customer->firstname }}" required>
                                         </div>
                                     </div>
                                     <div class="col-lg-4 col-md-12">
                                         <div class="form-group">
-                                            <label for="lastname">Nachname<span style="color: #e8604c">*</span></label>
+                                            <label for="lastname">{{ __('admin.legacy.lastname') }}<span style="color: #e8604c">*</span></label>
                                             <input type="text" class="form-control" id="lastname" name="lastname"
-                                                   placeholder="Nachname" value="{{ $customer->lastname }}" required>
+                                                   placeholder="{{ __('admin.legacy.lastname') }}" value="{{ $customer->lastname }}" required>
                                         </div>
                                     </div>
                                     <div class="col-lg-4 col-md-12">
                                         <div class="form-group">
-                                            <label for="birthday">Geburtstag</label>
+                                            <label for="birthday">{{ __('admin.legacy.birthday') }}</label>
                                             <input type="date" class="form-control" id="birthday" name="information[birthday]"
-                                                   placeholder="Geburtstag" value="{{ $customer->information?->birthday?->format('Y-m-d') ?? '' }}">
+                                                   placeholder="{{ __('admin.legacy.birthday') }}" value="{{ $customer->information?->birthday?->format('Y-m-d') ?? '' }}">
                                         </div>
                                     </div>
                                 </div>
@@ -95,37 +95,37 @@
                                 <!-- Address -->
                                 <div class="row">
                                     <div class="form-group col-md-4">
-                                        <label for="address">Straße<span style="color: #e8604c">*</span></label>
-                                        <input type="text" class="form-control" id="address" placeholder="Straße" required
+                                        <label for="address">{{ __('admin.legacy.street') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="text" class="form-control" id="address" placeholder="{{ __('admin.legacy.street') }}" required
                                                name="information[address]" value="{{$customer->information?->address ?? ''}}">
                                     </div>
                                     <div class="form-group col-md-2">
-                                        <label for="address_number">Nr.<span style="color: #e8604c">*</span></label>
-                                        <input type="text" class="form-control" id="address_number" placeholder="Nr."
+                                        <label for="address_number">{{ __('admin.legacy.house_number') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="text" class="form-control" id="address_number" placeholder="{{ __('admin.legacy.house_number') }}"
                                                name="information[address_number]"
                                                value="{{$customer->information?->address_number ?? ''}}" required>
                                     </div>
                                     <div class="form-group col-md-6">
-                                        <label for="email">Email<span style="color: #e8604c">*</span></label>
-                                        <input type="email" class="form-control" id="email" name="email" placeholder="Email"
+                                        <label for="email">{{ __('admin.legacy.email') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="email" class="form-control" id="email" name="email" placeholder="{{ __('admin.legacy.email') }}"
                                                value="{{$customer->email ?? ''}}" required>
                                     </div>
                                 </div>
                                 
                                 <div class="row">
                                     <div class="form-group col-md-4">
-                                        <label for="postal">PLZ<span style="color: #e8604c">*</span></label>
-                                        <input type="text" class="form-control" id="postal" name="information[postal]" placeholder="PLZ"
+                                        <label for="postal">{{ __('admin.legacy.postal') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="text" class="form-control" id="postal" name="information[postal]" placeholder="{{ __('admin.legacy.postal') }}"
                                                value="{{$customer->information?->postal ?? ''}}" required>
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label for="city">Stadt<span style="color: #e8604c">*</span></label>
-                                        <input type="text" class="form-control" id="city" name="information[city]" placeholder="Stadt"
+                                        <label for="city">{{ __('admin.legacy.city') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="text" class="form-control" id="city" name="information[city]" placeholder="{{ __('admin.legacy.city') }}"
                                                value="{{$customer->information?->city ?? ''}}" required>
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label for="phone">Telefonnummer<span style="color: #e8604c">*</span></label>
-                                        <input type="text" class="form-control" id="phone" name="information[phone]" placeholder="Telefonnummer"
+                                        <label for="phone">{{ __('admin.legacy.phone') }}<span style="color: #e8604c">*</span></label>
+                                        <input type="text" class="form-control" id="phone" name="information[phone]" placeholder="{{ __('admin.legacy.phone') }}"
                                                value="{{$customer->information?->phone ?? ''}}" required>
                                     </div>
                                 </div>
@@ -133,59 +133,59 @@
                                 <!-- Language and Tax ID -->
                                 <div class="row">
                                     <div class="form-group col-md-6">
-                                        <label for="language">Sprache<span style="color: #e8604c">*</span></label>
+                                        <label for="language">{{ __('admin.legacy.language') }}<span style="color: #e8604c">*</span></label>
                                         <select class="form-control" id="language" name="language" required>
-                                            <option value="Deutsch" {{ $customer->language == 'Deutsch' ? 'selected' : '' }}>Deutsch</option>
-                                            <option value="English" {{ $customer->language == 'English' ? 'selected' : '' }}>English</option>
+                                            <option value="Deutsch" {{ $customer->language == 'Deutsch' ? 'selected' : '' }}>{{ __('admin.legacy.german') }}</option>
+                                            <option value="English" {{ $customer->language == 'English' ? 'selected' : '' }}>{{ __('admin.legacy.english') }}</option>
                                         </select>
                                     </div>
                                     <div class="form-group col-md-6">
-                                        <label for="tax_id">Umsatzsteuer-Identifikationsnummer</label>
-                                        <input type="text" class="form-control" id="tax_id" name="tax_id" placeholder="Umsatzsteuer-Identifikationsnummer"
+                                        <label for="tax_id">{{ __('admin.legacy.vat_id') }}</label>
+                                        <input type="text" class="form-control" id="tax_id" name="tax_id" placeholder="{{ __('admin.legacy.vat_id') }}"
                                                value="{{$customer->tax_id}}">
-                                        <small class="text-muted">Falls eine Umsatzsteuer-Identifikationsnummer vorhanden ist, gib diese hier ein.</small>
+                                        <small class="text-muted">{{ __('admin.legacy.vat_id_hint') }}</small>
                                     </div>
                                 </div>
                                 
                                 <!-- Languages and About -->
                                 <div class="row">
                                     <div class="form-group col-md-12">
-                                        <label for="languages">Sprachen</label>
+                                        <label for="languages">{{ __('admin.legacy.languages') }}</label>
                                         <input type="text" class="form-control" id="languages" name="information[languages]" 
-                                               placeholder="z.B. Deutsch, Englisch" value="{{$customer->information?->languages ?? ''}}">
+                                               placeholder="{{ __('admin.legacy.languages_placeholder') }}" value="{{$customer->information?->languages ?? ''}}">
                                     </div>
                                 </div>
                                 
                                 <div class="row">
                                     <div class="form-group col-md-12">
-                                        <label for="about_me">Über mich</label>
+                                        <label for="about_me">{{ __('admin.legacy.about_me') }}</label>
                                         <textarea class="form-control" id="about_me" name="information[about_me]" rows="4" 
-                                                  placeholder="Bitte schildere hier in einigen Sätzen, wer du bist, etwas zu deinem anglerischen Hintergrund, deine Lieblings-methoden, was für ein Typ du bist, etc.">{{$customer->information?->about_me ?? ''}}</textarea>
+                                                  placeholder="{{ __('admin.legacy.about_me_placeholder') }}">{{$customer->information?->about_me ?? ''}}</textarea>
                                     </div>
                                 </div>
                                 
                                 <!-- Fishing Interests -->
                                 <div class="row">
                                     <div class="form-group col-md-12">
-                                        <label for="favorite_fish">Lieblingsfisch</label>
+                                        <label for="favorite_fish">{{ __('admin.legacy.favorite_fish') }}</label>
                                         <input type="text" class="form-control" id="favorite_fish" name="information[favorite_fish]" 
-                                               placeholder="z.B. Barsch, Meerforelle, Zander und vieles mehr!" value="{{$customer->information?->favorite_fish ?? ''}}">
+                                               placeholder="{{ __('admin.legacy.favorite_fish_placeholder') }}" value="{{$customer->information?->favorite_fish ?? ''}}">
                                     </div>
                                 </div>
                                 
                                 <div class="row">
                                     <div class="form-group col-md-12">
-                                        <label for="fishing_experience">Anglererfahrung</label>
+                                        <label for="fishing_experience">{{ __('admin.legacy.fishing_experience') }}</label>
                                         <input type="text" class="form-control" id="fishing_experience" name="information[fishing_start_year]" 
-                                               placeholder="Bitte gib das Jahr an seit dem Du angelst (z.B. 2004)" value="{{$customer->information?->fishing_start_year ?? ''}}">
+                                               placeholder="{{ __('admin.legacy.fishing_experience_placeholder') }}" value="{{$customer->information?->fishing_start_year ?? ''}}">
                                     </div>
                                 </div>
                                 
                                 <!-- Payment Methods -->
                                 <div class="row mt-4">
                                     <div class="col-md-12">
-                                        <h4>Mögliche Bezahlmethoden</h4>
-                                        <p class="text-muted">Bitte hier mögliche viele Zahlungsoptionen an (mindestens Kontodaten für Überweisungen), mit denen Deine Gäste Dich bezahlen können. Die Zahlungsdetails erhält Dein Gast nach erfolgter Buchung. Du bekommst den gesamten Betrag direkt von Deinem Gast. Die entsprechende Vermittlungsgebühr wird dir nach dem Stattfinden eines Guidings in Rechnung gestellt.</p>
+                                        <h4>{{ __('admin.legacy.payment_methods') }}</h4>
+                                        <p class="text-muted">{{ __('admin.legacy.payment_methods_hint') }}</p>
                                     </div>
                                 </div>
                                 
@@ -194,21 +194,21 @@
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox" id="bar_allowed" name="bar_allowed" value="1" 
                                                   {{ $customer->bar_allowed ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="bar_allowed">Bar vor Ort</label>
+                                            <label class="form-check-label" for="bar_allowed">{{ __('admin.legacy.cash_on_site') }}</label>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox" id="banktransfer_allowed" name="banktransfer_allowed" value="1" 
                                                   {{ $customer->banktransfer_allowed ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="banktransfer_allowed">Überweisung</label>
+                                            <label class="form-check-label" for="banktransfer_allowed">{{ __('admin.legacy.bank_transfer') }}</label>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox" id="paypal_allowed" name="paypal_allowed" value="1" 
                                                   {{ $customer->paypal_allowed ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="paypal_allowed">Paypal</label>
+                                            <label class="form-check-label" for="paypal_allowed">{{ __('admin.legacy.paypal') }}</label>
                                         </div>
                                     </div>
                                 </div>
@@ -217,9 +217,9 @@
                                 <div class="row mt-3" id="banktransfer_details" style="{{ $customer->banktransfer_allowed ? '' : 'display: none;' }}">
                                     <div class="col-md-12">
                                         <div class="form-group">
-                                            <label for="banktransferdetails">Bankverbindung</label>
+                                            <label for="banktransferdetails">{{ __('admin.legacy.bank_details') }}</label>
                                             <textarea class="form-control" id="banktransferdetails" name="banktransferdetails" rows="3" 
-                                                     placeholder="IBAN, BIC, Kontoinhaber">{{ $customer->banktransferdetails ?? '' }}</textarea>
+                                                     placeholder="{{ __('admin.legacy.bank_details_placeholder') }}">{{ $customer->banktransferdetails ?? '' }}</textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -228,16 +228,16 @@
                                 <div class="row mt-3" id="paypal_details" style="{{ $customer->paypal_allowed ? '' : 'display: none;' }}">
                                     <div class="col-md-12">
                                         <div class="form-group">
-                                            <label for="paypaldetails">PayPal Details</label>
+                                            <label for="paypaldetails">{{ __('admin.legacy.paypal_details') }}</label>
                                             <textarea class="form-control" id="paypaldetails" name="paypaldetails" rows="3" 
-                                                     placeholder="PayPal Email oder Link">{{ $customer->paypaldetails ?? '' }}</textarea>
+                                                     placeholder="{{ __('admin.legacy.paypal_placeholder') }}">{{ $customer->paypaldetails ?? '' }}</textarea>
                                         </div>
                                     </div>
                                 </div>
                                 
                                 <div class="card-footer text-end">
-                                    <button type="submit" class="btn btn-success my-1">Speichern</button>
-                                    <a href="{{ route('admin.customers.index') }}" class="btn btn-danger my-1">Abbrechen</a>
+                                    <button type="submit" class="btn btn-success my-1">{{ __('admin.legacy.save') }}</button>
+                                    <a href="{{ route('admin.customers.index') }}" class="btn btn-danger my-1">{{ __('admin.legacy.cancel') }}</a>
                                 </div>
                             </form>
                         </div>
@@ -279,14 +279,14 @@
                 // Validate file type
                 const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
                 if (!validTypes.includes(file.type)) {
-                    alert('Bitte wählen Sie eine gültige Bilddatei aus (JPG, PNG, GIF).');
+                    alert(@json(__('admin.legacy.invalid_image')));
                     this.value = '';
                     return;
                 }
                 
                 // Validate file size (2MB = 2 * 1024 * 1024 bytes)
                 if (file.size > 2 * 1024 * 1024) {
-                    alert('Die Datei ist zu groß. Bitte wählen Sie eine Datei unter 2MB aus.');
+                    alert(@json(__('admin.legacy.image_too_large')));
                     this.value = '';
                     return;
                 }
@@ -295,20 +295,20 @@
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     // Update the label
-                    $('#current-image-label').text('Neue Profilbild Vorschau');
+                    $('#current-image-label').text(@json(__('admin.legacy.profile_image_new_preview')));
                     
                     // Replace the preview content
-                    $('#profile_preview').replaceWith('<img id="profile_preview" src="' + e.target.result + '" alt="Profilbild" class="img-thumbnail" style="max-height: 120px; max-width: 120px;">');
+                    $('#profile_preview').replaceWith('<img id="profile_preview" src="' + e.target.result + '" alt="{{ __('admin.legacy.profile_image') }}" class="img-thumbnail" style="max-height: 120px; max-width: 120px;">');
                 };
                 reader.readAsDataURL(file);
             } else {
                 // Reset to original image if no file selected
                 @if($customer->profil_image)
-                    $('#current-image-label').text('Aktuelles Profilbild');
-                    $('#profile_preview').replaceWith('<img id="profile_preview" src="{{ guide_profile_photo_url($customer) }}" alt="Profilbild" class="img-thumbnail" style="max-height: 120px; max-width: 120px;">');
+                    $('#current-image-label').text(@json(__('admin.legacy.profile_image_current')));
+                    $('#profile_preview').replaceWith('<img id="profile_preview" src="{{ guide_profile_photo_url($customer) }}" alt="{{ __('admin.legacy.profile_image') }}" class="img-thumbnail" style="max-height: 120px; max-width: 120px;">');
                 @else
-                    $('#current-image-label').text('Profilbild Vorschau');
-                    $('#profile_preview').replaceWith('<div id="profile_preview" class="d-inline-block p-3 border rounded" style="color: #6c757d;"><svg width="60" height="60" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><p class="mt-1 mb-0 small">Kein Bild</p></div>');
+                    $('#current-image-label').text(@json(__('admin.legacy.profile_image_preview')));
+                    $('#profile_preview').replaceWith('<div id="profile_preview" class="d-inline-block p-3 border rounded" style="color: #6c757d;"><svg width="60" height="60" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><p class="mt-1 mb-0 small">{{ __('admin.legacy.no_image') }}</p></div>');
                 @endif
             }
         });
