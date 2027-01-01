@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Alle Buchungen')
+@section('title', __('admin.page_titles.bookings'))
 
 @section('content')
     <div class="side-app">

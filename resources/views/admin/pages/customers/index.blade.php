@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Alle Users')
+@section('title', __('admin.page_titles.customers'))
 
 @section('content')
 

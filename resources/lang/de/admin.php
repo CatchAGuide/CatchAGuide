@@ -1051,4 +1051,26 @@ return [
             'security' => 'Bedrohungsmonitor',
         ],
     ],
+    // Titel der alten Admin-Seiten (früher fest auf Deutsch im Template).
+    'page_titles' => [
+        'blog_categories' => 'Alle Kategorien',
+        'blog_posts' => 'Alle Beiträge',
+        'bookings' => 'Alle Buchungen',
+        'customers' => 'Alle Nutzer',
+        'employees' => 'Alle Mitarbeiter',
+        'employee_create' => 'Mitarbeiter erstellen',
+        'guides' => 'Alle Guides',
+        'vacations' => 'Alle Urlaube',
+        'vacation_bookings' => 'Urlaubsbuchungen',
+        'page_attributes' => 'Seitenattribute',
+        'page_attribute_add' => 'Seitenattribut hinzufügen',
+        'page_attribute_edit' => 'Seitenattribut bearbeiten',
+        'category_create' => 'Kategorie erstellen',
+    ],
+    // „Erstellen“-Links für Dinge, die an anderer Stelle angelegt werden.
+    'create_elsewhere' => [
+        'guides' => 'Guides werden nicht im Admin angelegt: Sie bewerben sich auf der Website und werden hier unter Guide-Anfragen freigegeben.',
+        'methods' => 'Eine Angelmethoden-Seite gehört zu einer Angelmethode. Lege die Methode hier an; ihre Seite erscheint dann unter Kategorieseiten › Methoden.',
+        'target_fish' => 'Eine Zielfisch-Seite gehört zu einem Zielfisch. Lege den Fisch hier an; seine Seite erscheint dann unter Kategorieseiten › Zielfische.',
+    ],
 ];

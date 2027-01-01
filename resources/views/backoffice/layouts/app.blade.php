@@ -29,6 +29,9 @@
         @include('backoffice.layouts.partials.header')
 
         <main class="bo-content" id="bo-content" tabindex="-1">
+            @if (session('info'))
+                <div class="bo-flash bo-flash--info" role="status">{{ session('info') }}</div>
+            @endif
             @if (session('success'))
                 <div class="bo-flash bo-flash--success" role="status">{!! session('success') !!}</div>
             @endif

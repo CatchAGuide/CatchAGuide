@@ -40,6 +40,9 @@
 
         <!--app-content open-->
         <div class="main-content app-content mt-0">
+            @if (\Session::has('info'))
+                <div class="alert alert-info">{{ \Session::get('info') }}</div>
+            @endif
             @if (\Session::has('success'))
                 <div class="alert alert-success">
                     <ul>

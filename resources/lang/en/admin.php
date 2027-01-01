@@ -1051,4 +1051,26 @@ return [
             'security' => 'Threat monitor',
         ],
     ],
+    // Titles of the old admin pages (they used to be hard-coded in German).
+    'page_titles' => [
+        'blog_categories' => 'All categories',
+        'blog_posts' => 'All posts',
+        'bookings' => 'All bookings',
+        'customers' => 'All users',
+        'employees' => 'All employees',
+        'employee_create' => 'Create employee',
+        'guides' => 'All guides',
+        'vacations' => 'All vacations',
+        'vacation_bookings' => 'Vacation bookings',
+        'page_attributes' => 'Page attributes',
+        'page_attribute_add' => 'Add page attribute',
+        'page_attribute_edit' => 'Edit page attribute',
+        'category_create' => 'Create category',
+    ],
+    // Resource "create" links for things that are created somewhere else.
+    'create_elsewhere' => [
+        'guides' => 'Guides are not created in the admin: they apply on the website and are approved here, under Guide requests.',
+        'methods' => 'A fishing method page belongs to a fishing method. Add the method here; its page then shows in Category pages › Methods.',
+        'target_fish' => 'A target fish page belongs to a target fish. Add the fish here; its page then shows in Category pages › Target fish.',
+    ],
 ];

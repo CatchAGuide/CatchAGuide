@@ -46,6 +46,16 @@ class AdminCategoryMethodsController extends Controller
         return view('admin.pages.category.methods', compact('rows', 'scopes'));
     }
 
+    /**
+     * A page exists for every entry of the listing attribute, so a new one starts as a new
+     * attribute in Settings; its page then shows in this list.
+     */
+    public function create()
+    {
+        return redirect()->route('admin.settings.attributes.index', ['type' => 'methods'])
+            ->with('info', __('admin.create_elsewhere.methods'));
+    }
+
     public function update(Request $request, $id)
     {
         $scopes = CategoryPageScope::forDimension(CategoryPageDimension::METHODS);

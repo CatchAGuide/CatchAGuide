@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Alle Guides')
+@section('title', __('admin.page_titles.guides'))
 
 @section('content')
     <div class="side-app">

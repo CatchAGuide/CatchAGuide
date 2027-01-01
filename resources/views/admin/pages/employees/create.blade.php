@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Mitarbeiter erstellen')
+@section('title', __('admin.page_titles.employee_create'))
 
 @section('content')
     <div class="side-app">

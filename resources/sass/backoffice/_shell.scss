@@ -62,6 +62,7 @@ body.bo {
 
   &--success { background: $bo-success-bg; color: $bo-success; }
   &--error { background: $bo-danger-bg; color: $bo-danger; }
+  &--info { background: $bo-info-bg; color: $bo-info; }
 }
 
 // ---------- Sidebar ----------

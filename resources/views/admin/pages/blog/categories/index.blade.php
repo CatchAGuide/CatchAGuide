@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Alle Kategorien')
+@section('title', __('admin.page_titles.blog_categories'))
 
 @section('content')
     <div class="side-app">
@@ -26,7 +26,7 @@
                 <div class="col-lg-12">
                     <div class="card">
                         <div class="card-header">
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCategoryModal">Kategorie erstellen</button>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCategoryModal">{{ __('admin.page_titles.category_create') }}</button>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
@@ -106,7 +106,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="createCategoryModalLabel">Kategorie erstellen</h5>
+                        <h5 class="modal-title" id="createCategoryModalLabel">{{ __('admin.page_titles.category_create') }}</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <form action="{{ route('admin.blog.categories.store') }}" method="POST">

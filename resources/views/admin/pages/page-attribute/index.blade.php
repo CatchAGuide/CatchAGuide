@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Page Attribute')
+@section('title', __('admin.page_titles.page_attributes'))
 
 @section('content')
     <div class="side-app">
@@ -82,7 +82,7 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Neues Gewässer hinzufügen?</h5>
+                            <h5 class="modal-title" id="exampleModalLabel">{{ __('admin.page_titles.page_attribute_add') }}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
@@ -106,7 +106,7 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Neues Gewässer hinzufügen?</h5>
+                            <h5 class="modal-title" id="exampleModalLabel">{{ __('admin.page_titles.page_attribute_edit') }}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">

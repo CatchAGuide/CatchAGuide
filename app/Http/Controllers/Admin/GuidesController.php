@@ -35,6 +35,15 @@ class GuidesController extends Controller
     }
 
     /**
+     * Guides are not created in the admin: they apply through the site and are approved under
+     * Guide requests, so "create" leads there.
+     */
+    public function create()
+    {
+        return redirect()->route('admin.guide-requests.index')->with('info', __('admin.create_elsewhere.guides'));
+    }
+
+    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request

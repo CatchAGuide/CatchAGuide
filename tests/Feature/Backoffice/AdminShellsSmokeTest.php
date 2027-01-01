@@ -17,12 +17,6 @@ class AdminShellsSmokeTest extends TestCase
 {
     use DatabaseTransactions;
 
-    /**
-     * Resource routes that have had no create page since before the backoffice (broken on main too;
-     * both menus create these through modals or other pages). Drop an entry once its page exists.
-     */
-    private const KNOWN_MISSING = ['admin/guides/create', 'admin/vacations/create', 'admin/category/methods/create', 'admin/category/target-fish/create'];
-
     /** Pages that are not pages: downloads, exports, JSON endpoints, logout. */
     private const SKIP = ['logout', 'export', 'download', 'csv', 'pdf', 'api', 'json', 'search', 'autocomplete', 'preview', 'data'];
 
@@ -57,7 +51,6 @@ class AdminShellsSmokeTest extends TestCase
             ->filter(fn (RouteDefinition $route) => ! str_contains($route->uri(), '{'))
             ->reject(fn (RouteDefinition $route) => Str::contains(strtolower($route->uri().' '.$route->getName()), self::SKIP))
             ->reject(fn (RouteDefinition $route) => Str::startsWith($route->uri(), ['admin/login', 'admin/password']))
-            ->reject(fn (RouteDefinition $route) => in_array(Str::replaceFirst('backoffice/', 'admin/', $route->uri()), self::KNOWN_MISSING, true))
             ->map(fn (RouteDefinition $route) => $route->uri())
             ->unique()
             ->values()

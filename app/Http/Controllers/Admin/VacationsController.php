@@ -31,9 +31,10 @@ class VacationsController extends Controller
         return view('admin.pages.vacations.bookings',compact('bookings'));
     }
 
+    /** Vacations are created in the form on the list page; ?create=1 opens it. */
     public function create()
     {
-        return view('admin.pages.vacations.create');
+        return redirect()->route('admin.vacations.index', ['create' => 1]);
     }
 
     private function formatRequestData(Request $request)
