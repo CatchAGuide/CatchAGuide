@@ -130,4 +130,58 @@ class VacationCountryCategorySourceTest extends TestCase
             false
         );
     }
+
+    public function test_default_country_title_does_not_repeat_the_section_name(): void
+    {
+        $slug = 'test-vac-title-'.uniqid();
+        CategoryEntity::countries()->create([
+            'type' => 'country',
+            'name' => 'Titleland',
+            'slug' => $slug,
+            'countrycode' => '',
+        ]);
+
+        foreach (['en', 'de'] as $locale) {
+            app()->setLocale($locale);
+            $listingTitle = __('vacations.country_listing_title', ['country' => 'Titleland']);
+            $suffix = ' — '.__('vacations.hub_breadcrumb');
+
+            $html = $this->get(route('vacations.country', $slug))->assertOk()->getContent();
+
+            preg_match('/<title>(.*?)<\/title>/s', $html, $match);
+            $this->assertStringContainsString(e($listingTitle), $match[1] ?? '', $locale);
+            $this->assertStringNotContainsString($suffix, html_entity_decode($match[1] ?? ''), $locale);
+        }
+    }
+
+    public function test_cms_country_title_without_the_section_name_keeps_the_suffix(): void
+    {
+        $slug = 'test-vac-cmstitle-'.uniqid();
+        $country = CategoryEntity::countries()->create([
+            'type' => 'country',
+            'name' => 'Suffixland',
+            'slug' => $slug,
+            'countrycode' => '',
+        ]);
+
+        Language::query()->create([
+            'source_id' => (string) $country->id,
+            'type' => CategoryPageEntityType::GEO_COUNTRY,
+            'scope' => CategoryPageScope::VACATIONS,
+            'language' => 'en',
+            'title' => 'Lodges and boats in Suffixland',
+            'sub_title' => 'Sub',
+            'introduction' => 'Intro',
+            'content' => 'Body',
+            'faq_title' => '',
+        ]);
+
+        $html = $this->get(route('vacations.country', $slug))->assertOk()->getContent();
+
+        preg_match('/<title>(.*?)<\/title>/s', $html, $match);
+        $this->assertStringContainsString(
+            'Lodges and boats in Suffixland — '.__('vacations.hub_breadcrumb'),
+            html_entity_decode($match[1] ?? '')
+        );
+    }
 }

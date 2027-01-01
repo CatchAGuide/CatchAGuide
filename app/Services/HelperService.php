@@ -2,25 +2,22 @@
 
 namespace App\Services;
 
+use App\Services\Finance\ProvisionCalculator;
 use Carbon\Carbon;
 use Exception;
 
 class HelperService {
 
+    public function __construct(private readonly ProvisionCalculator $provisionCalculator)
+    {
+    }
+
+    /**
+     * Service fee for a booking made now (see ProvisionCalculator).
+     */
     public function calculateRates($price)
     {
-        if($price <= config('cag.pricing.cat_0')) {
-            $fee = $price * config('cag.pricing.cat_0_fee');
-        } elseif($price > config('cag.pricing.cat_0') && $price <= config('cag.pricing.cat_1')) {
-            $fee = $price * config('cag.pricing.cat_0_fee');
-        } elseif ($price > config('cag.pricing.cat_1') && $price <= config('cag.pricing.cat_2')) {
-            $fee = $price * config('cag.pricing.cat_1_fee');
-        } elseif($price > config('cag.pricing.cat_2')) {
-            $fee = $price * config('cag.pricing.cat_2_fee');
-        } else {
-            $fee = 0; // Fallback
-        }
-        return $fee;
+        return $this->provisionCalculator->getProvisionAmount((float) $price);
     }
 
     public function convertAmountToString($amount)

@@ -9,6 +9,11 @@
     </a>
 </div>
 
+<div style="background-color: #f6f6f8; border-left: 3px solid #313041; padding: 12px 16px; margin: 0 0 24px; border-radius: 4px;">
+    <p style="font-size: 13px; font-weight: 600; color: #313041; margin: 0 0 6px;">{{ __('emails.guide_security_notice_title') }}</p>
+    <p style="font-size: 13px; line-height: 1.6; color: #444; margin: 0;">{{ __('emails.guide_security_notice_body', ['email' => config('cag.security_contact')]) }}</p>
+</div>
+
 <p style="font-size: 14px; color: #444;">{{ __('emails.best_regards') }}</p>
 <p style="font-size: 14px; color: #313041; font-weight: 600; margin-bottom: 24px;">{{ __('emails.catchaguide_team') }}</p>
 

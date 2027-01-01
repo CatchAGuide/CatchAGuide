@@ -2,7 +2,7 @@
 @include('components.seo.json-ld', ['data' => $structuredData ?? null])
 
 @section('title', $tripView['title'] ?? __('trips.page_title_fallback'))
-@section('description', \Illuminate\Support\Str::limit(strip_tags($tripView['description']['full'] ?? ''), 155))
+@section('description', $productMetaDescription ?? \Illuminate\Support\Str::limit(strip_tags($tripView['description']['full'] ?? ''), 155))
 
 @php
     $isDraft = !empty($isDraft);
@@ -22,7 +22,7 @@
 
 @section('share_tags')
     <meta property="og:title" content="{{ $tripView['title'] ?? __('trips.page_title_fallback') }}" />
-    <meta property="og:description" content="{{ \Illuminate\Support\Str::limit(strip_tags($tripView['description']['full'] ?? ''), 200) }}" />
+    <meta property="og:description" content="{{ $productMetaDescription ?? \Illuminate\Support\Str::limit(strip_tags($tripView['description']['full'] ?? ''), 200) }}" />
     <meta property="og:type" content="product" />
     <meta property="og:url" content="{{ url()->current() }}" />
     @if(!empty($primaryImage))

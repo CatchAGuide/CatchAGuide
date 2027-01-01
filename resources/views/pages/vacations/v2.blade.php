@@ -41,7 +41,7 @@
     };
 @endphp
 
-@section('description', $campMetaDescription)
+@section('description', $productMetaDescription ?? $campMetaDescription)
 
 @section('meta_robots')
     @if($isDraft)
@@ -57,7 +57,7 @@
 
 @section('share_tags')
     <meta property="og:title" content="{{ $camp['title'] ?? '' }}" />
-    <meta property="og:description" content="{{ $campMetaDescription }}" />
+    <meta property="og:description" content="{{ $productMetaDescription ?? $campMetaDescription }}" />
     <meta property="og:type" content="product" />
     <meta property="og:url" content="{{ url()->current() }}" />
     @if(!empty($primaryImage))

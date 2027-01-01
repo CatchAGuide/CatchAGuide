@@ -7,6 +7,7 @@ use App\Domain\Vacation\VacationListingFilter;
 use App\Presenters\Reviews\ReviewSectionPresenter;
 use App\Services\Search\ListingSearchStateService;
 use App\Services\Checkout\Trip\TripCheckoutOffer;
+use App\Services\Seo\ListingMetaDescriptionBuilder;
 use App\Services\Seo\StructuredDataBuilder;
 use App\Services\Translation\ListingTranslationService;
 use App\Services\Translation\ListingViewTranslationService;
@@ -35,6 +36,7 @@ class TripOfferController extends Controller
         private VacationReviewService $vacationReviews,
         private VacationReviewStats $vacationReviewStats,
         private ReviewSectionPresenter $reviewSections,
+        private ListingMetaDescriptionBuilder $metaDescriptions,
     ) {}
 
     public function show(Request $request, string $slug): View
@@ -82,6 +84,7 @@ class TripOfferController extends Controller
 
         return view('pages.trips.show', [
             'tripView' => $tripView,
+            'productMetaDescription' => $this->metaDescriptions->forTrip($tripView),
             'gallery' => $gallery,
             ...$presentation,
             'availabilityCards' => $availabilityCards,

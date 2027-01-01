@@ -148,7 +148,7 @@ class FinanceAggregationService
             // `price` already includes extras; extras is kept for breakdown only.
             $gross = $price !== null ? $booking->getGrossAmount() : null;
 
-            $provision = $this->provisionCalculator->getProvisionAmount($gross);
+            $provision = $this->provisionCalculator->getProvisionAmount($gross, $booking->created_at);
             $tax = $this->provisionCalculator->getTaxAmount($provision);
 
             $reservationDate = $booking->getBookingDate();
@@ -230,7 +230,7 @@ class FinanceAggregationService
                 $price = ($lowest !== null && $lowest > 0) ? $lowest : null;
             }
 
-            $provision = $this->provisionCalculator->getProvisionAmount($price);
+            $provision = $this->provisionCalculator->getProvisionAmount($price, $req->created_at);
             $tax = $this->provisionCalculator->getTaxAmount($provision);
 
             $invoiceSentAt = $finance?->invoice_sent_at;
@@ -323,7 +323,7 @@ class FinanceAggregationService
                 }
             }
 
-            $provision = $this->provisionCalculator->getProvisionAmount($price);
+            $provision = $this->provisionCalculator->getProvisionAmount($price, $req->created_at);
             $tax = $this->provisionCalculator->getTaxAmount($provision);
 
             $invoiceSentAt = $finance?->invoice_sent_at;

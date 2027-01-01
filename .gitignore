@@ -1,5 +1,4 @@
 /node_modules
-package-lock.json
 
 # -----------------------------------------------------------------------------
 # public/ - track small app static assets; skip bulky media & generated junk.
@@ -75,7 +74,6 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
-composer.lock
 /.idea
 /.vscode
 *.sql.gz
@@ -116,3 +114,4 @@ public/production/
 
 # dompdf font metrics cache (voucher PDF)
 /storage/fonts/
+app/Http/Livewire/http-client.env.json

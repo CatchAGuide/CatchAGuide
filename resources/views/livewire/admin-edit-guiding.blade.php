@@ -502,11 +502,6 @@
                 <span style="color:red; font-size: 12px;">*@lang('profile.fees')</span>
             </div> --}}
             <div class="alert alert-success" role="alert">@lang('profile.feeMsg')</div>
-            <ul>
-                <li class="text-primary">@lang('profile.feeMsg1').</li>
-                <li  class="text-primary">@lang('profile.feeMsg2').</li>
-                <li  class="text-primary">@lang('profile.feeMsg3').</li>
-            </ul>
         </div>
 
         <div class="my-2" x-data="{ maxGuests: {{$max_guests}} }">

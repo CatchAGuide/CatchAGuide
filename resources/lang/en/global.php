@@ -723,4 +723,15 @@ return [
     "Set New Password" => "Set New Password",
     "E-Mail Address" => "E-Mail Address",
     'result' => 'result',
+    // Product-page meta descriptions (App\Services\Seo\ListingMetaDescriptionBuilder).
+    'listing_meta' => [
+        'tour_lead' => 'Guided fishing tour in :place',
+        'camp_lead' => 'Fishing camp in :place',
+        'trip_lead' => 'Fishing trip to :place',
+        'hours' => ':count hour|:count hours',
+        'days' => ':count day|:count days',
+        'max_guests' => 'up to :count guest|up to :count guests',
+        'price_from' => 'from €:price',
+        'price_per_person' => 'from €:price per person',
+    ],
 ];

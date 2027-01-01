@@ -45,6 +45,7 @@ use App\Services\Media\MediaTrashService;
 use App\Domain\Offers\OfferListingFilter;
 use App\Services\Offers\OfferCatalogPageService;
 use App\Services\Search\ListingSearchStateService;
+use App\Services\Seo\ListingMetaDescriptionBuilder;
 
 class GuidingsController extends Controller
 {
@@ -199,6 +200,7 @@ class GuidingsController extends Controller
         private SimilarGuidingsService $similarGuidings,
         private ListingSearchStateService $searchState,
         private ReviewSectionPresenter $reviewSections,
+        private ListingMetaDescriptionBuilder $metaDescriptions,
     )
     {
         $this->initializeOptimizationServices();
@@ -396,6 +398,7 @@ class GuidingsController extends Controller
 
         return view('pages.guidings.newIndex', [
             'guiding' => $guiding,
+            'productMetaDescription' => $this->metaDescriptions->forTour($guiding),
             'same_guiding' => $sameGuidings,
             'reviews' => $reviews,
             'reviews_count' => $reviews_count,

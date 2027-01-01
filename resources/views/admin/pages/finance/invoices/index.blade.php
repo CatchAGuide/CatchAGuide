@@ -269,8 +269,10 @@
                             <div class="mt-3 text-muted" style="font-size: 0.9rem;">
                                 @php
                                     $taxPct = (float) config('finance.tax_rate', 0.19) * 100;
+                                    $feePct = (float) config('finance.service_fee_rate', 0.10) * 100;
+                                    $flatFrom = config('finance.flat_service_fee_from');
                                 @endphp
-                                Provision tiers: 10% (≤ €350), 7.5% (€350–€1,500), 3% (> €1,500). Tax is provision × {{ rtrim(rtrim(number_format($taxPct, 2, '.', ''), '0'), '.') }}%.
+                                Service fee: {{ rtrim(rtrim(number_format($feePct, 2, '.', ''), '0'), '.') }}% of the booking total{{ $flatFrom ? ' for bookings made from ' . \Carbon\Carbon::parse($flatFrom)->format('Y-m-d') . '; earlier bookings keep the old tiers: 10% (≤ €350), 7.5% (€350–€1,500), 3% (> €1,500)' : '' }}. Tax is provision × {{ rtrim(rtrim(number_format($taxPct, 2, '.', ''), '0'), '.') }}%.
                             </div>
                         </div>
                     </div>
