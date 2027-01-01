@@ -28,8 +28,8 @@ final class CampCheckoutPricing
     /**
      * @param  array<int, array{id: int, name: string, capacity: int, min_nights: int, unit: string, tiers: list<array{persons: int, rate: StayRate}>}>  $accommodations
      * @param  array<int, array{id: int, name: string, capacity: int, rate: StayRate}>  $boats
-     * @param  array<int, array{id: int, name: string, capacity: int, prices: array<int, float>}>  $tours
-     * @param  array<int, array{id: int, name: string, price: float}>  $specials
+     * @param  array<int, array{id: int, name: string, capacity: int, per_person: bool, prices: array<int, float>}>  $tours
+     * @param  array<int, array{id: int, name: string, price: float}>  $specials  Per-person package prices
      */
     private function __construct(
         private readonly array $accommodations,
@@ -162,19 +162,70 @@ final class CampCheckoutPricing
         }
 
         if ($boat = $this->boats[$selection->rentalBoatId] ?? null) {
-            $lines[] = $this->line('boat', $boat['id'], $boat['name'], $nights, $boat['rate']->daily, $boat['rate']->total($nights));
+            // Same model as tours: selected stay days (empty = flexible = 1 day).
+            $boatDays = $selection->boatDayCount();
+            $lines[] = $this->line('boat', $boat['id'], $boat['name'], $boatDays, $boat['rate']->daily, $boat['rate']->total($boatDays));
         }
 
         if ($tour = $this->tours[$selection->guidingId] ?? null) {
-            $price = $this->tourPrice($tour['id'], $persons);
-            $lines[] = $this->line('tour', $tour['id'], $tour['name'], 1, $price, $price);
+            // Party day-total × selected stay days (empty selection = flexible = 1 day).
+            [$quantity, $unitPrice, $amount, $basis] = $this->tourLine($tour, $persons, $selection->tourDayCount());
+            $lines[] = $this->line('tour', $tour['id'], $tour['name'], $quantity, $unitPrice, $amount, $basis);
         }
 
         if ($special = $this->specials[$selection->specialOfferId] ?? null) {
-            $lines[] = $this->line('special', $special['id'], $special['name'], 1, $special['price'], $special['price']);
+            // Special offers are listed as per-person packages on the camp page.
+            $lines[] = $this->line('special', $special['id'], $special['name'], $persons, $special['price'], $special['price'] * $persons);
         }
 
         return new CampCheckoutQuote($nights, $persons, $lines, self::CURRENCY);
+    }
+
+    /**
+     * Lowest bookable "from" price for a party size on the camp product page.
+     * Accommodation nightly rates win when present; otherwise specials (× guests), else tours.
+     *
+     * @return array{amount: float, basis: 'night'|'package'|'tour', guests: int}|null
+     */
+    public function fromPriceForGuests(int $persons): ?array
+    {
+        $persons = max(1, min(self::MAX_PERSONS, $persons));
+        $candidates = [];
+
+        foreach ($this->accommodations as $unit) {
+            $rate = $this->accommodationRate($unit['id'], $persons);
+            $factor = AccommodationPriceUnit::fromListing($unit['unit'] ?? null)->guestFactor($persons);
+            $daily = $rate->daily ?? ($rate->weekly !== null ? round($rate->weekly / 7, 2) : null);
+            if ($daily !== null && $daily * $factor > 0) {
+                $candidates[] = ['amount' => round($daily * $factor, 2), 'basis' => 'night'];
+            }
+        }
+
+        // Specials and tours only drive the product "from" when there is no lodging price.
+        if ($candidates === []) {
+            foreach ($this->specials as $special) {
+                if ($special['price'] > 0) {
+                    $candidates[] = ['amount' => round($special['price'] * $persons, 2), 'basis' => 'package'];
+                }
+            }
+        }
+
+        if ($candidates === []) {
+            foreach ($this->tours as $tour) {
+                $price = $this->tourPrice($tour['id'], $persons);
+                if ($price > 0) {
+                    $candidates[] = ['amount' => $price, 'basis' => 'tour'];
+                }
+            }
+        }
+
+        if ($candidates === []) {
+            return null;
+        }
+
+        usort($candidates, fn (array $a, array $b) => $a['amount'] <=> $b['amount']);
+
+        return $candidates[0] + ['guests' => $persons];
     }
 
     /**
@@ -203,6 +254,7 @@ final class CampCheckoutPricing
                 'id' => $tour['id'],
                 'name' => $tour['name'],
                 'capacity' => $tour['capacity'],
+                'perPerson' => $tour['per_person'],
                 'prices' => $tour['prices'],
             ], $this->tours)),
             'specials' => array_values($this->specials),
@@ -210,9 +262,37 @@ final class CampCheckoutPricing
     }
 
     /**
-     * @return array{type: string, id: int, name: string, quantity: int, unit_price: ?float, amount: float}
+     * @param  array{id: int, name: string, capacity: int, per_person: bool, prices: array<int, float>}  $tour
+     * @return array{0: int, 1: float, 2: float, 3: string}
      */
-    private function line(string $type, int $id, string $name, int $quantity, ?float $unitPrice, float $amount): array
+    private function tourLine(array $tour, int $persons, int $dayCount): array
+    {
+        $prices = $tour['prices'];
+        if ($prices === []) {
+            return [1, 0.0, 0.0, 'days'];
+        }
+
+        $guests = min(max(1, $persons), max(array_keys($prices)));
+        $dayTotal = (float) ($prices[$guests] ?? 0.0);
+        $days = max(1, $dayCount);
+
+        // Several tour days: coral shows "N days × €dayTotal".
+        if ($days > 1) {
+            return [$days, $dayTotal, round($dayTotal * $days, 2), 'days'];
+        }
+
+        if (! ($tour['per_person'] ?? false)) {
+            return [1, $dayTotal, $dayTotal, 'days'];
+        }
+
+        // Single day, per-person: coral shows "N guests × €unit".
+        return [$guests, $guests > 0 ? round($dayTotal / $guests, 2) : 0.0, $dayTotal, 'persons'];
+    }
+
+    /**
+     * @return array{type: string, id: int, name: string, quantity: int, unit_price: ?float, amount: float, basis: string}
+     */
+    private function line(string $type, int $id, string $name, int $quantity, ?float $unitPrice, float $amount, ?string $basis = null): array
     {
         return [
             'type' => $type,
@@ -221,6 +301,11 @@ final class CampCheckoutPricing
             'quantity' => $quantity,
             'unit_price' => $unitPrice,
             'amount' => round($amount, 2),
+            'basis' => $basis ?? match ($type) {
+                'accommodation' => 'nights',
+                'boat' => 'days',
+                default => 'persons',
+            },
         ];
     }
 
@@ -281,7 +366,7 @@ final class CampCheckoutPricing
     }
 
     /**
-     * @return array{id: int, name: string, capacity: int, prices: array<int, float>}
+     * @return array{id: int, name: string, capacity: int, per_person: bool, prices: array<int, float>}
      */
     private static function mapTour(Guiding $guiding): array
     {
@@ -291,6 +376,7 @@ final class CampCheckoutPricing
             'id' => (int) $guiding->id,
             'name' => self::name($guiding->title),
             'capacity' => $pricing->maxGuests(),
+            'per_person' => $pricing->isPerPerson(),
             'prices' => $pricing->priceTable(),
         ];
     }

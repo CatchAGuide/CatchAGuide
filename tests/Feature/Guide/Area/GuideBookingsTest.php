@@ -216,11 +216,8 @@ class GuideBookingsTest extends TestCase
 
     public function test_fee_above_1500_defaults_to_three_percent(): void
     {
-        // The default in config/cag.php (an .env PRICE_CAT_2_FEE overrides it; it used to say 0.003 = 0.3%).
-        $this->assertStringContainsString("env('PRICE_CAT_2_FEE', 0.03)", file_get_contents(base_path('config/cag.php')));
-
-        // Bookings from before the flat-fee cutoff (#1021) keep the tiers: 3 % above 1500, 7.5 % up to it.
-        config(['cag.pricing.cat_2_fee' => 0.03, 'finance.flat_service_fee_from' => '2026-12-15', 'finance.service_fee_rate' => 0.10]);
+        // Bookings from before the flat-fee cutoff (#1021) keep the tiers (ProvisionCalculator): 3 % above 1500, 7.5 % up to it.
+        config(['finance.flat_service_fee_from' => '2026-12-15', 'finance.service_fee_rate' => 0.10]);
         $before = Carbon::parse('2026-12-01');
         $this->assertEqualsWithDelta(60.0, app(ProvisionCalculator::class)->getProvisionAmount(2000, $before), 0.001);
         $this->assertEqualsWithDelta(30.0, app(ProvisionCalculator::class)->getProvisionAmount(400, $before), 0.001);

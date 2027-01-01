@@ -107,7 +107,7 @@ class CaseProductPanel
         $commission = (float) ($booking->cag_percent ?? 0);
         $rate = $gross > 0 ? $commission / $gross : 0.0;
 
-        $lines = [['kind' => 'tour', 'label' => (string) ($booking->guiding?->title ?? ''), 'price' => (float) ($booking->price ?? 0)]];
+        $lines = [['kind' => 'tour', 'label' => (string) ($booking->guiding?->title ?? ''), 'price' => $booking->getBaseAmount()]]; // price holds tour + extras
         foreach ($booking->extrasList() as $extra) {
             if (! is_array($extra)) {
                 continue;

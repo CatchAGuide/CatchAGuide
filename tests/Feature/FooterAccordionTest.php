@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -9,6 +11,8 @@ use App\Http\Middleware\DDoSProtectionMiddleware;
 
 class FooterAccordionTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -137,5 +141,19 @@ class FooterAccordionTest extends TestCase
             $mobile
         );
         $this->assertStringNotContainsString('.cag-home-destinations__code', $mobile);
+    }
+
+    public function test_my_account_link_is_only_shown_to_signed_in_visitors(): void
+    {
+        // For guests and crawlers /profile/settings redirects to login: linking it on
+        // every page sent Google through a 2-hop redirect.
+        $settingsLink = 'href="'.route('profile.settings').'"';
+
+        $guestHtml = $this->get(route('additional.about_us'))->assertOk()->getContent();
+        $this->assertStringNotContainsString($settingsLink, $guestHtml);
+
+        $memberHtml = $this->actingAs(User::factory()->create())
+            ->get(route('additional.about_us'))->assertOk()->getContent();
+        $this->assertStringContainsString($settingsLink, $memberHtml);
     }
 }

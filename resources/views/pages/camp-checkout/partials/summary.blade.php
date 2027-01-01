@@ -3,10 +3,11 @@
 <ul class="cc-summary__lines">
     <template x-for="line in lines" :key="line.key">
         <li class="cc-summary__line">
-            <span class="cc-summary__line-label">
-                <span x-text="line.name"></span><span class="cc-summary__line-detail" x-show="line.detail" x-text="' · ' + line.detail"></span>
+            <span class="cc-summary__line-label" x-text="line.name"></span>
+            <span class="cc-summary__line-pricing">
+                <span class="cc-summary__line-amount" x-text="line.amount"></span>
+                <span class="cc-summary__line-calc" x-show="line.calc" x-text="line.calc" x-cloak></span>
             </span>
-            <span class="cc-summary__line-amount" x-text="line.amount"></span>
         </li>
     </template>
 </ul>

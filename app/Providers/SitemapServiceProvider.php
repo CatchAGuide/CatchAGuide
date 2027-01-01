@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\Seo\IndexNowClientInterface;
+use App\Services\Seo\IndexNow\IndexNowHttpClient;
+use App\Services\Seo\IndexNow\IndexNowSubmitter;
 use App\Services\Seo\LocalePathMapper;
 use App\Services\Seo\PageAttributeLookup;
 use App\Services\Seo\SeoRobotsPolicy;
@@ -49,6 +52,16 @@ class SitemapServiceProvider extends ServiceProvider
             MagazineSitemapContributor::class,
         ], 'sitemap.contributors');
 
+        $this->app->singleton(IndexNowClientInterface::class, fn () => new IndexNowHttpClient(
+            (string) config('services.indexnow.key'),
+            (string) config('services.indexnow.key_file'),
+            (string) config('services.indexnow.endpoint'),
+        ));
+        $this->app->singleton(IndexNowSubmitter::class, fn ($app) => new IndexNowSubmitter(
+            $app->make(IndexNowClientInterface::class),
+            (bool) config('services.indexnow.enabled'),
+        ));
+
         $this->app->singleton(SitemapGenerator::class, function ($app) {
             return new SitemapGenerator(
                 $app->tagged('sitemap.contributors'),
@@ -58,6 +71,7 @@ class SitemapServiceProvider extends ServiceProvider
                     'en' => rtrim((string) config('cag.en_app_url'), '/'),
                     'de' => rtrim((string) config('cag.de_app_url'), '/'),
                 ],
+                $app->make(IndexNowSubmitter::class),
             );
         });
     }

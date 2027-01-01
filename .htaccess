@@ -1,0 +1,28 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Production's document root is this project root, not public/. Only public/ may be reachable from the web.
+
+    # CRITICAL: Redirect any URL containing /public to remove it
+    # This prevents Google from indexing URLs with /public in them
+    # Examples: /public/vacations -> /vacations, /public -> /
+    RewriteCond %{THE_REQUEST} \s/+public(/[^\s?]*)?(\?[^\s]*)?\s [NC]
+    RewriteRule ^ /%1%2 [R=301,L]
+
+    # Let's Encrypt HTTP challenges the host may drop into the root .well-known folder.
+    RewriteCond %{REQUEST_URI} ^/\.well-known/acme-challenge/
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Everything else goes to public/, even when a file of that name exists in the project root.
+    # Serving existing root files directly exposed vendor/composer/installed.json, phpunit.xml,
+    # resources/js and package-lock.json, and ran PHP files in vendor/, bootstrap/ and deploy/
+    # as standalone scripts (Dec 2026 security review, Trello #994).
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ /public/$1 [L]
+</IfModule>
+
+# Second line of defence if mod_rewrite is ever off: no direct access to project files.
+<FilesMatch "^(\.env.*|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml.*|artisan|.*\.(md|yml|yaml|log|sql|bak|sh))$">
+    Require all denied
+</FilesMatch>

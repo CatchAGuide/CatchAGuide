@@ -218,7 +218,7 @@ class TourCaseTest extends CrmTestCase
     public function test_panel_shows_the_price_breakdown_with_extras_commission_and_guide_share(): void
     {
         $booking = $this->booking('pending', 10, [
-            'price' => 300,
+            'price' => 400,              // checkout stores tour + extras in price
             'total_extra_price' => 100,
             'cag_percent' => 40,
             'extras' => serialize([['extra_name' => 'Rod rental', 'extra_quantity' => 2, 'extra_total_price' => 100]]),

@@ -413,6 +413,8 @@ return [
     'guide_application_approved_greeting' => 'Hallo :name,',
     'guide_application_approved_body' => 'Deine Guide-Anfrage wurde freigegeben. Du kannst Deine Entwürfe jetzt veröffentlichen.',
     'guide_application_approved_cta' => 'Meine Guidings verwalten',
+    'guide_security_notice_title' => 'Schütze Dich vor gefälschten Nachrichten',
+    'guide_security_notice_body' => 'Catch A Guide wird Dich niemals bitten, einen Befehl auf Deinem Computer auszuführen, Dein Passwort über einen Link in einer E-Mail einzugeben oder etwas zu bezahlen, um eine Buchungsanfrage zu erhalten oder freizuschalten. Wenn eine Nachricht in unserem Namen so etwas verlangt, antworte nicht und leite sie an :email weiter.',
 
     'guide_application_rejected_subject' => 'Rückmeldung zu Deiner Guide-Anfrage',
     'guide_application_rejected_title' => 'Guide-Anfrage nicht freigegeben',

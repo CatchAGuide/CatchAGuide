@@ -49,6 +49,7 @@ use App\Domain\Offers\OfferListingFilter;
 use App\Services\Offers\OfferCatalogPageService;
 use App\Services\Search\ListingSearchStateService;
 use Exception;
+use App\Services\Seo\ListingMetaDescriptionBuilder;
 
 class GuidingsController extends Controller
 {
@@ -206,6 +207,7 @@ class GuidingsController extends Controller
         private GuidePublicProfilePresenter $guidePublicProfile,
         private BookingTermsResolver $bookingTerms,
         private TourPaymentTermsPresenter $tourPaymentTerms,
+        private ListingMetaDescriptionBuilder $metaDescriptions,
     )
     {
         $this->initializeOptimizationServices();
@@ -403,6 +405,7 @@ class GuidingsController extends Controller
 
         return view('pages.guidings.newIndex', [
             'guiding' => $guiding,
+            'productMetaDescription' => $this->metaDescriptions->forTour($guiding),
             'same_guiding' => $sameGuidings,
             'reviews' => $reviews,
             'reviews_count' => $reviews_count,

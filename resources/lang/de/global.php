@@ -723,4 +723,15 @@ return [
     "Set New Password" => "Neues Passwort festlegen",
     "E-Mail Address" => "E-Mail-Adresse",
     'result' => 'Ergebnis',
+    // Meta-Beschreibungen der Produktseiten (App\Services\Seo\ListingMetaDescriptionBuilder).
+    'listing_meta' => [
+        'tour_lead' => 'Geführte Angeltour in :place',
+        'camp_lead' => 'Angelcamp in :place',
+        'trip_lead' => 'Angelreise nach :place',
+        'hours' => ':count Stunde|:count Stunden',
+        'days' => ':count Tag|:count Tage',
+        'max_guests' => 'bis :count Gast|bis :count Gäste',
+        'price_from' => 'ab :price €',
+        'price_per_person' => 'ab :price € pro Person',
+    ],
 ];

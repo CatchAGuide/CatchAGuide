@@ -71,7 +71,7 @@ class CampGuidingDisplayPriceTest extends TestCase
         return $guiding;
     }
 
-    public function test_camp_page_shows_the_per_person_guidings_lowest_price_instead_of_zero(): void
+    public function test_camp_page_shows_the_tour_booking_from_price_instead_of_zero(): void
     {
         $camp = $this->makeCamp();
         $guiding = $this->makePerPersonGuiding();
@@ -80,8 +80,9 @@ class CampGuidingDisplayPriceTest extends TestCase
         $response = $this->get(route('vacations.camps.show', $camp->slug));
 
         $response->assertOk();
-        // 600/1=600, 600/2=300, 750/3=250 -> lowest per-person price is 250.
-        $response->assertSee('250.00', false);
+        // Same "from" total as the tour booking widget: first guest-tier amount (600), not 750/3.
+        $response->assertSee('600.00', false);
+        $response->assertSee(__('vacations.from_price_prefix'), false);
         $response->assertDontSee('€0.00', false);
     }
 }

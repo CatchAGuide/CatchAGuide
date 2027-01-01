@@ -413,6 +413,8 @@ return [
     'guide_application_approved_greeting' => 'Hello :name,',
     'guide_application_approved_body' => 'Your guide application has been approved. You can now publish your drafted tours.',
     'guide_application_approved_cta' => 'Manage my guidings',
+    'guide_security_notice_title' => 'Stay safe from fake messages',
+    'guide_security_notice_body' => 'Catch A Guide will never ask you to run a command on your computer, to enter your password through a link in an email, or to pay to receive or unlock a booking request. If a message in our name asks for any of this, do not respond and forward it to :email.',
 
     'guide_application_rejected_subject' => 'Update on your guide application',
     'guide_application_rejected_title' => 'Guide application not approved',

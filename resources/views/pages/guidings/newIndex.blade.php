@@ -1,7 +1,7 @@
 @extends('layouts.app-v2')
 
 @section('title',$guiding->title)
-@section('description',$guiding->desc_course_of_action ?? $guiding->title)
+@section('description', $productMetaDescription ?? $guiding->title)
 
 @section('canonical')
     <link rel="canonical" href="{{ $guiding->publicShowUrl() }}" />
@@ -9,7 +9,7 @@
 
 @section('share_tags')
     <meta property="og:title" content="{{$guiding->title}}" />
-    <meta property="og:description" content="{{$guiding->desc_course_of_action ?? ""}}" />
+    <meta property="og:description" content="{{ $productMetaDescription ?? '' }}" />
     @if(media_path_usable($guiding->thumbnail_path))
         <meta property="og:image" content="{{ media_url($guiding->thumbnail_path) }}"/>
     @endif
