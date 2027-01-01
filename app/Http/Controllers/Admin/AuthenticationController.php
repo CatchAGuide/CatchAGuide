@@ -36,7 +36,7 @@ class AuthenticationController extends Controller
 
         $this->validator($request);
 
-        if (Auth::guard('employees')->attempt($request->only(['email', 'password']))) {
+        if (Auth::guard('employees')->attempt($request->only(['email', 'password']), $request->boolean('remember'))) {
             LoginThrottle::clear($request, 'employees');
             $request->session()->regenerate();
 
@@ -75,7 +75,8 @@ class AuthenticationController extends Controller
     public function validator(Request $request): void
     {
         $rules = [
-            'email'    => 'required|email|exists:employees|min:5|max:191',
+            // No exists:employees: an unknown address gets the same answer as a wrong password.
+            'email'    => 'required|email|min:5|max:191',
             'password' => 'required|string|min:4|max:255',
         ];
 

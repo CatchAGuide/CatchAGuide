@@ -146,19 +146,23 @@ return [
 
     // Admin-Login-Seite
     'auth' => [
-        'badge' => 'Admin Konsole',
-        'welcome_back' => 'Willkommen zurück',
-        'subtitle' => 'Melde dich an, um Buchungen, Guides und Inhalte zu verwalten.',
-        'email_label' => 'E-Mail Adresse',
-        'email_placeholder' => 'z.B. admin@catchaguide.com',
+        'title' => 'Anmelden',
+        'heading' => 'Anmelden',
+        'subtitle' => 'Backoffice für das Catch-A-Guide-Team.',
+        'email_label' => 'E-Mail',
+        'email_placeholder' => 'name@catchaguide.com',
         'password_label' => 'Passwort',
-        'password_placeholder' => 'Dein sicheres Passwort',
+        'show_password' => 'Anzeigen',
+        'hide_password' => 'Verbergen',
         'remember_me' => 'Angemeldet bleiben',
         'login_button' => 'Anmelden',
-        'session_note_label' => 'Hinweis:',
-        'session_note_text' => 'Aus Sicherheitsgründen wird die Sitzung nach längerer Inaktivität automatisch beendet.',
-        'active_admins_today' => 'Aktive Admins heute',
-        'trend_positive' => '+18%',
+        'session_note' => 'Aus Sicherheitsgründen wirst du nach längerer Inaktivität abgemeldet.',
+        'back_to_site' => 'Zurück zur Website',
+        'aside_eyebrow' => 'Catch A Guide Backoffice',
+        'aside_title' => 'Anfragen, Buchungen und Angebote an einem Ort.',
+        'aside_point_requests' => 'Jede Anfrage von der ersten Nachricht bis zur Auszahlung verfolgen',
+        'aside_point_listings' => 'Guides, Touren, Camps und Reisen verwalten',
+        'aside_point_sites' => 'Inhalte für catchaguide.com und catchaguide.de',
     ],
 
     // Admin-Guidings-Index-Seite
