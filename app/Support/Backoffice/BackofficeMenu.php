@@ -159,10 +159,10 @@ final class BackofficeMenu
     {
         $current = request()->route('legalPage') ?? request()->route('termsSection')?->page?->value;
 
-        return array_map(fn (LegalPage $page) => $this->item(
+        return array_map(fn (LegalPage $page) => $this->labelled($this->item(
             null, null, 'terms.index', ['terms.*'], ['legalPage' => $page->value],
             fn () => $current === $page->value,
-        ) + ['label' => $page->adminLabel()], LegalPage::cases());
+        ), $page->adminLabel()), LegalPage::cases());
     }
 
     private function attributeGroups(): array
@@ -172,11 +172,13 @@ final class BackofficeMenu
         return array_map(function (string $group) use ($type) {
             $children = [];
             foreach (ListingAttributeRegistry::forGroup($group) as $slug => $config) {
-                $children[] = $this->item(null, null, 'settings.attributes.index', ['settings.attributes.*'], ['type' => $slug], fn () => $type === $slug)
-                    + ['label' => __('admin.listing_attributes.types.'.$config['label_key'])];
+                $children[] = $this->labelled($this->item(null, null, 'settings.attributes.index', ['settings.attributes.*'], ['type' => $slug], fn () => $type === $slug),
+                    __('admin.listing_attributes.types.'.$config['label_key']));
             }
 
-            return $this->parent(null, 'settings', $children) + ['label' => __('admin.listing_attributes.groups.'.$group)];
+            $icon = ['guiding' => 'anchor', 'accommodation' => 'home', 'camp' => 'map', 'rental_boat' => 'sun'][$group] ?? 'settings';
+
+            return $this->labelled($this->parent(null, $icon, $children), __('admin.listing_attributes.groups.'.$group));
         }, ListingAttributeRegistry::groups());
     }
 
@@ -188,6 +190,15 @@ final class BackofficeMenu
 
         return Cache::remember('backoffice:today-count:'.$employee->getKey(), self::TODAY_BADGE_SECONDS,
             fn () => (int) (app(TodayQuery::class)->get($employee)['counts']['all'] ?? 0));
+    }
+
+    /**
+     * An entry whose label is not a menu lang key. (Not "$item + ['label' => …]": array union keeps
+     * the existing null label, which left these entries blank.)
+     */
+    private function labelled(array $item, string $label): array
+    {
+        return array_replace($item, ['label' => $label]);
     }
 
     private function parent(?string $key, string $icon, array $children): array

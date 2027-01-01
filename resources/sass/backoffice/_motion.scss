@@ -1,0 +1,187 @@
+// Motion for the backoffice: short, quiet feedback on every action. Durations stay under 0.4s,
+// and everything is switched off for people who ask their system for reduced motion.
+
+$bo-ease: cubic-bezier(.2, .8, .2, 1);
+$bo-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+@keyframes bo-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bo-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bo-pop {
+  from { opacity: 0; transform: translateY(-4px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bo-badge-in {
+  from { opacity: 0; transform: scale(.6); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bo-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bo-flash-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+body.bo {
+  // ---- Page entrance: the page's blocks rise in one after another.
+  .bo-page > *,
+  .bo-content > .side-app {
+    animation: bo-rise .38s $bo-ease both;
+  }
+
+  @for $i from 2 through 8 {
+    .bo-page > :nth-child(#{$i}) { animation-delay: #{($i - 1) * 40}ms; }
+  }
+
+  .bo-flash { animation: bo-flash-in .3s $bo-ease both; }
+
+  // ---- Buttons: lift on hover, press on click.
+  .bo-btn,
+  .bo-pill,
+  .bo-filter-pill,
+  .btn {
+    transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .2s ease, transform .15s $bo-ease;
+  }
+
+  .bo-btn:hover,
+  .btn:not(.btn-link):hover { transform: translateY(-1px); }
+
+  .bo-btn--primary:hover { box-shadow: 0 6px 16px rgba(110, 98, 229, .38); }
+  .bo-btn--success:hover { box-shadow: 0 6px 16px rgba(29, 122, 77, .3); }
+
+  .bo-btn:active,
+  .bo-pill:active,
+  .bo-filter-pill:active,
+  .btn:active { transform: translateY(0) scale(.97); }
+
+  .bo-filter-pill.is-on .bo-filter-pill__count,
+  .bo-filter-pill__count { transition: background .18s, color .18s; }
+
+  // ---- Cards and rows: clickable ones react.
+  .bo-card,
+  .bo-kpi { transition: box-shadow .25s ease, transform .25s $bo-ease, border-color .2s; }
+
+  .bo-worklist__row,
+  .bo-caselist__row,
+  .bo-table tbody tr td { transition: background .15s ease; }
+
+  .bo-caselist__row .bo-caselist__go,
+  .bo-worklist__row .bo-worklist__go { transition: transform .2s $bo-ease, color .2s; }
+
+  .bo-caselist__row:hover .bo-caselist__go,
+  .bo-worklist__row:hover .bo-worklist__go { transform: translateX(3px); color: $bo-primary; }
+
+  .bo-kpi__value { animation: bo-fade .5s ease both .1s; }
+
+  // ---- Chips and the process bar.
+  .bo-chip,
+  .bo-tag,
+  .bo-flag { transition: transform .15s ease; }
+
+  .bo-process__bar {
+    transform-origin: left center;
+    animation: bo-bar .6s $bo-ease both;
+  }
+
+  @for $i from 1 through 6 {
+    .bo-process__step:nth-child(#{$i}) .bo-process__bar { animation-delay: #{100 + $i * 70}ms; }
+  }
+
+  // ---- Fold-out panels (Edit, new email, detail forms): the body slides open.
+  .bo-case__edit[open] > .bo-case__edit-body,
+  .bo-compose[open] > .bo-compose__body,
+  .bo-disclosure[open] > form,
+  .bo-disclosure[open] > div {
+    animation: bo-rise .25s $bo-ease both;
+  }
+
+  // ---- Inputs: a soft focus ring that grows in.
+  .form-control,
+  .form-select {
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: $bo-primary;
+    box-shadow: 0 0 0 3px rgba(110, 98, 229, .18);
+  }
+
+  .bo-choice-pill span,
+  .bo-product-card,
+  .bo-product-card__box { transition: border-color .18s, background .18s, color .18s, box-shadow .2s, transform .15s $bo-ease; }
+
+  .bo-choice-pill:active span,
+  .bo-product-card__pick:active .bo-product-card__box { transform: scale(.95); }
+
+  .bo-product-card:hover { box-shadow: $bo-shadow; }
+  .bo-product-card__pick input:checked ~ .bo-product-card__box { animation: bo-badge-in .3s $bo-spring both; }
+
+  // ---- Header dropdowns and notification dot.
+  .dropdown-menu.show { animation: bo-pop .18s $bo-ease both; transform-origin: top right; }
+  .bo-header__dot { animation: bo-badge-in .4s $bo-spring both .2s; }
+
+  .bo-header__icon,
+  .bo-lang__option,
+  .bo-header__user { transition: background .18s, color .18s, transform .15s; }
+
+  .bo-header__icon:active,
+  .bo-header__user:active { transform: scale(.94); }
+
+  // ---- Busy state: a submitted button shows a spinner until the next page loads.
+  .is-busy {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 16px;
+      height: 16px;
+      margin: auto;
+      border: 2px solid currentColor;
+      border-color: rgba(255, 255, 255, .9) rgba(255, 255, 255, .9) rgba(255, 255, 255, .9) transparent;
+      border-radius: 50%;
+      animation: bo-spin .7s linear infinite;
+    }
+  }
+
+  .bo-btn--ghost.is-busy::after,
+  .bo-pill.is-busy::after,
+  .btn-outline-secondary.is-busy::after { border-color: $bo-primary $bo-primary $bo-primary transparent; }
+
+  // ---- Mobile nav slides with the same easing.
+  .bo-nav { transition: transform .28s $bo-ease; }
+  .bo-nav-backdrop { animation: bo-fade .2s ease both; }
+}
+
+@keyframes bo-bar {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.bo *,
+  body.bo *::before,
+  body.bo *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  body.bo .is-busy::after { animation: bo-spin 1.5s linear infinite !important; }
+}

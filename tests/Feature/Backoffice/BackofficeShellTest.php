@@ -129,4 +129,24 @@ class BackofficeShellTest extends TestCase
             $this->assertStringStartsWith('http://cag.local/backoffice', $url);
         }
     }
+
+    public function test_every_menu_entry_and_group_has_a_visible_label(): void
+    {
+        config(['crm.enabled' => true]);
+        $this->actingAs($this->employee(), 'employees');
+        $this->app->instance('request', Request::create('http://cag.local/backoffice'));
+
+        $blank = [];
+        foreach (app(BackofficeMenu::class)->groups(auth('employees')->user()) as $group) {
+            foreach ($group['items'] as $item) {
+                foreach (array_merge([$item], $item['children']) as $entry) {
+                    if (! filled($entry['label']) || str_starts_with($entry['label'], 'admin.')) {
+                        $blank[] = $entry['url'] ?? '(group)';
+                    }
+                }
+            }
+        }
+
+        $this->assertSame([], $blank);
+    }
 }

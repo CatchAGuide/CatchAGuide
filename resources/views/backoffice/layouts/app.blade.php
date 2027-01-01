@@ -52,6 +52,52 @@
                 document.querySelectorAll('[data-bo-nav-toggle]').forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
             });
         });
+
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Sidebar groups open and close with a height animation instead of jumping.
+        document.querySelectorAll('details[data-bo-collapse]').forEach(function (details) {
+            var summary = details.querySelector('summary');
+            var panel = summary && summary.nextElementSibling;
+            if (!panel || still) { return; }
+            summary.addEventListener('click', function (event) {
+                event.preventDefault();
+                if (details.dataset.boAnimating) { return; }
+                details.dataset.boAnimating = '1';
+                var opening = !details.open;
+                if (opening) { details.open = true; }
+                var full = panel.scrollHeight;
+                var animation = panel.animate(
+                    [{ height: (opening ? 0 : full) + 'px', opacity: opening ? 0 : 1 }, { height: (opening ? full : 0) + 'px', opacity: opening ? 1 : 0 }],
+                    { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' }
+                );
+                animation.onfinish = function () {
+                    if (!opening) { details.open = false; }
+                    delete details.dataset.boAnimating;
+                };
+            });
+        });
+
+        // The current page's menu entry is in view, however long the menu is.
+        var current = document.querySelector('.bo-nav [aria-current="page"]');
+        if (current) { current.scrollIntoView({ block: 'nearest' }); }
+
+        // A submitted form's button shows a spinner and can't be pressed twice. Only for forms that
+        // load a new page (POST or GET in the same tab); the state is cleared when the page is shown again.
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            if (event.defaultPrevented || form.target === '_blank' || form.hasAttribute('wire:submit') || form.hasAttribute('wire:submit.prevent')) { return; }
+            // Downloads (exports, PDFs) don't load a new page, so the spinner would never clear.
+            if (/export|download|csv|pdf/i.test(form.getAttribute('action') || '')) { return; }
+            var button = event.submitter || form.querySelector('button:not([type=button]), [type=submit]');
+            if (button && button.closest('.bo-content, .bo-header')) {
+                window.setTimeout(function () { button.classList.add('is-busy'); button.setAttribute('aria-busy', 'true'); }, 0);
+                window.setTimeout(function () { button.classList.remove('is-busy'); button.removeAttribute('aria-busy'); }, 8000);
+            }
+        });
+        window.addEventListener('pageshow', function () {
+            document.querySelectorAll('.is-busy').forEach(function (button) { button.classList.remove('is-busy'); button.removeAttribute('aria-busy'); });
+        });
     })();
 </script>
 </body>
