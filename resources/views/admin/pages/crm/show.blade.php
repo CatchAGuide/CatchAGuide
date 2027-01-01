@@ -119,7 +119,7 @@
         </div>
     </section>
 
-    {{-- Next step box (D11): the task only, plus Done and the follow-up quick picks. --}}
+    {{-- Next step box (D11): the task only, plus Done and the follow-up quick picks; no other action buttons. --}}
     <section class="bo-card bo-next {{ $nextTag ? 'bo-next--'.$tagStyle[$nextTag] : '' }}" aria-labelledby="crm-next-step">
         <div class="bo-next__row">
             <div class="bo-next__main">
@@ -140,9 +140,6 @@
                         @csrf
                         <button class="bo-btn bo-btn--success">✓ {{ __('crm.case.done') }}</button>
                     </form>
-                @endif
-                @if($case->customer_email)
-                    <a href="#emails" class="bo-btn bo-btn--ghost" data-bo-open="crm-mail-compose">{{ __('crm.case.write_email') }}</a>
                 @endif
             </div>
         </div>
@@ -332,12 +329,6 @@
 @push('js_after')
 <script>
     (function () {
-        document.querySelectorAll('[data-bo-open]').forEach(function (link) {
-            link.addEventListener('click', function () {
-                var target = document.getElementById(link.getAttribute('data-bo-open'));
-                if (target) { target.open = true; }
-            });
-        });
         document.querySelectorAll('[data-bo-preview]').forEach(function (field) {
             var target = document.querySelector('[data-bo-preview-target="' + field.getAttribute('data-bo-preview') + '"]');
             if (!target) { return; }

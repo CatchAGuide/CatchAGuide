@@ -294,7 +294,10 @@ Content/Settings for modules the mockup lacks); a new admin page needs an entry 
 `sticky-sidebar`. Its look is `resources/sass/backoffice/` (mockup tokens), which restyles the shared Bootstrap/Sash
 components under `body.bo`, so the old `/admin` is untouched. The CRM exists only in the backoffice. A few pages have their own backoffice markup in the mockup's layout (`bo-*` classes from
 `resources/sass/backoffice/_pages.scss`): the dashboard (`backoffice.pages.dashboard`, chosen by
-`AdminController@index` through `AdminShell::isBackoffice()`, same figures as the old one) and the CRM pages. Rebuild
+`AdminController@index` through `AdminShell::isBackoffice()`, same figures as the old one) and the CRM pages. The offer
+builder is shared by both shells, so its backoffice look is only an override (`resources/sass/backoffice/_sales-builder.scss`,
+all under `body.bo`); don't change its Livewire markup for one shell. `AdminShellsSmokeTest` opens every plain admin
+page in both shells. Rebuild
 `public/css/backoffice.css` with `npx sass --style=compressed --no-source-map` and update its id in
 `public/mix-manifest.json`; `npm run dev` rewrites every compiled asset.
 

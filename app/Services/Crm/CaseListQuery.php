@@ -2,6 +2,7 @@
 
 namespace App\Services\Crm;
 
+use App\Enums\Crm\CaseStatus;
 use App\Models\Crm\CrmCase;
 use App\Models\Employee;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -9,8 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 /**
- * All requests: every case with filters (product, status, owner, follow-up) and search by name,
- * email, phone or case number.
+ * All requests: every case with filters (status, product, source, travel period, owner, follow-up),
+ * search by name, email, phone or case number, and sortable columns (the mockup's list).
  */
 class CaseListQuery
 {
@@ -18,17 +19,66 @@ class CaseListQuery
 
     public const FOLLOW_UP_FILTERS = ['overdue', 'today', 'upcoming', 'none'];
 
+    public const TRAVEL_FILTERS = ['past', 'this_month', 'next_3_months', 'later', 'none'];
+
+    /** Sort key => column. The default is the newest first. */
+    public const SORTS = [
+        'case' => 'case_number',
+        'customer' => 'customer_name',
+        'product' => 'product_type',
+        'travel' => 'travel_from',
+        'status' => 'status',
+        'follow_up' => 'follow_up_date',
+        'owner' => 'owner_id',
+        'created' => 'created_at',
+    ];
+
     /**
-     * @param  array{product?: ?string, status?: ?string, owner?: ?string, follow_up?: ?string, q?: ?string}  $filters
+     * @param  array{product?: ?string, status?: ?string, owner?: ?string, follow_up?: ?string, q?: ?string,
+     *     channel?: ?string, travel?: ?string, sort?: ?string, dir?: ?string}  $filters
      */
     public function paginate(array $filters, Employee $me): LengthAwarePaginator
     {
-        $today = Carbon::today()->toDateString();
+        $query = $this->filtered($filters, $me)
+            ->with('owner:id,name')
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $status === 'open' ? $q->open() : $q->where('status', $status));
+
+        $sort = self::SORTS[$filters['sort'] ?? ''] ?? null;
+        if ($sort) {
+            $direction = ($filters['dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+            // Empty values (no date, no owner) go last either way.
+            $query->orderByRaw("{$sort} is null")->orderBy($sort, $direction);
+        }
+
+        return $query->latest('created_at')->latest('id')->paginate(self::PER_PAGE)->withQueryString();
+    }
+
+    /**
+     * Cases per status under every filter but the status one, for the status pills.
+     *
+     * @return array<string, int> status value => count, plus 'open'
+     */
+    public function statusCounts(array $filters, Employee $me): array
+    {
+        $counts = $this->filtered($filters, $me)
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->map(fn ($total) => (int) $total)
+            ->all();
+        $counts = array_replace(array_fill_keys(array_column(CaseStatus::cases(), 'value'), 0), $counts);
+        $counts['open'] = array_sum(array_intersect_key($counts, array_flip(CaseStatus::openValues())));
+
+        return $counts;
+    }
+
+    private function filtered(array $filters, Employee $me): Builder
+    {
+        $today = Carbon::today();
 
         return CrmCase::query()
-            ->with('owner:id,name')
             ->when($filters['product'] ?? null, fn (Builder $q, string $product) => $q->where('product_type', $product))
-            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $status === 'open' ? $q->open() : $q->where('status', $status))
+            ->when($filters['channel'] ?? null, fn (Builder $q, string $channel) => $q->where('channel', $channel))
             ->when($filters['owner'] ?? null, fn (Builder $q, string $owner) => match ($owner) {
                 'me' => $q->where('owner_id', $me->id),
                 'none' => $q->whereNull('owner_id'),
@@ -41,10 +91,14 @@ class CaseListQuery
                 'none' => $q->whereNull('follow_up_date'),
                 default => $q,
             })
-            ->when(filled($filters['q'] ?? null), fn (Builder $q) => $q->search($filters['q']))
-            ->latest('created_at')
-            ->latest('id')
-            ->paginate(self::PER_PAGE)
-            ->withQueryString();
+            ->when($filters['travel'] ?? null, fn (Builder $q, string $travel) => match ($travel) {
+                'past' => $q->whereDate('travel_from', '<', $today),
+                'this_month' => $q->whereBetween('travel_from', [$today->copy()->startOfMonth(), $today->copy()->endOfMonth()]),
+                'next_3_months' => $q->whereBetween('travel_from', [$today, $today->copy()->addMonthsNoOverflow(3)->endOfDay()]),
+                'later' => $q->whereDate('travel_from', '>', $today->copy()->addMonthsNoOverflow(3)),
+                'none' => $q->whereNull('travel_from'),
+                default => $q,
+            })
+            ->when(filled($filters['q'] ?? null), fn (Builder $q) => $q->search($filters['q']));
     }
 }

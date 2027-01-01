@@ -5,6 +5,8 @@ namespace Tests\Feature\Crm;
 use App\Enums\Crm\CaseStatus;
 use App\Enums\Crm\ProductType;
 use App\Models\Crm\CrmCase;
+use App\Enums\Crm\CaseChannel;
+use App\Services\Crm\CaseListQuery;
 use App\Services\Crm\CaseNeighbours;
 use App\Services\Crm\SalesOverview;
 use Illuminate\Support\Carbon;
@@ -111,5 +113,37 @@ class CasePageLayoutTest extends CrmTestCase
             ->assertOk()
             ->assertSee(__('admin.backoffice.dashboard.business'))
             ->assertDontSee(__('admin.backoffice.dashboard.todo'));
+    }
+
+    public function test_requests_list_shows_open_cases_by_default_with_status_counts(): void
+    {
+        $this->actingAs($this->employee(), 'employees');
+        $open = $this->makeCase();
+        $lost = $this->makeCase(['status' => CaseStatus::Lost, 'lost_reason' => 'No reply']);
+
+        $this->get(route('backoffice.sales.cases.index', ['q' => $open->case_number]))
+            ->assertOk()->assertSee('bo-caselist', false)->assertSee($open->case_number);
+        $this->get(route('backoffice.sales.cases.index', ['q' => $lost->case_number]))
+            ->assertOk()->assertDontSee($lost->case_number.'</span>', false);
+        $this->get(route('backoffice.sales.cases.index', ['q' => $lost->case_number, 'status' => 'lost']))
+            ->assertOk()->assertSee($lost->case_number)->assertSee('No reply');
+        $this->get(route('backoffice.sales.cases.index', ['status' => 'all', 'sort' => 'follow_up', 'dir' => 'desc']))
+            ->assertOk()->assertSee('aria-sort="descending"', false);
+    }
+
+    public function test_list_query_filters_by_source_and_counts_per_status(): void
+    {
+        $me = $this->employee();
+        $query = app(CaseListQuery::class);
+        $phone = $this->makeCase(['channel' => CaseChannel::Phone, 'customer_name' => 'Source Filter Person']);
+        $this->makeCase(['channel' => CaseChannel::Email, 'customer_name' => 'Source Filter Person']);
+
+        $found = $query->paginate(['q' => 'Source Filter Person', 'channel' => 'phone', 'status' => 'open'], $me);
+        $counts = $query->statusCounts(['q' => 'Source Filter Person'], $me);
+
+        $this->assertSame([$phone->id], $found->pluck('id')->all());
+        $this->assertSame(2, $counts['new']);
+        $this->assertSame(2, $counts['open']);
+        $this->assertSame(0, $counts['lost']);
     }
 }

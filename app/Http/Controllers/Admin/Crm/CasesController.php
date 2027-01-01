@@ -27,15 +27,21 @@ class CasesController extends Controller
 {
     public function index(Request $request, CaseListQuery $query): View
     {
-        $filters = $request->only(['product', 'status', 'owner', 'follow_up', 'q']);
+        $filters = $request->only(['product', 'status', 'owner', 'follow_up', 'q', 'channel', 'travel', 'sort', 'dir']);
+        // Opening the list shows the open cases, as in the mockup; ?status=all shows every case.
+        $filters['status'] = ($filters['status'] ?? 'open') === 'all' ? null : ($filters['status'] ?? 'open');
+        $me = $request->user('employees');
 
         return view('admin.pages.crm.index', [
             'filters' => $filters,
-            'cases' => $query->paginate($filters, $request->user('employees')),
+            'cases' => $query->paginate($filters, $me),
+            'statusCounts' => $query->statusCounts($filters, $me),
             'products' => ProductType::cases(),
             'statuses' => CaseStatus::cases(),
+            'channels' => CaseChannel::cases(),
             'employees' => $this->employees(),
             'followUpFilters' => CaseListQuery::FOLLOW_UP_FILTERS,
+            'travelFilters' => CaseListQuery::TRAVEL_FILTERS,
         ]);
     }
 

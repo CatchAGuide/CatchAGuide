@@ -8,8 +8,8 @@ use App\Models\Employee;
 use Illuminate\Support\Carbon;
 
 /**
- * The sales tiles and the short "To do today" list on the backoffice dashboard
- * (the mockup's "Dashboard Heute" figures).
+ * The sales tiles and the short "To do today" list on the backoffice dashboard. The mockup has no
+ * dashboard page; these reuse its status colours and the To do today rules (TodayQuery).
  */
 class SalesOverview
 {
