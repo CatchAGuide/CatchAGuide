@@ -110,7 +110,7 @@ class BookingsController extends Controller
 
         return redirect()
             ->route('admin.bookings.index')
-            ->with('success', 'Booking created successfully.');
+            ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.booking')]));
     }
 
     public function show(Booking $booking)

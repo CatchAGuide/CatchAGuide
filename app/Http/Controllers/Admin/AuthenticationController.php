@@ -87,6 +87,6 @@ class AuthenticationController extends Controller
      */
     public function loginFailed(): RedirectResponse
     {
-        return redirect()->back()->withInput()->with('error', 'Login failed. Please try again.');
+        return redirect()->back()->withInput()->with('error', __('admin.flash.login_failed'));
     }
 }

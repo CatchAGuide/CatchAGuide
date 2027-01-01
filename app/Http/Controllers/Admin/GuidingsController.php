@@ -640,7 +640,7 @@ class GuidingsController extends Controller
             $guiding->status = 1;
         }
         $guiding->save();
-        return back()->with('success', 'Der Status wurde erfolgreich geändert');
+        return back()->with('success', __('admin.flash.status_updated'));
     }
 
     /**

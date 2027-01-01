@@ -133,7 +133,7 @@ class AdminCategoryCountryController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.category.country.index')->with('success', 'Country Successfully Added!');
+            return redirect()->route('admin.category.country.index')->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.country')]));
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Exception', ['message' => $e->getMessage()]);
@@ -435,7 +435,7 @@ class AdminCategoryCountryController extends Controller
 
             DB::commit();
 
-            return redirect()->back()->with('success', 'Country Successfully Updated!');
+            return redirect()->back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.country')]));
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Exception', ['message' => $e->getMessage()]);
@@ -468,7 +468,7 @@ class AdminCategoryCountryController extends Controller
             $country->delete();
 
             DB::commit();
-            return redirect()->back()->with('success', 'Country Successfully Deleted!');
+            return redirect()->back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.country')]));
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Exception', ['message' => $e->getMessage()]);

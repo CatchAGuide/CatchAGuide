@@ -27,7 +27,7 @@ class PaymentsController extends Controller
     {
         $payment = Payment::find($id);
         $payment->delete();
-        return redirect()->route('admin.payments.index')->with('message', 'Die Zahlung wurde abgelehnt!');
+        return redirect()->route('admin.payments.index')->with('message', __('admin.flash.payment_rejected'));
     }
 
     public function aproveoutpayments($id)
@@ -44,7 +44,7 @@ class PaymentsController extends Controller
         $user->pending_balance -= $payment->amount;
         $user->save();
 
-        return back()->with('message', 'Die Zahlung wurde abgelehnt!');
+        return back()->with('message', __('admin.flash.payment_rejected'));
 
     }
 

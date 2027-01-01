@@ -115,7 +115,7 @@ class CustomersController extends Controller
             }
         }
 
-        return redirect()->route('admin.customers.index')->with('success', 'Kunde wurde erfolgreich aktualisiert');
+        return redirect()->route('admin.customers.index')->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.customer')]));
     }
 
 
@@ -128,6 +128,6 @@ class CustomersController extends Controller
     {
         $customer = User::find($customerid);
         $customer->delete();
-        return back()->with('success', "Der Kunde wurde erfolgreich gelöscht");
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.customer')]));
     }
 }

@@ -21,6 +21,13 @@ class SalesDocumentDuplicator
         $header = $this->mapper->toHeader($source);
         $header['valid_until'] = $this->mapper->blankHeader()['valid_until'];
 
-        return $this->writer->save(new SalesDocument, $header, $this->mapper->toCards($source), $actor);
+        $copy = $this->writer->save(new SalesDocument, $header, $this->mapper->toCards($source), $actor);
+
+        // A duplicate is an alternative for the same request, so it stays in the same CRM case (D31).
+        if ($source->source_type !== null && $source->source_id !== null) {
+            $copy->forceFill(['source_type' => $source->source_type, 'source_id' => $source->source_id])->save();
+        }
+
+        return $copy;
     }
 }

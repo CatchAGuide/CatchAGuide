@@ -42,7 +42,7 @@ class GuidingsSettingController extends Controller
 
         FishingEquipment::create($request->only(['name', 'name_en']));
 
-        return back()->with('success', 'Fishing equipment was successfully added');
+        return back()->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.fishing_equipment')]));
     }
 
     public function updatefishingequipment(Request $request, $id)
@@ -55,13 +55,13 @@ class GuidingsSettingController extends Controller
         $row = FishingEquipment::findOrFail($id);
         $row->update($request->only(['name', 'name_en']));
 
-        return back()->with('success', 'Fishing equipment was successfully updated');
+        return back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.fishing_equipment')]));
     }
 
     public function deleteequipment($id)
     {
         FishingEquipment::findOrFail($id)->delete();
-        return back()->with('success', 'Fishing equipment was successfully deleted');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.fishing_equipment')]));
     }
 
     public function boatExtrasIndex()
@@ -78,7 +78,7 @@ class GuidingsSettingController extends Controller
         ]);
 
         BoatExtras::create($request->only(['name', 'name_en']));
-        return back()->with('success', 'Boat extra was successfully added');
+        return back()->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.boat_extra')]));
     }
 
     public function updateBoatExtra(Request $request, $id)
@@ -91,13 +91,13 @@ class GuidingsSettingController extends Controller
         $row = BoatExtras::findOrFail($id);
         $row->update($request->only(['name', 'name_en']));
 
-        return back()->with('success', 'Boat extra was successfully updated');
+        return back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.boat_extra')]));
     }
 
     public function deleteBoatExtra($id)
     {
         BoatExtras::findOrFail($id)->delete();
-        return back()->with('success', 'Boat extra was successfully deleted');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.boat_extra')]));
     }
 
     public function facilitiesIndex()
@@ -122,7 +122,7 @@ class GuidingsSettingController extends Controller
             'sort_order' => (int)($request->input('sort_order', 0)),
         ]);
 
-        return back()->with('success', 'Facility was successfully added');
+        return back()->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.facility')]));
     }
 
     public function updateFacility(Request $request, $id)
@@ -142,13 +142,13 @@ class GuidingsSettingController extends Controller
             'sort_order' => (int)($request->input('sort_order', 0)),
         ]);
 
-        return back()->with('success', 'Facility was successfully updated');
+        return back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.facility')]));
     }
 
     public function deleteFacility($id)
     {
         Facility::findOrFail($id)->delete();
-        return back()->with('success', 'Facility was successfully deleted');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.facility')]));
     }
 
     public function kitchenEquipmentIndex()
@@ -173,7 +173,7 @@ class GuidingsSettingController extends Controller
             'sort_order' => (int)($request->input('sort_order', 0)),
         ]);
 
-        return back()->with('success', 'Kitchen equipment was successfully added');
+        return back()->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.kitchen_equipment')]));
     }
 
     public function updateKitchenEquipment(Request $request, $id)
@@ -193,13 +193,13 @@ class GuidingsSettingController extends Controller
             'sort_order' => (int)($request->input('sort_order', 0)),
         ]);
 
-        return back()->with('success', 'Kitchen equipment was successfully updated');
+        return back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.kitchen_equipment')]));
     }
 
     public function deleteKitchenEquipment($id)
     {
         KitchenEquipment::findOrFail($id)->delete();
-        return back()->with('success', 'Kitchen equipment was successfully deleted');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.kitchen_equipment')]));
     }
 
     public function targetIndex(){
@@ -260,7 +260,7 @@ class GuidingsSettingController extends Controller
         $target->name = mb_convert_encoding($request->name, 'UTF-8', 'auto');
         $target->name_en = $request->name_en;
         $target->save();
-        return back()->with('success', 'Der Zielfisch wurde erfolgreich angelegt');
+        return back()->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.target_fish')]));
     }
 
     public function storewater(Request $request)
@@ -269,7 +269,7 @@ class GuidingsSettingController extends Controller
         $water->name = $request->name;
         $water->name_en = $request->name_en;
         $water->save();
-        return back()->with('success', 'Das Gewässer wurde erfolgreich angelegt');
+        return back()->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.water')]));
     }
 
     public function storemethod(Request $request)
@@ -278,7 +278,7 @@ class GuidingsSettingController extends Controller
         $method->name = $request->name;
         $method->name_en = $request->name_en;
         $method->save();
-        return back()->with('success', 'Die Methode wurde erfolgreich angelegt');
+        return back()->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.method')]));
     }
 
     public function updatetarget(Request $request, $id)
@@ -287,7 +287,7 @@ class GuidingsSettingController extends Controller
         $target->name = $request->name;
         $target->name_en = $request->name_en;
         $target->save();
-        return back()->with('success', 'Der Zielfisch wurde erfolgreich geupdatet');
+        return back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.target_fish')]));
     }
 
     public function updatewater(Request $request, $id)
@@ -296,7 +296,7 @@ class GuidingsSettingController extends Controller
         $water->name = $request->name;
         $water->name_en = $request->name_en;
         $water->save();
-        return back()->with('success', 'Das Gewässer wurde erfolgreich geupdatet');
+        return back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.water')]));
     }
 
     public function updatemethod(Request $request, $id)
@@ -305,28 +305,28 @@ class GuidingsSettingController extends Controller
         $method->name = $request->name;
         $method->name_en = $request->name_en;
         $method->save();
-        return back()->with('success', 'Die Methode wurde erfolgreich geupdatet');
+        return back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.method')]));
     }
 
     public function deletetarget($id)
     {
         $target = Target::find($id);
         $target->delete();
-        return back()->with('success', 'Der Zielfisch wurde erfolgreich gelöscht');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.target_fish')]));
     }
 
     public function deletewater($id)
     {
         $water = Water::find($id);
         $water->delete();
-        return back()->with('success', 'Das Gewässer wurde erfolgreich gelöscht');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.water')]));
     }
 
     public function deletemethod($id)
     {
         $method = Method::find($id);
         $method->delete();
-        return back()->with('success', 'Die Methode wurde erfolgreich gelöscht');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.method')]));
     }
 
     //inclussion
@@ -338,7 +338,7 @@ class GuidingsSettingController extends Controller
         $inclussion->name = $request->name;
         $inclussion->name_en = $request->name_en;
         $inclussion->save();
-        return back()->with('success', 'Das '.$inclussion->name.' wurde erfolgreich angelegt');
+        return back()->with('success', __('admin.flash.created_named', ['item' => __('admin.flash.items.inclusion'), 'name' => e($inclussion->name)]));
     }
 
     public function updateinclussion(Request $request, $id)
@@ -347,7 +347,7 @@ class GuidingsSettingController extends Controller
         $inclussion->name = $request->name;
         $inclussion->name_en = $request->name_en;
         $inclussion->save();
-        return back()->with('success', 'Das '.$inclussion->name.' wurde erfolgreich geupdatet');
+        return back()->with('success', __('admin.flash.updated_named', ['item' => __('admin.flash.items.inclusion'), 'name' => e($inclussion->name)]));
     }
 
 
@@ -355,7 +355,7 @@ class GuidingsSettingController extends Controller
     {
         $inclussion = Inclussion::find($id);
         $inclussion->delete();
-        return back()->with('success', 'Die inbegriffen wurde erfolgreich gelöscht');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.inclusion')]));
     }
 
     //fishing from
@@ -366,7 +366,7 @@ class GuidingsSettingController extends Controller
         $fishingfrom->name = $request->name;
         $fishingfrom->name_en = $request->name_en;
         $fishingfrom->save();
-        return back()->with('success', 'Das '.$fishingfrom->name.' wurde erfolgreich angelegt');
+        return back()->with('success', __('admin.flash.created_named', ['item' => __('admin.flash.items.fishing_from'), 'name' => e($fishingfrom->name)]));
     }
 
     public function updatefishingfrom(Request $request, $id)
@@ -375,7 +375,7 @@ class GuidingsSettingController extends Controller
         $fishingfrom->name = $request->name;
         $fishingfrom->name_en = $request->name_en;
         $fishingfrom->save();
-        return back()->with('success', 'Das '.$fishingfrom->name.' wurde erfolgreich geupdatet');
+        return back()->with('success', __('admin.flash.updated_named', ['item' => __('admin.flash.items.fishing_from'), 'name' => e($fishingfrom->name)]));
     }
 
 
@@ -383,7 +383,7 @@ class GuidingsSettingController extends Controller
     {
         $fishingfrom = FishingFrom::find($id);
         $fishingfrom->delete();
-        return back()->with('success', 'Die Angeln von wurde erfolgreich gelöscht');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.fishing_from')]));
     }
 
     //fishing type
@@ -394,7 +394,7 @@ class GuidingsSettingController extends Controller
         $fishingtype->name = $request->name;
         $fishingtype->name_en = $request->name_en;
         $fishingtype->save();
-        return back()->with('success', 'Das '.$fishingtype->name.' wurde erfolgreich angelegt');
+        return back()->with('success', __('admin.flash.created_named', ['item' => __('admin.flash.items.fishing_type'), 'name' => e($fishingtype->name)]));
     }
 
     public function updatefishingtype(Request $request, $id)
@@ -403,7 +403,7 @@ class GuidingsSettingController extends Controller
         $fishingtype->name = $request->name;
         $fishingtype->name_en = $request->name_en;
         $fishingtype->save();
-        return back()->with('success', 'Das '.$fishingtype->name.' wurde erfolgreich geupdatet');
+        return back()->with('success', __('admin.flash.updated_named', ['item' => __('admin.flash.items.fishing_type'), 'name' => e($fishingtype->name)]));
     }
 
 
@@ -411,7 +411,7 @@ class GuidingsSettingController extends Controller
     {
         $fishingtype = FishingType::find($id);
         $fishingtype->delete();
-        return back()->with('success', 'Die Angel-Art wurde erfolgreich gelöscht');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.fishing_type')]));
     }
 
     //fishing level
@@ -423,7 +423,7 @@ class GuidingsSettingController extends Controller
         $level->name = $request->name;
         $level->name_en = $request->name_en;
         $level->save();
-        return back()->with('success', 'Das '.$level->name.' wurde erfolgreich angelegt');
+        return back()->with('success', __('admin.flash.created_named', ['item' => __('admin.flash.items.level'), 'name' => e($level->name)]));
     }
 
     public function updatelevel(Request $request, $id)
@@ -432,7 +432,7 @@ class GuidingsSettingController extends Controller
         $level->name = $request->name;
         $level->name_en = $request->name_en;
         $level->save();
-        return back()->with('success', 'Das '.$level->name.' wurde erfolgreich geupdatet');
+        return back()->with('success', __('admin.flash.updated_named', ['item' => __('admin.flash.items.level'), 'name' => e($level->name)]));
     }
 
 
@@ -440,7 +440,7 @@ class GuidingsSettingController extends Controller
     {
         $level = Levels::find($id);
         $level->delete();
-        return back()->with('success', 'Die Ausgelegt für wurde erfolgreich gelöscht');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.level')]));
     }
 
     public function emailmaintenance()

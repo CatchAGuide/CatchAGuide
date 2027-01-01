@@ -25,6 +25,7 @@ use App\Services\Crm\Offers\CaseOfferStarter;
 use App\Services\Crm\Tour\TourCaseEditor;
 use App\Services\Crm\Voucher\VoucherRequestConverter;
 use App\Services\Sales\SalesCatalog;
+use App\Services\Sales\SalesDocumentDuplicator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -94,6 +95,20 @@ class CaseProductController extends Controller
                 SalesCatalog::TRIP => $catalog->options(SalesCatalog::TRIP),
             ],
         ]);
+    }
+
+    /**
+     * Duplicate an offer of this case as an alternative; the copy stays in the case (D31).
+     */
+    public function duplicateOffer(Request $request, CrmCase $crmCase, SalesDocument $document, CaseSources $sources, SalesDocumentDuplicator $duplicator): RedirectResponse
+    {
+        $record = $sources->recordOf($crmCase);
+        abort_unless($record !== null && $document->sourceRequest()?->is($record), 404);
+
+        $copy = $duplicator->duplicate($document, $request->user('employees'));
+
+        return redirect()->route('backoffice.sales.cases.offers.edit', [$crmCase, $copy])
+            ->with('sales_notice', __('sales.list.duplicated', ['number' => $document->number]));
     }
 
     public function convertVoucher(ConvertVoucherCaseRequest $request, CrmCase $crmCase, VoucherRequestConverter $converter): RedirectResponse

@@ -1,3 +1,7 @@
+@php
+    // Opened inside the desktop form modal (?bo_modal=1): the page without sidebar and header.
+    $framed = request()->boolean('bo_modal');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="ltr">
 <head>
@@ -19,14 +23,20 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ mix('css/backoffice.css') }}">
 </head>
-<body class="bo">
+<body class="bo {{ $framed ? 'bo-framed' : '' }}">
+@unless($framed)
 <a class="bo-skip" href="#bo-content">{{ __('admin.backoffice.skip_to_content') }}</a>
+@endunless
 
 <div class="bo-shell">
-    @include('backoffice.layouts.partials.sidebar')
+    @unless($framed)
+        @include('backoffice.layouts.partials.sidebar')
+    @endunless
 
     <div class="bo-main">
-        @include('backoffice.layouts.partials.header')
+        @unless($framed)
+            @include('backoffice.layouts.partials.header')
+        @endunless
 
         <main class="bo-content" id="bo-content" tabindex="-1">
             @if (session('info'))
@@ -35,8 +45,24 @@
             @if (session('success'))
                 <div class="bo-flash bo-flash--success" role="status">{!! session('success') !!}</div>
             @endif
+            {{-- Some controllers flash 'message'; shown here unless the page prints it itself. --}}
+            @if (is_string(session('message')) && ! str_contains($__env->yieldContent('content'), e(session('message'))))
+                <div class="bo-flash bo-flash--success" role="status">{{ session('message') }}</div>
+            @endif
             @if (session('error'))
                 <div class="bo-flash bo-flash--error" role="alert">{!! session('error') !!}</div>
+            @endif
+            {{-- Many old pages don't print validation errors: list the ones the page itself doesn't show, so a form never fails silently. --}}
+            @php($unshownErrors = $errors->any() ? array_values(array_filter(array_unique($errors->all()), fn (string $message) => ! str_contains($__env->yieldContent('content'), e($message)))) : [])
+            @if ($unshownErrors !== [])
+                <div class="bo-flash bo-flash--error bo-flash--errors" role="alert">
+                    <strong>{{ __('admin.backoffice.form_not_saved') }}</strong>
+                    <ul>
+                        @foreach ($unshownErrors as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
 
             @yield('content')
@@ -45,6 +71,10 @@
 </div>
 
 @include('admin.layouts.includes.scripts')
+@unless($framed)
+    @include('backoffice.layouts.partials.form-modal')
+@endunless
+@include('backoffice.layouts.partials.form-modal-script')
 <script>
     (function () {
         var body = document.body;

@@ -96,6 +96,17 @@
                     @endforeach
                 </select>
             </label>
+            @if($wrapUpCounts !== [])
+                <label class="bo-field bo-field--wrap-up">
+                    <span>{{ __('crm.list.wrap_up') }}</span>
+                    <select id="crm-wrap-up" name="wrap_up" class="form-select" data-bo-autosubmit>
+                        <option value="">{{ __('crm.list.wrap_up_filter.all') }} ({{ $wrapUpCounts['all'] }})</option>
+                        @foreach($wrapUpFilters as $key)
+                            <option value="{{ $key }}" @selected(($filters['wrap_up'] ?? '') === $key)>{{ __('crm.list.wrap_up_filter.'.$key) }} ({{ $wrapUpCounts[$key] }})</option>
+                        @endforeach
+                    </select>
+                </label>
+            @endif
             <label class="bo-field bo-field--wide">
                 <span>{{ __('crm.list.search') }}</span>
                 <input id="crm-q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control" placeholder="{{ __('crm.list.search_placeholder') }}">

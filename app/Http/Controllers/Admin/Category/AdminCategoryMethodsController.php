@@ -102,7 +102,7 @@ class AdminCategoryMethodsController extends Controller
                     'scope' => $scope,
                     'language' => $locale,
                 ])
-                ->with('success', 'Method category page saved.');
+                ->with('success', __('admin.flash.saved', ['item' => __('admin.flash.items.method_page')]));
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Method category save failed', ['message' => $e->getMessage()]);

@@ -81,7 +81,7 @@ class TripBookingsController extends Controller
 
         return redirect()
             ->route('admin.trip-bookings.index')
-            ->with('success', 'Status updated.');
+            ->with('success', __('admin.flash.status_updated'));
     }
 
     public function storeManual(StoreManualTripBookingRequest $request, BookingStatusHistory $history)
@@ -123,7 +123,7 @@ class TripBookingsController extends Controller
 
         return redirect()
             ->route('admin.trip-bookings.index')
-            ->with('success', 'Trip booking request created successfully.');
+            ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.trip_request')]));
     }
 
     public function searchTrips(Request $request)
@@ -204,7 +204,7 @@ class TripBookingsController extends Controller
         if (empty($booking->email)) {
             return redirect()
                 ->route('admin.trip-bookings.index')
-                ->with('error', 'This booking request does not have a valid recipient email.');
+                ->with('error', __('admin.flash.no_recipient'));
         }
 
         try {
@@ -215,7 +215,7 @@ class TripBookingsController extends Controller
         } catch (\Throwable $exception) {
             return redirect()
                 ->route('admin.trip-bookings.index')
-                ->with('error', 'Failed to send reply email. Please try again.');
+                ->with('error', __('admin.flash.reply_failed'));
         }
 
         EmailLog::create([
@@ -235,7 +235,7 @@ class TripBookingsController extends Controller
 
         return redirect()
             ->route('admin.trip-bookings.index')
-            ->with('success', 'Reply sent successfully to ' . e($booking->email) . '.');
+            ->with('success', __('admin.flash.reply_sent', ['email' => e($booking->email)]));
     }
 
     public function sendReviewRequest(Request $request, TripBooking $tripBooking, VacationReviewService $reviews)

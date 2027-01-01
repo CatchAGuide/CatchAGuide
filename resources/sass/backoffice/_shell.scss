@@ -59,6 +59,7 @@ body.bo {
   font-size: 13.5px;
 
   ul { margin: 0; padding-left: 18px; }
+  &--errors strong { display: block; margin-bottom: 2px; }
 
   &--success { background: $bo-success-bg; color: $bo-success; }
   &--error { background: $bo-danger-bg; color: $bo-danger; }

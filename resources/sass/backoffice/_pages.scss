@@ -9,7 +9,8 @@ body.bo {
     display: flex;
     flex-direction: column;
     gap: 18px;
-    max-width: 1680px;
+    // Every page uses the full width of the content area (no cap on wide screens).
+    width: 100%;
     font-family: $bo-font;
     color: $bo-text;
   }
@@ -396,6 +397,24 @@ body.bo {
     a { color: $bo-link; }
   }
 
+  // Tour case: price breakdown (mockup: tour line, extras, total, CaG commission, guide share).
+  .bo-breakdown { margin-top: 14px; padding-top: 12px; border-top: 1px solid $bo-border-row; }
+  .bo-breakdown__title { margin: 0 0 6px; font-size: 12px; font-weight: 400; color: $bo-muted; }
+  .bo-table--breakdown {
+    max-width: 760px;
+    td.bo-num { text-align: right; white-space: nowrap; }
+    tbody td { border-bottom-style: dashed; }
+    tfoot th { text-transform: none; letter-spacing: 0; font-size: 14px; color: $bo-text; border: 0; }
+    tfoot td { border: 0; }
+  }
+  .bo-breakdown__cag { color: $bo-primary-strong; }
+  .bo-breakdown__total {
+    th, td { padding-top: 10px; border-top: 2px solid $bo-text !important; font-weight: 700; font-size: 14px; }
+  }
+  .bo-breakdown__share {
+    th, td { padding-top: 2px; font-size: 12.5px !important; font-weight: 400 !important; color: $bo-muted !important; }
+  }
+
   // ---- Charts -----------------------------------------------------------------------------
   .bo-chart { position: relative; height: 300px; }
   .bo-chart--sm { height: 260px; }
@@ -496,8 +515,26 @@ body.bo {
   .bo-facts__wide { grid-column: 1 / -1; }
   .bo-facts--divided { padding-top: 14px; border-top: 1px solid $bo-border-row; }
 
+  // Camp/trip case: offers under the booking details, with versions, views and the 10 % CaG share.
+  .bo-section__head--sub { margin-top: 18px; padding-top: 14px; border-top: 1px solid $bo-border-row; }
+  .bo-section__subtitle { margin: 0; font-size: 14px; font-weight: 600; color: $bo-text; }
+  .bo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bo-version {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: $bo-radius-sm;
+    background: $bo-neutral-bg;
+    color: $bo-muted;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .bo-money-cag { color: $bo-primary-strong; }
+  .bo-viewed { color: $bo-success; font-size: 12.5px; }
+  .bo-table--offers td.bo-num { text-align: right; }
+  .bo-row-actions { white-space: nowrap; text-align: right; .bo-link-btn + .bo-link-btn, .bo-link-btn + form { margin-left: 10px; } }
+
   // ---- Case page --------------------------------------------------------------------------
-  .bo-case { max-width: 1080px; }
+  .bo-case { width: 100%; }
 
   .bo-case__nav {
     display: flex;
@@ -760,6 +797,8 @@ body.bo {
 
     .bo-field { min-width: 150px; }
     .bo-field--wide { flex: 1 1 220px; }
+    // Mockup: the wrap-up select is teal, it only shows with the Completed status.
+    .bo-field--wrap-up { min-width: 230px; color: $bo-teal; font-weight: 600; .form-select { border-color: #8fcfd6; } }
   }
 
   .bo-filter-pill {
@@ -796,6 +835,11 @@ body.bo {
   }
 
   .bo-filter-pill.is-on .bo-filter-pill__count { background: $bo-primary; color: #fff; }
+  .bo-filter-pill.is-empty:not(.is-on) { opacity: .55; }
+  .bo-filter-pill__count--alert { background: $bo-danger; color: #fff; }
+
+  // To do today: the chips sit under the card head, inside the accent card.
+  .bo-today__chips { margin-bottom: 12px; }
 
   .bo-caselist-wrap { overflow-x: auto; }
   .bo-caselist { min-width: 960px; }

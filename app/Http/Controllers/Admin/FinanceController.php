@@ -135,7 +135,7 @@ class FinanceController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Invoice status updated.');
+        return back()->with('success', __('admin.flash.invoice_status_updated'));
     }
 
     public function updatePaid(Request $request, string $source, int $id): RedirectResponse|JsonResponse
@@ -167,7 +167,7 @@ class FinanceController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Paid status updated.');
+        return back()->with('success', __('admin.flash.paid_status_updated'));
     }
 
     private function resolveBillable(string $source, int $id)

@@ -31,20 +31,20 @@ class PageAttributeController extends Controller
         $attributes->whereDomain($request->domain)->whereUri($request->uri)->whereMetaType($request->meta_type)->whereNull('deleted_at')->delete();
 
         $attributes->create($request->validated());
-        return back()->with('success', 'Page Attribute Successfully Added');
+        return back()->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.page_attribute')]));
     }
 
     public function update(PageAttribute $attribute, PageAttributeRequest $request){
    
         $attribute->update($request->validated());
-        return back()->with('success', 'Page Attribute Successfully updated');
+        return back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.page_attribute')]));
     }
 
     public function destroy(PageAttribute $attribute){
 
         $attribute->delete();
 
-        return back()->with('success', 'Page Attribute Successfully Deleted');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.page_attribute')]));
 
     }
 

@@ -110,7 +110,7 @@ class SpecialOffersController extends Controller
             }
 
             return redirect()->route('admin.special-offers.index')
-                ->with('success', 'Special offer created successfully.');
+                ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.special_offer')]));
         } catch (\Exception $e) {
             Log::error('SpecialOffersController::store - Error creating special offer', [
                 'error' => $e->getMessage(),
@@ -126,7 +126,7 @@ class SpecialOffersController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error creating special offer: ' . $e->getMessage());
+                ->with('error', __('admin.flash.create_failed', ['item' => __('admin.flash.items.special_offer'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -252,7 +252,7 @@ class SpecialOffersController extends Controller
             }
 
             return redirect()->route('admin.special-offers.index')
-                ->with('success', 'Special offer updated successfully.');
+                ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.special_offer')]));
         } catch (\Exception $e) {
             Log::error('SpecialOffersController::update - Error updating special offer', [
                 'special_offer_id' => $specialOffer->id,
@@ -269,7 +269,7 @@ class SpecialOffersController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error updating special offer: ' . $e->getMessage());
+                ->with('error', __('admin.flash.update_failed', ['item' => __('admin.flash.items.special_offer'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -285,7 +285,7 @@ class SpecialOffersController extends Controller
         $this->cacheService->clearSpecialOffersListCache();
 
         return redirect()->route('admin.special-offers.index')
-            ->with('success', 'Special offer deleted successfully.');
+            ->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.special_offer')]));
     }
 
     /**

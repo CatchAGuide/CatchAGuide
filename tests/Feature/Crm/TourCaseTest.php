@@ -215,6 +215,27 @@ class TourCaseTest extends CrmTestCase
             ->assertSessionHas('crm_error', __('crm.tour.errors.not_reschedulable'));
     }
 
+    public function test_panel_shows_the_price_breakdown_with_extras_commission_and_guide_share(): void
+    {
+        $booking = $this->booking('pending', 10, [
+            'price' => 300,
+            'total_extra_price' => 100,
+            'cag_percent' => 40,
+            'extras' => serialize([['extra_name' => 'Rod rental', 'extra_quantity' => 2, 'extra_total_price' => 100]]),
+        ]);
+        $case = $this->caseOf($booking);
+
+        $this->actingAs($this->employee(), 'employees')
+            ->get(route('backoffice.sales.cases.show', $case))
+            ->assertOk()
+            ->assertSee(__('crm.tour.breakdown.heading'))
+            ->assertSee('Rod rental · 2 ×')
+            ->assertSee('400,00 €')   // total: tour 300 + extras 100
+            ->assertSee('30,00 €')    // the tour's share of the 40 € commission (10 %)
+            ->assertSee('10,00 €')    // the extra's share
+            ->assertSee('360,00 €');  // guide share
+    }
+
     private function booking(string $status, int $daysAhead, array $extra = []): Booking
     {
         $guide = User::factory()->create(['is_guide' => 1, 'guide_status' => GuideStatus::VERIFIED, 'language' => 'en', 'firstname' => 'Tour', 'lastname' => 'Guide']);

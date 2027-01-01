@@ -290,7 +290,7 @@
             <label class="visually-hidden" for="crm-note-body">{{ __('crm.case.note_text') }}</label>
             <textarea id="crm-note-body" name="body" rows="3" class="form-control" placeholder="{{ __('crm.case.note_placeholder') }}" required>{{ old('body') }}</textarea>
             <div class="bo-comment__actions">
-                <label class="visually-hidden" for="crm-note-type">{{ __('crm.activity.type.note') }}</label>
+                <label class="visually-hidden" for="crm-note-type">{{ __('crm.case.note_type') }}</label>
                 <select id="crm-note-type" name="type" class="form-select bo-select-auto">
                     <option value="note" @selected(old('type') === 'note')>{{ __('crm.activity.type.note') }}</option>
                     <option value="call" @selected(old('type') === 'call')>{{ __('crm.activity.type.call') }}</option>

@@ -131,7 +131,7 @@ class AdminCategoryRegionController extends Controller
 
             DB::commit();
 
-            return redirect()->back()->with('success', 'Region Successfully Added!');
+            return redirect()->back()->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.region')]));
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
@@ -415,7 +415,7 @@ class AdminCategoryRegionController extends Controller
 
             DB::commit();
 
-            return redirect()->back()->with('success', 'Region Successfully Updated!');
+            return redirect()->back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.region')]));
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
@@ -446,7 +446,7 @@ class AdminCategoryRegionController extends Controller
             $region->delete();
 
             DB::commit();
-            return redirect()->back()->with('success', 'Region Successfully Deleted!');
+            return redirect()->back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.region')]));
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Error deleting region']);

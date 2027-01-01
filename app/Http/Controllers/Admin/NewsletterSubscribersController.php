@@ -42,6 +42,6 @@ class NewsletterSubscribersController extends Controller
 
         return redirect()
             ->route('admin.newsletter-subscribers.index')
-            ->with('success', 'Removed ' . e($email) . ' from the newsletter list.');
+            ->with('success', __('admin.flash.newsletter_removed', ['email' => e($email)]));
     }
 }

@@ -137,6 +137,20 @@ body.bo {
   .table > tbody > tr:hover > td { background: $bo-surface-hover; --bs-table-accent-bg: transparent; }
 
   // ---- Motion: the old pages' cards rise in one after another, like the backoffice pages.
+  // Full width: old pages that wrap their form in a fixed .container (guidings create/edit) or a
+  // narrow single column (monthly highlights) fill the content area like every other page.
+  .bo-content .side-app .container,
+  .bo-content .main-container > .container {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+  .bo-content .main-container > .row > .col-xl-10.col-xxl-8:only-child {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
   .side-app .main-container > *,
   .side-app > .row > [class*='col'] > .card {
     animation: bo-rise .38s cubic-bezier(.2, .8, .2, 1) both;

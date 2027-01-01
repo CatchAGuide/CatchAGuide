@@ -89,27 +89,27 @@ class FAQController extends Controller
         Faq::create($data);
 
         if($data['page'] == 'home'){
-            return redirect()->route('admin.faq.home')->with('success', 'Das FAQ wurde erfolgreich angelegt!');
+            return redirect()->route('admin.faq.home')->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.faq')]));
         }
 
         if ($data['page'] === 'vacations') {
-            return redirect()->route('admin.faq.vacations')->with('success', 'Das FAQ wurde erfolgreich angelegt!');
+            return redirect()->route('admin.faq.vacations')->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.faq')]));
         }
 
         if ($data['page'] === 'vacation-trips') {
-            return redirect()->route('admin.faq.vacation-trips')->with('success', 'Das FAQ wurde erfolgreich angelegt!');
+            return redirect()->route('admin.faq.vacation-trips')->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.faq')]));
         }
 
         if ($data['page'] === 'vacation-camps') {
-            return redirect()->route('admin.faq.vacation-camps')->with('success', 'Das FAQ wurde erfolgreich angelegt!');
+            return redirect()->route('admin.faq.vacation-camps')->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.faq')]));
         }
 
         if ($data['page'] === 'offers') {
-            return redirect()->route('admin.faq.offers')->with('success', 'Das FAQ wurde erfolgreich angelegt!');
+            return redirect()->route('admin.faq.offers')->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.faq')]));
         }
 
         if ($data['page'] === 'gift-voucher') {
-            return redirect()->route('admin.faq.gift-voucher')->with('success', 'Das FAQ wurde erfolgreich angelegt!');
+            return redirect()->route('admin.faq.gift-voucher')->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.faq')]));
         }
     }
 
@@ -134,27 +134,27 @@ class FAQController extends Controller
         $faq->update($data);
 
         if($data['page'] == 'home'){
-            return redirect()->route('admin.faq.home')->with('success', 'Das FAQ wurde erfolgreich editiert!');
+            return redirect()->route('admin.faq.home')->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.faq')]));
         }
 
         if ($data['page'] === 'vacations') {
-            return redirect()->route('admin.faq.vacations')->with('success', 'Das FAQ wurde erfolgreich editiert!');
+            return redirect()->route('admin.faq.vacations')->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.faq')]));
         }
 
         if ($data['page'] === 'vacation-trips') {
-            return redirect()->route('admin.faq.vacation-trips')->with('success', 'Das FAQ wurde erfolgreich editiert!');
+            return redirect()->route('admin.faq.vacation-trips')->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.faq')]));
         }
 
         if ($data['page'] === 'vacation-camps') {
-            return redirect()->route('admin.faq.vacation-camps')->with('success', 'Das FAQ wurde erfolgreich editiert!');
+            return redirect()->route('admin.faq.vacation-camps')->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.faq')]));
         }
 
         if ($data['page'] === 'offers') {
-            return redirect()->route('admin.faq.offers')->with('success', 'Das FAQ wurde erfolgreich editiert!');
+            return redirect()->route('admin.faq.offers')->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.faq')]));
         }
 
         if ($data['page'] === 'gift-voucher') {
-            return redirect()->route('admin.faq.gift-voucher')->with('success', 'Das FAQ wurde erfolgreich editiert!');
+            return redirect()->route('admin.faq.gift-voucher')->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.faq')]));
         }
     }
 
@@ -163,6 +163,6 @@ class FAQController extends Controller
         
         $faq->delete();
 
-        return back()->with('success', 'Successfully Deleted');
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.faq')]));
     }
 }

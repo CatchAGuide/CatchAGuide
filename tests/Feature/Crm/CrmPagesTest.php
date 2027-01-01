@@ -7,6 +7,8 @@ use App\Enums\Crm\CaseStatus;
 use App\Enums\Crm\ProcessType;
 use App\Enums\Crm\ProductType;
 use App\Models\Crm\CrmCase;
+use App\Services\Crm\CaseWorkflow;
+use App\Services\Crm\Rules\SharedCaseRules;
 use App\Services\Crm\CaseNumberGenerator;
 
 class CrmPagesTest extends CrmTestCase
@@ -126,5 +128,40 @@ class CrmPagesTest extends CrmTestCase
             ->assertOk()
             ->assertSee('Sent the price list')
             ->assertSee(__('crm.case.no_open_step'));
+    }
+
+    public function test_today_page_uses_the_mockup_work_list_with_counted_chips(): void
+    {
+        $this->actingAs($this->employee(), 'employees');
+        $case = $this->makeCase(['follow_up_date' => now()->subDays(2)]);
+
+        $this->get(route('backoffice.sales.today'))
+            ->assertOk()
+            ->assertSee('bo-worklist', false)
+            ->assertSee('bo-filter-pill__count', false)
+            ->assertSee(__('crm.today.list_title'))
+            ->assertSee(__('crm.today.mine'))
+            ->assertSee($case->case_number);
+    }
+
+    public function test_wrap_up_filter_splits_completed_cases_by_the_invoice_task(): void
+    {
+        $me = $this->employee();
+        $this->actingAs($me, 'employees');
+        $open = $this->makeCase(['status' => CaseStatus::Completed, 'status_changed_at' => now()->subDays(3)]);
+        $sent = $this->makeCase(['status' => CaseStatus::Completed, 'status_changed_at' => now()->subDays(3)]);
+        app(CaseWorkflow::class)->log($sent, ActivityType::TaskDone, $me, null, [], SharedCaseRules::TASK_CREATE_INVOICE);
+        $booked = $this->makeCase(['status' => CaseStatus::Booked]);
+
+        $this->get(route('backoffice.sales.cases.index', ['status' => 'open']))->assertOk()->assertDontSee('name="wrap_up"', false);
+
+        $this->get(route('backoffice.sales.cases.index', ['status' => 'completed']))
+            ->assertOk()->assertSee('name="wrap_up"', false)->assertSee($open->case_number)->assertSee($sent->case_number);
+
+        $this->get(route('backoffice.sales.cases.index', ['status' => 'completed', 'wrap_up' => 'invoice_open']))
+            ->assertOk()->assertSee($open->case_number)->assertDontSee($sent->case_number)->assertDontSee($booked->case_number);
+
+        $this->get(route('backoffice.sales.cases.index', ['status' => 'completed', 'wrap_up' => 'invoice_sent']))
+            ->assertOk()->assertSee($sent->case_number)->assertDontSee($open->case_number);
     }
 }

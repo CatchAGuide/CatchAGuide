@@ -297,7 +297,11 @@ components under `body.bo`, so the old `/admin` is untouched. The CRM exists onl
 `AdminController@index` through `AdminShell::isBackoffice()`, same figures as the old one) and the CRM pages. The offer
 builder is shared by both shells, so its backoffice look is only an override (`resources/sass/backoffice/_sales-builder.scss`,
 all under `body.bo`); don't change its Livewire markup for one shell. The old pages' backoffice look (titles, soft row actions, chips, motion) is
-`_legacy-pages.scss`, again CSS only. Smoke tests: `AdminShellsSmokeTest` opens every plain admin page in both shells,
+`_legacy-pages.scss`, again CSS only. On desktop (≥ 992px) backoffice links to `…/create` and `…/edit` open in a
+modal (`backoffice/layouts/partials/form-modal*.blade.php`): an iframe loads the page with `?bo_modal=1`, which the
+layout renders without sidebar/header; a success flash reloads the parent page. Links that must not open there get
+`data-bo-no-modal`. Pages use the full content width: don't add a max-width to `.bo-page` again. State and open
+items: `docs/crm/HANDOFF.md`. Smoke tests: `AdminShellsSmokeTest` opens every plain admin page in both shells,
 `AdminRecordPagesSmokeTest` every record page (newest record, ids from type hints or its explicit list; GET routes
 that change data, like `change-status/{id}`, stay out), `Smoke\PublicSiteSmokeTest` the public site in both
 languages, and `tests/Feature/CrmOn/` reruns the booking/checkout test classes with the CRM on, failing on any

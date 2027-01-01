@@ -156,7 +156,7 @@ class VacationsController extends Controller
 
                 return redirect()
                     ->route('admin.vacations.index')
-                    ->with('success', 'Vacation created successfully');
+                    ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.vacation')]));
 
             } catch (\Exception $e) {
                 DB::rollBack();
@@ -175,7 +175,7 @@ class VacationsController extends Controller
             
             return redirect()
                 ->back()
-                ->with('error', 'An error occurred while creating the vacation: ' . $e->getMessage())
+                ->with('error', __('admin.flash.create_failed', ['item' => __('admin.flash.items.vacation'), 'error' => $e->getMessage()]))
                 ->withInput();
         }
     }
@@ -257,7 +257,7 @@ class VacationsController extends Controller
 
                 return redirect()
                     ->route('admin.vacations.index')
-                    ->with('success', 'Vacation updated successfully');
+                    ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.vacation')]));
 
             } catch (\Exception $e) {
                 DB::rollBack();
@@ -276,7 +276,7 @@ class VacationsController extends Controller
             
             return redirect()
                 ->back()
-                ->with('error', 'An error occurred while updating the vacation: ' . $e->getMessage())
+                ->with('error', __('admin.flash.update_failed', ['item' => __('admin.flash.items.vacation'), 'error' => $e->getMessage()]))
                 ->withInput();
         }
     }
@@ -285,7 +285,7 @@ class VacationsController extends Controller
     {
         $vacation = Vacation::find($id);
         $vacation->delete();
-        return redirect()->route('admin.vacations.index')->with('success', 'Vacation deleted successfully');
+        return redirect()->route('admin.vacations.index')->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.vacation')]));
     }
 
     public function changeVacationStatus($id)
@@ -293,7 +293,7 @@ class VacationsController extends Controller
         $vacation = Vacation::find($id);
         $vacation->status = !$vacation->status;
         $vacation->save();
-        return redirect()->route('admin.vacations.index')->with('success', 'Vacation status changed successfully');
+        return redirect()->route('admin.vacations.index')->with('success', __('admin.flash.status_updated'));
     }
 
     private function saveImages($request, ?int $vacationId = null)
@@ -351,7 +351,7 @@ class VacationsController extends Controller
             
             return redirect()
                 ->route('admin.vacations.bookings')
-                ->with('error', 'An error occurred while loading the booking details: ' . $e->getMessage());
+                ->with('error', __('admin.flash.load_failed', ['error' => $e->getMessage()]));
         }
     }
 }

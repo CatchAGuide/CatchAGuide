@@ -99,7 +99,7 @@ class ScheduledTasksController extends Controller
 
         $scheduledTasks->saveFromAdmin($key, $validator->validated());
 
-        return redirect()->back()->with('success', 'Scheduled task saved.');
+        return redirect()->back()->with('success', __('admin.flash.saved', ['item' => __('admin.flash.items.scheduled_task')]));
     }
 
     public function storeCustom(Request $request, ScheduledTaskService $scheduledTasks): RedirectResponse
@@ -129,7 +129,7 @@ class ScheduledTasksController extends Controller
         $data['run_in_background'] = $request->boolean('run_in_background');
         $scheduledTasks->createCustom($data);
 
-        return redirect()->back()->with('success', 'Custom scheduled task added.');
+        return redirect()->back()->with('success', __('admin.flash.added', ['item' => __('admin.flash.items.custom_scheduled_task')]));
     }
 
     public function updateCustom(Request $request, CustomScheduledTask $customScheduledTask, ScheduledTaskService $scheduledTasks): RedirectResponse
@@ -161,13 +161,13 @@ class ScheduledTasksController extends Controller
         $data['run_in_background'] = $request->boolean('run_in_background');
         $scheduledTasks->updateCustom($customScheduledTask, $data);
 
-        return redirect()->back()->with('success', 'Custom scheduled task saved.');
+        return redirect()->back()->with('success', __('admin.flash.saved', ['item' => __('admin.flash.items.custom_scheduled_task')]));
     }
 
     public function destroyCustom(CustomScheduledTask $customScheduledTask): RedirectResponse
     {
         $customScheduledTask->delete();
 
-        return redirect()->back()->with('success', 'Custom scheduled task removed.');
+        return redirect()->back()->with('success', __('admin.flash.removed', ['item' => __('admin.flash.items.custom_scheduled_task')]));
     }
 }

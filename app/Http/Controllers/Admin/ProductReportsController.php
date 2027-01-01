@@ -64,7 +64,7 @@ class ProductReportsController extends Controller
 
         return redirect()
             ->route('admin.product-reports.index')
-            ->with('success', 'Status updated.');
+            ->with('success', __('admin.flash.status_updated'));
     }
 
     public function statusHistory(ProductReport $productReport, BookingStatusHistory $history)

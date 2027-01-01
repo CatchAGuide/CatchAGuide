@@ -1,4 +1,5 @@
 {{-- Phase 3: the booking behind a tour case (mockup: pending box, then "Booking details"). --}}
+@use('App\Services\Sales\SalesFormat')
 @php($booking = $panel['booking'])
 @if($booking && ($panel['canAccept'] || $panel['declineUrl'] || $panel['expiresAt']))
     <section class="bo-card bo-pending {{ $panel['runningOut'] ? 'bo-pending--urgent' : '' }}" aria-labelledby="crm-pending">
@@ -45,11 +46,52 @@
             </div>
             <div><dt>{{ __('crm.tour.date') }}</dt><dd class="bo-strong">{{ $panel['bookingDate']?->format('d.m.Y') ?? '–' }}</dd></div>
             <div><dt>{{ __('crm.case.guests') }}</dt><dd class="bo-strong">{{ $booking->count_of_users }}</dd></div>
-            <div><dt>{{ __('crm.tour.price') }}</dt><dd class="bo-strong">{{ number_format((float) $booking->price, 2, ',', '.') }} €</dd></div>
+            <div><dt>{{ __('crm.tour.price') }}</dt><dd class="bo-strong">{{ SalesFormat::money($booking->price, app()->getLocale()) }}</dd></div>
             @if($booking->additional_information)
                 <div class="bo-facts__wide"><dt>{{ __('crm.tour.message') }}</dt><dd><div class="bo-quote">{{ $booking->additional_information }}</div></dd></div>
             @endif
         </dl>
+
+        @php($breakdown = $panel['breakdown'])
+        @php($money = fn (float $amount) => SalesFormat::money($amount, app()->getLocale()))
+        <div class="bo-breakdown">
+            <h3 class="bo-breakdown__title">{{ __('crm.tour.breakdown.heading') }}</h3>
+            <div class="bo-table-wrap">
+                <table class="bo-table bo-table--breakdown">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ __('crm.tour.breakdown.position') }}</th>
+                            <th scope="col" class="bo-num">{{ __('crm.tour.breakdown.price') }}</th>
+                            <th scope="col" class="bo-num">{{ __('crm.tour.breakdown.commission') }}@if($breakdown['rate'] !== null) ({{ str_replace('.', app()->getLocale() === 'de' ? ',' : '.', (string) round($breakdown['rate'], 1)) }} %)@endif</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($breakdown['lines'] as $line)
+                            <tr>
+                                <td><span class="bo-strong">{{ __('crm.tour.breakdown.'.$line['kind']) }}</span>@if($line['label'] !== '') · {{ $line['label'] }}@endif</td>
+                                <td class="bo-num">{{ $money($line['price']) }}</td>
+                                <td class="bo-num bo-breakdown__cag">{{ $money($line['commission']) }}</td>
+                            </tr>
+                        @endforeach
+                        @if(count($breakdown['lines']) === 1)
+                            <tr><td colspan="3" class="bo-muted">{{ __('crm.tour.breakdown.no_extras') }}</td></tr>
+                        @endif
+                    </tbody>
+                    <tfoot>
+                        <tr class="bo-breakdown__total">
+                            <th scope="row">{{ __('crm.tour.breakdown.total') }}</th>
+                            <td class="bo-num">{{ $money($breakdown['total']) }}</td>
+                            <td class="bo-num bo-breakdown__cag">{{ $money($breakdown['commission']) }}</td>
+                        </tr>
+                        <tr class="bo-breakdown__share">
+                            <th scope="row">{{ __('crm.tour.breakdown.guide_share') }}</th>
+                            <td></td>
+                            <td class="bo-num">{{ $money($breakdown['guide']) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
 
         @if($panel['canEdit'])
             <details class="bo-disclosure" @if($errors->hasAny(['guests', 'price', 'date'])) open @endif>

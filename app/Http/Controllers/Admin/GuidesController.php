@@ -136,7 +136,7 @@ class GuidesController extends Controller
                 'Admin deactivated guide status'
             );
 
-            return redirect()->back()->with('message', 'Der Status wurde erfolgreich geändert!');
+            return redirect()->back()->with('message', __('admin.flash.status_updated'));
         }
 
         try {
@@ -145,7 +145,7 @@ class GuidesController extends Controller
             return redirect()->back()->withErrors(['general' => $e->getMessage()]);
         }
 
-        return redirect()->back()->with('message', 'Der Status wurde erfolgreich geändert!');
+        return redirect()->back()->with('message', __('admin.flash.status_updated'));
     }
 
     /*

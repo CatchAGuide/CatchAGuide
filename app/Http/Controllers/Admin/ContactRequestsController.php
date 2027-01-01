@@ -60,7 +60,7 @@ class ContactRequestsController extends Controller
         if (empty($contactSubmission->email)) {
             return redirect()
                 ->route('admin.contact-requests.index')
-                ->with('error', 'This contact request does not have a valid recipient email.');
+                ->with('error', __('admin.flash.no_recipient'));
         }
 
         try {
@@ -71,12 +71,12 @@ class ContactRequestsController extends Controller
         } catch (\Throwable $exception) {
             return redirect()
                 ->route('admin.contact-requests.index')
-                ->with('error', 'Failed to send reply email. Please try again.');
+                ->with('error', __('admin.flash.reply_failed'));
         }
 
         return redirect()
             ->route('admin.contact-requests.index')
-            ->with('success', 'Reply sent successfully to ' . e($contactSubmission->email) . '.');
+            ->with('success', __('admin.flash.reply_sent', ['email' => e($contactSubmission->email)]));
     }
 
     public function updateStatus(Request $request, ContactSubmission $contactSubmission, BookingStatusHistory $history)
@@ -103,7 +103,7 @@ class ContactRequestsController extends Controller
 
         return redirect()
             ->route('admin.contact-requests.index')
-            ->with('success', 'Status updated.');
+            ->with('success', __('admin.flash.status_updated'));
     }
 
     public function statusHistory(ContactSubmission $contactSubmission, BookingStatusHistory $history)

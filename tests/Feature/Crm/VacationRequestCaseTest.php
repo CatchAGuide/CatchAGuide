@@ -174,6 +174,78 @@ class VacationRequestCaseTest extends CrmTestCase
         $this->get(route('admin.sales.offers.create'))->assertOk();
     }
 
+    public function test_panel_shows_booking_details_and_offers_with_versions_views_and_commission(): void
+    {
+        $request = $this->campRequest(['message' => 'Quiet cabin by the lake, please', 'accommodation_id' => 1, 'rental_boat_id' => 1]);
+        $case = $this->caseOf($request);
+        $first = $this->offer($request, ['status' => SalesDocumentStatus::Declined->value, 'total_amount' => 1800]);
+        $second = $this->offer($request, ['status' => SalesDocumentStatus::Viewed->value, 'total_amount' => 2400, 'offer_sent_at' => now()->subDay(), 'viewed_at' => Carbon::parse('2027-01-01 09:30')]);
+
+        $this->actingAs($this->employee(), 'employees')
+            ->get(route('backoffice.sales.cases.show', $case))
+            ->assertOk()
+            ->assertSee(__('crm.offers.booking_details'))
+            ->assertSee('Quiet cabin by the lake, please')
+            ->assertSee(__('crm.offers.service.accommodation'))
+            ->assertSee(__('crm.offers.service.boat'))
+            ->assertSee('2.400,00 €')
+            ->assertSee('240,00 €')    // 10 % CaG of the open offer (D37)
+            ->assertSee('2.160,00 €')  // provider share
+            ->assertSee('v1')
+            ->assertSee('v2')
+            ->assertSee('01.01. 09:30')
+            ->assertSee(route('sales-offers.show', ['lang' => 'de', 'token' => $second->fresh()->public_token]), false)
+            ->assertSee(route('backoffice.sales.cases.offers.duplicate', [$case, $first]), false);
+    }
+
+    public function test_arrival_and_departure_follow_the_offer_and_money_follows_the_admin_language(): void
+    {
+        // The guest asked for 7 nights from the preferred date; the confirmed offer fixes 4 nights later on.
+        $request = $this->campRequest(['preferred_date' => '2027-06-01', 'nights' => 7]);
+        $case = $this->caseOf($request);
+        $this->offer($request, [
+            'status' => SalesDocumentStatus::Confirmed->value,
+            'total_amount' => 2400,
+            'travel_from' => '2027-06-10',
+            'travel_to' => '2027-06-14',
+        ]);
+
+        $this->actingAs($this->employee(), 'employees')
+            ->withSession(['locale' => 'en'])
+            ->get(route('backoffice.sales.cases.show', $case))
+            ->assertOk()
+            ->assertSeeInOrder([__('crm.offers.arrival'), '10.06.2027', __('crm.offers.departure'), '14.06.2027', __('crm.offers.nights'), '4'])
+            ->assertSee('€2,400.00')
+            ->assertSee('€240.00')
+            ->assertDontSee('2.400,00 €');
+    }
+
+    public function test_duplicating_an_offer_keeps_it_in_the_same_case(): void
+    {
+        $request = $this->campRequest();
+        $case = $this->caseOf($request);
+        $this->actingAs($this->employee(), 'employees');
+        $this->post(route('backoffice.sales.cases.offers.store', $case));
+        $original = SalesDocument::query()->where('source_type', SalesDocument::SOURCE_CAMP_REQUEST)->where('source_id', $request->id)->firstOrFail();
+
+        $response = $this->post(route('backoffice.sales.cases.offers.duplicate', [$case, $original]));
+
+        $copy = SalesDocument::query()->where('source_type', SalesDocument::SOURCE_CAMP_REQUEST)->where('source_id', $request->id)->whereKeyNot($original->id)->firstOrFail();
+        $response->assertRedirect(route('backoffice.sales.cases.offers.edit', [$case, $copy]));
+        $this->get(route('backoffice.sales.cases.show', $case))->assertSee($original->number)->assertSee($copy->number);
+    }
+
+    public function test_an_offer_of_another_case_cannot_be_duplicated_there(): void
+    {
+        $case = $this->caseOf($this->campRequest());
+        $other = $this->campRequest();
+        $offer = $this->offer($other, []);
+
+        $this->actingAs($this->employee(), 'employees')
+            ->post(route('backoffice.sales.cases.offers.duplicate', [$case, $offer]))
+            ->assertNotFound();
+    }
+
     private function campRequest(array $attributes = []): CampVacationBooking
     {
         $status = $attributes['status'] ?? CampVacationBooking::STATUS_NEW;

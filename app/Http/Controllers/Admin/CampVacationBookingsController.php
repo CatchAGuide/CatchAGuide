@@ -81,7 +81,7 @@ class CampVacationBookingsController extends Controller
 
         return redirect()
             ->route('admin.camp-vacation-bookings.index')
-            ->with('success', 'Status updated.');
+            ->with('success', __('admin.flash.status_updated'));
     }
 
     public function storeManual(StoreManualCampVacationBookingRequest $request, BookingStatusHistory $history)
@@ -127,7 +127,7 @@ class CampVacationBookingsController extends Controller
 
         return redirect()
             ->route('admin.camp-vacation-bookings.index')
-            ->with('success', 'Camp/Vacation booking request created successfully.');
+            ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.camp_request')]));
     }
 
     public function searchSources(Request $request)
@@ -211,7 +211,7 @@ class CampVacationBookingsController extends Controller
         if (empty($booking->email)) {
             return redirect()
                 ->route('admin.camp-vacation-bookings.index')
-                ->with('error', 'This booking request does not have a valid recipient email.');
+                ->with('error', __('admin.flash.no_recipient'));
         }
 
         try {
@@ -222,7 +222,7 @@ class CampVacationBookingsController extends Controller
         } catch (\Throwable $exception) {
             return redirect()
                 ->route('admin.camp-vacation-bookings.index')
-                ->with('error', 'Failed to send reply email. Please try again.');
+                ->with('error', __('admin.flash.reply_failed'));
         }
 
         EmailLog::create([
@@ -242,7 +242,7 @@ class CampVacationBookingsController extends Controller
 
         return redirect()
             ->route('admin.camp-vacation-bookings.index')
-            ->with('success', 'Reply sent successfully to ' . e($booking->email) . '.');
+            ->with('success', __('admin.flash.reply_sent', ['email' => e($booking->email)]));
     }
 
     public function sendReviewRequest(Request $request, CampVacationBooking $campVacationBooking, VacationReviewService $reviews)

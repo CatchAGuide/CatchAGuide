@@ -27,7 +27,7 @@ class CasesController extends Controller
 {
     public function index(Request $request, CaseListQuery $query): View
     {
-        $filters = $request->only(['product', 'status', 'owner', 'follow_up', 'q', 'channel', 'travel', 'sort', 'dir']);
+        $filters = $request->only(['product', 'status', 'owner', 'follow_up', 'q', 'channel', 'travel', 'wrap_up', 'sort', 'dir']);
         // Opening the list shows the open cases, as in the mockup; ?status=all shows every case.
         $filters['status'] = ($filters['status'] ?? 'open') === 'all' ? null : ($filters['status'] ?? 'open');
         $me = $request->user('employees');
@@ -36,6 +36,8 @@ class CasesController extends Controller
             'filters' => $filters,
             'cases' => $query->paginate($filters, $me),
             'statusCounts' => $query->statusCounts($filters, $me),
+            'wrapUpCounts' => $query->wrapUpCounts($filters, $me),
+            'wrapUpFilters' => CaseListQuery::WRAP_UP_FILTERS,
             'products' => ProductType::cases(),
             'statuses' => CaseStatus::cases(),
             'channels' => CaseChannel::cases(),

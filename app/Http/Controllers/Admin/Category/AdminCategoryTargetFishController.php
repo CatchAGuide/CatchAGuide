@@ -104,7 +104,7 @@ class AdminCategoryTargetFishController extends Controller
                     'scope' => $scope,
                     'language' => $locale,
                 ])
-                ->with('success', 'Target fish category page saved.');
+                ->with('success', __('admin.flash.saved', ['item' => __('admin.flash.items.target_fish_page')]));
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Target fish category save failed', ['message' => $e->getMessage()]);

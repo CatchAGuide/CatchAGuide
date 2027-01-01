@@ -103,7 +103,7 @@ class AccommodationsController extends Controller
             }
 
             return redirect()->route('admin.accommodations.index')
-                ->with('success', 'Accommodation created successfully.');
+                ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.accommodation')]));
         } catch (\Exception $e) {
             Log::error('AccommodationsController::store - Error creating accommodation', [
                 'error' => $e->getMessage(),
@@ -119,7 +119,7 @@ class AccommodationsController extends Controller
             
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error creating accommodation: ' . $e->getMessage());
+                ->with('error', __('admin.flash.create_failed', ['item' => __('admin.flash.items.accommodation'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -204,7 +204,7 @@ class AccommodationsController extends Controller
             }
 
             return redirect()->route('admin.accommodations.index')
-                ->with('success', 'Accommodation updated successfully.');
+                ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.accommodation')]));
         } catch (\Exception $e) {
             Log::error('AccommodationsController::update - Error updating accommodation', [
                 'accommodation_id' => $accommodation->id,
@@ -221,7 +221,7 @@ class AccommodationsController extends Controller
             
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error updating accommodation: ' . $e->getMessage());
+                ->with('error', __('admin.flash.update_failed', ['item' => __('admin.flash.items.accommodation'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -236,7 +236,7 @@ class AccommodationsController extends Controller
         $this->cacheService->clearAccommodationCache($accommodation->id);
 
         return redirect()->route('admin.accommodations.index')
-            ->with('success', 'Accommodation deleted successfully.');
+            ->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.accommodation')]));
     }
 
     /**

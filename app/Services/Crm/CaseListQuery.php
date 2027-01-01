@@ -2,16 +2,20 @@
 
 namespace App\Services\Crm;
 
+use App\Enums\Crm\ActivityType;
 use App\Enums\Crm\CaseStatus;
 use App\Models\Crm\CrmCase;
 use App\Models\Employee;
+use App\Services\Crm\Rules\SharedCaseRules;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 /**
  * All requests: every case with filters (status, product, source, travel period, owner, follow-up),
- * search by name, email, phone or case number, and sortable columns (the mockup's list).
+ * search by name, email, phone or case number, and sortable columns (the mockup's list). Completed
+ * cases can also be narrowed by wrap-up: commission invoice still to create, or already sent (D20:
+ * sending it is a done task; payment is recorded by setting the case to Closed).
  */
 class CaseListQuery
 {
@@ -20,6 +24,9 @@ class CaseListQuery
     public const FOLLOW_UP_FILTERS = ['overdue', 'today', 'upcoming', 'none'];
 
     public const TRAVEL_FILTERS = ['past', 'this_month', 'next_3_months', 'later', 'none'];
+
+    /** Wrap-up filter, only with the Completed status. */
+    public const WRAP_UP_FILTERS = ['invoice_open', 'invoice_sent'];
 
     /** Sort key => column. The default is the newest first. */
     public const SORTS = [
@@ -35,13 +42,14 @@ class CaseListQuery
 
     /**
      * @param  array{product?: ?string, status?: ?string, owner?: ?string, follow_up?: ?string, q?: ?string,
-     *     channel?: ?string, travel?: ?string, sort?: ?string, dir?: ?string}  $filters
+     *     channel?: ?string, travel?: ?string, wrap_up?: ?string, sort?: ?string, dir?: ?string}  $filters
      */
     public function paginate(array $filters, Employee $me): LengthAwarePaginator
     {
         $query = $this->filtered($filters, $me)
             ->with('owner:id,name')
-            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $status === 'open' ? $q->open() : $q->where('status', $status));
+            ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $status === 'open' ? $q->open() : $q->where('status', $status))
+            ->when($this->wrapUp($filters), fn (Builder $q, string $wrapUp) => $this->applyWrapUp($q, $wrapUp));
 
         $sort = self::SORTS[$filters['sort'] ?? ''] ?? null;
         if ($sort) {
@@ -70,6 +78,45 @@ class CaseListQuery
         $counts['open'] = array_sum(array_intersect_key($counts, array_flip(CaseStatus::openValues())));
 
         return $counts;
+    }
+
+    /**
+     * Completed cases per wrap-up option (under every other filter), for the Wrap-up select.
+     *
+     * @return array<string, int> option => count, plus 'all'
+     */
+    public function wrapUpCounts(array $filters, Employee $me): array
+    {
+        if (($filters['status'] ?? null) !== CaseStatus::Completed->value) {
+            return [];
+        }
+        $completed = fn () => $this->filtered($filters, $me)->where('status', CaseStatus::Completed->value);
+        $counts = ['all' => $completed()->count()];
+        foreach (self::WRAP_UP_FILTERS as $option) {
+            $counts[$option] = $this->applyWrapUp($completed(), $option)->count();
+        }
+
+        return $counts;
+    }
+
+    private function wrapUp(array $filters): ?string
+    {
+        $wrapUp = $filters['wrap_up'] ?? null;
+
+        return ($filters['status'] ?? null) === CaseStatus::Completed->value && in_array($wrapUp, self::WRAP_UP_FILTERS, true) ? $wrapUp : null;
+    }
+
+    /** The invoice task counts only when it was done since the case became Completed. */
+    private function applyWrapUp(Builder $query, string $wrapUp): Builder
+    {
+        $invoiceDone = fn (Builder $activity) => $activity
+            ->where('type', ActivityType::TaskDone->value)
+            ->where('task_key', SharedCaseRules::TASK_CREATE_INVOICE)
+            ->whereColumn('crm_activities.created_at', '>=', 'crm_cases.status_changed_at');
+
+        return $wrapUp === 'invoice_sent'
+            ? $query->whereHas('activities', $invoiceDone)
+            : $query->whereDoesntHave('activities', $invoiceDone);
     }
 
     private function filtered(array $filters, Employee $me): Builder

@@ -1,4 +1,5 @@
 {{-- Phase 6: the voucher order or request behind a voucher case. --}}
+@use('App\Services\Sales\SalesFormat')
 @php($voucher = $panel['voucher'])
 <section class="bo-card bo-section" aria-labelledby="crm-panel">
     <div class="bo-section__head">
@@ -13,7 +14,7 @@
             @if($voucher->guiding)
                 <div class="bo-facts__wide"><dt>{{ __('crm.voucher.tour') }}</dt><dd class="bo-strong">#{{ $voucher->guiding->id }} · {{ $voucher->guiding->title }}</dd></div>
             @endif
-            <div><dt>{{ __('crm.voucher.price') }}</dt><dd class="bo-strong">{{ number_format((float) $voucher->price_total, 2, ',', '.') }} €</dd></div>
+            <div><dt>{{ __('crm.voucher.price') }}</dt><dd class="bo-strong">{{ SalesFormat::money($voucher->price_total, app()->getLocale()) }}</dd></div>
             <div><dt>{{ __('crm.voucher.paid') }}</dt><dd>@if($voucher->is_paid)<span class="bo-ok">✓</span> {{ __('crm.case.yes') }}@else{{ __('crm.voucher.no') }}@endif</dd></div>
             <div><dt>{{ __('crm.voucher.sent') }}</dt><dd>@if($voucher->is_sent)<span class="bo-ok">✓</span> {{ __('crm.case.yes') }}@else{{ __('crm.voucher.no') }}@endif</dd></div>
             @if($voucher->recipient_names)

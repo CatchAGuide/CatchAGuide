@@ -16,7 +16,7 @@ class GuideRequestReviewController extends Controller
 
         return redirect()
             ->route('admin.guide-requests.index')
-            ->with('message', 'Guide application approved.');
+            ->with('message', __('admin.flash.guide_approved'));
     }
 
     public function reject(Request $request, GuideRequest $guideRequest): RedirectResponse
@@ -41,6 +41,6 @@ class GuideRequestReviewController extends Controller
 
         return redirect()
             ->route('admin.guide-requests.index')
-            ->with('message', 'Guide application rejected. The applicant has been notified by email.');
+            ->with('message', __('admin.flash.guide_rejected'));
     }
 }

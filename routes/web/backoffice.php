@@ -35,6 +35,7 @@ Route::prefix('backoffice')->name('backoffice.')->middleware([EnsureBackofficeEn
             Route::post('/tour', 'updateTour')->name('tour.update');
             Route::post('/offers', 'startOffer')->name('offers.store');
             Route::get('/offers/{document}', 'editOffer')->whereNumber('document')->name('offers.edit');
+            Route::post('/offers/{document}/duplicate', 'duplicateOffer')->whereNumber('document')->name('offers.duplicate');
             Route::post('/voucher/convert', 'convertVoucher')->name('voucher.convert');
             Route::post('/hand-over', 'handOver')->name('hand-over');
             Route::post('/email', 'email')->name('email');
