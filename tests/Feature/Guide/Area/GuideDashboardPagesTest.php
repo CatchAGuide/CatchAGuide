@@ -204,13 +204,16 @@ class GuideDashboardPagesTest extends TestCase
             ->assertSee(__('guide_area.reviews.labels.excellent'))
             ->assertSee(trans_choice('guide_area.reviews.verified', 1, ['count' => 1]))
             ->assertSee(__('guide_area.reviews.new'))
-            ->assertSee(__('guide_area.reviews.automatic'));
+            // Automatic reviews are hidden everywhere since Dec 2026 (ExcludeAutomaticReviews scope).
+            ->assertDontSee('Fishing tour completed successfully');
 
         $this->assertNotNull($fresh->fresh()->seen_by_guide_at);
     }
 
     public function test_invoices_page_counts_completed_bookings_and_lists_invoices(): void
     {
+        // Mid-year, so "a past day this year" exists (on 1 January it fell into last year).
+        $this->travelTo(now()->setDate((int) now()->year, 6, 15)->setTime(12, 0));
         $guide = $this->guide();
         $tour = $this->tour($guide);
         $year = (int) now()->year;

@@ -45,6 +45,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('bookings:send-guest-tour-reminders')->hourly();
         $schedule->command('bookings:send-guide-reminders')->hourly();
         $schedule->command('bookings:send-guide-reminders-12hrs')->hourly();
+        // D40: the guide gets a reminder 2 days before the tour, like the guest. The command and
+        // mail existed but were never scheduled; it starts with the CRM go-live (D43).
+        $schedule->command('bookings:send-guide-upcoming-tour-reminders')->hourly()
+            ->when(fn () => (bool) config('crm.enabled'));
       
         // Precompute catalog filter maps (guidings listing + offers tours/trips/camps)
         $schedule->command('catalog:generate-filters --dump')

@@ -328,6 +328,8 @@ class GuideAreaApiTest extends TestCase
 
     public function test_invoices_for_a_year(): void
     {
+        // Mid-year, so "a past day this year" exists (on 1 January it fell into last year).
+        $this->travelTo(now()->setDate((int) now()->year, 6, 15)->setTime(12, 0));
         $guide = $this->guide();
         $tour = $this->tour($guide);
         $past = now()->startOfYear()->addDays(10);

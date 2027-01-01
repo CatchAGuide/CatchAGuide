@@ -177,6 +177,20 @@ class SalesDocumentFlowTest extends TestCase
         $this->assertStringNotContainsString($document->number, strip_tags(explode('<body', $html)[1]));
     }
 
+    public function test_offer_email_replies_to_the_creator_without_the_crm_and_to_the_booking_inbox_with_it(): void
+    {
+        $document = $this->savedDocument();
+
+        config(['crm.enabled' => false]);
+        $mail = (new SalesDocumentMail($document, SalesDocumentOutput::Offer))->build();
+        $this->assertTrue($mail->hasReplyTo($this->employee->email));
+
+        config(['crm.enabled' => true, 'crm.reply_to' => 'booking@catchaguide.com']);
+        $mail = (new SalesDocumentMail($document->fresh(), SalesDocumentOutput::Offer))->build();
+        $this->assertTrue($mail->hasReplyTo('booking@catchaguide.com'));
+        $this->assertFalse($mail->hasReplyTo($this->employee->email));
+    }
+
     public function test_confirmation_email_lists_products_with_type_extras_and_subtotal(): void
     {
         $document = $this->savedDocument(null, ['language' => 'en']);

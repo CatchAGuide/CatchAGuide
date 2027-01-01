@@ -296,8 +296,12 @@ components under `body.bo`, so the old `/admin` is untouched. The CRM exists onl
 `resources/sass/backoffice/_pages.scss`): the dashboard (`backoffice.pages.dashboard`, chosen by
 `AdminController@index` through `AdminShell::isBackoffice()`, same figures as the old one) and the CRM pages. The offer
 builder is shared by both shells, so its backoffice look is only an override (`resources/sass/backoffice/_sales-builder.scss`,
-all under `body.bo`); don't change its Livewire markup for one shell. `AdminShellsSmokeTest` opens every plain admin
-page in both shells. Rebuild
+all under `body.bo`); don't change its Livewire markup for one shell. The old pages' backoffice look (titles, soft row actions, chips, motion) is
+`_legacy-pages.scss`, again CSS only. Smoke tests: `AdminShellsSmokeTest` opens every plain admin page in both shells,
+`AdminRecordPagesSmokeTest` every record page (newest record, ids from type hints or its explicit list; GET routes
+that change data, like `change-status/{id}`, stay out), `Smoke\PublicSiteSmokeTest` the public site in both
+languages, and `tests/Feature/CrmOn/` reruns the booking/checkout test classes with the CRM on, failing on any
+error the CRM reports. Rebuild
 `public/css/backoffice.css` with `npx sass --style=compressed --no-source-map` and update its id in
 `public/mix-manifest.json`; `npm run dev` rewrites every compiled asset.
 

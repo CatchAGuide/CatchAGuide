@@ -37,7 +37,8 @@ class SendGuideUpcomingTourReminders extends Command
         // Find bookings that are scheduled to happen in 48 hours and have been accepted
         $targetDate = Carbon::now()->addHours(48)->toDateString();
         
-        $bookings = Booking::where('status', 'accepted')
+        $bookings = Booking::with('guiding.user')
+            ->where('status', 'accepted')
             ->whereDate('book_date', $targetDate)
             ->get();
             
@@ -45,8 +46,8 @@ class SendGuideUpcomingTourReminders extends Command
         
         foreach ($bookings as $booking) {
             $guide = $booking->guiding;
-            
-            if ($guide) {
+
+            if ($guide && $guide->user && $guide->user->email) {
                 $this->info("Sending reminder to guide {$guide->user->firstname} {$guide->user->lastname} for booking #{$booking->id}");
                 
                 try {

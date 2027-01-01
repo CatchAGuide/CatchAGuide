@@ -3,6 +3,14 @@
 @section('title', 'Rental Boat Details')
 
 @section('content')
+    @php
+        // Boat attributes are stored as lists of {id, value, name, name_en}; older rows hold plain
+        // strings or key => value pairs. Show either shape.
+        $attrName = fn ($item, $key = null) => is_array($item)
+            ? (app()->getLocale() === 'en' ? ($item['name_en'] ?? null) : null) ?? $item['name'] ?? (string) $key
+            : ucfirst(str_replace('_', ' ', (string) $key));
+        $attrText = fn ($item) => is_array($item) ? (string) ($item['value'] ?? $item['name'] ?? '') : (string) $item;
+    @endphp
     <div class="side-app">
 
         <!-- CONTAINER -->
@@ -102,7 +110,15 @@
                             <div class="row mt-4">
                                 <div class="col-12">
                                     <h5>Requirements</h5>
-                                    <p>{{ $rentalBoat->requirements }}</p>
+                                    @if(is_array($rentalBoat->requirements))
+                                        <ul class="mb-0">
+                                            @foreach($rentalBoat->requirements as $key => $requirement)
+                                                <li><strong>{{ trim($attrName($requirement, $key)) }}:</strong> {{ $attrText($requirement) }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @else
+                                        <p>{{ $rentalBoat->requirements }}</p>
+                                    @endif
                                 </div>
                             </div>
                             @endif
@@ -114,8 +130,8 @@
                                     <div class="row">
                                         @foreach($rentalBoat->boat_information as $key => $value)
                                         <div class="col-md-4 mb-2">
-                                            <strong>{{ ucfirst(str_replace('_', ' ', $key)) }}:</strong>
-                                            <span>{{ $value }}</span>
+                                            <strong>{{ trim($attrName($value, $key)) }}:</strong>
+                                            <span>{{ $attrText($value) }}</span>
                                         </div>
                                         @endforeach
                                     </div>
@@ -129,7 +145,7 @@
                                     <h5>Boat Extras</h5>
                                     <div class="d-flex flex-wrap">
                                         @foreach($rentalBoat->boat_extras as $extra)
-                                        <span class="badge bg-secondary me-2 mb-2">{{ $extra }}</span>
+                                        <span class="badge bg-secondary me-2 mb-2">{{ is_array($extra) ? trim($attrName($extra)) : $extra }}</span>
                                         @endforeach
                                     </div>
                                 </div>
@@ -142,7 +158,7 @@
                                     <h5>Inclusions</h5>
                                     <div class="d-flex flex-wrap">
                                         @foreach($rentalBoat->inclusions as $inclusion)
-                                        <span class="badge bg-success me-2 mb-2">{{ $inclusion }}</span>
+                                        <span class="badge bg-success me-2 mb-2">{{ is_array($inclusion) ? trim($attrName($inclusion)) : $inclusion }}</span>
                                         @endforeach
                                     </div>
                                 </div>

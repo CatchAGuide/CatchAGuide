@@ -17,6 +17,8 @@ use App\Models\VoucherOrder;
 use App\Presenters\Booking\GuideBookingPresenter;
 use App\Services\Guide\Area\GuideBookingActionException;
 use App\Services\Guide\Area\GuideBookingService;
+use App\Services\Finance\ProvisionCalculator;
+use Carbon\Carbon;
 use App\Services\HelperService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Event;
@@ -217,9 +219,14 @@ class GuideBookingsTest extends TestCase
         // The default in config/cag.php (an .env PRICE_CAT_2_FEE overrides it; it used to say 0.003 = 0.3%).
         $this->assertStringContainsString("env('PRICE_CAT_2_FEE', 0.03)", file_get_contents(base_path('config/cag.php')));
 
-        config(['cag.pricing.cat_2_fee' => 0.03]);
-        $this->assertEqualsWithDelta(60.0, app(HelperService::class)->calculateRates(2000), 0.001);
-        $this->assertEqualsWithDelta(30.0, app(HelperService::class)->calculateRates(400), 0.001);
+        // Bookings from before the flat-fee cutoff (#1021) keep the tiers: 3 % above 1500, 7.5 % up to it.
+        config(['cag.pricing.cat_2_fee' => 0.03, 'finance.flat_service_fee_from' => '2026-12-15', 'finance.service_fee_rate' => 0.10]);
+        $before = Carbon::parse('2026-12-01');
+        $this->assertEqualsWithDelta(60.0, app(ProvisionCalculator::class)->getProvisionAmount(2000, $before), 0.001);
+        $this->assertEqualsWithDelta(30.0, app(ProvisionCalculator::class)->getProvisionAmount(400, $before), 0.001);
+
+        // From the cutoff on, every price pays the flat rate.
+        $this->assertEqualsWithDelta(200.0, app(ProvisionCalculator::class)->getProvisionAmount(2000, Carbon::parse('2026-12-15')), 0.001);
     }
 
     public function test_expired_requests_show_as_expired(): void

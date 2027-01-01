@@ -35,8 +35,7 @@ $bo-spring: cubic-bezier(.34, 1.56, .64, 1);
 
 body.bo {
   // ---- Page entrance: the page's blocks rise in one after another.
-  .bo-page > *,
-  .bo-content > .side-app {
+  .bo-page > * {
     animation: bo-rise .38s $bo-ease both;
   }
 
