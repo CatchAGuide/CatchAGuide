@@ -6,6 +6,7 @@ use App\Models\OAuthToken;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use Exception;
 
 abstract class OAuthService
 {
@@ -62,7 +63,7 @@ abstract class OAuthService
             Log::info("OAuth token stored for user {$userId} and provider {$this->providerType}");
             return $token;
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error("Failed to store OAuth token", [
                 'user_id' => $userId,
                 'provider' => $this->providerType,
@@ -89,7 +90,7 @@ abstract class OAuthService
             }
             
             return false;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error("Failed to revoke OAuth token", [
                 'user_id' => $userId,
                 'provider' => $this->providerType,

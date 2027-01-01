@@ -1,3 +1,5 @@
+@use('App\Models\ContactSubmission')
+@use('Illuminate\Support\Str')
 @extends('admin.layouts.app')
 
 @section('title', __('message.contact-request'))
@@ -127,7 +129,7 @@
                                                 @if($request->source_type && $request->source_id)
                                                     @php
                                                         $sourceType = strtolower($request->source_type);
-                                                        $sourceLabel = \App\Models\ContactSubmission::sourceTypeLabel($request->source_type);
+                                                        $sourceLabel = ContactSubmission::sourceTypeLabel($request->source_type);
                                                         $frontUrl = $request->getSourceFrontUrl();
                                                         $adminUrl = $request->getSourceAdminUrl();
                                                         $thumbUrl = $request->getSourceThumbnailUrl();
@@ -144,10 +146,10 @@
                                                         <div class="cr-source-cell__body">
                                                             <span class="cr-source-cell__badge cr-source-cell__badge--{{ $sourceType }}">{{ $sourceLabel }} #{{ $request->source_id }}</span>
                                                             @if($sourceTitle)
-                                                                <span class="cr-source-cell__title">{{ \Illuminate\Support\Str::limit($sourceTitle, 32) }}</span>
+                                                                <span class="cr-source-cell__title">{{ Str::limit($sourceTitle, 32) }}</span>
                                                             @endif
                                                             @if($sourceLocation)
-                                                                <span class="cr-source-cell__location">{{ \Illuminate\Support\Str::limit($sourceLocation, 36) }}</span>
+                                                                <span class="cr-source-cell__location">{{ Str::limit($sourceLocation, 36) }}</span>
                                                             @endif
                                                         </div>
                                                         <span class="cr-source-cell__links">

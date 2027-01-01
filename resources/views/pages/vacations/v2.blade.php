@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('layouts.app')
 @include('components.seo.json-ld', ['data' => $structuredData ?? null])
 @section('title', $camp['title'] ?? 'Camp Offers - Vacations V2')
@@ -5,7 +6,7 @@
 @php
     $isDraft = !empty($isDraft);
     $preselectedGuests = $preselectedGuests ?? null;
-    $campMetaDescription = \Illuminate\Support\Str::limit(strip_tags($camp['description']['camp_description'] ?? ''), 200);
+    $campMetaDescription = Str::limit(strip_tags($camp['description']['camp_description'] ?? ''), 200);
     $campPlaceLabel = listing_place_label([
         translate($camp['city'] ?? '') ?: ($camp['location'] ?? ''),
         translate($camp['region'] ?? ''),

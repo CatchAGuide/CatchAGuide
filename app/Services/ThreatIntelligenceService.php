@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Jenssegers\Agent\Agent;
+use Exception;
 
 class ThreatIntelligenceService
 {
@@ -298,7 +299,7 @@ class ThreatIntelligenceService
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to store threat intelligence data', [
                 'error' => $e->getMessage(),
                 'ip' => $threatData['ip']

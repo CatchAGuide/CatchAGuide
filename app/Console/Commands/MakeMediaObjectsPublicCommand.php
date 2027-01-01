@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Services\Media\MediaEnvironmentResolver;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class MakeMediaObjectsPublicCommand extends Command
 {
@@ -74,7 +75,7 @@ class MakeMediaObjectsPublicCommand extends Command
                     if ($updated % 500 === 0) {
                         $this->line("  Updated {$updated} file(s)…");
                     }
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     $failed++;
                     $this->warn("  Failed: {$file} — {$e->getMessage()}");
                 }

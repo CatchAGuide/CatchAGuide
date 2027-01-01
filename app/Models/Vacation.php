@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 
 use Akuechler\Geoly;
 use App\Traits\ModelImageTrait;
+use Illuminate\Support\Collection;
 
 class Vacation extends Model
 {
@@ -213,7 +214,7 @@ class Vacation extends Model
     /**
      * Get translated accommodations
      */
-    public function getTranslatedAccommodations(string $language = null): \Illuminate\Support\Collection
+    public function getTranslatedAccommodations(string $language = null): Collection
     {
         $language = $language ?: app()->getLocale();
         
@@ -225,7 +226,7 @@ class Vacation extends Model
     /**
      * Get translated boats
      */
-    public function getTranslatedBoats(string $language = null): \Illuminate\Support\Collection
+    public function getTranslatedBoats(string $language = null): Collection
     {
         $language = $language ?: app()->getLocale();
         
@@ -237,7 +238,7 @@ class Vacation extends Model
     /**
      * Get translated packages
      */
-    public function getTranslatedPackages(string $language = null): \Illuminate\Support\Collection
+    public function getTranslatedPackages(string $language = null): Collection
     {
         $language = $language ?: app()->getLocale();
         
@@ -249,7 +250,7 @@ class Vacation extends Model
     /**
      * Get translated guidings
      */
-    public function getTranslatedGuidings(string $language = null): \Illuminate\Support\Collection
+    public function getTranslatedGuidings(string $language = null): Collection
     {
         $language = $language ?: app()->getLocale();
         
@@ -261,7 +262,7 @@ class Vacation extends Model
     /**
      * Get translated extras
      */
-    public function getTranslatedExtras(string $language = null): \Illuminate\Support\Collection
+    public function getTranslatedExtras(string $language = null): Collection
     {
         $language = $language ?: app()->getLocale();
         

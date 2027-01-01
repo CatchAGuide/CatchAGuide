@@ -13,6 +13,8 @@ use App\Support\Maps\MapMarkerCollection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Contracts\Pagination\Paginator;
+use Countable;
 
 trait GuidingFilterOptimization
 {
@@ -368,10 +370,10 @@ trait GuidingFilterOptimization
      */
     protected function shouldLoadOtherGuidings($allGuidings): bool
     {
-        if ($allGuidings instanceof \Illuminate\Contracts\Pagination\Paginator) {
+        if ($allGuidings instanceof Paginator) {
             $count = method_exists($allGuidings, 'total') ? $allGuidings->total() : $allGuidings->count();
         } else {
-            $count = $allGuidings instanceof \Countable ? count($allGuidings) : 0;
+            $count = $allGuidings instanceof Countable ? count($allGuidings) : 0;
         }
         $max = (int) config('location_search.nearby_section_max_main_results', 12);
 
@@ -425,7 +427,7 @@ trait GuidingFilterOptimization
      */
     protected function buildMapGuidingsPayload($allGuidings, $otherguidings = []): array
     {
-        $main = collect($allGuidings instanceof \Illuminate\Contracts\Pagination\Paginator
+        $main = collect($allGuidings instanceof Paginator
             ? $allGuidings->items()
             : $allGuidings);
 

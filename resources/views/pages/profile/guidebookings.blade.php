@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @extends('pages.profile.layouts.profile')
 @section('title', __('profile.guidebookings'))
 @section('css_after')
@@ -69,9 +70,9 @@
                 <td>{{ $booking->guiding->title }}</td>
                 <td>
                     @if($booking->calendar_schedule)    
-                        {{ \Carbon\Carbon::parse($booking->calendar_schedule->date)->format('F j, Y') }}
+                        {{ Carbon::parse($booking->calendar_schedule->date)->format('F j, Y') }}
                     @elseif($booking->blocked_event)    
-                        {{ \Carbon\Carbon::parse($booking->blocked_event->from)->format('F j, Y') }}
+                        {{ Carbon::parse($booking->blocked_event->from)->format('F j, Y') }}
                     @else
                     <span class="badge badge-pill badge-danger">@lang('profile.bwm-notavailable')</span>
                         {{-- @lang('profile.cancel') --}}

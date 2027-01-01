@@ -25,7 +25,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        throw new \RuntimeException(
+        throw new RuntimeException(
             'Irreversible: restore destination_faqs from a pre-migration database backup instead of rolling back this migration.'
         );
     }

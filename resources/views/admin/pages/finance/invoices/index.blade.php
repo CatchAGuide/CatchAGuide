@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @extends('admin.layouts.app')
 
 @section('title', 'Finance – Invoice Overview')
@@ -218,7 +219,7 @@
                                                     <span class="badge bg-success">Paid</span>
                                                 @elseif($dueIso)
                                                     <div class="small">
-                                                        <span class="text-muted">{{ \Carbon\Carbon::parse($dueIso)->format('Y-m-d') }}</span>
+                                                        <span class="text-muted">{{ Carbon::parse($dueIso)->format('Y-m-d') }}</span>
                                                         @if($overdueDays > 0)
                                                             <span class="badge bg-danger ms-1">{{ $overdueDays }}d overdue</span>
                                                         @else
@@ -272,7 +273,7 @@
                                     $feePct = (float) config('finance.service_fee_rate', 0.10) * 100;
                                     $flatFrom = config('finance.flat_service_fee_from');
                                 @endphp
-                                Service fee: {{ rtrim(rtrim(number_format($feePct, 2, '.', ''), '0'), '.') }}% of the booking total{{ $flatFrom ? ' for bookings made from ' . \Carbon\Carbon::parse($flatFrom)->format('Y-m-d') . '; earlier bookings keep the old tiers: 10% (≤ €350), 7.5% (€350–€1,500), 3% (> €1,500)' : '' }}. Tax is provision × {{ rtrim(rtrim(number_format($taxPct, 2, '.', ''), '0'), '.') }}%.
+                                Service fee: {{ rtrim(rtrim(number_format($feePct, 2, '.', ''), '0'), '.') }}% of the booking total{{ $flatFrom ? ' for bookings made from ' . Carbon::parse($flatFrom)->format('Y-m-d') . '; earlier bookings keep the old tiers: 10% (≤ €350), 7.5% (€350–€1,500), 3% (> €1,500)' : '' }}. Tax is provision × {{ rtrim(rtrim(number_format($taxPct, 2, '.', ''), '0'), '.') }}%.
                             </div>
                         </div>
                     </div>

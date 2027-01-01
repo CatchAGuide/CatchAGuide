@@ -11,6 +11,7 @@ use App\Services\Vacation\VacationComponentSync;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Exception;
 
 class VacationsController extends Controller
 {
@@ -58,7 +59,7 @@ class VacationsController extends Controller
                             } else {
                                 $data[$field] = [];
                             }
-                        } catch (\Exception $e) {
+                        } catch (Exception $e) {
                             Log::error("Error processing JSON field {$field}:", [
                                 'error' => $e->getMessage(),
                                 'value' => $data[$field]
@@ -82,7 +83,7 @@ class VacationsController extends Controller
             }
 
             return $data;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in formatRequestData:', [
                 'error' => $e->getMessage(),
                 'stack_trace' => $e->getTraceAsString()
@@ -158,7 +159,7 @@ class VacationsController extends Controller
                     ->route('admin.vacations.index')
                     ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.vacation')]));
 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
                 Log::error('Error creating vacation:', [
                     'error' => $e->getMessage(),
@@ -167,7 +168,7 @@ class VacationsController extends Controller
                 throw $e;
             }
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in vacation store:', [
                 'error' => $e->getMessage(),
                 'stack_trace' => $e->getTraceAsString()
@@ -210,8 +211,8 @@ class VacationsController extends Controller
             });
 
             return response()->json($data);
-        } catch (\Exception $e) {
-            \Log::error('Error in vacation edit:', [
+        } catch (Exception $e) {
+            Log::error('Error in vacation edit:', [
                 'error' => $e->getMessage(),
                 'stack_trace' => $e->getTraceAsString()
             ]);
@@ -259,7 +260,7 @@ class VacationsController extends Controller
                     ->route('admin.vacations.index')
                     ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.vacation')]));
 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
                 Log::error('Error in vacation update:', [
                     'error' => $e->getMessage(),
@@ -268,7 +269,7 @@ class VacationsController extends Controller
                 throw $e;
             }
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in vacation update:', [
                 'error' => $e->getMessage(),
                 'stack_trace' => $e->getTraceAsString()
@@ -343,7 +344,7 @@ class VacationsController extends Controller
             ]);
 
             return view('admin.pages.vacations.show', compact('booking'));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in vacation booking show:', [
                 'error' => $e->getMessage(),
                 'stack_trace' => $e->getTraceAsString()

@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 class GuidingsDestinationTest extends TestCase
 {
@@ -34,8 +36,8 @@ class GuidingsDestinationTest extends TestCase
         Cache::forget('guiding_category_availability_v1');
 
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            DDoSProtectionMiddleware::class,
         ]);
 
         // These tests cover page rendering; the inventory gate has its own tests

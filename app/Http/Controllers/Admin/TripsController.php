@@ -19,6 +19,7 @@ use App\Services\Trip\TripSeoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class TripsController extends Controller
 {
@@ -101,7 +102,7 @@ class TripsController extends Controller
 
             return redirect()->route('admin.trips.index')
                 ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.trip')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('TripsController::store - Error creating trip', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -194,7 +195,7 @@ class TripsController extends Controller
 
             return redirect()->route('admin.trips.index')
                 ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.trip')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('TripsController::update - Error updating trip', [
                 'trip_id' => $trip->id,
                 'error'   => $e->getMessage(),

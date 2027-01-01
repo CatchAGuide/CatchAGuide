@@ -5,6 +5,7 @@ namespace App\Services\Translation;
 use Stichoza\GoogleTranslate\GoogleTranslate;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class GoogleTranslationService implements TranslationServiceInterface
 {
@@ -42,7 +43,7 @@ class GoogleTranslationService implements TranslationServiceInterface
             $this->cacheTranslation($text, $result);
             
             return $result;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Google Translation failed', [
                 'text' => substr($text, 0, 100),
                 'error' => $e->getMessage()
@@ -102,7 +103,7 @@ class GoogleTranslationService implements TranslationServiceInterface
             }
 
             return $translated;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Google Batch Translation failed', [
                 'to_language' => $toLanguage,
                 'from_language' => $fromLanguage,
@@ -143,7 +144,7 @@ class GoogleTranslationService implements TranslationServiceInterface
             }
 
             return 'de'; // Default fallback
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Language detection failed', [
                 'text' => substr($text, 0, 100),
                 'error' => $e->getMessage()

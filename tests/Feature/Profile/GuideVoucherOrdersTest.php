@@ -10,6 +10,8 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 
 class GuideVoucherOrdersTest extends TestCase
 {
@@ -24,8 +26,8 @@ class GuideVoucherOrdersTest extends TestCase
         URL::forceRootUrl('http://localhost');
         Storage::fake('local');
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
+            ThrottleRequests::class,
+            ThrottleRequestsWithRedis::class,
         ]);
     }
 

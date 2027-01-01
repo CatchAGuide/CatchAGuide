@@ -11,6 +11,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 class GuidingReviewSliderOrderTest extends TestCase
 {
@@ -24,8 +26,8 @@ class GuidingReviewSliderOrderTest extends TestCase
         URL::forceRootUrl('http://localhost');
 
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            DDoSProtectionMiddleware::class,
         ]);
     }
 

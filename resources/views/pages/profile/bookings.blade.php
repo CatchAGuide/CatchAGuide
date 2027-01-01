@@ -1,3 +1,5 @@
+@use('App\Models\Booking')
+@use('Carbon\Carbon')
 @extends('pages.profile.layouts.profile')
 @section('title', 'All Bookings')
 
@@ -703,7 +705,7 @@
                 $allGuideBookings = collect();
                 if(auth()->user()->canAccessGuideDashboard()) {
                     try {
-                        $allGuideBookings = \App\Models\Booking::whereHas('guiding', function($query) {
+                        $allGuideBookings = Booking::whereHas('guiding', function($query) {
                             $query->where('user_id', auth()->user()->id);
                         })->get();
                     } catch (\Exception $e) {
@@ -723,9 +725,9 @@
                 foreach($allMyBookings->where('status', 'accepted') as $booking) {
                     $bookDate = null;
                     if($booking->calendar_schedule && $booking->calendar_schedule->date) {
-                        $bookDate = \Carbon\Carbon::parse($booking->calendar_schedule->date);
+                        $bookDate = Carbon::parse($booking->calendar_schedule->date);
                     } elseif($booking->blocked_event && $booking->blocked_event->from) {
-                        $bookDate = \Carbon\Carbon::parse($booking->blocked_event->from);
+                        $bookDate = Carbon::parse($booking->blocked_event->from);
                     }
                     if($bookDate && $bookDate->isPast()) {
                         $completedBookings++;
@@ -734,9 +736,9 @@
                 foreach($allGuideBookings->where('status', 'accepted') as $booking) {
                     $bookDate = null;
                     if($booking->calendar_schedule && $booking->calendar_schedule->date) {
-                        $bookDate = \Carbon\Carbon::parse($booking->calendar_schedule->date);
+                        $bookDate = Carbon::parse($booking->calendar_schedule->date);
                     } elseif($booking->blocked_event && $booking->blocked_event->from) {
-                        $bookDate = \Carbon\Carbon::parse($booking->blocked_event->from);
+                        $bookDate = Carbon::parse($booking->blocked_event->from);
                     }
                     if($bookDate && $bookDate->isPast()) {
                         $completedBookings++;
@@ -836,8 +838,8 @@
                      data-completed="{{ 
                         $booking->status == 'accepted' && 
                         (
-                            ($booking->calendar_schedule && \Carbon\Carbon::parse($booking->calendar_schedule->date)->isPast()) ||
-                            ($booking->blocked_event && \Carbon\Carbon::parse($booking->blocked_event->from)->isPast())
+                            ($booking->calendar_schedule && Carbon::parse($booking->calendar_schedule->date)->isPast()) ||
+                            ($booking->blocked_event && Carbon::parse($booking->blocked_event->from)->isPast())
                         ) ? 'true' : 'false' 
                      }}"
                      data-created="{{ $booking->created_at->getTimestamp() }}"
@@ -894,9 +896,9 @@
                                     <h6>{{ __('profile.trip_date') }}</h6>
                                     <p>
                                         @if($booking->calendar_schedule)
-                                            {{ \Carbon\Carbon::parse($booking->calendar_schedule->date)->format('D, M j, Y') }}
+                                            {{ Carbon::parse($booking->calendar_schedule->date)->format('D, M j, Y') }}
                                         @elseif($booking->blocked_event)
-                                            {{ \Carbon\Carbon::parse($booking->blocked_event->from)->format('D, M j, Y') }}
+                                            {{ Carbon::parse($booking->blocked_event->from)->format('D, M j, Y') }}
                                         @else
                                             <span class="text-danger">Cancelled</span>
                                         @endif
@@ -1005,9 +1007,9 @@
                                             <div class="detail-row">
                                                 <strong>Scheduled Date:</strong> 
                                                 @if($booking->calendar_schedule)
-                                                    {{ \Carbon\Carbon::parse($booking->calendar_schedule->date)->format('l, F j, Y') }}
+                                                    {{ Carbon::parse($booking->calendar_schedule->date)->format('l, F j, Y') }}
                                                 @elseif($booking->blocked_event)
-                                                    {{ \Carbon\Carbon::parse($booking->blocked_event->from)->format('l, F j, Y') }}
+                                                    {{ Carbon::parse($booking->blocked_event->from)->format('l, F j, Y') }}
                                                 @else
                                                     <span class="text-danger">Date Not Available</span>
                                                 @endif
@@ -1162,7 +1164,7 @@
                                             
                                             // Check if booking was rescheduled
                                             if($booking->rescheduled_from_id) {
-                                                $originalBooking = \App\Models\Booking::find($booking->rescheduled_from_id);
+                                                $originalBooking = Booking::find($booking->rescheduled_from_id);
                                                 $rescheduleInfo = $originalBooking;
                                             }
                                         @endphp
@@ -1172,7 +1174,7 @@
                                                 <h6><i class="fas fa-calendar-alt"></i> Suggested Alternative Dates</h6>
                                                 <ul class="list-unstyled">
                                                     @foreach($alternativeDates as $altDate)
-                                                        <li><i class="fas fa-calendar"></i> {{ \Carbon\Carbon::parse($altDate)->format('l, F j, Y') }}</li>
+                                                        <li><i class="fas fa-calendar"></i> {{ Carbon::parse($altDate)->format('l, F j, Y') }}</li>
                                                     @endforeach
                                                 </ul>
                                                 <small class="text-muted">
@@ -1187,9 +1189,9 @@
                                                 <h6><i class="fas fa-sync-alt"></i> Reschedule Information</h6>
                                                 <p><strong>Original Booking Date:</strong> 
                                                     @if($rescheduleInfo->calendar_schedule)
-                                                        {{ \Carbon\Carbon::parse($rescheduleInfo->calendar_schedule->date)->format('l, F j, Y') }}
+                                                        {{ Carbon::parse($rescheduleInfo->calendar_schedule->date)->format('l, F j, Y') }}
                                                     @elseif($rescheduleInfo->blocked_event)
-                                                        {{ \Carbon\Carbon::parse($rescheduleInfo->blocked_event->from)->format('l, F j, Y') }}
+                                                        {{ Carbon::parse($rescheduleInfo->blocked_event->from)->format('l, F j, Y') }}
                                                     @else
                                                         Not available
                                                     @endif
@@ -1229,8 +1231,8 @@
                      data-completed="{{ 
                         $booking->status == 'accepted' && 
                         (
-                            ($booking->calendar_schedule && \Carbon\Carbon::parse($booking->calendar_schedule->date)->isPast()) ||
-                            ($booking->blocked_event && \Carbon\Carbon::parse($booking->blocked_event->from)->isPast())
+                            ($booking->calendar_schedule && Carbon::parse($booking->calendar_schedule->date)->isPast()) ||
+                            ($booking->blocked_event && Carbon::parse($booking->blocked_event->from)->isPast())
                         ) ? 'true' : 'false' 
                      }}"
                      data-created="{{ $booking->created_at->getTimestamp() }}"
@@ -1287,9 +1289,9 @@
                                     <h6>{{ __('profile.trip_date') }}</h6>
                                     <p>
                                         @if($booking->calendar_schedule)
-                                            {{ \Carbon\Carbon::parse($booking->calendar_schedule->date)->format('D, M j, Y') }}
+                                            {{ Carbon::parse($booking->calendar_schedule->date)->format('D, M j, Y') }}
                                         @elseif($booking->blocked_event)
-                                            {{ \Carbon\Carbon::parse($booking->blocked_event->from)->format('D, M j, Y') }}
+                                            {{ Carbon::parse($booking->blocked_event->from)->format('D, M j, Y') }}
                                         @else
                                             <span class="text-danger">Not Available</span>
                                         @endif
@@ -1392,9 +1394,9 @@
                                             <div class="detail-row">
                                                 <strong>Service Date:</strong> 
                                                 @if($booking->calendar_schedule)
-                                                    {{ \Carbon\Carbon::parse($booking->calendar_schedule->date)->format('l, F j, Y') }}
+                                                    {{ Carbon::parse($booking->calendar_schedule->date)->format('l, F j, Y') }}
                                                 @elseif($booking->blocked_event)
-                                                    {{ \Carbon\Carbon::parse($booking->blocked_event->from)->format('l, F j, Y') }}
+                                                    {{ Carbon::parse($booking->blocked_event->from)->format('l, F j, Y') }}
                                                 @else
                                                     <span class="text-danger">Date Not Available</span>
                                                 @endif
@@ -1534,7 +1536,7 @@
                                             
                                             // Check if booking was rescheduled
                                             if($booking->rescheduled_from_id) {
-                                                $originalBooking = \App\Models\Booking::find($booking->rescheduled_from_id);
+                                                $originalBooking = Booking::find($booking->rescheduled_from_id);
                                                 $rescheduleInfo = $originalBooking;
                                             }
                                         @endphp
@@ -1544,7 +1546,7 @@
                                                 <h6><i class="fas fa-calendar-alt"></i> Suggested Alternative Dates</h6>
                                                 <ul class="list-unstyled">
                                                     @foreach($alternativeDates as $altDate)
-                                                        <li><i class="fas fa-calendar"></i> {{ \Carbon\Carbon::parse($altDate)->format('l, F j, Y') }}</li>
+                                                        <li><i class="fas fa-calendar"></i> {{ Carbon::parse($altDate)->format('l, F j, Y') }}</li>
                                                     @endforeach
                                                 </ul>
                                                 <small class="text-muted">
@@ -1559,9 +1561,9 @@
                                                 <h6><i class="fas fa-sync-alt"></i> Reschedule Information</h6>
                                                 <p><strong>Original Booking Date:</strong> 
                                                     @if($rescheduleInfo->calendar_schedule)
-                                                        {{ \Carbon\Carbon::parse($rescheduleInfo->calendar_schedule->date)->format('l, F j, Y') }}
+                                                        {{ Carbon::parse($rescheduleInfo->calendar_schedule->date)->format('l, F j, Y') }}
                                                     @elseif($rescheduleInfo->blocked_event)
-                                                        {{ \Carbon\Carbon::parse($rescheduleInfo->blocked_event->from)->format('l, F j, Y') }}
+                                                        {{ Carbon::parse($rescheduleInfo->blocked_event->from)->format('l, F j, Y') }}
                                                     @else
                                                         Not available
                                                     @endif

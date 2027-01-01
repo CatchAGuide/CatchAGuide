@@ -5,6 +5,7 @@ namespace Tests\Feature\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
+use Illuminate\Contracts\Http\Kernel;
 
 class DestinationenRedirectTest extends TestCase
 {
@@ -15,7 +16,7 @@ class DestinationenRedirectTest extends TestCase
 
     public function test_destinationen_permanently_redirects_to_destination(): void
     {
-        $kernel = $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
+        $kernel = $this->app->make(Kernel::class);
         $response = $kernel->handle(Request::create('/destinationen', 'GET'));
 
         $this->assertSame(301, $response->getStatusCode());

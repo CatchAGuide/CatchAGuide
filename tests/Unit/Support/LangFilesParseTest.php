@@ -5,6 +5,7 @@ namespace Tests\Unit\Support;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ParseError;
 
 /**
  * A parse error in a lang file only surfaces when a page loads that file in that locale
@@ -25,7 +26,7 @@ class LangFilesParseTest extends TestCase
 
             try {
                 $lines = require $file->getPathname();
-            } catch (\ParseError $e) {
+            } catch (ParseError $e) {
                 $this->fail($file->getPathname().':'.$e->getLine().' '.$e->getMessage());
             }
 

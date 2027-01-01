@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 <!-- app-Header -->
 <div class="app-header header sticky">
     <div class="container-fluid main-container">
@@ -46,7 +47,7 @@
                                         </div>
                                         <div class="fw-semibold small mt-1">{{ $notification->title }}</div>
                                         @if($notification->body)
-                                            <small class="text-muted d-block">{{ \Illuminate\Support\Str::limit($notification->body, 80) }}</small>
+                                            <small class="text-muted d-block">{{ Str::limit($notification->body, 80) }}</small>
                                         @endif
                                     </div>
                                     <small class="text-muted text-nowrap ms-2">

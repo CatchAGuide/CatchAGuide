@@ -7,6 +7,7 @@ use App\Models\UserInformation;
 use App\Services\Media\GuideProfilePhotoUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use RuntimeException;
 
 class GuideProfileService
 {
@@ -23,7 +24,7 @@ class GuideProfileService
     public function update(User $user, Request $request): User
     {
         if (! $user->canViewGuideTools()) {
-            throw new \RuntimeException('User cannot access guide profile.');
+            throw new RuntimeException('User cannot access guide profile.');
         }
 
         $user->bar_allowed = $request->boolean('bar_allowed');

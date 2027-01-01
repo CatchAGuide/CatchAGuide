@@ -4,6 +4,7 @@ namespace App\Services\Media;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Copies a listing's images into another entity's folder ({folder}/{id}/…), e.g. when a guide
@@ -65,7 +66,7 @@ class ListingMediaCopier
             $this->paths->forgetExistsCache($target);
 
             return $target;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::warning('Listing media copy failed', ['path' => $path, 'error' => $e->getMessage()]);
 
             return null;

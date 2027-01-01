@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 use Throwable;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 /**
  * The public site still works, in both languages and with the CRM on: every public page without
@@ -39,9 +42,9 @@ class PublicSiteSmokeTest extends TestCase
 
         config(['crm.enabled' => true]);
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            ThrottleRequestsWithRedis::class,
+            DDoSProtectionMiddleware::class,
         ]);
     }
 

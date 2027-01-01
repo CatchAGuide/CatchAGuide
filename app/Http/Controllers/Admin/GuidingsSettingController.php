@@ -24,6 +24,7 @@ use App\Models\BoatExtras;
 use App\Models\Facility;
 use App\Models\KitchenEquipment;
 use Illuminate\Http\Request;
+use Throwable;
 
 class GuidingsSettingController extends Controller
 {
@@ -490,7 +491,7 @@ class GuidingsSettingController extends Controller
             $viewPath = $this->getEmailViewPath($template);
 
             return response(view($viewPath, $data)->render());
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return response($this->renderPreviewErrorHtml($template, $e), 200);
         }
     }
@@ -508,7 +509,7 @@ class GuidingsSettingController extends Controller
                 'template_name' => $this->getTemplateName($template),
                 'locale' => $locale,
             ]);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return response()->json([
                 'html' => $this->renderPreviewErrorHtml($template, $e),
                 'template_name' => $this->getTemplateName($template),
@@ -517,7 +518,7 @@ class GuidingsSettingController extends Controller
         }
     }
 
-    private function renderPreviewErrorHtml(string $template, \Throwable $e): string
+    private function renderPreviewErrorHtml(string $template, Throwable $e): string
     {
         $name = e($this->getTemplateName($template));
         $message = e($e->getMessage());

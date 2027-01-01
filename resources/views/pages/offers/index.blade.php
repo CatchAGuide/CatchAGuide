@@ -1,3 +1,5 @@
+@use('App\Services\Seo\SeoRobotsPolicy')
+@use('Illuminate\Support\Str')
 @extends('layouts.app-v2')
 
 @php
@@ -7,10 +9,10 @@
 @section('title', $listingTitle)
 @section('header_title', $listingTitle)
 @section('header_sub_title', $vm->pageSubtitle())
-@section('description', \Illuminate\Support\Str::limit($vm->pageSubtitle(), 155))
+@section('description', Str::limit($vm->pageSubtitle(), 155))
 
 @php
-    $seoRobots = app(\App\Services\Seo\SeoRobotsPolicy::class);
+    $seoRobots = app(SeoRobotsPolicy::class);
 @endphp
 @if($seoRobots->shouldNoindexOffers(request()))
     @section('meta_robots')

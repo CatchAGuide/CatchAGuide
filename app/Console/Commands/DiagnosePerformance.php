@@ -8,6 +8,7 @@ use App\Services\GuidingFilterService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use PDO;
 
 class DiagnosePerformance extends Command
 {
@@ -126,7 +127,7 @@ class DiagnosePerformance extends Command
         $this->info('🌍 Environment Information...');
         
         $this->line("  🐘 PHP Version: " . PHP_VERSION);
-        $this->line("  🗄️  Database: " . DB::connection()->getPdo()->getAttribute(\PDO::ATTR_SERVER_VERSION));
+        $this->line("  🗄️  Database: " . DB::connection()->getPdo()->getAttribute(PDO::ATTR_SERVER_VERSION));
         $this->line("  💾 Memory Limit: " . ini_get('memory_limit'));
         $this->line("  ⏱️  Max Execution Time: " . ini_get('max_execution_time') . "s");
         $this->line("  🚀 OPcache Enabled: " . (function_exists('opcache_get_status') && opcache_get_status() ? 'Yes' : 'No'));

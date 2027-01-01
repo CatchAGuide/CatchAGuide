@@ -13,6 +13,7 @@ use App\Services\Media\ListingGalleryImageProcessor;
 use App\Services\Media\ListingMediaRelocator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class AccommodationsController extends Controller
 {
@@ -104,7 +105,7 @@ class AccommodationsController extends Controller
 
             return redirect()->route('admin.accommodations.index')
                 ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.accommodation')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('AccommodationsController::store - Error creating accommodation', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -205,7 +206,7 @@ class AccommodationsController extends Controller
 
             return redirect()->route('admin.accommodations.index')
                 ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.accommodation')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('AccommodationsController::update - Error updating accommodation', [
                 'accommodation_id' => $accommodation->id,
                 'error' => $e->getMessage(),

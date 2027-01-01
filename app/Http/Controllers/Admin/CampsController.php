@@ -14,6 +14,7 @@ use App\Services\Media\ListingGalleryImageProcessor;
 use App\Services\Media\ListingMediaRelocator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class CampsController extends Controller
 {
@@ -114,7 +115,7 @@ class CampsController extends Controller
 
             return redirect()->route('admin.camps.index')
                 ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.camp')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('CampsController::store - Error creating camp', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -267,7 +268,7 @@ class CampsController extends Controller
 
             return redirect()->route('admin.camps.index')
                 ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.camp')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('CampsController::update - Error updating camp', [
                 'camp_id' => $camp->id,
                 'error' => $e->getMessage(),

@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 class VacationListingLayoutTest extends TestCase
 {
@@ -22,8 +24,8 @@ class VacationListingLayoutTest extends TestCase
         URL::forceRootUrl('http://localhost');
 
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            DDoSProtectionMiddleware::class,
         ]);
     }
 

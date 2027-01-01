@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @extends('admin.layouts.app')
 
 @php($t = __('admin.financial_dashboard'))
@@ -71,7 +72,7 @@
                         <label>{{ $t['filter_month'] }}</label>
                         <select class="form-select form-select-sm" x-model.number="month" @change="queueReload()" :disabled="period === 'all'">
                             @foreach(range(1, 12) as $m)
-                                <option value="{{ $m }}">{{ \Carbon\Carbon::createFromDate((int) date('Y'), $m, 1)->translatedFormat('F') }}</option>
+                                <option value="{{ $m }}">{{ Carbon::createFromDate((int) date('Y'), $m, 1)->translatedFormat('F') }}</option>
                             @endforeach
                         </select>
                     </div>

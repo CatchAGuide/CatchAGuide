@@ -15,6 +15,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use InvalidArgumentException;
+use Throwable;
 
 class GuideCertificateService
 {
@@ -68,7 +70,7 @@ class GuideCertificateService
         ?GuideCertificate $replace = null,
     ): GuideCertificate {
         if ($replace !== null && $replace->user_id !== $user->id) {
-            throw new \InvalidArgumentException('Certificate belongs to another guide.');
+            throw new InvalidArgumentException('Certificate belongs to another guide.');
         }
 
         $path = $this->storage->store($file, config('guide_area.certificates.folder', 'guide-certificates').'/'.$user->id);
@@ -153,7 +155,7 @@ class GuideCertificateService
     {
         try {
             $this->storage->delete($disk, $path);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::warning('Guide certificate file delete failed', ['path' => $path, 'error' => $e->getMessage()]);
         }
     }

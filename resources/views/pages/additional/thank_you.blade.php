@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @extends('layouts.app')
 
 @include('layouts.partials.conversion-datalayer')
@@ -247,7 +248,7 @@
                             </div>
                             <div class="detail-row">
                                 <span class="detail-label">@lang('thank-you.tour_date')</span>
-                                <span class="detail-value">{{ \Carbon\Carbon::parse($booking->book_date)->format('d.m.Y') }}</span>
+                                <span class="detail-value">{{ Carbon::parse($booking->book_date)->format('d.m.Y') }}</span>
                             </div>
                             <div class="detail-row">
                                 <span class="detail-label">@lang('thank-you.number_of_participants')</span>

@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use App\Services\DDoSProtectionService;
 use App\Services\DDoSNotificationService;
 use App\Services\Translation\Support\FishingCopyGoogleTranslator;
+use Exception;
 
 class GeminiTranslationService implements TranslationServiceInterface
 {
@@ -68,7 +69,7 @@ class GeminiTranslationService implements TranslationServiceInterface
                 if ($result['blocked']) {
                     throw new TranslationException('Rate limit exceeded. Please try again later.');
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 // If DDoS protection fails (e.g., no session), just continue
                 Log::warning('DDoS protection skipped: ' . $e->getMessage());
             }
@@ -90,7 +91,7 @@ class GeminiTranslationService implements TranslationServiceInterface
             $this->logApiUsage($text, true);
             
             return $result;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->logApiUsage($text, false);
             
             // Fallback to Google Translate
@@ -101,7 +102,7 @@ class GeminiTranslationService implements TranslationServiceInterface
             
             try {
                 return $this->googleTranslateFallback($text, $targetLanguage);
-            } catch (\Exception $fallbackError) {
+            } catch (Exception $fallbackError) {
                 Log::error('Both Gemini and Google Translate failed', [
                     'gemini_error' => $e->getMessage(),
                     'google_error' => $fallbackError->getMessage(),
@@ -237,7 +238,7 @@ class GeminiTranslationService implements TranslationServiceInterface
         // Otherwise use IP address (for web requests)
         try {
             return 'ip_' . request()->ip();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return 'unknown';
         }
     }
@@ -336,7 +337,7 @@ class GeminiTranslationService implements TranslationServiceInterface
             try {
                 $logData['ip'] = request()->ip();
                 $logData['user_agent'] = request()->userAgent();
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $logData['ip'] = 'N/A';
                 $logData['user_agent'] = 'N/A';
             }
@@ -470,7 +471,7 @@ class GeminiTranslationService implements TranslationServiceInterface
             }
 
             return $translated;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Gemini Batch Translation failed', [
                 'to_language' => $toLanguage,
                 'from_language' => $fromLanguage,
@@ -503,7 +504,7 @@ class GeminiTranslationService implements TranslationServiceInterface
             }
 
             return 'de'; // Default fallback
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Gemini language detection failed', [
                 'text' => substr($text, 0, 100),
                 'error' => $e->getMessage()
@@ -531,7 +532,7 @@ class GeminiTranslationService implements TranslationServiceInterface
             ]);
 
             return $translate;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Google Translate fallback failed', [
                 'error' => $e->getMessage(),
                 'text' => substr($text, 0, 100)

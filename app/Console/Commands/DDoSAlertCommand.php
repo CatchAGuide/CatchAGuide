@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Services\DDoSNotificationService;
+use Exception;
 
 class DDoSAlertCommand extends Command
 {
@@ -41,7 +42,7 @@ class DDoSAlertCommand extends Command
             $this->line('✅ Test alert sent successfully!');
             $this->line('📬 Check your email: ' . config('mail.admin_email'));
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error('❌ Failed to send test alert: ' . $e->getMessage());
         }
     }

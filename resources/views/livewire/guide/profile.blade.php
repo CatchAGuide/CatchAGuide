@@ -1,3 +1,4 @@
+@use('App\Enums\CertificateStatus')
 <div class="ga-page">
     <header class="ga-page__header">
         <div>
@@ -140,15 +141,15 @@
                 @foreach ($certificateRows as $row)
                     @php($certificate = $row['certificate'])
                     <li class="ga-cert" wire:key="cert-{{ $certificate?->id ?? 'empty-'.$row['type'] }}">
-                        <span @class(['ga-cert__icon', 'is-verified' => $certificate?->status === \App\Enums\CertificateStatus::Verified]) aria-hidden="true"><i class="fas fa-shield-alt"></i></span>
+                        <span @class(['ga-cert__icon', 'is-verified' => $certificate?->status === CertificateStatus::Verified]) aria-hidden="true"><i class="fas fa-shield-alt"></i></span>
                         <div class="ga-cert__text">
                             <div class="ga-cert__name">{{ $certificate ? $certificate->label() : __('guide_area.certificates.types.'.$row['type']) }}</div>
                             <div class="ga-cert__meta">
                                 @if (! $certificate)
                                     {{ __('guide_area.certificates.recommended_hint') }}
-                                @elseif ($certificate->status === \App\Enums\CertificateStatus::Verified && $certificate->valid_until)
+                                @elseif ($certificate->status === CertificateStatus::Verified && $certificate->valid_until)
                                     {{ __('guide_area.certificates.valid_until_short', ['date' => $certificate->valid_until->translatedFormat('M Y')]) }}
-                                @elseif ($certificate->status === \App\Enums\CertificateStatus::Rejected && $certificate->rejection_reason)
+                                @elseif ($certificate->status === CertificateStatus::Rejected && $certificate->rejection_reason)
                                     {{ __('guide_area.certificates.rejected_reason', ['reason' => $certificate->rejection_reason]) }}
                                 @else
                                     {{ __('guide_area.certificates.uploaded_on', ['date' => $certificate->updated_at->translatedFormat('j M Y')]) }}
@@ -168,9 +169,9 @@
                                 @else
                                     <span @class([
                                         'ga-status',
-                                        'ga-status--success' => $certificate->status === \App\Enums\CertificateStatus::Verified,
-                                        'ga-status--warning' => $certificate->status === \App\Enums\CertificateStatus::InReview,
-                                        'ga-status--danger' => $certificate->status === \App\Enums\CertificateStatus::Rejected,
+                                        'ga-status--success' => $certificate->status === CertificateStatus::Verified,
+                                        'ga-status--warning' => $certificate->status === CertificateStatus::InReview,
+                                        'ga-status--danger' => $certificate->status === CertificateStatus::Rejected,
                                     ])>{{ __($certificate->status->labelKey()) }}</span>
                                 @endif
                                 <button type="button" class="ga-btn ga-btn--outline ga-btn--sm" wire:click="openCertificateForm('', {{ $certificate->id }})">{{ __('guide_area.certificates.replace') }}</button>

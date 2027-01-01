@@ -7,6 +7,10 @@ use App\Models\GuidingBoatType;
 use App\Models\RentalBoatRequirement;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use App\Models\BoatExtras;
+use App\Models\Inclussion;
+use App\Models\GuidingBoatDescription;
+use Illuminate\Database\Eloquent\Collection;
 
 class RentalBoatCacheService
 {
@@ -25,25 +29,25 @@ class RentalBoatCacheService
             $nameField = $locale == 'en' ? 'name_en' : 'name';
 
             return [
-                'rentalBoatTypes' => \App\Models\GuidingBoatType::all()->map(function($item) use ($nameField) {
+                'rentalBoatTypes' => GuidingBoatType::all()->map(function($item) use ($nameField) {
                     return [
                         'value' => $item->$nameField,
                         'id' => $item->id
                     ];
                 }),
-                'boatExtras' => \App\Models\BoatExtras::all()->map(function($item) use ($nameField) {
+                'boatExtras' => BoatExtras::all()->map(function($item) use ($nameField) {
                     return [
                         'value' => $item->$nameField,
                         'id' => $item->id
                     ];
                 }),
-                'inclusions' => \App\Models\Inclussion::all()->map(function($item) use ($nameField) {
+                'inclusions' => Inclussion::all()->map(function($item) use ($nameField) {
                     return [
                         'value' => $item->$nameField,
                         'id' => $item->id
                     ];
                 }),
-                'guiding_boat_descriptions' => \App\Models\GuidingBoatDescription::all()->map(function($item) use ($nameField) {
+                'guiding_boat_descriptions' => GuidingBoatDescription::all()->map(function($item) use ($nameField) {
                     return [
                         'value' => $item->$nameField,
                         'id' => $item->id
@@ -57,7 +61,7 @@ class RentalBoatCacheService
     /**
      * Get cached rental boats list
      */
-    public function getRentalBoatsList(): \Illuminate\Database\Eloquent\Collection
+    public function getRentalBoatsList(): Collection
     {
         return Cache::remember(self::RENTAL_BOATS_CACHE_KEY, self::CACHE_TTL, function () {
             return RentalBoat::with(['user', 'employee'])

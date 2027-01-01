@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @extends('admin.layouts.app')
 
 @section('title', 'Guide requests')
@@ -17,7 +18,7 @@
         $birthday = null;
         if ($info && filled($info->birthday)) {
             try {
-                $birthday = \Carbon\Carbon::parse($info->birthday)->format('Y-m-d');
+                $birthday = Carbon::parse($info->birthday)->format('Y-m-d');
             } catch (\Throwable $e) {
                 $birthday = (string) $info->birthday;
             }

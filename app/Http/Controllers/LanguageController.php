@@ -19,8 +19,8 @@ class LanguageController extends Controller
         ]);
 
         if (app()->environment('production')) {
-            $english = rtrim((string) config('cag.en_app_url', env('EN_APP_URL', 'https://www.catchaguide.com')), '/');
-            $german = rtrim((string) config('cag.de_app_url', env('DE_APP_URL', 'https://www.catchaguide.de')), '/');
+            $english = rtrim((string) config('cag.en_app_url'), '/');
+            $german = rtrim((string) config('cag.de_app_url'), '/');
 
             if ($request->filled('redirect_url')) {
                 $targetPath = (string) $request->input('redirect_url');

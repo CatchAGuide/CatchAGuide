@@ -8,6 +8,7 @@ use Spatie\Sluggable\SlugOptions;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Str;
 
 class GuideThread extends Model
 {
@@ -41,7 +42,7 @@ class GuideThread extends Model
 
     public function getThumbnailPath()
     {
-        $thumbnail_path = \Str::replace('public', 'storage', $this->thumbnail_path);
+        $thumbnail_path = Str::replace('public', 'storage', $this->thumbnail_path);
 
         return url('/'.$thumbnail_path);
     }

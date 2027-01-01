@@ -20,6 +20,7 @@ use App\Services\Translation\ListingTranslationService;
 use App\Services\Translation\ListingViewTranslationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use App\Support\Maps\MapMarkerCollection;
 
 class VacationPillarPageService
 {
@@ -158,7 +159,7 @@ class VacationPillarPageService
 
             $this->viewTranslation->applyToCollection($trips, ListingTranslationService::TYPE_TRIP);
 
-            return \App\Support\Maps\MapMarkerCollection::fromTrips($trips, $filter->productPageQuery());
+            return MapMarkerCollection::fromTrips($trips, $filter->productPageQuery());
         }
 
         if ($pillar === VacationPillar::Camps) {
@@ -170,7 +171,7 @@ class VacationPillarPageService
 
             $this->viewTranslation->applyToCollection($camps, ListingTranslationService::TYPE_CAMP);
 
-            return \App\Support\Maps\MapMarkerCollection::fromCamps($camps, $filter->productPageQuery());
+            return MapMarkerCollection::fromCamps($camps, $filter->productPageQuery());
         }
 
         return [];

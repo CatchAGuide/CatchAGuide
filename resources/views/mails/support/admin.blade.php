@@ -8,7 +8,7 @@
     <tr><td style="padding: 4px 0; color: #777;">{{ __('guide_area.support.fields.subject') }}</td><td style="padding: 4px 0;">{{ $ticket->subject }}</td></tr>
 </table>
 
-<div style="border: 1px solid #e0e0e0; border-radius: 12px; padding: 16px 20px; margin: 20px 0; background: #f8f9fa; font-size: 14px; color: #444; line-height: 1.6; white-space: pre-line;">{{ \Illuminate\Support\Str::limit($entry->body, 3000) }}</div>
+<div style="border: 1px solid #e0e0e0; border-radius: 12px; padding: 16px 20px; margin: 20px 0; background: #f8f9fa; font-size: 14px; color: #444; line-height: 1.6; white-space: pre-line;">{{ Str::limit($entry->body, 3000) }}</div>
 
 @if ($entry->attachments->isNotEmpty())
     <p style="font-size: 13px; color: #666;">{{ trans_choice('guide_area.support.files_count', $entry->attachments->count(), ['count' => $entry->attachments->count()]) }}</p>

@@ -346,8 +346,18 @@ These apply to all new/changed code in this repo, not just Cursor sessions.
 
 - **Laravel/SOLID**: thin controllers — no business rules, queries, or formatting in them; extract Services/Actions/
   Traits. Prefer Eloquent (relationships, scopes, eager `with()`) over `DB::`/raw SQL; justify raw SQL when used.
-  Always `use` classes at the top — never inline fully-qualified `\App\Models\X::...`. Search for an existing
-  Service/Trait/scope/Livewire component/Blade partial before adding a new one.
+  Search for an existing Service/Trait/scope/Livewire component/Blade partial before adding a new one.
+- **Imports, never inline namespaces**: every class is imported with `use` at the top of the file and used by its
+  short name, including global ones (`use Exception;`, `use Throwable;`) and facades
+  (`use Illuminate\Support\Facades\Log;`, not `\Log::`). Never write `\App\Models\X::...`, `new \Foo\Bar`,
+  `catch (\Exception $e)` inline. In Blade put `@use('App\Models\X')` at the top of the view (or `use` inside an
+  existing top `@php` block). If the short name clashes, import with an alias (`use App\Models\Cache as
+  CacheModel;`). Enforced by `tests/Unit/Architecture/CodeConventionsTest.php`.
+- **Config, never env() in code**: `env()` is called only inside `config/*.php`. Every setting (keys, URLs,
+  feature flags, limits, service credentials) gets a key in the matching config file (a new file for a new
+  system, e.g. `config/crm.php`), read with `config('file.key')`. No `env()` fallbacks in code either:
+  `config('cag.en_app_url', env(...))` is wrong, put the default in the config file. `env()` returns null once the
+  config is cached in production. Also enforced by `CodeConventionsTest`.
 - **i18n**: locales are `resources/lang/{en,de}/`. Never hardcode user-facing text (Blade, Livewire, controllers,
   validation messages, flashes, emails) — use `__('file.key')` / `@lang` / `trans()`. Adding a copy key means adding
   it to **both** `en` and `de`. Prefer extending an existing lang file over creating a new one.

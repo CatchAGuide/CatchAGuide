@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Log;
 
 class AddIndexesForPerformance extends Migration
 {
@@ -47,9 +48,9 @@ class AddIndexesForPerformance extends Migration
                 $table->index(['status', 'max_guests'], 'idx_guidings_status_guests');
                 $table->index(['status', 'is_boat'], 'idx_guidings_status_boat');
             });
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Log the error but don't fail the migration
-            \Log::info('Some indexes may already exist: ' . $e->getMessage());
+            Log::info('Some indexes may already exist: ' . $e->getMessage());
         }
 
         // Add indexes for related tables
@@ -59,8 +60,8 @@ class AddIndexesForPerformance extends Migration
                     $table->index(['id', 'name'], 'idx_targets_id_name');
                 });
             }
-        } catch (\Exception $e) {
-            \Log::info('Targets index may already exist: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::info('Targets index may already exist: ' . $e->getMessage());
         }
 
         try {
@@ -69,8 +70,8 @@ class AddIndexesForPerformance extends Migration
                     $table->index(['id', 'name'], 'idx_methods_id_name');
                 });
             }
-        } catch (\Exception $e) {
-            \Log::info('Methods index may already exist: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::info('Methods index may already exist: ' . $e->getMessage());
         }
 
         try {
@@ -79,8 +80,8 @@ class AddIndexesForPerformance extends Migration
                     $table->index(['id', 'name'], 'idx_waters_id_name');
                 });
             }
-        } catch (\Exception $e) {
-            \Log::info('Waters index may already exist: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::info('Waters index may already exist: ' . $e->getMessage());
         }
     }
 
@@ -106,8 +107,8 @@ class AddIndexesForPerformance extends Migration
                 $table->dropIndex('idx_guidings_status_guests');
                 $table->dropIndex('idx_guidings_status_boat');
             });
-        } catch (\Exception $e) {
-            \Log::info('Error dropping guidings indexes: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::info('Error dropping guidings indexes: ' . $e->getMessage());
         }
 
         try {
@@ -116,8 +117,8 @@ class AddIndexesForPerformance extends Migration
                     $table->dropIndex('idx_targets_id_name');
                 });
             }
-        } catch (\Exception $e) {
-            \Log::info('Error dropping targets index: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::info('Error dropping targets index: ' . $e->getMessage());
         }
 
         try {
@@ -126,8 +127,8 @@ class AddIndexesForPerformance extends Migration
                     $table->dropIndex('idx_methods_id_name');
                 });
             }
-        } catch (\Exception $e) {
-            \Log::info('Error dropping methods index: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::info('Error dropping methods index: ' . $e->getMessage());
         }
 
         try {
@@ -136,8 +137,8 @@ class AddIndexesForPerformance extends Migration
                     $table->dropIndex('idx_waters_id_name');
                 });
             }
-        } catch (\Exception $e) {
-            \Log::info('Error dropping waters index: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::info('Error dropping waters index: ' . $e->getMessage());
         }
     }
 }

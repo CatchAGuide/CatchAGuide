@@ -1,9 +1,10 @@
+@use('App\Contracts\Booking\HasStatusHistoryContract')
 {{--
     Status menu + "changed by" line for an admin request list (camp/trip requests, voucher orders,
     contact requests: the CRM steps; product reports: open / in process / done).
     Needs admin.partials.booking-status-history once on the page (modal, styles and the click handler).
 
-    @param \App\Contracts\Booking\HasStatusHistoryContract $item
+    @param HasStatusHistoryContract $item
     @param string $updateUrl
     @param string $historyUrl
     @param string|null $summary

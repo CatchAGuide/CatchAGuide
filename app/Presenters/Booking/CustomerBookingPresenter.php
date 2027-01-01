@@ -9,6 +9,7 @@ use App\Models\CampVacationBooking;
 use App\Models\TripBooking;
 use App\Models\VoucherOrder;
 use Illuminate\Support\Carbon;
+use DateTimeInterface;
 
 /**
  * Bookings as the guest sees them on /profile/bookings and the customer Overview: tour
@@ -202,7 +203,7 @@ class CustomerBookingPresenter
     }
 
     /** "Sat, 14 Nov 2026" (spec 2.2). */
-    private function day(Carbon|\DateTimeInterface $date): string
+    private function day(Carbon|DateTimeInterface $date): string
     {
         return Carbon::instance($date)->translatedFormat('D, j M Y');
     }

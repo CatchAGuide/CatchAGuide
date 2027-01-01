@@ -4,6 +4,7 @@ namespace Tests\Unit\Services\Security;
 
 use App\Services\Security\ThreatVerdictService;
 use Tests\TestCase;
+use App\Services\Security\ThreatVerdict;
 
 class ThreatVerdictServiceTest extends TestCase
 {
@@ -125,7 +126,7 @@ class ThreatVerdictServiceTest extends TestCase
     /**
      * @param  array<string, mixed>  $overrides
      */
-    private function assess(array $overrides): \App\Services\Security\ThreatVerdict
+    private function assess(array $overrides): ThreatVerdict
     {
         $profile = array_merge([
             'events' => 1,

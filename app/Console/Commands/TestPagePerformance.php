@@ -7,6 +7,7 @@ use App\Models\Guiding;
 use Illuminate\Support\Facades\View;
 use Illuminate\Http\Request;
 use App\Http\Controllers\GuidingsController;
+use Exception;
 
 class TestPagePerformance extends Command
 {
@@ -29,7 +30,7 @@ class TestPagePerformance extends Command
             $response = $controller->index($request);
             $controllerTime = round((microtime(true) - $start) * 1000, 2);
             $this->line("   ✅ Controller execution: {$controllerTime}ms");
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error("   ❌ Controller failed: " . $e->getMessage());
             return;
         }
@@ -91,7 +92,7 @@ class TestPagePerformance extends Command
             $viewTime = round((microtime(true) - $start) * 1000, 2);
             $this->line("   🎨 View rendering (5 guidings): {$viewTime}ms");
             $this->line("   📄 HTML size: " . number_format(strlen($html)) . " characters");
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error("   ❌ View rendering failed: " . $e->getMessage());
         }
 

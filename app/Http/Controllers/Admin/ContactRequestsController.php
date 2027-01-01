@@ -8,6 +8,7 @@ use App\Services\Booking\BookingStatusHistory;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class ContactRequestsController extends Controller
 {
@@ -68,7 +69,7 @@ class ContactRequestsController extends Controller
                 $message->to($contactSubmission->email, $contactSubmission->name ?? null)
                     ->subject($validated['subject']);
             });
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             return redirect()
                 ->route('admin.contact-requests.index')
                 ->with('error', __('admin.flash.reply_failed'));

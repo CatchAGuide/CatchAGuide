@@ -1,3 +1,4 @@
+@use('App\Services\Translation\GuidingTranslationService')
 @extends('admin.layouts.app')
 
 @section('title', __('admin.guidings.page_title'))
@@ -272,8 +273,8 @@
                                 </thead>
                                 <tbody>
                                     @php
-                                        $translationService = app(\App\Services\Translation\GuidingTranslationService::class);
-                                        $translationTargetLangs = \App\Services\Translation\GuidingTranslationService::defaultTargetLanguages();
+                                        $translationService = app(GuidingTranslationService::class);
+                                        $translationTargetLangs = GuidingTranslationService::defaultTargetLanguages();
                                     @endphp
                                     @foreach($guidings as $guiding)
                                     @php

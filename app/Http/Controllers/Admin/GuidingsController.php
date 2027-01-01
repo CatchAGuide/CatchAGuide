@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Exception;
 
 class GuidingsController extends Controller
 {
@@ -712,7 +713,7 @@ class GuidingsController extends Controller
                 } else {
                     $failed[] = $lang;
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $failed[] = $lang;
             }
         }

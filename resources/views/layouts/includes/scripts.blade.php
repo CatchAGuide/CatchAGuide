@@ -1,3 +1,4 @@
+@use('App\Support\BookingAssistantVisibility')
 <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
 <script src="{{ asset('assets/vendors/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('assets/js/password-toggle.js') }}"></script>
@@ -298,7 +299,7 @@
     });
 </script>
 
-@if(\App\Support\BookingAssistantVisibility::shouldRenderWidget())
+@if(BookingAssistantVisibility::shouldRenderWidget())
     <x-booking-assistant-widget />
 @endif
 @include('layouts.partials.favourite-hearts-script')

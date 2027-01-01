@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Intervention\Image\Facades\Image;
+use Illuminate\Database\QueryException;
 
 class AdminCategoryCityController extends Controller
 {
@@ -138,7 +139,7 @@ class AdminCategoryCityController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
         }
@@ -428,7 +429,7 @@ class AdminCategoryCityController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
         }

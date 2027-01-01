@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Mockery;
 use ReflectionMethod;
 use Tests\TestCase;
+use Closure;
+use ReflectionProperty;
 
 class OfferCatalogPageServiceFacetTest extends TestCase
 {
@@ -82,7 +84,7 @@ class OfferCatalogPageServiceFacetTest extends TestCase
         $service = $this->app->make(OfferCatalogPageService::class);
 
         $query = Mockery::mock(Builder::class);
-        $query->shouldReceive('whereHas')->once()->with('accommodations', Mockery::type(\Closure::class))->andReturnSelf();
+        $query->shouldReceive('whereHas')->once()->with('accommodations', Mockery::type(Closure::class))->andReturnSelf();
         $query->shouldReceive('whereHas')->once()->with('guidings')->andReturnSelf();
         $query->shouldReceive('whereDoesntHave')->once()->with('rentalBoats')->andReturnSelf();
 
@@ -105,7 +107,7 @@ class OfferCatalogPageServiceFacetTest extends TestCase
 
     private function setPrivate(object $service, string $property, mixed $value): void
     {
-        $reflection = new \ReflectionProperty($service, $property);
+        $reflection = new ReflectionProperty($service, $property);
         $reflection->setAccessible(true);
         $reflection->setValue($service, $value);
     }

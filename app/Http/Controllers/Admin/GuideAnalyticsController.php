@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Guiding;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class GuideAnalyticsController extends Controller
 {
@@ -91,7 +92,7 @@ class GuideAnalyticsController extends Controller
             ->orderBy('month')
             ->get()
             ->map(function ($item) {
-                $date = \Carbon\Carbon::createFromDate($item->year, $item->month, 1);
+                $date = Carbon::createFromDate($item->year, $item->month, 1);
                 return [
                     'label' => $date->format('M Y'),
                     'count' => $item->count,

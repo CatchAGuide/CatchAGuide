@@ -8,13 +8,14 @@ use App\Models\GuideRequest;
 use App\Models\GuideStatusLog;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class GuideStatusService
 {
     public function transition(User $user, string $toStatus, ?int $changedBy = null, ?string $reason = null): User
     {
         if (! in_array($toStatus, GuideStatus::all(), true)) {
-            throw new \InvalidArgumentException("Invalid guide status: {$toStatus}");
+            throw new InvalidArgumentException("Invalid guide status: {$toStatus}");
         }
 
         return DB::transaction(function () use ($user, $toStatus, $changedBy, $reason) {

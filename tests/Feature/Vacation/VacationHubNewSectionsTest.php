@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 class VacationHubNewSectionsTest extends TestCase
 {
@@ -62,7 +63,7 @@ class VacationHubNewSectionsTest extends TestCase
         config(['app.url' => 'http://localhost']);
         URL::forceRootUrl('http://localhost');
 
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
 
         Cache::flush();
     }

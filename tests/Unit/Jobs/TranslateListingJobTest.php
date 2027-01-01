@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\Translation\ListingTranslationService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
+use App\Services\Translation\GuidingTranslationService;
+use App\Services\Translation\VacationTranslationService;
 
 /**
  * The whole point of gating automatic translation behind TranslateListingJob is cost control: a
@@ -70,8 +72,8 @@ class TranslateListingJobTest extends TestCase
         // it must not, because needsTranslationUpdate() should short-circuit first.
         (new TranslateListingJob(ListingTranslationService::TYPE_CAMP, $camp->id))->handle(
             $this->translationService,
-            app(\App\Services\Translation\GuidingTranslationService::class),
-            app(\App\Services\Translation\VacationTranslationService::class),
+            app(GuidingTranslationService::class),
+            app(VacationTranslationService::class),
         );
 
         $language->refresh();
@@ -85,8 +87,8 @@ class TranslateListingJobTest extends TestCase
 
         (new TranslateListingJob(ListingTranslationService::TYPE_CAMP, 0))->handle(
             $this->translationService,
-            app(\App\Services\Translation\GuidingTranslationService::class),
-            app(\App\Services\Translation\VacationTranslationService::class),
+            app(GuidingTranslationService::class),
+            app(VacationTranslationService::class),
         );
     }
 }

@@ -3,6 +3,8 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use App\Models\User;
+use App\Models\Guiding;
 
 class CreateWishlistItemsTable extends Migration
 {
@@ -11,8 +13,8 @@ class CreateWishlistItemsTable extends Migration
         Schema::create('wishlist_items', function (Blueprint $table) {
             $table->bigIncrements('id');
 
-            $table->foreignIdFor(\App\Models\User::class)->constrained()->cascadeOnDelete();
-            $table->foreignIdFor(\App\Models\Guiding::class)->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(User::class)->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(Guiding::class)->constrained()->cascadeOnDelete();
         });
     }
 

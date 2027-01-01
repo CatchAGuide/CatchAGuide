@@ -1,3 +1,4 @@
+@use('App\Enums\CertificateStatus')
 @extends('admin.layouts.app')
 
 @section('title', __('guide_area.admin.title'))
@@ -63,13 +64,13 @@
                                     @endif
                                 </td>
                                 <td>
-                                    @if ($certificate->status !== \App\Enums\CertificateStatus::Verified)
+                                    @if ($certificate->status !== CertificateStatus::Verified)
                                         <form method="post" action="{{ route('admin.guide-certificates.verify', $certificate) }}" class="d-inline">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-success">{{ __('guide_area.admin.verify') }}</button>
                                         </form>
                                     @endif
-                                    @if ($certificate->status !== \App\Enums\CertificateStatus::Rejected)
+                                    @if ($certificate->status !== CertificateStatus::Rejected)
                                         <details class="d-inline-block ms-1">
                                             <summary class="btn btn-sm btn-outline-danger">{{ __('guide_area.admin.reject') }}</summary>
                                             <form method="post" action="{{ route('admin.guide-certificates.reject', $certificate) }}" class="mt-2" style="min-width: 260px;">

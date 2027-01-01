@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Closure;
 
 class ScheduledTasksController extends Controller
 {
@@ -58,9 +59,9 @@ class ScheduledTasksController extends Controller
         ];
     }
 
-    private function commandDangerRule(): \Closure
+    private function commandDangerRule(): Closure
     {
-        return function (string $attribute, mixed $value, \Closure $fail): void {
+        return function (string $attribute, mixed $value, Closure $fail): void {
             if (!is_string($value) || $value === '') {
                 return;
             }

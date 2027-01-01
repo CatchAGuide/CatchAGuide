@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use DB;
 use Illuminate\Database\Seeder;
+use App\Models\AccommodationDetail;
 
 class AccommodationDetailSeeder extends Seeder
 {
@@ -27,7 +28,7 @@ class AccommodationDetailSeeder extends Seeder
         ];
 
         foreach ($accommodationDetails as $detail) {
-            \App\Models\AccommodationDetail::create($detail);
+            AccommodationDetail::create($detail);
         }
     }
 }

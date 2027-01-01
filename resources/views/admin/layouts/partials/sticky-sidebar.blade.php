@@ -1,3 +1,4 @@
+@use('App\Services\Admin\ListingAttributeRegistry')
 <!--APP-SIDEBAR-->
 @use('App\Models\SupportTicket')
 @use('App\Enums\SupportTicketStatus')
@@ -259,9 +260,9 @@
                 <li class="sub-category">
                     <h3>{{ __('admin.listing_attributes.section') }}</h3>
                 </li>
-                @foreach(\App\Services\Admin\ListingAttributeRegistry::groups() as $group)
+                @foreach(ListingAttributeRegistry::groups() as $group)
                     @php
-                        $groupTypes = \App\Services\Admin\ListingAttributeRegistry::forGroup($group);
+                        $groupTypes = ListingAttributeRegistry::forGroup($group);
                         $groupTypeSlugs = array_keys($groupTypes);
                         $groupActive = request()->routeIs('admin.settings.attributes.*')
                             && in_array(request()->route('type'), $groupTypeSlugs, true);
@@ -269,7 +270,7 @@
                         if (! $groupActive && request()->routeIs('admin.settings.*') && ! request()->routeIs('admin.settings.scheduled-tasks.*') && ! request()->routeIs('admin.settings.email*') && ! request()->routeIs('admin.settings.attributes.*')) {
                             $legacyPath = trim(str_replace(url('/admin/settings'), '', request()->url()), '/');
                             $legacyKey = explode('/', $legacyPath)[0] ?? '';
-                            $resolved = \App\Services\Admin\ListingAttributeRegistry::resolveLegacySlug($legacyKey);
+                            $resolved = ListingAttributeRegistry::resolveLegacySlug($legacyKey);
                             $groupActive = $resolved && isset($groupTypes[$resolved]);
                         }
                     @endphp

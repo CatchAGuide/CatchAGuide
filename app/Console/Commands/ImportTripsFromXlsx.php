@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Trip\TripXlsxImporter;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Throwable;
 
 class ImportTripsFromXlsx extends Command
 {
@@ -82,7 +83,7 @@ class ImportTripsFromXlsx extends Command
 
                 $this->line("  ✓ {$basename} → trip #{$trip->id} ({$trip->slug})");
                 $imported++;
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 $this->error("  ✗ {$basename}: {$e->getMessage()}");
                 $failed++;
             }

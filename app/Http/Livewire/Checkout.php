@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\Cache;
 use App\Services\DDoSProtectionService;
 use App\Services\BookingService;
 use App\Services\Checkout\BookingConfirmationAccess;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Hash;
 
 class Checkout extends Component
 {
@@ -385,7 +387,7 @@ class Checkout extends Component
     {
         $this->loading = true;
 
-        if (! \Illuminate\Support\Facades\RateLimiter::attempt(
+        if (! RateLimiter::attempt(
             'livewire-checkout:'.request()->ip(),
             5,
             fn () => true,
@@ -436,7 +438,7 @@ class Checkout extends Component
                     'lastname' => $this->userData['lastname'],
                     'email' => $this->userData['email'],
                     'is_temp_password' => 1,
-                    'password' => \Hash::make($randomPassword),
+                    'password' => Hash::make($randomPassword),
                 ]);
                 
                 // Create UserInformation record

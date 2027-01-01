@@ -10,6 +10,8 @@ use App\Models\Vacation;
 use App\Models\VacationBooking;
 use App\Mail\Ceo\VacationBookingNotification;
 use App\Mail\Guest\GuestVacationBookingNotification;
+use Illuminate\Validation\ValidationException;
+use Exception;
 class VacationBookingController extends Controller
 {
     public function store(Request $request)
@@ -41,7 +43,7 @@ class VacationBookingController extends Controller
                 'extra_offers' => 'nullable|array',
                 'extra_quantity' => 'nullable|array',
             ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             Log::error('Validation failed:', [
                 'errors' => $e->errors(),
                 'request_data' => $request->all()
@@ -88,7 +90,7 @@ class VacationBookingController extends Controller
             if (!CheckEmailLog('guest_vacation_booking_notification', 'booking_' . $booking->id, $booking->email)) {
                 Mail::to($booking->email)->send(new GuestVacationBookingNotification($booking));
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to send booking notification email:', [
                 'booking_id' => $booking->id,
                 'error' => $e->getMessage()
@@ -208,8 +210,8 @@ class VacationBookingController extends Controller
                 
                 return $totalPrice;
             }
-        } catch (\Exception $e) {
-            \Log::error('Error calculating service price: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Error calculating service price: ' . $e->getMessage());
             return 0;
         }
     }

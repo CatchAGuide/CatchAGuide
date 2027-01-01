@@ -6,6 +6,8 @@ use App\Models\ICalFeed;
 use App\Services\ICalService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
+use Exception;
+use App\Models\User;
 
 class SyncICalFeeds extends Command
 {
@@ -94,7 +96,7 @@ class SyncICalFeeds extends Command
                 $this->error("✗ Failed to sync '{$feed->name}': {$result['error']}");
             }
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error("✗ Exception syncing '{$feed->name}': {$e->getMessage()}");
             Log::error('iCal feed sync exception', [
                 'feed_id' => $feed->id,
@@ -108,7 +110,7 @@ class SyncICalFeeds extends Command
      */
     private function syncUserFeeds($userId, $force = false, $noCleanup = false)
     {
-        $user = \App\Models\User::find($userId);
+        $user = User::find($userId);
         
         if (!$user) {
             $this->error("User with ID {$userId} not found.");
@@ -137,7 +139,7 @@ class SyncICalFeeds extends Command
 
             $this->info("Completed: {$successCount} feeds synced successfully, {$errorCount} failed, {$totalEvents} total events");
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error("Exception syncing user feeds: {$e->getMessage()}");
             Log::error('iCal user feeds sync exception', [
                 'user_id' => $userId,
@@ -189,7 +191,7 @@ class SyncICalFeeds extends Command
                     $this->line("\n✗ '{$feed->name}': {$result['error']}");
                 }
                 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $errorCount++;
                 $this->line("\n✗ '{$feed->name}': Exception - {$e->getMessage()}");
                 Log::error('iCal feed sync exception', [

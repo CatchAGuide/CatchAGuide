@@ -5,6 +5,7 @@ namespace App\Presenters\Booking;
 use App\Enums\BookingStatus;
 use App\Models\Booking;
 use Illuminate\Support\Carbon;
+use DateTimeInterface;
 
 /**
  * One tour booking as the guide sees it (Guide Area › Bookings, Overview and
@@ -110,7 +111,7 @@ class GuideBookingPresenter
     }
 
     /** "Sat, 14 Nov 2026" (spec 2.2). */
-    private function day(Carbon|\DateTimeInterface $date): string
+    private function day(Carbon|DateTimeInterface $date): string
     {
         return Carbon::instance($date)->translatedFormat('D, j M Y');
     }

@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 class VoucherCheckoutTest extends TestCase
 {
@@ -39,9 +42,9 @@ class VoucherCheckoutTest extends TestCase
         Storage::fake('local');
 
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            ThrottleRequestsWithRedis::class,
+            DDoSProtectionMiddleware::class,
         ]);
     }
 

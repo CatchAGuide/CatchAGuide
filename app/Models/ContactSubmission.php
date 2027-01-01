@@ -8,6 +8,7 @@ use App\Traits\HasCrmStatus;
 use App\Traits\HasStatusHistory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Throwable;
 
 class ContactSubmission extends Model implements HasStatusHistoryContract
 {
@@ -190,7 +191,7 @@ class ContactSubmission extends Model implements HasStatusHistoryContract
                 self::SOURCE_TRIP => route('admin.trips.edit', $model),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return null;
         }
     }

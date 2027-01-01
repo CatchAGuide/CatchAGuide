@@ -4,6 +4,8 @@ namespace Tests\Feature\Seo;
 
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 /**
  * Every JSON-LD block must parse and describe real data. /guidings/alloffers used to embed a
@@ -19,8 +21,8 @@ class StructuredDataTest extends TestCase
         config(['app.url' => 'http://localhost']);
         URL::forceRootUrl('http://localhost');
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            DDoSProtectionMiddleware::class,
         ]);
     }
 

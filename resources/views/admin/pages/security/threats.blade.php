@@ -1,3 +1,5 @@
+@use('App\Services\Security\ThreatOverviewService')
+@use('Illuminate\Support\Str')
 @extends('admin.layouts.app')
 
 @section('title', __('admin.security.title'))
@@ -73,7 +75,7 @@
 
         @if ($summary['truncated'])
             <div class="alert alert-warning small">
-                {{ __('admin.security.truncated', ['max' => \App\Services\Security\ThreatOverviewService::MAX_EVENTS]) }}
+                {{ __('admin.security.truncated', ['max' => ThreatOverviewService::MAX_EVENTS]) }}
             </div>
         @endif
 
@@ -138,7 +140,7 @@
                                 <dt class="col-sm-4">{{ __('admin.security.detail.endpoints') }}</dt>
                                 <dd class="col-sm-8 text-break">
                                     @foreach ($profile['endpoints'] as $path => $count)
-                                        <div><code>{{ \Illuminate\Support\Str::limit($path, 80) }}</code> &times;{{ $count }}</div>
+                                        <div><code>{{ Str::limit($path, 80) }}</code> &times;{{ $count }}</div>
                                     @endforeach
                                 </dd>
 

@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Exception;
+use Illuminate\Database\QueryException;
 
 class AdminCategoryCountryController extends Controller
 {
@@ -134,11 +136,11 @@ class AdminCategoryCountryController extends Controller
             DB::commit();
 
             return redirect()->route('admin.category.country.index')->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.country')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             Log::error('Exception', ['message' => $e->getMessage()]);
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             DB::rollBack();
             Log::error('Query Exception', ['message' => $e->getMessage()]);
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
@@ -436,11 +438,11 @@ class AdminCategoryCountryController extends Controller
             DB::commit();
 
             return redirect()->back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.country')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             Log::error('Exception', ['message' => $e->getMessage()]);
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             DB::rollBack();
             Log::error('Query Exception', ['message' => $e->getMessage()]);
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
@@ -469,7 +471,7 @@ class AdminCategoryCountryController extends Controller
 
             DB::commit();
             return redirect()->back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.country')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             Log::error('Exception', ['message' => $e->getMessage()]);
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);

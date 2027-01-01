@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('admin.layouts.app')
 
 @section('title', 'Scheduled tasks')
@@ -110,7 +111,7 @@
                                                 @endif
                                                 <div>
                                                     <div class="fw-semibold small mb-0">{{ $task['label'] }}</div>
-                                                    <div class="text-muted" style="font-size:0.75rem;line-height:1.2">{{ \Illuminate\Support\Str::limit($task['description'] ?? '', 80) }}</div>
+                                                    <div class="text-muted" style="font-size:0.75rem;line-height:1.2">{{ Str::limit($task['description'] ?? '', 80) }}</div>
                                                 </div>
                                             </div>
                                         </td>

@@ -8,6 +8,7 @@ use App\Models\Guide;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\Guide\GuideUpcomingTourMail;
+use Exception;
 
 class SendGuideUpcomingTourReminders extends Command
 {
@@ -55,7 +56,7 @@ class SendGuideUpcomingTourReminders extends Command
                         Mail::to($guide->user->email)->locale($guide->user->language ?? app()->getLocale())->send(new GuideUpcomingTourMail($guide, $booking));
                         $this->info("Reminder sent successfully.");
                     }
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                     $this->error("Failed to send reminder: {$e->getMessage()}");
                 }
             }

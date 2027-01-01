@@ -7,6 +7,7 @@ use App\Services\Vacation\VacationFilterApplicator;
 use Illuminate\Database\Eloquent\Builder;
 use Mockery;
 use Tests\TestCase;
+use Closure;
 
 class VacationFilterApplicatorDurationTest extends TestCase
 {
@@ -56,7 +57,7 @@ class VacationFilterApplicatorDurationTest extends TestCase
         $applicator = $this->app->make(VacationFilterApplicator::class);
 
         $query = Mockery::mock(Builder::class);
-        $query->shouldReceive('whereHas')->once()->with('accommodations', Mockery::type(\Closure::class))->andReturnSelf();
+        $query->shouldReceive('whereHas')->once()->with('accommodations', Mockery::type(Closure::class))->andReturnSelf();
         $query->shouldReceive('whereHas')->once()->with('guidings')->andReturnSelf();
         $query->shouldReceive('whereDoesntHave')->once()->with('rentalBoats')->andReturnSelf();
 

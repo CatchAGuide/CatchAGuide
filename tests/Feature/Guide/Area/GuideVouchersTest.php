@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 use Tests\TestCase;
+use App\Services\Guide\Area\GuideVoucherService;
 
 /**
  * Guide Area › Vouchers: orders with Paid / Sent (page + /api/guide/voucher-orders) and the
@@ -200,7 +201,7 @@ class GuideVouchersTest extends TestCase
         $this->assertTrue($order->is_cancelled);
         $this->assertNotNull($order->cancelled_at);
         $this->assertSame(VoucherOrder::STATUS_LOST, $order->status);
-        $this->assertSame(0, app(\App\Services\Guide\Area\GuideVoucherService::class)->counts($guide)['todo']);
+        $this->assertSame(0, app(GuideVoucherService::class)->counts($guide)['todo']);
     }
 
     public function test_cancelled_orders_ignore_paid_and_sent_toggles(): void

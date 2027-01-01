@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('admin.layouts.app')
 
 @section('title', __('admin.vacation_testimonials.page_title'))
@@ -50,12 +51,12 @@
                                         @forelse($testimonials as $testimonial)
                                             <tr>
                                                 <td>#{{ $testimonial->id }}</td>
-                                                <td>{{ \Illuminate\Support\Str::limit($testimonial->quote, 60) }}</td>
+                                                <td>{{ Str::limit($testimonial->quote, 60) }}</td>
                                                 <td>{{ $testimonial->author }}</td>
                                                 <td>{{ number_format((float) $testimonial->rating, 1) }}</td>
                                                 <td>
                                                     @if($testimonial->listing_title)
-                                                        {{ \Illuminate\Support\Str::limit($testimonial->listing_title, 30) }}
+                                                        {{ Str::limit($testimonial->listing_title, 30) }}
                                                     @else
                                                         <span class="text-muted">—</span>
                                                     @endif

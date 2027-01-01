@@ -1,3 +1,4 @@
+@use('App\Models\MonthlyHighlight')
 @extends('admin.layouts.app')
 
 @section('title', 'Monthly Highlights')
@@ -45,7 +46,7 @@
                                                 <td>{{ now()->month($highlight->month)->translatedFormat('F') }}</td>
                                                 <td>{{ $highlight->title_en }}</td>
                                                 <td>{{ $highlight->title_de }}</td>
-                                                <td>{{ count($highlight->items ?? []) }} / {{ \App\Models\MonthlyHighlight::MAX_ITEMS }}</td>
+                                                <td>{{ count($highlight->items ?? []) }} / {{ MonthlyHighlight::MAX_ITEMS }}</td>
                                                 <td>
                                                     @if($highlight->is_active)
                                                         <span class="badge bg-success">Active</span>

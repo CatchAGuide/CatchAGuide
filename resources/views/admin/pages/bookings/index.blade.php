@@ -1,3 +1,5 @@
+@use('App\Services\BookingService')
+@use('Carbon\Carbon')
 @extends('admin.layouts.app')
 
 @section('title', __('admin.page_titles.bookings'))
@@ -87,7 +89,7 @@
                                                     <div class="booking-table__checkout">
                                                         <div class="booking-table__checkout-date">
                                                             <i class="fa fa-calendar-alt me-1"></i>
-                                                            {{ \Carbon\Carbon::parse($booking->book_date)->format('d.m.Y') }}
+                                                            {{ Carbon::parse($booking->book_date)->format('d.m.Y') }}
                                                         </div>
                                                         <div class="text-muted small mt-1">
                                                             <i class="fa fa-inbox me-1"></i>
@@ -233,7 +235,7 @@
                                                                 <i class="fa fa-ellipsis-h"></i>
                                                             </button>
                                                             <ul class="dropdown-menu dropdown-menu-end booking-table__more-menu" aria-labelledby="booking-more-{{ $booking->id }}">
-                                                                @if(in_array($booking->status, \App\Services\BookingService::adminReschedulableStatuses(), true))
+                                                                @if(in_array($booking->status, BookingService::adminReschedulableStatuses(), true))
                                                                     <li>
                                                                         <button class="dropdown-item" type="button" onclick="showRescheduleBookingModal({{ $booking->id }})">
                                                                             <i class="fa fa-calendar-day me-2"></i> Reschedule date

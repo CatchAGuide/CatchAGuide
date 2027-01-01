@@ -1,3 +1,5 @@
+@use('App\Models\ContactSubmission')
+@use('Carbon\Carbon')
 @php
     $copy = $copyNamespace ?? 'emails.contact_customer';
     $hasRequestSection = !empty($source_title)
@@ -7,14 +9,14 @@
     $formattedDate = null;
     if (!empty($preferred_date)) {
         try {
-            $formattedDate = \Carbon\Carbon::parse($preferred_date)->format('d.m.Y');
+            $formattedDate = Carbon::parse($preferred_date)->format('d.m.Y');
         } catch (\Throwable $e) {
             $formattedDate = $preferred_date;
         }
     }
     $sourceTypeLabel = null;
     if (!empty($source_type)) {
-        $sourceTypeLabel = \App\Models\ContactSubmission::sourceTypeLabel($source_type);
+        $sourceTypeLabel = ContactSubmission::sourceTypeLabel($source_type);
     }
 @endphp
 <!DOCTYPE html>

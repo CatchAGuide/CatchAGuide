@@ -4,6 +4,8 @@ namespace Tests\Unit\Models;
 
 use App\Models\Booking;
 use PHPUnit\Framework\TestCase;
+use ArrayObject;
+use __PHP_Incomplete_Class;
 
 class BookingExtrasListTest extends TestCase
 {
@@ -44,8 +46,8 @@ class BookingExtrasListTest extends TestCase
 
     public function test_it_does_not_instantiate_objects(): void
     {
-        $extras = $this->bookingWithExtras(serialize([new \ArrayObject()]))->extrasList();
+        $extras = $this->bookingWithExtras(serialize([new ArrayObject()]))->extrasList();
 
-        $this->assertInstanceOf(\__PHP_Incomplete_Class::class, $extras[0]);
+        $this->assertInstanceOf(__PHP_Incomplete_Class::class, $extras[0]);
     }
 }

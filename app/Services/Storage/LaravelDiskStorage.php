@@ -5,6 +5,7 @@ namespace App\Services\Storage;
 use App\Contracts\Storage\ObjectStorageInterface;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class LaravelDiskStorage implements ObjectStorageInterface
 {
@@ -21,7 +22,7 @@ class LaravelDiskStorage implements ObjectStorageInterface
             if (Storage::disk($this->diskName)->exists($path)) {
                 return true;
             }
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::debug('Storage existence check failed', [
                 'disk' => $this->diskName,
                 'path' => $path,
@@ -44,7 +45,7 @@ class LaravelDiskStorage implements ObjectStorageInterface
             if (Storage::disk($this->diskName)->exists($path)) {
                 return Storage::disk($this->diskName)->get($path);
             }
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::debug('Storage read failed', [
                 'disk' => $this->diskName,
                 'path' => $path,
@@ -120,7 +121,7 @@ class LaravelDiskStorage implements ObjectStorageInterface
             Storage::disk($this->diskName)->setVisibility($path, 'public');
 
             return true;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::warning('Failed to set public visibility on object storage', [
                 'disk' => $this->diskName,
                 'path' => $path,

@@ -13,6 +13,7 @@ use App\Services\Media\ListingGalleryImageProcessor;
 use App\Services\Media\ListingMediaRelocator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class RentalBoatsController extends Controller
 {
@@ -113,7 +114,7 @@ class RentalBoatsController extends Controller
 
             return redirect()->route('admin.rental-boats.index')
                 ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.rental_boat')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('RentalBoatsController::store - Error creating rental boat', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -232,7 +233,7 @@ class RentalBoatsController extends Controller
 
             return redirect()->route('admin.rental-boats.index')
                 ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.rental_boat')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('RentalBoatsController::update - Error updating rental boat', [
                 'rental_boat_id' => $rentalBoat->id,
                 'error' => $e->getMessage(),

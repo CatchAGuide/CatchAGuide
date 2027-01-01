@@ -43,7 +43,7 @@ return new class extends Migration
 
         try {
             DB::transaction(fn () => $this->convert());
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Schema::drop(self::BACKUP); // so the migration can run again after a fix
             throw $e;
         }

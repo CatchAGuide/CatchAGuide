@@ -255,7 +255,7 @@ class GuideBookingsTest extends TestCase
 
         $open = $service->paginate($guide, ['status' => 'open'])->getCollection();
         $this->assertSame([$overdue->id], $open->pluck('id')->all());
-        $this->assertSame('open', \App\Enums\BookingStatus::forBooking($open->first())->key());
+        $this->assertSame('open', BookingStatus::forBooking($open->first())->key());
         $this->assertSame(0, $service->paginate($guide, ['status' => 'closed'])->total());
         $this->assertSame(1, $service->counts($guide)['open']);
         $this->assertSame(0, $service->counts($guide)['closed']);

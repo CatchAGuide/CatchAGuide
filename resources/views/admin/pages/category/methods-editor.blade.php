@@ -1,3 +1,4 @@
+@use('App\Domain\CategoryPage\CategoryPageScope')
 @extends('admin.layouts.app')
 
 @section('title', $form)
@@ -62,7 +63,7 @@
                             <button type="button"
                                 class="category-editor__tab scope-tab {{ $activeScope === $scope ? 'is-active' : '' }} {{ $filled ? 'is-filled' : 'is-empty' }}"
                                 data-scope="{{ $scope }}">
-                                {{ \App\Domain\CategoryPage\CategoryPageScope::label($scope) }}
+                                {{ CategoryPageScope::label($scope) }}
                             </button>
                         @endforeach
                     </div>

@@ -4,6 +4,7 @@ namespace Tests\Feature\Seo;
 
 use Illuminate\Http\Request;
 use Tests\TestCase;
+use Illuminate\Contracts\Http\Kernel;
 
 class RobotsAndWwwRedirectTest extends TestCase
 {
@@ -82,7 +83,7 @@ class RobotsAndWwwRedirectTest extends TestCase
     {
         $this->app['env'] = 'production';
 
-        $kernel = $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
+        $kernel = $this->app->make(Kernel::class);
         $response = $kernel->handle(Request::create('http://www.catchaguide.com/guidings', 'GET'));
 
         $this->assertSame(301, $response->getStatusCode());
@@ -93,7 +94,7 @@ class RobotsAndWwwRedirectTest extends TestCase
     {
         $this->app['env'] = 'production';
 
-        $kernel = $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
+        $kernel = $this->app->make(Kernel::class);
         $response = $kernel->handle(Request::create('http://catchaguide.com/robots.txt', 'GET'));
 
         $this->assertNotSame(301, $response->getStatusCode());

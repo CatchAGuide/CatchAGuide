@@ -8,6 +8,7 @@ use App\Services\Security\KnownCrawlerClassifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
+use RuntimeException;
 
 class KnownCrawlerClassifierTest extends TestCase
 {
@@ -125,7 +126,7 @@ class KnownCrawlerClassifierTest extends TestCase
         config(['ddos.crawlers.verify_dns' => true]);
 
         $classifier = new KnownCrawlerClassifier(
-            reverseLookup: fn (string $ip): string => throw new \RuntimeException('no DNS for social bots'),
+            reverseLookup: fn (string $ip): string => throw new RuntimeException('no DNS for social bots'),
         );
 
         $result = $classifier->classify($this->request(

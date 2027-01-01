@@ -9,7 +9,7 @@
 
 <div style="border: 1px solid #e0e0e0; border-radius: 12px; padding: 16px 20px; margin: 24px 0; background: #f8f9fa; font-size: 14px; color: #444; line-height: 1.6;">
     <strong style="color: #313041;">{{ $ticket->number }} · {{ $ticket->subject }}</strong><br>
-    <span style="white-space: pre-line;">{{ \Illuminate\Support\Str::limit($entry->body, 1500) }}</span>
+    <span style="white-space: pre-line;">{{ Str::limit($entry->body, 1500) }}</span>
 </div>
 
 <p style="text-align: center; margin: 28px 0;">

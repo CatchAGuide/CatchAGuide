@@ -48,6 +48,7 @@ use App\Services\Media\MediaTrashService;
 use App\Domain\Offers\OfferListingFilter;
 use App\Services\Offers\OfferCatalogPageService;
 use App\Services\Search\ListingSearchStateService;
+use Exception;
 
 class GuidingsController extends Controller
 {
@@ -304,7 +305,7 @@ class GuidingsController extends Controller
                 ]
             ]);
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error generating guiding cards: ' . $e->getMessage());
             
             return response()->json([
@@ -492,7 +493,7 @@ class GuidingsController extends Controller
 
             // Require 5 images only for non-draft, non-admin submissions (profile create/update)
             if (!$isDraft && !$isAdminActor && $totalImageCount < 5) {
-                throw new \Exception('Please upload at least 5 images');
+                throw new Exception('Please upload at least 5 images');
             }
 
             $guiding->is_newguiding = 1;
@@ -533,7 +534,7 @@ class GuidingsController extends Controller
 
             try {
                 $this->syncGuidingCalendarSchedule($guiding, $request);
-            } catch (\Exception $calendarException) {
+            } catch (Exception $calendarException) {
                 Log::warning('Calendar schedule sync failed after guiding save', [
                     'guiding_id' => $guiding->id,
                     'error' => $calendarException->getMessage(),
@@ -560,7 +561,7 @@ class GuidingsController extends Controller
                 'gallery_images' => json_decode($guiding->gallery_images ?? '[]', true) ?? [],
                 'thumbnail_path' => $guiding->thumbnail_path,
             ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error in guidingsStore: ' . $e->getMessage());
             Log::error($e->getTraceAsString());
@@ -580,7 +581,7 @@ class GuidingsController extends Controller
                 'thumbnail_path' => $result['thumbnail_path'] ?? '',
                 'message' => 'Draft saved successfully.',
             ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in saveDraft: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
@@ -667,7 +668,7 @@ class GuidingsController extends Controller
                 'gallery_images' => json_decode($guiding->gallery_images ?? '[]', true) ?? [],
                 'thumbnail_path' => $guiding->thumbnail_path,
             ];
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             throw $e;
         }
@@ -884,7 +885,7 @@ class GuidingsController extends Controller
             $priceKey = "extra_price_" . $i;
 
             if ($request->has($nameKey) && $request->has($priceKey)) {
-                $extraPrice = \App\Models\ExtrasPrice::where('name', $request->input($nameKey))
+                $extraPrice = ExtrasPrice::where('name', $request->input($nameKey))
                     ->orWhere('name_en', $request->input($nameKey))
                     ->first();
                 $extraname = $extraPrice ? $extraPrice->name : $request->input($nameKey);
@@ -1828,7 +1829,7 @@ class GuidingsController extends Controller
 
             try {
                 $this->syncGuidingCalendarSchedule($guiding, $request);
-            } catch (\Exception $calendarException) {
+            } catch (Exception $calendarException) {
                 Log::warning('Calendar schedule sync failed after draft save', [
                     'guiding_id' => $guiding->id,
                     'error' => $calendarException->getMessage(),
@@ -1842,7 +1843,7 @@ class GuidingsController extends Controller
                 'gallery_images' => $result['gallery_images'],
                 'thumbnail_path' => $result['thumbnail_path'],
             ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in saveDraftSync: ' . $e->getMessage());
             return response()->json([
                 'success' => false,

@@ -9,6 +9,8 @@ use League\Flysystem\UnableToCheckFileExistence;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Throwable;
+use RuntimeException;
 
 class SyncMediaDirectoriesCommand extends Command
 {
@@ -101,7 +103,7 @@ class SyncMediaDirectoriesCommand extends Command
                     $this->putObject($disk, $objectKey, $absolutePath, $visibility);
                     $this->setObjectVisibility($disk, $objectKey, $visibility);
                     $uploaded++;
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     $failed++;
                     $this->newLine();
                     $this->warn("  Failed: {$objectKey} — {$e->getMessage()}");
@@ -234,7 +236,7 @@ class SyncMediaDirectoriesCommand extends Command
     {
         try {
             return $this->retryStorageCall(fn () => $disk->exists($objectKey));
-        } catch (UnableToCheckFileExistence|\Throwable $e) {
+        } catch (UnableToCheckFileExistence|Throwable $e) {
             $existenceCheckWarnings++;
 
             if ($existenceCheckWarnings <= 3) {
@@ -252,7 +254,7 @@ class SyncMediaDirectoriesCommand extends Command
             $stream = fopen($absolutePath, 'rb');
 
             if ($stream === false) {
-                throw new \RuntimeException("Unable to open local file: {$absolutePath}");
+                throw new RuntimeException("Unable to open local file: {$absolutePath}");
             }
 
             try {
@@ -277,7 +279,7 @@ class SyncMediaDirectoriesCommand extends Command
         for ($attempt = 1; $attempt <= $attempts; $attempt++) {
             try {
                 return $callback();
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 $lastException = $e;
 
                 if ($attempt === $attempts || ! $this->isRetryableStorageError($e)) {
@@ -291,7 +293,7 @@ class SyncMediaDirectoriesCommand extends Command
         throw $lastException;
     }
 
-    private function isRetryableStorageError(\Throwable $e): bool
+    private function isRetryableStorageError(Throwable $e): bool
     {
         $message = strtolower($e->getMessage());
 

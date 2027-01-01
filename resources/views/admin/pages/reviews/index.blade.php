@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('admin.layouts.app')
 
 @section('title', __('admin.reviews.page_title'))
@@ -191,19 +192,19 @@
                                                 @endif
                                             </td>
                                             <td>
-                                                <span class="reviews-person" title="{{ e($guestName ?: '—') }}">{{ $guestName !== '' ? \Illuminate\Support\Str::limit($guestName, 28) : '—' }}</span>
+                                                <span class="reviews-person" title="{{ e($guestName ?: '—') }}">{{ $guestName !== '' ? Str::limit($guestName, 28) : '—' }}</span>
                                                 @if($booking?->is_guest)
                                                     <span class="reviews-person__meta d-block">{{ __('admin.reviews.guest_booking') }}</span>
                                                 @endif
                                             </td>
                                             <td>
-                                                <span class="reviews-person" title="{{ e($guideName ?: '—') }}">{{ $guideName !== '' ? \Illuminate\Support\Str::limit($guideName, 28) : '—' }}</span>
+                                                <span class="reviews-person" title="{{ e($guideName ?: '—') }}">{{ $guideName !== '' ? Str::limit($guideName, 28) : '—' }}</span>
                                             </td>
                                             <td>
                                                 @if($guiding)
-                                                    <span class="reviews-guiding" title="{{ e($guiding->title) }}">{{ \Illuminate\Support\Str::limit($guiding->title, 36) }}</span>
+                                                    <span class="reviews-guiding" title="{{ e($guiding->title) }}">{{ Str::limit($guiding->title, 36) }}</span>
                                                     @if($guiding->location)
-                                                        <span class="reviews-guiding__loc d-block">{{ \Illuminate\Support\Str::limit($guiding->location, 32) }}</span>
+                                                        <span class="reviews-guiding__loc d-block">{{ Str::limit($guiding->location, 32) }}</span>
                                                     @endif
                                                 @else
                                                     <span class="text-muted">—</span>
@@ -223,7 +224,7 @@
                                             </td>
                                             <td>
                                                 @if(filled($review->comment))
-                                                    <span class="reviews-comment" title="{{ e($review->comment) }}">{{ \Illuminate\Support\Str::limit($review->comment, 48) }}</span>
+                                                    <span class="reviews-comment" title="{{ e($review->comment) }}">{{ Str::limit($review->comment, 48) }}</span>
                                                 @else
                                                     <span class="text-muted">—</span>
                                                 @endif

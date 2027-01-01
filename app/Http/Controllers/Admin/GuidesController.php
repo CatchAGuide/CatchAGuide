@@ -14,6 +14,8 @@ use App\Services\Guide\GuideProfileService;
 use App\Services\Guide\GuideVerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use App\Services\Guide\GuideStatusService;
+use RuntimeException;
 
 class GuidesController extends Controller
 {
@@ -125,7 +127,7 @@ class GuidesController extends Controller
     public function changeGuideStatus(User $guide)
     {
         $verificationService = app(GuideVerificationService::class);
-        $statusService = app(\App\Services\Guide\GuideStatusService::class);
+        $statusService = app(GuideStatusService::class);
 
         // Deactivating a guide (verified or still pending) must become a normal user,
         // not leave them stuck as pending.
@@ -141,7 +143,7 @@ class GuidesController extends Controller
 
         try {
             $verificationService->approveUserLegacy($guide, (int) auth()->id());
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             return redirect()->back()->withErrors(['general' => $e->getMessage()]);
         }
 

@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Stichoza\GoogleTranslate\GoogleTranslate;
+use Throwable;
 
 /**
  * Translates the small "master data" lookup tables (amenities, extras,
@@ -306,7 +307,7 @@ class ComponentTranslationService
             }
 
             return $translated;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::error('Component translation failed', [
                 'from' => $from,
                 'to' => $to,

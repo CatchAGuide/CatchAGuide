@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class GuideOnboardingService
 {
@@ -132,7 +133,7 @@ class GuideOnboardingService
     {
         try {
             Mail::send($mailable);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::error("Guide onboarding email [{$label}] failed", [
                 'recipient' => $recipient,
                 'error' => $e->getMessage(),

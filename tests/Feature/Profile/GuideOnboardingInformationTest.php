@@ -8,6 +8,8 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 
 class GuideOnboardingInformationTest extends TestCase
 {
@@ -21,8 +23,8 @@ class GuideOnboardingInformationTest extends TestCase
         URL::forceRootUrl('http://localhost');
         Mail::fake();
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
+            ThrottleRequests::class,
+            ThrottleRequestsWithRedis::class,
         ]);
     }
 

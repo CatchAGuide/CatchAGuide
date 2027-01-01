@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Exception;
 
 class HoneypotService
 {
@@ -326,7 +327,7 @@ class HoneypotService
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to store honeypot data', [
                 'error' => $e->getMessage(),
                 'ip' => $request->ip()
@@ -398,7 +399,7 @@ class HoneypotService
                 ->first();
             
             return (array) $stats;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to get honeypot stats', ['error' => $e->getMessage()]);
             return [];
         }

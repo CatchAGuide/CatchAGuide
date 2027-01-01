@@ -1,3 +1,4 @@
+@use('App\Models\Equipment')
 @extends('backend.layout.app')
 
 @section('title', 'Fahrzeug erstellen')
@@ -231,7 +232,7 @@
                                                 Ausstattung:
                                             </h5>
                                         </div>
-                                        @foreach(\App\Models\Equipment::getAttributesList() as $key => $value)
+                                        @foreach(Equipment::getAttributesList() as $key => $value)
                                             <div class="col-lg-3 col-sm-12">
                                                 <label><input class="p-3" type="checkbox" name="check[{{ $value }}]" value="{{ $value }}"> {{ __('equipment.' . $value) }}</label>
 

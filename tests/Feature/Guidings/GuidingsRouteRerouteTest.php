@@ -6,6 +6,8 @@ use App\Models\Guiding;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 class GuidingsRouteRerouteTest extends TestCase
 {
@@ -17,8 +19,8 @@ class GuidingsRouteRerouteTest extends TestCase
         URL::forceRootUrl('http://localhost');
 
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            DDoSProtectionMiddleware::class,
         ]);
     }
 

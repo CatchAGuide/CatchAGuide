@@ -9,6 +9,8 @@ use App\Services\CategoryPage\CategoryListingThumbnailFallback;
 use App\Services\CategoryPage\CategoryPageContentService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Symfony\Component\Intl\Countries;
+use Throwable;
 
 class HomepageCountrySelector
 {
@@ -199,10 +201,10 @@ class HomepageCountrySelector
     {
         // Prefer short locale labels (e.g. Finnland), not SEO translation titles.
         $iso = strtoupper((string) ($country->countrycode ?? ''));
-        if ($iso !== '' && class_exists(\Symfony\Component\Intl\Countries::class)) {
+        if ($iso !== '' && class_exists(Countries::class)) {
             try {
-                return \Symfony\Component\Intl\Countries::getName($iso, $locale);
-            } catch (\Throwable) {
+                return Countries::getName($iso, $locale);
+            } catch (Throwable) {
                 // fall through
             }
         }

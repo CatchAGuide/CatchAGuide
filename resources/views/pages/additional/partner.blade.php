@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('layouts.app-v2')
 
 @section('title', __('partner.meta_title'))
@@ -231,7 +232,7 @@
                 @foreach($partnerQuotes as $quote)
                     <blockquote class="cag-partner-hub__quote" role="listitem">
                         <div class="cag-partner-hub__quote-head">
-                            <span class="cag-partner-hub__quote-avatar" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($quote['name'], 0, 1)) }}</span>
+                            <span class="cag-partner-hub__quote-avatar" aria-hidden="true">{{ Str::upper(Str::substr($quote['name'], 0, 1)) }}</span>
                             <div>
                                 <cite>{{ $quote['name'] }}</cite>
                                 <p>{{ $quote['role'] }}</p>

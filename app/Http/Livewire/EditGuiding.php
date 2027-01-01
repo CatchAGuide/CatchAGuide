@@ -724,7 +724,7 @@ class EditGuiding extends Component
     public function ImageUpload($photo)
     {
         $guidingId = $this->guiding->exists ? (int) $this->guiding->id : null;
-        $filename = time() . '_' . \Illuminate\Support\Str::random(10);
+        $filename = time() . '_' . Str::random(10);
 
         return app(ListingImageUploadService::class)
             ->uploadForListing('guiding', $photo, $guidingId, $filename);

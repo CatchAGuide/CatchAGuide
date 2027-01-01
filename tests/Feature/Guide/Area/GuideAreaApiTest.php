@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 use Tests\TestCase;
+use App\Models\BookingStatusChange;
 
 /**
  * /api/guide/* for the six newer pages (Overview, Bookings, To-dos, Calendar, Reviews,
@@ -166,7 +167,7 @@ class GuideAreaApiTest extends TestCase
     {
         $guide = $this->guide();
         $booking = $this->booking($this->tour($guide), 'cancelled', $this->day(10), ['expires_at' => now()->subHour()]);
-        $booking->statusChanges()->create(['from_status' => 'pending', 'to_status' => 'cancelled', 'reason' => \App\Models\BookingStatusChange::REASON_EXPIRED]);
+        $booking->statusChanges()->create(['from_status' => 'pending', 'to_status' => 'cancelled', 'reason' => BookingStatusChange::REASON_EXPIRED]);
 
         Sanctum::actingAs($guide);
         $this->postJson(route('api.guide.bookings.accept', $booking->id))

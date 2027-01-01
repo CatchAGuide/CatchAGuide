@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Database\QueryException;
+use Exception;
 
 class RegisterController extends Controller
 {
@@ -126,9 +127,9 @@ class RegisterController extends Controller
             
             // Log the user in
             Auth::login($user);
-        } catch (\Exception $e) {            
+        } catch (Exception $e) {            
             // Check for specific database errors
-            if ($e instanceof \Illuminate\Database\QueryException) {
+            if ($e instanceof QueryException) {
                 Log::error('Database error details: ' . $e->getMessage());
             }
             

@@ -1,3 +1,4 @@
+@use('App\Domain\Offers\OfferListingFilter')
 {{--
   Generalized site header (homepage / catalog overlay, or solid layout chrome).
 
@@ -144,7 +145,7 @@ if (typeof window.handleLanguageSwitch !== 'function') {
     };
 }
 if (!Array.isArray(window.CAG_LOCATION_SEARCH_FIELD_NAMES)) {
-    window.CAG_LOCATION_SEARCH_FIELD_NAMES = @json(\App\Domain\Offers\OfferListingFilter::LOCATION_SEARCH_QUERY_KEYS);
+    window.CAG_LOCATION_SEARCH_FIELD_NAMES = @json(OfferListingFilter::LOCATION_SEARCH_QUERY_KEYS);
 }
 if (typeof window.clearListingLocationFields !== 'function') {
     window.clearListingLocationFields = function (scope) {

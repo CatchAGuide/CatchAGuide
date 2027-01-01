@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 use Tests\TestCase;
+use App\Support\GuideAreaNav;
 
 /**
  * Guide Area › My fishing tours: page (/guide/tours) and API (/api/guide/tours).
@@ -313,7 +314,7 @@ class GuideToursTest extends TestCase
             ->assertDontSee('profile-dashboard', false);
 
         // Tours nav item stays active while creating.
-        $tours = collect(\App\Support\GuideAreaNav::sections($guide))
+        $tours = collect(GuideAreaNav::sections($guide))
             ->flatMap(fn (array $section) => $section['items'])
             ->firstWhere('key', 'tours');
         $this->assertTrue($tours['active']);

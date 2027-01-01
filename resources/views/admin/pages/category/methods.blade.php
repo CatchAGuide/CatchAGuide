@@ -1,3 +1,4 @@
+@use('App\Domain\CategoryPage\CategoryPageScope')
 @extends('admin.layouts.app')
 
 @section('title', __('admin.category_pages.dimensions.methods'))
@@ -28,7 +29,7 @@
                                     <th class="border-bottom-0 text-center">{{ __('admin.category_pages.index.languages') }}</th>
                                     <th class="border-bottom-0">{{ __('admin.category_pages.index.name') }}</th>
                                     @foreach($scopes as $scope)
-                                        <th class="border-bottom-0 text-center">{{ \App\Domain\CategoryPage\CategoryPageScope::label($scope) }}</th>
+                                        <th class="border-bottom-0 text-center">{{ CategoryPageScope::label($scope) }}</th>
                                     @endforeach
                                     <th class="border-bottom-0">{{ __('admin.category_pages.index.actions') }}</th>
                                 </tr>

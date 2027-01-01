@@ -5,6 +5,7 @@ namespace Tests\Unit\Services\Media;
 use App\Services\Media\ListingGalleryDeduplicator;
 use App\Services\Media\ListingGalleryRetention;
 use Tests\TestCase;
+use Closure;
 
 class ListingGalleryDeduplicatorTest extends TestCase
 {
@@ -12,7 +13,7 @@ class ListingGalleryDeduplicatorTest extends TestCase
     {
         return new ListingGalleryDeduplicator(
             new ListingGalleryRetention,
-            $exists ? \Closure::fromCallable($exists) : static fn () => true,
+            $exists ? Closure::fromCallable($exists) : static fn () => true,
         );
     }
 

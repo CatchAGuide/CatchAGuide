@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('admin.layouts.app')
 
 @section('title', 'Consolidated listings')
@@ -153,8 +154,8 @@
                                             @if($desc !== '')
                                                 <div class="desc-text is-collapsed"
                                                      data-full="{{ e($desc) }}"
-                                                     data-truncated="{{ e(\Illuminate\Support\Str::limit($desc, 160)) }}">
-                                                    {{ \Illuminate\Support\Str::limit($desc, 160) }}
+                                                     data-truncated="{{ e(Str::limit($desc, 160)) }}">
+                                                    {{ Str::limit($desc, 160) }}
                                                 </div>
                                                 <button type="button" class="btn btn-link btn-sm p-0 mt-1 btn-toggle-desc" data-expanded="0">More</button>
                                             @else

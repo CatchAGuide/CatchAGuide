@@ -7,6 +7,7 @@ use App\Contracts\Storage\ObjectStorageInterface;
 use Illuminate\Http\UploadedFile;
 use Intervention\Image\Facades\Image;
 use InvalidArgumentException;
+use RuntimeException;
 
 class WebpMediaProcessor implements MediaProcessorInterface
 {
@@ -48,7 +49,7 @@ class WebpMediaProcessor implements MediaProcessorInterface
         ]);
 
         if (! $stored) {
-            throw new \RuntimeException("Failed to upload image to storage at [{$relativePath}]");
+            throw new RuntimeException("Failed to upload image to storage at [{$relativePath}]");
         }
 
         return $relativePath;

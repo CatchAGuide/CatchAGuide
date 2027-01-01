@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
 
 class TripBookingsController extends Controller
 {
@@ -212,7 +213,7 @@ class TripBookingsController extends Controller
                 $message->to($booking->email, $booking->name ?? null)
                     ->subject($validated['subject']);
             });
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             return redirect()
                 ->route('admin.trip-bookings.index')
                 ->with('error', __('admin.flash.reply_failed'));
@@ -247,7 +248,7 @@ class TripBookingsController extends Controller
 
         try {
             $sent = $reviews->sendRequest($tripBooking);
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             report($exception);
 
             return redirect()->to($back)->with('error', __('admin.vacation_reviews.request_failed'));

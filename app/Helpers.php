@@ -9,6 +9,10 @@ use App\Services\Translation\GuidingTranslationService;
 use App\Services\Translation\FreeGoogleTranslateClient;
 use App\Services\Translation\LiveTranslationBudget;
 use App\Services\Translation\TranslationCircuitBreaker;
+use App\Services\Media\ListingGalleryImageProcessor;
+use App\Support\HtmlSanitizer;
+use App\Models\User;
+use App\Helpers\TargetHelper;
 
 if (! function_exists('translation_has_supplementary_chars')) {
     /**
@@ -132,7 +136,7 @@ if (! function_exists('translate')) {
             TranslationCircuitBreaker::recordSuccess();
 
             return $result;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $budget->record((microtime(true) - $startedAt) * 1000);
             Log::error('Translation failed: ' . $e->getMessage(), [
                 'string' => $string,
@@ -323,7 +327,7 @@ if (! function_exists('align_listing_thumbnail_path')) {
     function align_listing_thumbnail_path(?string $thumbnailPath, ?array $galleryImages): ?string
     {
         $galleryImages = is_array($galleryImages) ? $galleryImages : [];
-        $aligned = app(\App\Services\Media\ListingGalleryImageProcessor::class)
+        $aligned = app(ListingGalleryImageProcessor::class)
             ->alignThumbnailWithGallery($thumbnailPath, $galleryImages);
 
         return $aligned !== '' ? $aligned : null;
@@ -455,7 +459,7 @@ if (! function_exists('clean_html')) {
      */
     function clean_html(?string $html): string
     {
-        return \App\Support\HtmlSanitizer::clean($html);
+        return HtmlSanitizer::clean($html);
     }
 }
 
@@ -473,18 +477,18 @@ if (! function_exists('web_guide_user')) {
     /**
      * Authenticated front-end user (guides/customers), never admin Employee.
      */
-    function web_guide_user(): ?\App\Models\User
+    function web_guide_user(): ?User
     {
         $user = auth('web')->user();
 
-        return $user instanceof \App\Models\User ? $user : null;
+        return $user instanceof User ? $user : null;
     }
 }
 
 if (!function_exists('targets')) {
     function targets()
     {
-        return new \App\Helpers\TargetHelper();
+        return new TargetHelper();
     }
 }
 

@@ -1,8 +1,9 @@
+@use('Illuminate\Support\Collection')
 {{--
     "3 booked · 1 lost · 75% booked" next to the finished count of a request list (CRM steps:
     booked / completed / closed count as booked). Styles live in admin.partials.booking-status-history.
 
-    @param \Illuminate\Support\Collection $requests
+    @param Collection $requests
 --}}
 @php
     $won = $requests->whereIn('status', ['booked', 'completed', 'closed'])->count();

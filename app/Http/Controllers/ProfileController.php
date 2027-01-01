@@ -35,6 +35,9 @@ use App\Services\Voucher\GuideVoucherOrders;
 use App\Services\Media\GuideProfilePhotoUploadService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\Guide\GuideProfileUpdateRequest;
+use App\Services\Guide\GuideProfileService;
+use Exception;
 
 class ProfileController extends Controller
 {
@@ -217,9 +220,9 @@ class ProfileController extends Controller
         return view('pages.profile.guide-profile');
     }
 
-    public function guideProfileUpdate(\App\Http\Requests\Guide\GuideProfileUpdateRequest $request)
+    public function guideProfileUpdate(GuideProfileUpdateRequest $request)
     {
-        app(\App\Services\Guide\GuideProfileService::class)->update(auth()->user(), $request);
+        app(GuideProfileService::class)->update(auth()->user(), $request);
 
         return redirect()->route('profile.guide-profile')->with('message', __('profile.guide_profile_saved'));
     }
@@ -399,7 +402,7 @@ class ProfileController extends Controller
                     ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
                     ->orderBy('created_at', 'desc')
                     ->paginate(5, ['*'], 'guide_bookings');
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $guideBookings = null;
             }
         }
@@ -558,7 +561,7 @@ class ProfileController extends Controller
         if (method_exists(auth()->user(), 'createSetupIntent')) {
             try {
                 $intent = auth()->user()->createSetupIntent();
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 // If Stripe is not configured or has issues, continue without intent
                 $intent = null;
             }

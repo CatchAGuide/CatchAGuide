@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Profile photos (guides, and customers via /profile/settings and Admin › Customers): converted to WebP and written to the configured upload storage under
@@ -75,7 +76,7 @@ class GuideProfilePhotoUploadService
 
         try {
             $this->storageResolver->forUploads()->delete(ltrim((string) $path, '/'));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::warning('Guide profile photo delete failed', ['path' => $path, 'error' => $e->getMessage()]);
         }
     }

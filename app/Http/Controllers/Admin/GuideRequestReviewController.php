@@ -7,6 +7,7 @@ use App\Models\GuideRequest;
 use App\Services\Guide\GuideVerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use RuntimeException;
 
 class GuideRequestReviewController extends Controller
 {
@@ -33,7 +34,7 @@ class GuideRequestReviewController extends Controller
                 $request->input('rejection_reason'),
                 $request->input('internal_notes')
             );
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             return redirect()
                 ->route('admin.guide-requests.index')
                 ->withErrors(['general' => $e->getMessage()]);

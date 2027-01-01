@@ -13,6 +13,7 @@ use App\Services\Media\ListingGalleryImageProcessor;
 use App\Services\Media\ListingMediaRelocator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class SpecialOffersController extends Controller
 {
@@ -111,7 +112,7 @@ class SpecialOffersController extends Controller
 
             return redirect()->route('admin.special-offers.index')
                 ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.special_offer')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('SpecialOffersController::store - Error creating special offer', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -253,7 +254,7 @@ class SpecialOffersController extends Controller
 
             return redirect()->route('admin.special-offers.index')
                 ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.special_offer')]));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('SpecialOffersController::update - Error updating special offer', [
                 'special_offer_id' => $specialOffer->id,
                 'error' => $e->getMessage(),

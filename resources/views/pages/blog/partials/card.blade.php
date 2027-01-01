@@ -1,8 +1,9 @@
+@use('Illuminate\Support\Str')
 @php
     $articleUrl = route($blogPrefix.'.thread.show', [$thread->slug]);
     $categoryName = $thread->category ? getLocalizedValue($thread->category) : null;
     $title = $thread->title;
-    $excerpt = \Illuminate\Support\Str::limit(strip_tags($thread->excerpt ?: ''), 110);
+    $excerpt = Str::limit(strip_tags($thread->excerpt ?: ''), 110);
     $readingMins = $thread->estimatedReadingMinutes();
 @endphp
 <article class="cag-mag-card">

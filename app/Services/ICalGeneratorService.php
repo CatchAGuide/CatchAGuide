@@ -8,6 +8,7 @@ use App\Models\CalendarSchedule;
 use App\Models\Booking;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class ICalGeneratorService
 {
@@ -36,7 +37,7 @@ class ICalGeneratorService
             
             return $icalContent;
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to generate iCal content', [
                 'feed_id' => $feed->id,
                 'user_id' => $feed->user_id,
@@ -401,7 +402,7 @@ class ICalGeneratorService
             
             return $icalContent;
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to generate single booking ICS', [
                 'booking_id' => $booking->id,
                 'error' => $e->getMessage()
@@ -467,7 +468,7 @@ class ICalGeneratorService
             
             Log::info("Created new iCal feed for {$userType} (first time)", ['feed_id' => $feed->id]);
             return $feed;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             // Log error but don't fail the email
             Log::error("Failed to create iCal feed for {$userType}", [
                 'user_id' => $user->id,

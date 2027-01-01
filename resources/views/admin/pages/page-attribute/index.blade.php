@@ -1,3 +1,4 @@
+@use('App\Models\PageAttribute')
 @extends('admin.layouts.app')
 
 @section('title', __('admin.page_titles.page_attributes'))
@@ -90,7 +91,7 @@
                                 @csrf
                                 @method('post')
                             
-                                @include('admin.pages.page-attribute.partials.fields', ['row' => new \App\Models\PageAttribute])
+                                @include('admin.pages.page-attribute.partials.fields', ['row' => new PageAttribute])
                             </form>
                         </div>
                         <div class="modal-footer">

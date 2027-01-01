@@ -10,6 +10,8 @@ use App\Services\Translation\Support\FishingCopyGoogleTranslator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
+use Exception;
+use Throwable;
 
 class VacationTranslationService
 {
@@ -84,7 +86,7 @@ class VacationTranslationService
             }
 
             return 'de'; // Default fallback
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Language detection failed for vacation ID: ' . $vacation->id, [
                 'error' => $e->getMessage()
             ]);
@@ -220,7 +222,7 @@ class VacationTranslationService
             Cache::forget('vacation_translation_' . $vacation->id . '_' . $targetLanguage);
 
             return true;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::error('Vacation translation failed', [
                 'vacation_id' => $vacation->id,
                 'target_language' => $targetLanguage,
@@ -238,7 +240,7 @@ class VacationTranslationService
     {
         try {
             return TranslationEngineFactory::make('gemini')->batchTranslate($fields, $toLanguage, $fromLanguage);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::error('Gemini vacation translation failed, falling back to Google Translate', [
                 'error' => $e->getMessage(),
             ]);
@@ -300,7 +302,7 @@ class VacationTranslationService
             }
 
             return true;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Vacation relations translation failed', [
                 'vacation_id' => $vacation->id,
                 'target_language' => $targetLanguage,
@@ -388,7 +390,7 @@ class VacationTranslationService
             try {
                 $translated[$key] = $translator->translate($text, $targetLanguage, $sourceLanguage);
                 TranslationCircuitBreaker::recordSuccess();
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 TranslationCircuitBreaker::recordFailure();
                 Log::warning('Vacation relation field translation failed', [
                     'field' => $key,
@@ -510,7 +512,7 @@ class VacationTranslationService
                             'changed_fields' => $changeTracker->getChangedFieldsForVacation($vacation)
                         ]);
                     }
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                     Log::error('Error translating vacation', [
                         'vacation_id' => $vacation->id,
                         'language' => $language,

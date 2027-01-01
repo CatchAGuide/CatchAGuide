@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
+use App\Mail\DDoSAlertMail;
 
 class DDoSProtectionServiceTest extends TestCase
 {
@@ -166,7 +167,7 @@ class DDoSProtectionServiceTest extends TestCase
         $this->assertTrue($result['blocked']);
         $this->assertSame('suspicious_input', $result['reason']);
         $this->assertSame('sqli', $result['exploit_type']);
-        Mail::assertSent(\App\Mail\DDoSAlertMail::class, function ($mail) {
+        Mail::assertSent(DDoSAlertMail::class, function ($mail) {
             return $mail->alertType === 'SQL Injection Probe';
         });
     }
@@ -196,7 +197,7 @@ class DDoSProtectionServiceTest extends TestCase
         Mail::assertNothingSent();
 
         $service->shouldBlockRequest($user, $config);
-        Mail::assertSent(\App\Mail\DDoSAlertMail::class, function ($mail) {
+        Mail::assertSent(DDoSAlertMail::class, function ($mail) {
             return $mail->alertType === 'Rate Limit Violations';
         });
     }

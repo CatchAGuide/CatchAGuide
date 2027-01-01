@@ -7,6 +7,7 @@ use App\Models\Vacation;
 use App\Services\Translation\VacationTranslationService;
 use App\Services\AdminChangeTracker;
 use Illuminate\Support\Facades\DB;
+use Exception;
 
 class VacationTranslationCommand extends Command
 {
@@ -147,7 +148,7 @@ class VacationTranslationCommand extends Command
                         $results['failed']++;
                     }
 
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                     $results['failed']++;
                     $this->error("\nFailed to translate vacation {$vacation->id} to {$targetLanguage}: {$e->getMessage()}");
                 }
@@ -188,7 +189,7 @@ class VacationTranslationCommand extends Command
                 $detectedLanguage = $this->translationService->detectVacationLanguage($vacation);
                 $vacation->update(['language' => $detectedLanguage]);
                 $detected++;
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $this->error("Failed to detect language for vacation {$vacation->id}: {$e->getMessage()}");
             }
             $progressBar->advance();

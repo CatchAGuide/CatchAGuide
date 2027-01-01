@@ -5,6 +5,7 @@ namespace App\Services\Location;
 use App\Models\Guiding;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Throwable;
 
 class GeospatialSearchService
 {
@@ -213,7 +214,7 @@ class GeospatialSearchService
 
         try {
             return (bool) app('config')->get('location_search.enforce_search_country', true);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return true;
         }
     }
@@ -245,7 +246,7 @@ class GeospatialSearchService
                 ->orderBy('distance')
                 ->limit($limit)
                 ->pluck('id');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return Guiding::query()
                 ->publiclyVisible()
                 ->orderByDesc('created_at')

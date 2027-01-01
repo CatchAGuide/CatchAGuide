@@ -33,7 +33,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        throw new \RuntimeException(
+        throw new RuntimeException(
             'Irreversible: restore c_countries/c_regions/c_cities/c_*_translations/destinations '
             .'from a pre-Phase-5 database backup instead of rolling back this migration.'
         );

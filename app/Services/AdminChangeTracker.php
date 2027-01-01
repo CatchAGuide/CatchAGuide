@@ -6,6 +6,7 @@ use App\Models\Vacation;
 use App\Models\ModelChangeHistory;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class AdminChangeTracker
 {
@@ -72,7 +73,7 @@ class AdminChangeTracker
                 ]);
             }
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error tracking vacation changes', [
                 'vacation_id' => $vacation->id,
                 'error' => $e->getMessage()

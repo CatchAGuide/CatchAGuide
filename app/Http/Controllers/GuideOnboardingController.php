@@ -9,6 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
+use App\Models\User;
 
 class GuideOnboardingController extends Controller
 {
@@ -56,7 +58,7 @@ class GuideOnboardingController extends Controller
         ]);
     }
 
-    public function store(GuideVerificationSubmitRequest $request): RedirectResponse|\Illuminate\Http\JsonResponse
+    public function store(GuideVerificationSubmitRequest $request): RedirectResponse|JsonResponse
     {
         $isFastLane = $request->boolean('is_fast_lane') && ! Auth::guard('web')->check();
         $wantsJson = $request->ajax() || $request->wantsJson();
@@ -76,7 +78,7 @@ class GuideOnboardingController extends Controller
         // the user in with the password they provided instead of creating a
         // duplicate. Wrong-password attempts return a validation-style error.
         if ($isFastLane) {
-            $existingUser = \App\Models\User::where('email', $request->input('email'))->first();
+            $existingUser = User::where('email', $request->input('email'))->first();
             if ($existingUser) {
                 $credentials = [
                     'email' => $request->input('email'),

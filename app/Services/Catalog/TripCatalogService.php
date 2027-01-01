@@ -8,6 +8,7 @@ use App\Models\Vacation;
 use App\Services\Translation\ListingTranslationService;
 use App\Services\Translation\ListingViewTranslationService;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 class TripCatalogService
 {
@@ -159,7 +160,7 @@ class TripCatalogService
     {
         try {
             return $guiding->publicShowUrl();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return url('/guidings/offer/' . $guiding->slug);
         }
     }
@@ -168,7 +169,7 @@ class TripCatalogService
     {
         try {
             return route('vacations.camps.show', ['slug' => $vacation->slug]);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return url('/vacations/' . $vacation->slug);
         }
     }
@@ -611,7 +612,7 @@ class TripCatalogService
                 try {
                     $low = $camp->getLowestPrice();
                     $minPrice = $low > 0 ? (float) $low : null;
-                } catch (\Throwable) {
+                } catch (Throwable) {
                     $minPrice = null;
                 }
 

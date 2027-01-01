@@ -5,6 +5,7 @@ namespace App\Presenters\Offers;
 use App\Domain\Offers\OfferListingFilter;
 use App\Models\Guiding;
 use App\Services\Translation\ListingViewTranslationService;
+use Throwable;
 
 class TourCardPresenter
 {
@@ -177,7 +178,7 @@ class TourCardPresenter
         if ($names === null && method_exists($guiding, 'getTargetFishNames')) {
             try {
                 $names = $guiding->getTargetFishNames();
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 $names = [];
             }
         }
@@ -198,7 +199,7 @@ class TourCardPresenter
         if ($names === null && method_exists($guiding, 'getInclusionNames')) {
             try {
                 $names = $guiding->getInclusionNames();
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 $names = [];
             }
         }
@@ -225,7 +226,7 @@ class TourCardPresenter
                 ->filter()
                 ->values()
                 ->all();
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return [];
         }
     }
@@ -290,7 +291,7 @@ class TourCardPresenter
             $rating = $guiding->user?->average_rating();
 
             return $rating ? (float) $rating : null;
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return null;
         }
     }
@@ -303,7 +304,7 @@ class TourCardPresenter
 
         try {
             return (int) ($guiding->user?->reviews?->count() ?? 0);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return 0;
         }
     }

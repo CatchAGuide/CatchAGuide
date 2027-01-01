@@ -6,6 +6,7 @@ use App\Services\Translation\TranslationEngineFactory;
 use App\Services\Translation\TranslationServiceInterface;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class TranslationHelper
 {
@@ -62,7 +63,7 @@ class TranslationHelper
             } else {
                 Log::error('JSON decode error: ' . json_last_error_msg());
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('JSON processing error: ' . $e->getMessage());
         }
 
@@ -123,7 +124,7 @@ class TranslationHelper
 
             // Validate the response
             if (json_last_error() !== JSON_ERROR_NONE) {
-                throw new \Exception('Invalid JSON response from translation service');
+                throw new Exception('Invalid JSON response from translation service');
             }
 
             // Extract just the translated texts
@@ -133,8 +134,8 @@ class TranslationHelper
             }
 
             return $result;
-        } catch (\Exception $e) {
-            \Log::error('Batch translation failed: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Batch translation failed: ' . $e->getMessage());
             return $texts; // Return original texts if translation fails
         }
     }

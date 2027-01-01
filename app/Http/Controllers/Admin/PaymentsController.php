@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use Bavix\Wallet\Models\Transaction;
 use Bavix\Wallet\Models\Wallet;
+use App\Models\User;
 
 class PaymentsController extends Controller
 {
@@ -35,7 +36,7 @@ class PaymentsController extends Controller
         $payment = Payment::find($id);
         $payment->is_completed = 1;
         $payment->save();
-        $user = \App\Models\User::find($payment->user_id);
+        $user = User::find($payment->user_id);
 
         $wallet = Wallet::where('holder_id', $user->id)->first();
         $wallet->balance -= $payment->amount;

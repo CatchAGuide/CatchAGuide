@@ -19,6 +19,8 @@ use App\Models\Trip;
 use App\Models\TripBooking;
 use App\Presenters\Vacation\TripInquiryPayloadFormatter;
 use App\Rules\Recaptcha;
+use Throwable;
+use Illuminate\Support\Facades\Log;
 
 class ZoisController extends Controller
 {
@@ -144,8 +146,8 @@ class ZoisController extends Controller
                     $request->countryCode,
                     $contactMailExtra
                 ));
-            } catch (\Throwable $e) {
-                \Log::error('Vacation booking customer mail failed', [
+            } catch (Throwable $e) {
+                Log::error('Vacation booking customer mail failed', [
                     'email' => $guestEmail,
                     'error' => $e->getMessage(),
                 ]);
@@ -160,8 +162,8 @@ class ZoisController extends Controller
                     $request->countryCode,
                     $contactMailExtra
                 ));
-            } catch (\Throwable $e) {
-                \Log::error('Vacation booking admin mail failed', [
+            } catch (Throwable $e) {
+                Log::error('Vacation booking admin mail failed', [
                     'email' => $adminEmail,
                     'error' => $e->getMessage(),
                 ]);

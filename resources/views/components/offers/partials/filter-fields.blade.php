@@ -1,5 +1,6 @@
+@use('App\Domain\Offers\OfferListingFilter')
 @php
-    /** @var \App\Domain\Offers\OfferListingFilter $filter */
+    /** @var OfferListingFilter $filter */
     $speciesInputPrefix = $speciesInputPrefix ?? 'offers-species';
     $methodsInputPrefix = $methodsInputPrefix ?? 'offers-methods';
     $waterInputPrefix = $waterInputPrefix ?? 'offers-water';

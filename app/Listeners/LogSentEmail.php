@@ -8,6 +8,7 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Part\AbstractPart;
 use Symfony\Component\Mime\Part\TextPart;
+use Throwable;
 
 class LogSentEmail
 {
@@ -132,7 +133,7 @@ class LogSentEmail
                     return $found;
                 }
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // ignore — body extraction is best-effort
         }
 

@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @extends('layouts.app-v2')
 
 @section('title', $row_data->title)
@@ -86,7 +87,7 @@
                             </a>
                             <div class="card-body d-flex flex-column">
                                 <h3 class="h5 card-title">
-                                    <a href="{{ route('vacations.trips.show', $trip->slug) }}" class="stretched-link text-decoration-none text-dark">{{ \Illuminate\Support\Str::limit($trip->title, 70) }}</a>
+                                    <a href="{{ route('vacations.trips.show', $trip->slug) }}" class="stretched-link text-decoration-none text-dark">{{ Str::limit($trip->title, 70) }}</a>
                                 </h3>
                                 @if($trip->location)
                                 <p class="text-muted small mb-2"><i class="fas fa-map-marker-alt me-1"></i>{{ $trip->location }}</p>

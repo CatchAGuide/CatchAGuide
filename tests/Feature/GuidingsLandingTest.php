@@ -7,6 +7,7 @@ use App\Services\Homepage\HomepageCountrySelector;
 use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 class GuidingsLandingTest extends TestCase
 {
@@ -17,7 +18,7 @@ class GuidingsLandingTest extends TestCase
         config(['app.url' => 'http://localhost']);
         URL::forceRootUrl('http://localhost');
 
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
     }
 
     public function test_guidings_landing_renders_former_homepage(): void

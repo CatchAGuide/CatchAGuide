@@ -20,6 +20,7 @@ use App\Services\Sales\SalesTexts;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
+use RuntimeException;
 
 /**
  * Saving, sending and the customer side of a sales document (spec §4.7, §6, §7, §8).
@@ -473,7 +474,7 @@ class SalesDocumentFlowTest extends TestCase
         $document = $this->savedDocument();
         $document->forceFill(['status' => SalesDocumentStatus::Cancelled])->save();
 
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         app(SalesDocumentSender::class)->send($document, SalesDocumentOutput::Confirmation, $this->employee);
     }
 }

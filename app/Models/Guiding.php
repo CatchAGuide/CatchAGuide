@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache as CacheFacade; // App\Models\Cache is a model in this namespace
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Traits\MethodTraits;
@@ -35,6 +36,7 @@ use App\Models\GuidingBoatDescription;
 use App\Models\GuidingBoatExtras;
 use App\Models\BoatExtras;
 use App\Models\Language;
+use App\Services\Location\GeospatialSearchService;
 
 /**
  * @property string|null $target_fish
@@ -947,7 +949,7 @@ class Guiding extends Model
 
     public function isDateBlocked(string $date, ?int $excludeCalendarScheduleId = null): bool
     {
-        $day = \Carbon\Carbon::parse($date)->toDateString();
+        $day = Carbon::parse($date)->toDateString();
 
         foreach ($this->getBlockedEvents($excludeCalendarScheduleId) as $range) {
             if ($day >= $range['from'] && $day <= $range['due']) {
@@ -982,8 +984,8 @@ class Guiding extends Model
             $availableWeekdays = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
         }
 
-        $start = \Carbon\Carbon::today();
-        $end = \Carbon\Carbon::today()->addMonths($monthsAhead);
+        $start = Carbon::today();
+        $end = Carbon::today()->addMonths($monthsAhead);
 
         $blockedDates = [];
         for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
@@ -1010,7 +1012,7 @@ class Guiding extends Model
 
         for ($i = 1; $i < count($blockedDates); $i++) {
             $cur = $blockedDates[$i];
-            $prevDate = \Carbon\Carbon::createFromFormat('Y-m-d', $prev);
+            $prevDate = Carbon::createFromFormat('Y-m-d', $prev);
             $expected = $prevDate->copy()->addDay()->format('Y-m-d');
 
             if ($cur !== $expected) {
@@ -1048,7 +1050,7 @@ class Guiding extends Model
         ]));
 
         $ttl = (int) config('location_search.cache_ttl_seconds', 3600);
-        $cachedResult = \Cache::get($cacheKey);
+        $cachedResult = CacheFacade::get($cacheKey);
         if ($cachedResult) {
             return $cachedResult;
         }
@@ -1064,7 +1066,7 @@ class Guiding extends Model
             'placeLng' => $placeLng,
         ], $geoParams);
 
-        $geoService = app(\App\Services\Location\GeospatialSearchService::class);
+        $geoService = app(GeospatialSearchService::class);
         $geoResult = $geoService->search($searchParams);
 
         $messageLevel = $geoResult['message_level'];
@@ -1081,7 +1083,7 @@ class Guiding extends Model
             'area_type' => $geoResult['area_type'],
         ];
 
-        \Cache::put($cacheKey, $returnData, $ttl);
+        CacheFacade::put($cacheKey, $returnData, $ttl);
 
         return $returnData;
     }

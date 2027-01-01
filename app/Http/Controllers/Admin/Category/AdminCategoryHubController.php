@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CategoryEntity;
 use App\Models\Language;
 use App\Models\Target;
+use App\Models\Method;
 
 class AdminCategoryHubController extends Controller
 {
@@ -33,7 +34,7 @@ class AdminCategoryHubController extends Controller
                 ->where('title', '!=', '')
                 ->count() > 0 ? 1 : 0,
             CategoryPageDimension::TARGETS => Target::query()->count(),
-            CategoryPageDimension::METHODS => \App\Models\Method::query()->count(),
+            CategoryPageDimension::METHODS => Method::query()->count(),
             CategoryPageDimension::COUNTRY => CategoryEntity::countries()->count(),
             CategoryPageDimension::REGION => CategoryEntity::regions()->count(),
             CategoryPageDimension::CITY => CategoryEntity::cities()->count(),

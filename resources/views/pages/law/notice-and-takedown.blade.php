@@ -1,3 +1,4 @@
+@use('App\Models\ProductReport')
 @extends('layouts.app-v2-1')
 
 @section('title', __('notice-takedown.page_title'))
@@ -80,7 +81,7 @@
                                 <div class="comment-form__input-box">
                                     <select name="reason" required>
                                         <option value="" disabled {{ old('reason', $prefill['reason'] ?? null) ? '' : 'selected' }}>{{ __('notice-takedown.reason_placeholder') }}</option>
-                                        @foreach(\App\Models\ProductReport::reasonOptions() as $value => $label)
+                                        @foreach(ProductReport::reasonOptions() as $value => $label)
                                             <option value="{{ $value }}" @selected(old('reason', $prefill['reason'] ?? null) === $value)>{{ $label }}</option>
                                         @endforeach
                                     </select>

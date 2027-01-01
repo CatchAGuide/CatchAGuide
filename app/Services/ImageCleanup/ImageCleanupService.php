@@ -17,6 +17,9 @@ use App\Services\Media\MediaPathResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Throwable;
+use RecursiveIteratorIterator;
+use RecursiveDirectoryIterator;
 
 /**
  * Service to collect image paths from models, check existence on disk,
@@ -139,7 +142,7 @@ class ImageCleanupService
             $pathResolver = app(MediaPathResolver::class);
 
             return $pathResolver->exists($path);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             if (Storage::disk('public')->exists($n)) {
                 return true;
             }
@@ -393,7 +396,7 @@ class ImageCleanupService
                                 $media->delete();
                             }
                         });
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         $errors[] = "Failed to remove media for guiding#{$id}: " . $e->getMessage();
                         Log::warning('ImageCleanup: fix media', ['error' => $e->getMessage(), 'guiding_id' => $id]);
                         continue;
@@ -411,7 +414,7 @@ class ImageCleanupService
                         DB::transaction(function () use ($instance, $modelKey) {
                             $instance->update(['thumbnail_path' => null]);
                         });
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         $errors[] = "Failed to clear thumbnail {$modelKey}#{$id}: " . $e->getMessage();
                         Log::warning('ImageCleanup: fix thumbnail', ['error' => $e->getMessage(), 'model' => $modelKey, 'id' => $id]);
                         continue;
@@ -467,7 +470,7 @@ class ImageCleanupService
                         }
                         $instance->update($up);
                     });
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     $errors[] = "Failed to update gallery {$modelKey}#{$id}: " . $e->getMessage();
                     Log::warning('ImageCleanup: fix gallery', ['error' => $e->getMessage(), 'model' => $modelKey, 'id' => $id]);
                     continue;
@@ -564,7 +567,7 @@ class ImageCleanupService
                         }
                         $deleted[] = $normalized;
                     }
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     $errors[] = "Failed to delete {$normalized}: " . $e->getMessage();
                     Log::warning('ImageCleanup: delete orphan', ['path' => $normalized, 'error' => $e->getMessage()]);
                 }
@@ -588,9 +591,9 @@ class ImageCleanupService
             return;
         }
 
-        $it = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($base, \RecursiveDirectoryIterator::SKIP_DOTS | \RecursiveDirectoryIterator::FOLLOW_SYMLINKS),
-            \RecursiveIteratorIterator::SELF_FIRST
+        $it = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($base, RecursiveDirectoryIterator::SKIP_DOTS | RecursiveDirectoryIterator::FOLLOW_SYMLINKS),
+            RecursiveIteratorIterator::SELF_FIRST
         );
 
         $rootLen = strlen(rtrim($root, '/\\') . DIRECTORY_SEPARATOR);

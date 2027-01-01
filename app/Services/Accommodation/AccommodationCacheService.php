@@ -15,6 +15,7 @@ use App\Models\AccommodationExtra;
 use App\Models\AccommodationInclusive;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Collection;
 
 class AccommodationCacheService
 {
@@ -47,7 +48,7 @@ class AccommodationCacheService
     /**
      * Transform collection for Tagify compatibility and remove duplicates
      */
-    private function transformForTagify($collection): \Illuminate\Support\Collection
+    private function transformForTagify($collection): Collection
     {
         return $collection->map(function($item) {
             return [

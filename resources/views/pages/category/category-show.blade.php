@@ -1,3 +1,7 @@
+@use('App\Domain\Offers\OfferListingFilter')
+@use('App\Support\Maps\MapMarkerCollection')
+@use('Illuminate\Contracts\Pagination\Paginator')
+@use('Illuminate\Support\Collection')
 @extends('layouts.app-v2')
 
 @php
@@ -804,9 +808,9 @@
             $mapSource = $otherguidings ?? collect();
             $mapGrayIds = collect($mapSource)->pluck('id')->map(fn ($id) => (int) $id)->all();
         } else {
-            $mapSource = $allGuidings instanceof \Illuminate\Support\Collection
+            $mapSource = $allGuidings instanceof Collection
                 ? $allGuidings
-                : collect($allGuidings instanceof \Illuminate\Contracts\Pagination\Paginator ? $allGuidings->items() : $allGuidings);
+                : collect($allGuidings instanceof Paginator ? $allGuidings->items() : $allGuidings);
             if (isset($otherguidings) && count($otherguidings) > 0) {
                 $mapSource = $mapSource->concat($otherguidings);
             }
@@ -814,10 +818,10 @@
                 ? collect($otherguidings)->pluck('id')->map(fn ($id) => (int) $id)->all()
                 : [];
         }
-        $guidingMapMarkers = \App\Support\Maps\MapMarkerCollection::fromGuidings(
+        $guidingMapMarkers = MapMarkerCollection::fromGuidings(
             $mapSource,
             $mapGrayIds,
-            \App\Domain\Offers\OfferListingFilter::productPageQueryFromInput(request()->query())
+            OfferListingFilter::productPageQueryFromInput(request()->query())
         );
         $mapCenterLat = request()->get('placeLat')
             ?: (isset($guides[0]) ? $guides[0]->lat : config('services.maps.default_center.lat'));

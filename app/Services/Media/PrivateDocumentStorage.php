@@ -7,6 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use RuntimeException;
 
 /**
  * Private documents (guide certificates). Files go to media_storage.private_disk with private
@@ -26,7 +27,7 @@ class PrivateDocumentStorage
 
         $path = $this->disk()->putFileAs(trim($directory, '/'), $file, $name, ['visibility' => 'private']);
         if ($path === false) {
-            throw new \RuntimeException('Failed to store private document.');
+            throw new RuntimeException('Failed to store private document.');
         }
 
         return $path;

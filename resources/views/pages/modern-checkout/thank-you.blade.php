@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @extends('layouts.app-v2-1')
 
 @include('layouts.partials.conversion-datalayer')
@@ -44,7 +45,7 @@
                         </div>
                         <div class="info-row">
                             <div class="info-label">{{ strtoupper(__('checkout.tour_date')) }}</div>
-                            <div class="info-value">{{ \Carbon\Carbon::parse($booking->book_date)->format('d.m.Y') }}</div>
+                            <div class="info-value">{{ Carbon::parse($booking->book_date)->format('d.m.Y') }}</div>
                         </div>
                         <div class="info-row">
                             <div class="info-label">{{ strtoupper(__('checkout.number_of_participants')) }}</div>
