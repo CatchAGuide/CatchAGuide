@@ -230,7 +230,7 @@
 
     // Add modal event listener to reinitialize autocomplete when modal opens
     document.querySelector('#addVacationModal').addEventListener('shown.bs.modal', function () {
-        CKEDITOR.replace('surroundings_description');
+        RichEditor.replace('surroundings_description');
         initializeDynamicCKEditors();
 
         if (window.google && window.google.maps) {
@@ -828,8 +828,8 @@
                 }
 
                 // Update CKEditor content
-                if (CKEDITOR.instances.surroundings_description) {
-                    CKEDITOR.instances.surroundings_description.setData(data.surroundings_description || '');
+                if (RichEditor.instances.surroundings_description) {
+                    RichEditor.instances.surroundings_description.setData(data.surroundings_description || '');
                 }
 
                 // Restore modal state
@@ -900,8 +900,8 @@
         document.getElementById('imagePreview').innerHTML = '';
 
         // Reset CKEditor
-        if (CKEDITOR.instances.surroundings_description) {
-            CKEDITOR.instances.surroundings_description.setData('');
+        if (RichEditor.instances.surroundings_description) {
+            RichEditor.instances.surroundings_description.setData('');
         }
     });
 
@@ -922,7 +922,7 @@
     function initializeDynamicCKEditors() {
         document.querySelectorAll('.ckeditor-dynamic').forEach(textarea => {
             if (!textarea.classList.contains('ckeditor-initialized')) {
-                CKEDITOR.replace(textarea);
+                RichEditor.replace(textarea);
                 textarea.classList.add('ckeditor-initialized');
             }
         });

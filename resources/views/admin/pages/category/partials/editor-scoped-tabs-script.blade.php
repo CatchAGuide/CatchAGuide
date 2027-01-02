@@ -46,9 +46,9 @@
     };
 
     window.syncCategoryEditors = function () {
-        if (!window.CKEDITOR?.instances) return;
-        Object.keys(CKEDITOR.instances).forEach((name) => {
-            CKEDITOR.instances[name].updateElement();
+        if (!window.RichEditor?.instances) return;
+        Object.keys(RichEditor.instances).forEach((name) => {
+            RichEditor.instances[name].updateElement();
         });
     };
 
@@ -221,11 +221,11 @@
         const subTitle = document.getElementById('sub_title');
         if (title) title.value = data.title || '';
         if (subTitle) subTitle.value = data.sub_title || '';
-        if (window.CKEDITOR?.instances?.introduction) {
-            CKEDITOR.instances.introduction.setData(data.introduction || '');
+        if (window.RichEditor?.instances?.introduction) {
+            RichEditor.instances.introduction.setData(data.introduction || '');
         }
-        if (window.CKEDITOR?.instances?.content) {
-            CKEDITOR.instances.content.setData(data.content || '');
+        if (window.RichEditor?.instances?.content) {
+            RichEditor.instances.content.setData(data.content || '');
         }
         const faqTitle = document.getElementById('faq_title');
         if (faqTitle) faqTitle.value = data.faq_title || '';
@@ -321,15 +321,15 @@
     }
 
     function bindAllCkeditorInstances() {
-        if (!window.CKEDITOR?.instances) return;
-        Object.keys(CKEDITOR.instances).forEach((name) => {
-            bindCkeditorAutosave(CKEDITOR.instances[name]);
+        if (!window.RichEditor?.instances) return;
+        Object.keys(RichEditor.instances).forEach((name) => {
+            bindCkeditorAutosave(RichEditor.instances[name]);
         });
     }
 
-    if (window.CKEDITOR) {
+    if (window.RichEditor) {
         bindAllCkeditorInstances();
-        CKEDITOR.on('instanceReady', (event) => bindCkeditorAutosave(event.editor));
+        RichEditor.on('instanceReady', (event) => bindCkeditorAutosave(event.editor));
     }
 
     window.addEventListener('pagehide', () => {

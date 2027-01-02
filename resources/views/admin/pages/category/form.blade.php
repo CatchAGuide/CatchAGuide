@@ -282,11 +282,11 @@ input[type=number] {
 </script>
 <script>
     @if(empty($scopedEditorEnabled))
-    CKEDITOR.replace('body');
+    RichEditor.replace('body');
   @endif
-    CKEDITOR.replace('introduction');
+    RichEditor.replace('introduction');
     @if(!empty($scopedEditorEnabled))
-    CKEDITOR.replace('content');
+    RichEditor.replace('content');
     @endif
 
     function initialize() {
@@ -387,11 +387,11 @@ input[type=number] {
                     $('#title').val(data.title || '');
                     $('#sub_title').val(data.sub_title || '');
                     
-                    if (CKEDITOR.instances['introduction']) {
-                        CKEDITOR.instances['introduction'].setData(data.introduction || '');
+                    if (RichEditor.instances['introduction']) {
+                        RichEditor.instances['introduction'].setData(data.introduction || '');
                     }
-                    if (CKEDITOR.instances['body']) {
-                        CKEDITOR.instances['body'].setData(data.content || '');
+                    if (RichEditor.instances['body']) {
+                        RichEditor.instances['body'].setData(data.content || '');
                     }
 
                     // Update section titles

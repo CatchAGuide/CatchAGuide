@@ -71,8 +71,8 @@
 
 @push('js_after')
 <script>
-    CKEDITOR.replace('introduction');
-    CKEDITOR.replace('content');
+    RichEditor.replace('introduction');
+    RichEditor.replace('content');
 </script>
 @include('admin.pages.category.partials.editor-scoped-tabs-script')
 @endpush

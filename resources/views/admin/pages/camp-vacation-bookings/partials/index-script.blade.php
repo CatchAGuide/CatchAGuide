@@ -84,8 +84,8 @@ function saveCampBookingComment() {
         let replyEditorInitialized = false;
         function ensureReplyEditor() {
             if (replyEditorInitialized) return;
-            if (typeof CKEDITOR !== 'undefined') {
-                CKEDITOR.replace('reply_body');
+            if (typeof RichEditor !== 'undefined') {
+                RichEditor.replace('reply_body');
                 replyEditorInitialized = true;
             }
         }
@@ -109,8 +109,8 @@ function saveCampBookingComment() {
                 if (subjEl) subjEl.value = subject;
 
                 ensureReplyEditor();
-                if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.reply_body) {
-                    CKEDITOR.instances.reply_body.setData('');
+                if (typeof RichEditor !== 'undefined' && RichEditor.instances.reply_body) {
+                    RichEditor.instances.reply_body.setData('');
                 } else {
                     const bodyEl = document.getElementById('reply_body');
                     if (bodyEl) bodyEl.value = '';

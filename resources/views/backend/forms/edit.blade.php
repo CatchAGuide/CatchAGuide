@@ -4,7 +4,10 @@
 @section('title', 'Fahrzeug bearbeiten')
 
 @section('content')
-    <script src="https://cdn.ckeditor.com/4.16.1/standard/ckeditor.js"></script>
+    <script src="{{ asset('assets/admin/js/rich-editor.js') }}"
+            data-jodit-js="{{ asset('vendor/jodit/jodit.fat.min.js') }}"
+            data-jodit-css="{{ asset('vendor/jodit/jodit.fat.min.css') }}"
+            data-i18n="{{ json_encode(__('admin.rich_editor')) }}"></script>
     <div class="quote-area">
         <div class="container-fluid">
             <div class="row no-gutters">
@@ -248,6 +251,6 @@
         </div><!-- /.container-fluid -->
     </div>
     <script>
-        CKEDITOR.replace( 'description' );
+        RichEditor.replace( 'description' );
     </script>
 @endsection

@@ -188,8 +188,7 @@ rerun with the CRM on). The test DB is the real local MySQL: use `DatabaseTransa
   have singular titles.
 - **Test changed:** `AdminCreateLinksAndTitlesTest` expected "All bookings" on `/backoffice/bookings`, which is now
   titled "Tour bookings"; it checks the old title on `/admin/bookings` and the new one on the backoffice.
-- **Not fixed, needs a decision or data work:** CKEditor 4.17.1 comes from the public CDN, which shows a "not secure"
-  banner in every editor (4.x LTS needs a licence; CKEditor 5 is a migration). Stored data: guide billing
+- **Not fixed, needs a decision or data work:** (the CKEditor 4 CDN banner is fixed, see "WYSIWYG editor" below.) Stored data: guide billing
   address "StraÃŸe" (double-encoded), Strategy supply gaps lists the same country under several spellings
   (Germany/Deutschland/deutschland). Finance › Invoices has 12 columns and scrolls sideways inside its card.
 - **Blade gotcha:** an inline `@php($x = …)` followed later in the same view by a `@php … @endphp` block swallows
@@ -242,3 +241,84 @@ server-side search (`?q=`, kept through the pager): countries/regions/cities by 
 country/region they belong to (`CategoryEntity::scopeSearch`), methods and target fish by German or English name
 (`App\Traits\SearchableByName`). Form: `admin/pages/category/partials/list-search.blade.php`, both shells.
 Test: `BackofficeSearchTest::test_category_lists_search_by_name_slug_and_parent`.
+
+## WYSIWYG editor: CKEditor 4 → Jodit (2 Jan 2027)
+
+- **Why:** CKEditor 4.17.1 from `cdn.ckeditor.com` showed a "this version is not secure" banner in every admin
+  editor (4.x LTS needs a paid licence; CKEditor 5 and TinyMCE 7 are GPL with a licence key and premium upsells).
+  **Jodit 4** (MIT, `jodit@4.22.5`, exact pin in `package.json`) is free without a key.
+- **Self-hosted, loaded on demand:** `public/vendor/jodit/jodit.fat.min.{js,css}` (all plugins and languages; `mix.copy`
+  in `webpack.mix.js` refreshes them on a Mix build). Every admin page loads only the small adapter
+  `public/assets/admin/js/rich-editor.js` (`admin.layouts.includes.scripts`, with the asset URLs and the
+  `admin.rich_editor.*` copy as `data-*` attributes); Jodit (~860 kB) is fetched on the first `RichEditor.replace()`.
+  Nothing comes from a CDN at run time: the source view is a plain textarea (Jodit's default loads Ace from cdnjs) and
+  its HTML formatter is ours (Jodit's default loads js-beautify from cdnjs).
+- **Adapter classes:** `AssetLoader` (one load per page), `Messages` (server copy), `HtmlFormatter` (stored HTML like
+  CKEditor wrote it: one block per line, list items/rows indented, `<pre>` untouched; empty editor → `''`; removes
+  Jodit's temporary wrappers and attribute-less `<span>`s; hooked into Jodit's `afterGetValueFromEditor`, so the
+  textarea Jodit keeps in sync already holds the clean HTML), `EditorConfig` (CKEditor 4 standard toolbar and
+  `removeButtons` names), `StylesControl` (CKEditor's Styles dropdown), `PasteTextControl`, `WordListCleaner`,
+  `ContentCheck`, `DraftStore`, `TypingShortcuts` (see "Beyond CKEditor" below), `RichEditorInstance`, `RichEditorRegistry` (`window.RichEditor`:
+  CKEditor 4's `replace/instances/on('instanceReady')`). Before Jodit has loaded an instance answers from its
+  textarea and queues `setData()`/`on()`, so page scripts never wait. A `required` textarea is validated by the
+  adapter (the hidden textarea would block the submit without a message).
+- **Parity with CKEditor 4 standard (checked in the 4.17.1 build itself):** its 29 controls: cut, copy, paste,
+  paste as plain text, paste from Word (automatic in Jodit, no button), undo/redo, spell check (SCAYT → browser spell
+  check), link, unlink, anchor, image, table, horizontal line, special character, maximize, source, bold, italic,
+  strike, remove format, numbered/bulleted list, indent/outdent, block quote (in Format as "Quote"), Styles, Format,
+  About (dropped). Format = CKEditor's `format_tags` `p;h1;h2;h3;h4;h5;h6;pre;address;div` with the same labels
+  (Normal, Heading 1–6, Formatted, Address, Normal (DIV)) plus Quote, shown as a text box with the current value and
+  a preview list. Styles = CKEditor's default set (Italic Title, Subtitle, Special Container, Marker, Big, Small,
+  Typewriter, Computer Code, Keyboard Phrase, Sample Text, Variable, Deleted Text, Inserted Text, Cited Work, Inline
+  Quotation); the magazine uses Inserted Text (22 articles), Formatted (54) and anchors (55). Extra in Jodit:
+  underline, sub/superscript, alignment, find, word count, nofollow / new-tab in the link dialog, table cell
+  merge/split popups, image properties (alt text). Writing area height = CKEditor's (default 200px, `height` option
+  means the same). The writing area gets neutral typography (CKEditor edited in an iframe with its own CSS).
+- **Beyond CKEditor (added later on 2 Jan 2027), all in the browser, no server or paid service:**
+  - **Content check** (`ContentCheck`, status bar): heading outline, reading time (from 150 words), and "n hints" that
+    open a list; a click on a hint selects the element. Hints: H1 in the content, skipped heading level, image without
+    alt text, link without address, `http://` link, link to our own site with `?parameters` (the SEO rule in
+    `CLAUDE.md`), vague link text ("hier", "click here", "mehr" …). On real content it found internal links with
+    `?parameters` in a magazine article and three "hier" links in the terms. Never blocks saving.
+  - **Draft recovery** (`DraftStore`): unsent text is kept in the browser's localStorage per page path + field; the
+    next visit shows "Unsaved text from … was found" with Restore / Discard (never restores by itself). Cleared on
+    submit or when the text equals what the page loaded; dropped after 7 days. Off inside pop-ups (the reply modals
+    are reused for different people) and once a page script loads other content with `setData()` (category locale
+    switch, vacation edit). Option `draft: false` turns it off for one editor.
+  - **Typing shortcuts** (`TypingShortcuts`) at the start of a paragraph: `#`–`######` + space → Heading 1–6,
+    `-`/`*` → bullet list, `1.` → numbered list, `>` → quote. Ctrl+Z undoes.
+  - **Web / Google Docs paste** (`defaultActionOnPaste: 'insert_clear_html'`): keeps headings, lists, bold, links,
+    tables; drops fonts, sizes, colours, classes (as CKEditor's content filter did). Google Docs test: CKEditor
+    `h2 p strong a ul li`, Jodit the same.
+  - **Starts when visible:** editors in closed pop-ups, hidden tabs or far down the page mount when they come into
+    view (IntersectionObserver, 600px margin); before that the textarea answers. Checked: the contact reply editor
+    mounts on opening the modal, with the exact 260px height.
+  - Jodit's own find box also replaces (CKEditor standard had no find at all).
+- **SEO hint:** the status bar lists the headings (`Headings: H2 × 3, H3 × 5`) and warns in plain words when the
+  content has an H1 (the page title is already the H1, see the design system) or skips a level (H2 → H4). H1 stays
+  available in Format, as in CKEditor; the hint never blocks saving.
+- **Side-by-side smoke test** (scratch page with CKEditor 4.17.1 from its CDN next to Jodit through the adapter, real
+  content from the local DB):
+  | Check | CKEditor 4.17.1 | Jodit + RichEditor |
+  |---|---|---|
+  | Load, cold cache | 9 requests to cdn.ckeditor.com, ready ≈ 415 ms | 2 local files (≈ 1 MB, gzip less), ready ≈ 135 ms |
+  | Load, warm cache | ready ≈ 75 ms | ready ≈ 110 ms |
+  | Terms section (21 kB) round trip | text, tags, attributes unchanged; 42 ms | unchanged; 8–34 ms |
+  | Magazine article (8.6 kB, pre/ins/anchors) | unchanged; 38 ms | unchanged; 5–10 ms |
+  | Word paste (bold, fake bullets, italics) | `p strong ul li li p em` | same structure (Jodit's "Clean" action + bullet-glyph cleanup) |
+  | Pasted `onerror`, `<script>`, `onclick`, `javascript:` link, `javascript:` iframe | handlers/script removed, **`javascript:` href kept** | all removed, `javascript:` href neutralised; no handler ran in either |
+  | Empty editor value | `''` | `''` |
+  | Undo, H2 via Format, Inserted Text style | ✓ | ✓ |
+  | "Not secure" banner | shown | none |
+- **Checked in the real admin (Chrome):** FAQ create, contact-request reply modal (link dialog inside the modal; empty
+  required reply stops with "Please fill in this field." and the page's own submit handler doesn't run), methods
+  editor (two instances, autosave bound before Jodit loaded, no autosave POST from clicks), terms section 2 round
+  trip, vacations add modal (opened twice: one editor), a page without editors (customers) fetches no Jodit.
+  Not checked in the browser: the vacations modal's dynamic `.ckeditor-dynamic` rows, trip form step 4, camp/trip
+  reply modals, blog/newblog threads, category dynamic-form/form, a real save of any form, the German admin UI
+  (the copy is covered by `RichEditorTest`).
+- Removed: the CKEditor 5 v34 CDN tag on blog/newblog edit (loaded, never used). The unrouted `backend/forms/*` views
+  load the adapter themselves. The guide-side Trix editor (`livewire/*edit-guiding`, Trix 1.3.1 from cdnjs) is
+  separate and unchanged.
+- Test: `tests/Feature/Backoffice/RichEditorTest.php` (no CKEditor anywhere, files self-hosted, no CDN URLs in the
+  adapter, lazy loading in both shells, copy in en + de with the same keys).

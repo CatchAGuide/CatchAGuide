@@ -350,8 +350,8 @@
             });
         }
 
-        if (typeof CKEDITOR !== 'undefined' && !CKEDITOR.instances.reply_body) {
-            CKEDITOR.replace('reply_body', {
+        if (typeof RichEditor !== 'undefined' && !RichEditor.instances.reply_body) {
+            RichEditor.replace('reply_body', {
                 height: 260
             });
         }
@@ -376,8 +376,8 @@
         });
 
         $('#replyForm').on('submit', function () {
-            if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.reply_body) {
-                CKEDITOR.instances.reply_body.updateElement();
+            if (typeof RichEditor !== 'undefined' && RichEditor.instances.reply_body) {
+                RichEditor.instances.reply_body.updateElement();
             }
         });
 

@@ -68,6 +68,6 @@
 @endsection
 @push('js_after')
     <script>
-        CKEDITOR.replace( 'body' );
+        RichEditor.replace( 'body' );
     </script>
 @endpush

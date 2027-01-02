@@ -133,9 +133,8 @@
 
 
 @push('js_after')
-    <script src="https://cdn.ckeditor.com/ckeditor5/34.0.0/classic/ckeditor.js"></script>
     <script>
-        CKEDITOR.replace( 'body' );
+        RichEditor.replace( 'body' );
     </script>
     <script>
         $(document).ready(function(){

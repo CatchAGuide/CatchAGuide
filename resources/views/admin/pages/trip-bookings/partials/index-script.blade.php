@@ -62,9 +62,9 @@ function validateManualTripBookingForm() {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-    // WYSIWYG (CKEditor 4 is loaded globally in admin layout)
-    if (typeof CKEDITOR !== 'undefined' && !CKEDITOR.instances.trip_reply_body) {
-        CKEDITOR.replace('trip_reply_body', { height: 260 });
+    // WYSIWYG (RichEditor/Jodit is loaded globally in the admin layout)
+    if (typeof RichEditor !== 'undefined' && !RichEditor.instances.trip_reply_body) {
+        RichEditor.replace('trip_reply_body', { height: 260 });
     }
 
     // View message
@@ -98,8 +98,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var replyForm = document.getElementById('tripReplyForm');
     if (replyForm) {
         replyForm.addEventListener('submit', function () {
-            if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.trip_reply_body) {
-                CKEDITOR.instances.trip_reply_body.updateElement();
+            if (typeof RichEditor !== 'undefined' && RichEditor.instances.trip_reply_body) {
+                RichEditor.instances.trip_reply_body.updateElement();
             }
         });
     }

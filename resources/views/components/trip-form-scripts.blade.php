@@ -466,16 +466,16 @@
         formData.set('trip_highlights_items', JSON.stringify(highlightItems));
 
         // Sync WYSIWYG content into FormData (FormData is built before this runs, so we must set description explicitly)
-        if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.trip_description_editor) {
-            CKEDITOR.instances.trip_description_editor.updateElement();
-            formData.set('description', CKEDITOR.instances.trip_description_editor.getData());
+        if (typeof RichEditor !== 'undefined' && RichEditor.instances.trip_description_editor) {
+            RichEditor.instances.trip_description_editor.updateElement();
+            formData.set('description', RichEditor.instances.trip_description_editor.getData());
         }
     }
 
     function initializeTripDescriptionEditor() {
         var textarea = document.getElementById('trip_description_editor');
-        if (typeof CKEDITOR !== 'undefined' && textarea && !CKEDITOR.instances.trip_description_editor) {
-            CKEDITOR.replace('trip_description_editor', {
+        if (typeof RichEditor !== 'undefined' && textarea && !RichEditor.instances.trip_description_editor) {
+            RichEditor.replace('trip_description_editor', {
                 height: 300,
                 removeButtons: 'Subscript,Superscript,Anchor,Styles,Specialchar',
             });

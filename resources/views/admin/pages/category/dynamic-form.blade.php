@@ -158,9 +158,9 @@
 
 @push('js_after')
 <script>
-    CKEDITOR.replace( 'body' );
-    CKEDITOR.replace( 'introduction' );
-    CKEDITOR.replace( 'content' );
+    RichEditor.replace( 'body' );
+    RichEditor.replace( 'introduction' );
+    RichEditor.replace( 'content' );
 
     function initialize() {
         var input = document.getElementById('searchPlace');
@@ -288,14 +288,14 @@
                     $('#sub_title').val(response.sub_title || '');
                     
                     // Update CKEditor content
-                    if (CKEDITOR.instances.introduction) {
-                        CKEDITOR.instances.introduction.setData(response.introduction || '');
+                    if (RichEditor.instances.introduction) {
+                        RichEditor.instances.introduction.setData(response.introduction || '');
                     } else {
                         $('#introduction').val(response.introduction || '');
                     }
                     
-                    if (CKEDITOR.instances.content) {
-                        CKEDITOR.instances.content.setData(response.content || '');
+                    if (RichEditor.instances.content) {
+                        RichEditor.instances.content.setData(response.content || '');
                     } else {
                         $('#content').val(response.content || '');
                     }

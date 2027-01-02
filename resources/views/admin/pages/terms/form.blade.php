@@ -117,7 +117,7 @@
 
 @push('js_after')
     <script>
-        CKEDITOR.replace('content');
+        RichEditor.replace('content');
 
         @if($section)
         $(function () {
@@ -135,8 +135,8 @@
                     data: { language: language },
                     success: function (data) {
                         $('#title').val(data.title || '');
-                        if (CKEDITOR.instances['content']) {
-                            CKEDITOR.instances['content'].setData(data.content || '');
+                        if (RichEditor.instances['content']) {
+                            RichEditor.instances['content'].setData(data.content || '');
                         }
                         if (!data.exists) {
                             alert(@js(__('admin.legal_pages.translation_missing')));

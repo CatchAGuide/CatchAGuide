@@ -52,3 +52,7 @@ mix.js("resources/js/vouchers/voucher-landing.js", "public/js/voucher-landing.js
 mix.sass("resources/sass/maps.scss", "public/css/maps.css");
 
 mix.version();
+
+// Admin WYSIWYG (Jodit, MIT): self-hosted copy of the npm build, loaded by admin.layouts.includes.*.
+mix.copy("node_modules/jodit/es2021/jodit.fat.min.js", "public/vendor/jodit/jodit.fat.min.js");
+mix.copy("node_modules/jodit/es2021/jodit.fat.min.css", "public/vendor/jodit/jodit.fat.min.css");

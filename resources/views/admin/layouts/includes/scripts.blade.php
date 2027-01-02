@@ -70,7 +70,11 @@
 <!-- Color Theme js -->
 <script src="{{ asset('assets/admin/js/themeColors.js') }}"></script>
 
-<script src="https://cdn.ckeditor.com/4.17.1/standard/ckeditor.js"></script>
+{{-- WYSIWYG: RichEditor keeps CKEditor 4's API; it loads Jodit (MIT, self-hosted) only on pages that use it. --}}
+<script src="{{ asset('assets/admin/js/rich-editor.js') }}"
+        data-jodit-js="{{ asset('vendor/jodit/jodit.fat.min.js') }}"
+        data-jodit-css="{{ asset('vendor/jodit/jodit.fat.min.css') }}"
+        data-i18n="{{ json_encode(__('admin.rich_editor')) }}"></script>
 <!-- CUSTOM JS -->
 <script src="{{ asset('assets/admin/js/custom.js') }}"></script>
 

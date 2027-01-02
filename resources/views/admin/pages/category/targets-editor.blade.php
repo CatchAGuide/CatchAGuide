@@ -128,8 +128,8 @@
 
 @push('js_after')
 <script>
-    CKEDITOR.replace('introduction');
-    CKEDITOR.replace('content');
+    RichEditor.replace('introduction');
+    RichEditor.replace('content');
 
     const languageDataUrl = @json(route('admin.category.target-fish.language-data', $targetId));
     let faqIndex = 0;
@@ -147,11 +147,11 @@
     }
 
     function syncEditors() {
-        if (CKEDITOR.instances.introduction) {
-            CKEDITOR.instances.introduction.updateElement();
+        if (RichEditor.instances.introduction) {
+            RichEditor.instances.introduction.updateElement();
         }
-        if (CKEDITOR.instances.content) {
-            CKEDITOR.instances.content.updateElement();
+        if (RichEditor.instances.content) {
+            RichEditor.instances.content.updateElement();
         }
     }
 
@@ -165,11 +165,11 @@
             .then(data => {
                 document.getElementById('title').value = data.title || '';
                 document.getElementById('sub_title').value = data.sub_title || '';
-                if (CKEDITOR.instances.introduction) {
-                    CKEDITOR.instances.introduction.setData(data.introduction || '');
+                if (RichEditor.instances.introduction) {
+                    RichEditor.instances.introduction.setData(data.introduction || '');
                 }
-                if (CKEDITOR.instances.content) {
-                    CKEDITOR.instances.content.setData(data.content || '');
+                if (RichEditor.instances.content) {
+                    RichEditor.instances.content.setData(data.content || '');
                 }
                 document.getElementById('faq_title').value = data.faq_title || '';
 
