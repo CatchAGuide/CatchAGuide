@@ -64,14 +64,22 @@ class TourBookingList
                     $w->orWhere('booking_number', 'like', $like)
                         ->orWhere('email', 'like', $like)
                         ->orWhere('phone', 'like', $like)
-                        ->orWhereHas('user', fn (Builder $u) => $u->where('firstname', 'like', $like)->orWhere('lastname', 'like', $like)->orWhere('email', 'like', $like))
+                        ->orWhereHas('user', fn (Builder $u) => $this->personLike($u, $like)->orWhere('email', 'like', $like))
                         ->orWhereHas('guiding', fn (Builder $g) => $g->where('title', 'like', $like)
-                            ->orWhereHas('user', fn (Builder $u) => $u->where('firstname', 'like', $like)->orWhere('lastname', 'like', $like)));
+                            ->orWhereHas('user', fn (Builder $u) => $this->personLike($u, $like)));
                 });
             })
             ->when($filters->get('checkout') === 'guest', fn (Builder $q) => $q->where('is_guest', true))
             ->when($filters->get('checkout') === 'account', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('is_guest', false)->orWhereNull('is_guest')))
             ->when($filters->get('billing') === 'to_bill', fn (Builder $q) => $q->where('status', 'accepted')->whereDate('book_date', '<', now())->where(fn (Builder $w) => $w->where('is_guide_billed', false)->orWhereNull('is_guide_billed')))
             ->when($filters->get('billing') === 'billed', fn (Builder $q) => $q->where('is_guide_billed', true));
+    }
+
+    /** First name, last name or "first last" (a full name typed into the search). */
+    private function personLike(Builder $user, string $like): Builder
+    {
+        return $user->where(fn (Builder $w) => $w->where('firstname', 'like', $like)
+            ->orWhere('lastname', 'like', $like)
+            ->orWhereRaw("CONCAT_WS(' ', firstname, lastname) LIKE ?", [$like]));
     }
 }

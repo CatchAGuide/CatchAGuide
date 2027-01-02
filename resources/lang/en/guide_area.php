@@ -1197,7 +1197,7 @@ return [
         'admin' => [
             'title' => 'Support tickets',
             'open_count' => ':count waiting',
-            'search' => 'Number, subject, email',
+            'search' => 'Number, subject, name or email',
             'filter' => [
                 'open' => 'Waiting',
                 'answered' => 'Answered',

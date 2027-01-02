@@ -164,7 +164,7 @@ return [
         'heading' => 'All requests',
         'subheading' => 'Every case, from every product.',
         'search' => 'Search',
-        'search_placeholder' => 'Name, email, phone or case number',
+        'search_placeholder' => 'Name, email, phone, case no., listing or request',
         'product' => 'Product',
         'status' => 'Status',
         'all' => 'All',

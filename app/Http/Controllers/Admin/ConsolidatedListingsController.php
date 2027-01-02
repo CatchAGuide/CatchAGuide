@@ -196,19 +196,19 @@ class ConsolidatedListingsController extends Controller
             }
 
             if ($filters['q'] !== '') {
-                $hay = strtolower(implode(' ', array_filter([
+                $hay = mb_strtolower(implode(' ', array_filter([
                     $r['title'] ?? null,
                     $r['description'] ?? null,
                     $r['location'] ?? null,
                     $r['owner_name'] ?? null,
                 ])));
-                if (strpos($hay, $filters['q']) === false) {
+                if (! str_contains($hay, $filters['q'])) {
                     return false;
                 }
             }
 
             if ($filters['owner_q'] !== '') {
-                $owner = strtolower((string) ($r['owner_name'] ?? ''));
+                $owner = mb_strtolower((string) ($r['owner_name'] ?? ''));
                 if ($owner === '' || strpos($owner, $filters['owner_q']) === false) {
                     return false;
                 }
@@ -729,8 +729,9 @@ class ConsolidatedListingsController extends Controller
         $priceMin = is_numeric($priceMin) ? (float) $priceMin : null;
         $priceMax = is_numeric($priceMax) ? (float) $priceMax : null;
 
-        $q = strtolower(trim((string) $request->input('q', '')));
-        $ownerQ = strtolower(trim((string) $request->input('owner_q', '')));
+        // mb_: strtolower leaves Ä/Ö/Ü as they are, so "österreich" would never match "Österreich".
+        $q = mb_strtolower(trim((string) $request->input('q', '')));
+        $ownerQ = mb_strtolower(trim((string) $request->input('owner_q', '')));
 
         return [
             'types' => $types,

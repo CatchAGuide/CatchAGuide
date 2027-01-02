@@ -164,7 +164,7 @@ return [
         'heading' => 'Alle Anfragen',
         'subheading' => 'Alle Vorgänge aus allen Produkten.',
         'search' => 'Suche',
-        'search_placeholder' => 'Name, E-Mail, Telefon oder Vorgangsnummer',
+        'search_placeholder' => 'Name, E-Mail, Telefon, Vorgangsnr., Angebot oder Anfrage',
         'product' => 'Produkt',
         'status' => 'Status',
         'all' => 'Alle',

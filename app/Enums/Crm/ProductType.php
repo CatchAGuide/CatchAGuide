@@ -2,6 +2,10 @@
 
 namespace App\Enums\Crm;
 
+use App\Models\Camp;
+use App\Models\Guiding;
+use App\Models\Trip;
+
 enum ProductType: string
 {
     case Tour = 'tour';
@@ -13,6 +17,21 @@ enum ProductType: string
     public function label(): string
     {
         return __('crm.product.'.$this->value);
+    }
+
+    /**
+     * The listing model a case's `listing_type` points to. Vouchers and contact messages have no listing.
+     *
+     * @return class-string|null
+     */
+    public function listingModel(): ?string
+    {
+        return match ($this) {
+            self::Tour => Guiding::class,
+            self::Camp => Camp::class,
+            self::Trip => Trip::class,
+            default => null,
+        };
     }
 
     /**

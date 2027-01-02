@@ -78,6 +78,6 @@
 
 @section('js_after')
 <script>
-    let fishingfromtable = new DataTable('#fishingfromtable');
+    let fishingfromtable = $('#fishingfromtable').DataTable();
 </script>
 @endsection

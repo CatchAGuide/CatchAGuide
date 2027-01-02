@@ -130,7 +130,7 @@
 
 @section('js_after')
 <script>
-    let equipmenttable = new DataTable('#equipmenttable');
+    let equipmenttable = $('#equipmenttable').DataTable();
 </script>
 @endsection
 

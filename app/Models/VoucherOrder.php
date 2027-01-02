@@ -180,15 +180,17 @@ class VoucherOrder extends Model implements HasStatusHistoryContract
             return $query;
         }
 
-        $like = '%'.$term.'%';
+        $like = '%'.addcslashes($term, '%_\\').'%';
 
+        // CONCAT_WS skips a missing last name (CONCAT would give NULL and hide the order).
         return $query->where(fn (Builder $q) => $q
             ->where('voucher_code', 'like', $like)
             ->orWhere('tour_title_snapshot', 'like', $like)
             ->orWhere('request_region', 'like', $like)
             ->orWhere('request_country', 'like', $like)
             ->orWhere('buyer_email', 'like', $like)
-            ->orWhereRaw("CONCAT(buyer_first_name, ' ', buyer_last_name) like ?", [$like]));
+            ->orWhere('buyer_phone', 'like', $like)
+            ->orWhereRaw("CONCAT_WS(' ', buyer_first_name, buyer_last_name) like ?", [$like]));
     }
 
     public function buyerName(): string

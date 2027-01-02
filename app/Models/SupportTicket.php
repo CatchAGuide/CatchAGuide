@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SupportTicketStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -62,5 +63,19 @@ class SupportTicket extends Model
     public function isClosed(): bool
     {
         return $this->status === SupportTicketStatus::Closed;
+    }
+
+    /** Admin search: ticket number, subject, or the user's email, first, last or full name. */
+    public function scopeSearch(Builder $query, string $term): Builder
+    {
+        $like = '%'.addcslashes(trim($term), '%_\\').'%';
+
+        return $query->where(fn (Builder $w) => $w
+            ->where('number', 'like', $like)
+            ->orWhere('subject', 'like', $like)
+            ->orWhereHas('user', fn (Builder $u) => $u->where('email', 'like', $like)
+                ->orWhere('firstname', 'like', $like)
+                ->orWhere('lastname', 'like', $like)
+                ->orWhereRaw("CONCAT_WS(' ', firstname, lastname) LIKE ?", [$like])));
     }
 }

@@ -97,7 +97,8 @@ class CrmCase extends Model
     }
 
     /**
-     * Search by name, email, phone or case number.
+     * Search by name, email, phone, case number, listing title (tour, camp, trip) or the request text of a
+     * hand-made case (the mockup's "Name, no., request").
      */
     public function scopeSearch(Builder $query, string $term): Builder
     {
@@ -107,7 +108,17 @@ class CrmCase extends Model
             $q->where('case_number', 'like', $like)
                 ->orWhere('customer_name', 'like', $like)
                 ->orWhere('customer_email', 'like', $like)
-                ->orWhere('customer_phone', 'like', $like);
+                ->orWhere('customer_phone', 'like', $like)
+                // JSON compares case-sensitively (binary collation), so both sides are lowercased.
+                ->orWhereRaw("lower(json_unquote(json_extract(request_details, '$.request'))) like ?", [mb_strtolower($like)]);
+            foreach (ProductType::cases() as $product) {
+                $model = $product->listingModel();
+                if ($model !== null) {
+                    $q->orWhere(fn (Builder $listing) => $listing
+                        ->where('listing_type', $product->value)
+                        ->whereIn('listing_id', $model::query()->select('id')->where('title', 'like', $like)));
+                }
+            }
         });
     }
 

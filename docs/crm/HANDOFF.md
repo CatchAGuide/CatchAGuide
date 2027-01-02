@@ -208,4 +208,32 @@ rerun with the CRM on). The test DB is the real local MySQL: use `DatabaseTransa
   create route still redirects). Shown as before with the CRM off.
 - Tests: `Crm/CrmPagesTest::test_list_shows_the_listing_title_and_counts_per_filter_option`,
   `::test_offers_list_has_no_new_offer_button_while_the_crm_is_on`. Not checked in the browser.
-- Still open from the mockup: the search doesn't look at listing titles (the mockup's "Name, no., request, guide").
+- The case search now also looks at listing titles and the request text (see the search audit below).
+
+## Search audit of the backoffice (2 Jan 2027)
+
+Every backoffice menu page (88) was loaded in Chrome and each search box was tried with a word from its first row
+and with a nonsense word. Server-side searches were checked against real local rows (scratch test). Fixed:
+
+- **Sales › All requests:** also searches listing titles (tour/camp/trip) and the request text of hand-made cases
+  (`CrmCase::scopeSearch`; listing models now come from `ProductType::listingModel()`).
+- **Bookings › Tours:** a full name ("Mia Demo") for guest or guide found nothing (first and last name were matched
+  separately). `TourBookingList::personLike()`.
+- **Bookings › Camps / Trips:** the camp, vacation or trip title is searched; full name too. `VacationRequestList`.
+- **Bookings › Vouchers:** `CONCAT(first, ' ', last)` is NULL when the last name is missing, so buyers stored with
+  the whole name in the first-name field couldn't be found at all; now `CONCAT_WS`, plus the phone, LIKE escaped.
+- **Support tickets:** first name and full name were not searched (last name only). Moved to `SupportTicket::scopeSearch`.
+- **All listings:** `strtolower` doesn't lower Ä/Ö/Ü, so "österreich" never matched "Österreich" (and the backoffice
+  passed an `mb_strtolower` term against a `strtolower` text). Both sides `mb_strtolower` now, both shells.
+- **Page attributes (en/de):** `new DataTable(...)` threw (the loaded DataTables 1.10 has no global constructor), so
+  the 64-row table had no search. Now `$('#…').DataTable()`; same fix in the unrouted old settings views, guarded by
+  `BackofficeSearchTest::test_admin_views_set_up_data_tables_through_jquery`.
+
+Working as is: every DataTables search (guides, guidings, rental boats, accommodations, special offers, camps, trips,
+reviews, contact requests, product reports, email logs, blog, FAQ, settings attributes, invoices), offers, customers,
+newsletter, guide analytics, email catalogue. Pages with no search at all: Category country/region/city/target
+fish/methods, destination hub, vacation reviews/testimonials, monthly highlights, guide certificates/billing, guide
+requests, finance dashboards, terms. Not checked: guide analytics' second search ("Guides needing attention", in a
+tab that wasn't open), the security IP lookup (no data), FAQ offers / gift voucher and fishing equipment (empty tables).
+The old `/admin` header's mobile search box does nothing (no handler); the backoffice header has none.
+Tests: `tests/Feature/Backoffice/BackofficeSearchTest.php`, `Crm/CrmPagesTest::test_search_finds_cases_by_listing_title_and_request_text`.

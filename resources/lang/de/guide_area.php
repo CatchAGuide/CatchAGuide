@@ -1197,7 +1197,7 @@ return [
         'admin' => [
             'title' => 'Support-Tickets',
             'open_count' => ':count wartend',
-            'search' => 'Nummer, Betreff, E-Mail',
+            'search' => 'Nummer, Betreff, Name oder E-Mail',
             'filter' => [
                 'open' => 'Wartend',
                 'answered' => 'Beantwortet',

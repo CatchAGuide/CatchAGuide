@@ -29,11 +29,7 @@ class SupportTicketsController extends Controller
             // A follow-up started by "Reopen" shows up once the user has written in it (Trello #1011).
             ->has('messages')
             ->when($status !== 'all', fn (Builder $query) => $query->where('status', $status))
-            ->when($q !== '', fn (Builder $query) => $query->where(fn (Builder $w) => $w
-                ->where('number', 'like', '%'.$q.'%')
-                ->orWhere('subject', 'like', '%'.$q.'%')
-                ->orWhereHas('user', fn (Builder $u) => $u->where('email', 'like', '%'.$q.'%')
-                    ->orWhere('lastname', 'like', '%'.$q.'%'))))
+            ->when($q !== '', fn (Builder $query) => $query->search($q))
             ->orderByDesc('last_message_at')
             ->paginate(25)
             ->withQueryString();

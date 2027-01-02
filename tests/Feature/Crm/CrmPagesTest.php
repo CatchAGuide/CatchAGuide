@@ -211,4 +211,28 @@ class CrmPagesTest extends CrmTestCase
         config(['crm.enabled' => false]);
         $this->get(route('admin.sales.offers.index'))->assertOk()->assertSee('href="'.$create.'"', false);
     }
+
+    public function test_search_finds_cases_by_listing_title_and_request_text(): void
+    {
+        $this->actingAs($this->employee(), 'employees');
+        $word = 'Zanderbucht'.uniqid();
+        $camp = Camp::withoutEvents(fn () => Camp::query()->create([
+            'title' => 'Camp '.$word,
+            'slug' => 'camp-'.strtolower($word),
+            'description_camp' => 'Camp',
+            'description_area' => 'Area',
+            'description_fishing' => 'Fishing',
+            'location' => 'Sweden',
+            'status' => 'active',
+            'user_id' => User::factory()->create()->id,
+        ]));
+        $byListing = $this->makeCase(['listing_type' => ProductType::Camp->value, 'listing_id' => $camp->id]);
+        $byRequest = $this->makeCase(['request_details' => ['request' => 'Wants the Ärger-free '.$word.' package']]);
+        $other = $this->makeCase();
+
+        $this->get(route('backoffice.sales.cases.index', ['q' => strtolower($word), 'status' => 'all']))
+            ->assertOk()->assertSee($byListing->case_number)->assertSee($byRequest->case_number)->assertDontSee($other->case_number);
+        $this->get(route('backoffice.sales.cases.index', ['q' => 'ärger-free '.$word, 'status' => 'all']))
+            ->assertOk()->assertSee($byRequest->case_number)->assertDontSee($byListing->case_number);
+    }
 }

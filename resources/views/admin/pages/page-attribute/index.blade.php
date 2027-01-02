@@ -134,7 +134,8 @@
 @endsection
 @section('js_after')
 <script>
-    let attributetable = new DataTable('#attributeTable');
+    // The DataTables build loaded here (1.10) has no global DataTable constructor: use the jQuery API.
+    let attributetable = $('#attributeTable').DataTable();
 </script>
 @endsection
 
