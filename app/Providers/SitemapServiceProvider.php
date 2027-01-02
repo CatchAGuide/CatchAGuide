@@ -17,6 +17,7 @@ use App\Services\Sitemap\Contributors\PagesSitemapContributor;
 use App\Services\Sitemap\Contributors\TourFacetSitemapContributor;
 use App\Services\Sitemap\Contributors\TourGeoSitemapContributor;
 use App\Services\Sitemap\Contributors\TourListingSitemapContributor;
+use App\Services\Backoffice\EditorLinks\EditorLinkIndex;
 use App\Services\Sitemap\SitemapGenerator;
 use App\Services\Sitemap\SitemapLastmod;
 use App\Services\Sitemap\SitemapListingFreshness;
@@ -60,6 +61,15 @@ class SitemapServiceProvider extends ServiceProvider
         $this->app->singleton(IndexNowSubmitter::class, fn ($app) => new IndexNowSubmitter(
             $app->make(IndexNowClientInterface::class),
             (bool) config('services.indexnow.enabled'),
+        ));
+
+        // The admin editor's internal link picker searches the same pages the sitemap lists.
+        $this->app->singleton(EditorLinkIndex::class, fn ($app) => new EditorLinkIndex(
+            $app->tagged('sitemap.contributors'),
+            [
+                'de' => rtrim((string) config('cag.de_app_url'), '/'),
+                'en' => rtrim((string) config('cag.en_app_url'), '/'),
+            ],
         ));
 
         $this->app->singleton(SitemapGenerator::class, function ($app) {

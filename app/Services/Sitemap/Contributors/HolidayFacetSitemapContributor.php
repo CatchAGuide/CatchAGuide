@@ -66,6 +66,7 @@ final class HolidayFacetSitemapContributor implements SitemapContributorInterfac
                 $entries->push(SitemapEntry::make(
                     $this->encoder->join($context->baseUrl, ['vacations', 'targets', $page->slug]),
                     $this->categoryPages->lastmod($page, CategoryPageScope::VACATIONS, $context->lang),
+                    label: $page->name,
                 ));
             }
         }
@@ -83,6 +84,7 @@ final class HolidayFacetSitemapContributor implements SitemapContributorInterfac
                     $entries->push(SitemapEntry::make(
                         $this->encoder->join($context->baseUrl, ['vacations', $pillar, 'targets', $page->slug]),
                         $this->categoryPages->lastmod($page, CategoryPageScope::VACATIONS, $context->lang),
+                        label: $page->name,
                     ));
                 }
             }
@@ -118,6 +120,6 @@ final class HolidayFacetSitemapContributor implements SitemapContributorInterfac
             ? $this->lastmod->newest($listingTimestamp)
             : $this->lastmod->forContent(CategoryPageEntityType::GEO_COUNTRY, $scope, $country->id, $context->lang, $country->updated_at, $listingTimestamp);
 
-        return SitemapEntry::make($this->encoder->join($context->baseUrl, $segments), $lastmod);
+        return SitemapEntry::make($this->encoder->join($context->baseUrl, $segments), $lastmod, label: $country?->name);
     }
 }

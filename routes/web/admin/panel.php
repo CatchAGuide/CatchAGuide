@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\ConsolidatedListingsController;
 use App\Http\Controllers\Admin\ContactRequestsController;
 use App\Http\Controllers\Admin\CustomersController;
 use App\Http\Controllers\Admin\EditorImageController;
+use App\Http\Controllers\Admin\EditorLinkController;
 use App\Http\Controllers\Admin\EmailLogsController;
 use App\Http\Controllers\Admin\EmployeesController;
 use App\Http\Controllers\Admin\FAQController as AdminFaqController;
@@ -386,6 +387,10 @@ use Illuminate\Support\Facades\Route;
     Route::post('editor/images', [EditorImageController::class, 'store'])
         ->middleware('throttle:60,1')
         ->name('editor.images.store');
+    // Internal link picker of the WYSIWYG editor: searches the sitemap's pages.
+    Route::get('editor/links', [EditorLinkController::class, 'index'])
+        ->middleware('throttle:120,1')
+        ->name('editor.links.index');
     Route::patch('contact-requests/{contactSubmission}/status', [ContactRequestsController::class, 'updateStatus'])->name('contact-requests.update-status');
     Route::get('contact-requests/{contactSubmission}/status-history', [ContactRequestsController::class, 'statusHistory'])->name('contact-requests.status-history');
 

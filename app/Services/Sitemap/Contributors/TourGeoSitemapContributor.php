@@ -58,6 +58,7 @@ final class TourGeoSitemapContributor implements SitemapContributorInterface
                     $entries->push(SitemapEntry::make(
                         $this->encoder->join($context->baseUrl, ['guidings', $countrySlug, $region->slug]),
                         $this->lastmod->forContent(CategoryPageEntityType::GEO_REGION, CategoryPageScope::TOURS, $region->id, $context->lang, $region->updated_at),
+                        label: $region->name.' · '.$country->name,
                     ));
                 }
 
@@ -67,6 +68,7 @@ final class TourGeoSitemapContributor implements SitemapContributorInterface
                         $entries->push(SitemapEntry::make(
                             $this->encoder->join($context->baseUrl, ['guidings', $countrySlug, $region->slug, $city->slug]),
                             $this->lastmod->forContent(CategoryPageEntityType::GEO_CITY, CategoryPageScope::TOURS, $city->id, $context->lang, $city->updated_at),
+                            label: $city->name.' · '.$region->name,
                         ));
                     }
                 }

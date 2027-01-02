@@ -55,7 +55,7 @@ final class HolidayListingSitemapContributor implements SitemapContributorInterf
             ->whereNotNull('slug')
             ->where('slug', '!=', '')
             ->orderBy('id')
-            ->get(['id', 'slug', 'updated_at'])
+            ->get(['id', 'slug', 'title', 'updated_at'])
             ->unique('slug')
             // vacations/{pillar}/{slug} serves the country page when the slug is also a country,
             // so a product with such a slug never renders at that URL.
@@ -64,6 +64,7 @@ final class HolidayListingSitemapContributor implements SitemapContributorInterf
             ->map(fn ($listing) => SitemapEntry::make(
                 $this->encoder->join($context->baseUrl, ['vacations', $pillar, $listing->slug]),
                 $listing->updated_at?->toAtomString(),
+                label: $listing->title,
             ))
             ->values();
     }

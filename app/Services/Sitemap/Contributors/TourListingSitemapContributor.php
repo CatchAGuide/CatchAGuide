@@ -37,11 +37,12 @@ final class TourListingSitemapContributor implements SitemapContributorInterface
             ->whereNotNull('slug')
             ->where('slug', '!=', '')
             ->orderBy('id')
-            ->get(['id', 'slug', 'updated_at'])
+            ->get(['id', 'slug', 'title', 'updated_at'])
             ->unique('slug')
             ->map(fn (Guiding $guiding) => SitemapEntry::make(
                 $this->encoder->join($context->baseUrl, ['guidings', 'offer', $guiding->slug]),
                 $guiding->updated_at?->toAtomString(),
+                label: $guiding->title,
             ))
             ->values();
     }

@@ -15,7 +15,8 @@
  * below (Jodit would otherwise fetch js-beautify from a public CDN) and the source editor is a plain textarea
  * (instead of Ace from a public CDN), as in CKEditor 4.
  *
- * Beyond CKEditor: ImageUpload (upload, drag & drop and paste of images, stored on DO Spaces), ContentCheck (SEO/accessibility hints in the status bar), DraftStore (unsent text survives a crash),
+ * Beyond CKEditor: ImageUpload (upload, drag & drop and paste of images, stored on DO Spaces), LinkList (our
+ * pages in the link dialog, suggested from the selected text), ContentCheck (SEO/accessibility hints in the status bar), DraftStore (unsent text survives a crash),
  * TypingShortcuts ("## " → heading, "- " → list), editors start only when visible, web/Google Docs paste cleanup.
  *
  * Asset URLs and the UI copy (admin.rich_editor.*) come from this script tag's data-* attributes, rendered by
@@ -285,6 +286,53 @@
         }
     }
 
+    /**
+     * Our own pages in Jodit's link dialog (CKEditor had none): the URL field's dropdown lists every page the
+     * sitemap lists (tours, camps, trips, destinations, target fish, magazine …; EditorLinkController), filtered
+     * as you type, and "Suggested" offers the pages that share words with the selected text. Loaded once per
+     * page view, when a link dialog first opens.
+     */
+    class LinkList {
+        static options(url, messages) {
+            var base = (window.Jodit && Jodit.defaultOptions && Jodit.defaultOptions.link) || {};
+            var ignored = (base.suggestIgnoredWords || []).concat(LinkList.germanFillerWords());
+            return {
+                list: url ? function (jodit) { return LinkList.load(url, jodit, messages); } : [],
+                suggestFromText: Boolean(url),
+                // Jodit.atom replaces Jodit's English list instead of merging into it entry by entry.
+                suggestIgnoredWords: window.Jodit && Jodit.atom ? Jodit.atom(ignored) : ignored
+            };
+        }
+
+        static load(url, jodit, messages) {
+            if (!LinkList.request) {
+                LinkList.request = fetch(url, {
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                }).then(function (response) {
+                    if (!response.ok) throw new Error(String(response.status));
+                    return response.json();
+                }).then(function (answer) {
+                    return Array.isArray(answer && answer.items) ? answer.items : [];
+                });
+                // A failed load is tried again the next time a link dialog opens.
+                LinkList.request.catch(function () { LinkList.request = null; });
+            }
+            return LinkList.request.catch(function () {
+                jodit.message.info(messages.get('link_failed'), 6000);
+                return [];
+            });
+        }
+
+        // Words that don't help find a page in German link texts ("hier mehr über das Angeln in Norwegen").
+        static germanFillerWords() {
+            return ['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'und', 'oder', 'mit',
+                'für', 'von', 'vom', 'zum', 'zur', 'auf', 'aus', 'bei', 'nach', 'über', 'unter', 'unsere', 'unser',
+                'unseren', 'ihre', 'ihr', 'hier', 'mehr', 'alle', 'alles', 'jetzt', 'klicken', 'lesen', 'seite',
+                'siehe', 'weiter', 'weiterlesen', 'bitte', 'sie', 'wir', 'ist', 'sind', 'auch', 'noch', 'wie', 'was'];
+        }
+    }
+
     /** Jodit options that make it look and behave like the old CKEditor 4 "standard" editor. */
     class EditorConfig {
         // Two toolbar rows + status bar; corrected by measuring once the editor is visible.
@@ -353,7 +401,7 @@
             return Number(options && options.height) || 200;
         }
 
-        static build(options, messages, language, uploadUrl) {
+        static build(options, messages, language, uploadUrl, linksUrl) {
             var buttons = EditorConfig.buttons(options.removeButtons);
             return {
                 language: language,
@@ -396,7 +444,10 @@
                 // Uploads go to our endpoint; never base64 inside the content. Images by URL keep their own size.
                 uploader: ImageUpload.config(uploadUrl, messages),
                 imageDefaultWidth: null,
-                link: { noFollowCheckbox: true, openInNewTabCheckbox: true, modeClassName: false },
+                link: Object.assign(
+                    { noFollowCheckbox: true, openInNewTabCheckbox: true, modeClassName: false },
+                    LinkList.options(linksUrl, messages)
+                ),
                 disablePlugins: ['ai-assistant', 'speech-recognize', 'powered-by-jodit', 'about', 'print', 'preview']
             };
         }
@@ -730,7 +781,8 @@
             this.element.style.visibility = '';
             this.element.style.minHeight = '';
             var uploadUrl = this.options.upload === false ? null : this.registry.uploadUrl;
-            this.jodit = Jodit.make(this.element, EditorConfig.build(this.options, messages, this.registry.language, uploadUrl));
+            var linksUrl = this.options.linkList === false ? null : this.registry.linksUrl;
+            this.jodit = Jodit.make(this.element, EditorConfig.build(this.options, messages, this.registry.language, uploadUrl, linksUrl));
             // Jodit's own value (and so the textarea it keeps in sync) is the cleaned, formatted HTML. Registered
             // after Jodit's plugins, so it sees their output.
             this.jodit.events.on('afterGetValueFromEditor', function (data) { data.value = HtmlFormatter.clean(data.value); });
@@ -880,9 +932,10 @@
 
     /** The global RichEditor: the registry of instances, with CKEditor 4's replace()/instances/on(). */
     class RichEditorRegistry {
-        constructor(loader, messages, language, uploadUrl) {
+        constructor(loader, messages, language, uploadUrl, linksUrl) {
             this.loader = loader;
             this.uploadUrl = uploadUrl || null;
+            this.linksUrl = linksUrl || null;
             this.messages = messages;
             this.language = language;
             this.instances = {};
@@ -990,7 +1043,8 @@
         new AssetLoader(dataset.joditJs || '/vendor/jodit/jodit.fat.min.js', dataset.joditCss || '/vendor/jodit/jodit.fat.min.css'),
         new Messages(readJson(dataset.i18n)),
         language,
-        dataset.uploadUrl
+        dataset.uploadUrl,
+        dataset.linksUrl
     );
     window.RichEditor.HtmlFormatter = HtmlFormatter;
 })(window, document);

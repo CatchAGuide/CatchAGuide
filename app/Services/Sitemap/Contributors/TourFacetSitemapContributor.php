@@ -57,6 +57,7 @@ final class TourFacetSitemapContributor implements SitemapContributorInterface
                 $entries->push(SitemapEntry::make(
                     $this->encoder->join($context->baseUrl, ['guidings', CountrySlug::canonicalize($country->slug)]),
                     $this->lastmod->forContent(CategoryPageEntityType::GEO_COUNTRY, CategoryPageScope::TOURS, $country->id, $context->lang, $country->updated_at, $this->freshness->tourCountry($country->slug, $country->countrycode)),
+                    label: $country->name,
                 ));
             }
         }
@@ -67,6 +68,7 @@ final class TourFacetSitemapContributor implements SitemapContributorInterface
                 $entries->push(SitemapEntry::make(
                     $this->encoder->join($context->baseUrl, ['guidings', 'targets', $page->slug]),
                     $this->categoryPages->lastmod($page, CategoryPageScope::TOURS, $context->lang, $this->freshness->tourTarget((int) $page->source_id)),
+                    label: $page->name,
                 ));
             }
         }
@@ -77,6 +79,7 @@ final class TourFacetSitemapContributor implements SitemapContributorInterface
                 $entries->push(SitemapEntry::make(
                     $this->encoder->join($context->baseUrl, ['guidings', 'methods', $page->slug]),
                     $this->categoryPages->lastmod($page, CategoryPageScope::TOURS, $context->lang, $this->freshness->tourMethod((int) $page->source_id)),
+                    label: $page->name,
                 ));
             }
         }

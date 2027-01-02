@@ -21,6 +21,9 @@ final class SitemapEntry
         public readonly ?string $lastmod = null,
         public readonly array $alternates = [],
         public readonly bool $localized = true,
+        // Human name of the page (listing title, place, species). Not written to the XML; the
+        // admin editor's internal link picker (EditorLinkIndex) searches it.
+        public readonly ?string $label = null,
     ) {}
 
     public static function make(
@@ -28,12 +31,18 @@ final class SitemapEntry
         ?string $lastmod = null,
         array $alternates = [],
         bool $localized = true,
+        ?string $label = null,
     ): self {
-        return new self($loc, $lastmod, $alternates, $localized);
+        return new self($loc, $lastmod, $alternates, $localized, $label);
+    }
+
+    public function withLabel(?string $label): self
+    {
+        return new self($this->loc, $this->lastmod, $this->alternates, $this->localized, $label);
     }
 
     public function withAlternates(array $alternates): self
     {
-        return new self($this->loc, $this->lastmod, $alternates, $this->localized);
+        return new self($this->loc, $this->lastmod, $alternates, $this->localized, $this->label);
     }
 }

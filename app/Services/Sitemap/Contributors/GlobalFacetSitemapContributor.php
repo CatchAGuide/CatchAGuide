@@ -64,13 +64,15 @@ final class GlobalFacetSitemapContributor implements SitemapContributorInterface
             $regions = CategoryEntity::regions()->where('country_id', $country->id)->whereNotNull('slug')->orderBy('id')->get();
             foreach ($regions as $region) {
                 if ($this->gate->destinationIndexable($country, $region)) {
-                    $entries->push($this->geoEntry($context, ['destination', $countrySlug, $region->slug], CategoryPageEntityType::GEO_REGION, $region));
+                    $entries->push($this->geoEntry($context, ['destination', $countrySlug, $region->slug], CategoryPageEntityType::GEO_REGION, $region)
+                        ->withLabel($region->name.' · '.$country->name));
                 }
 
                 $cities = CategoryEntity::cities()->where('region_id', $region->id)->whereNotNull('slug')->orderBy('id')->get();
                 foreach ($cities as $city) {
                     if ($this->gate->destinationIndexable($country, $region, $city)) {
-                        $entries->push($this->geoEntry($context, ['destination', $countrySlug, $region->slug, $city->slug], CategoryPageEntityType::GEO_CITY, $city));
+                        $entries->push($this->geoEntry($context, ['destination', $countrySlug, $region->slug, $city->slug], CategoryPageEntityType::GEO_CITY, $city)
+                            ->withLabel($city->name.' · '.$region->name));
                     }
                 }
             }
@@ -83,6 +85,7 @@ final class GlobalFacetSitemapContributor implements SitemapContributorInterface
                 $entries->push(SitemapEntry::make(
                     $this->encoder->join($context->baseUrl, ['targets', $page->slug]),
                     $this->categoryPages->lastmod($page, CategoryPageScope::GLOBAL, $context->lang, $this->freshness->tourTarget((int) $page->source_id)),
+                    label: $page->name,
                 ));
             }
         }
@@ -98,6 +101,7 @@ final class GlobalFacetSitemapContributor implements SitemapContributorInterface
         return SitemapEntry::make(
             $this->encoder->join($context->baseUrl, $segments),
             $this->lastmod->forContent($entityType, CategoryPageScope::GLOBAL, $entity->id, $context->lang, $entity->updated_at, ...$listingTimestamps),
+            label: $entity->name,
         );
     }
 }

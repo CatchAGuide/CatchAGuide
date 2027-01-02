@@ -71,10 +71,11 @@
 <script src="{{ asset('assets/admin/js/themeColors.js') }}"></script>
 
 {{-- WYSIWYG: RichEditor keeps CKEditor 4's API; it loads Jodit (MIT, self-hosted) only on pages that use it. --}}
-<script src="{{ asset('assets/admin/js/rich-editor.js') }}"
-        data-jodit-js="{{ asset('vendor/jodit/jodit.fat.min.js') }}"
-        data-jodit-css="{{ asset('vendor/jodit/jodit.fat.min.css') }}"
+<script src="{{ asset('assets/admin/js/rich-editor.js') }}?v={{ @filemtime(public_path('assets/admin/js/rich-editor.js')) }}"
+        data-jodit-js="{{ asset('vendor/jodit/jodit.fat.min.js') }}?v={{ @filemtime(public_path('vendor/jodit/jodit.fat.min.js')) }}"
+        data-jodit-css="{{ asset('vendor/jodit/jodit.fat.min.css') }}?v={{ @filemtime(public_path('vendor/jodit/jodit.fat.min.css')) }}"
         data-upload-url="{{ route('admin.editor.images.store') }}"
+        data-links-url="{{ route('admin.editor.links.index') }}"
         data-i18n="{{ json_encode(__('admin.rich_editor')) }}"></script>
 <!-- CUSTOM JS -->
 <script src="{{ asset('assets/admin/js/custom.js') }}"></script>

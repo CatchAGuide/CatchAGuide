@@ -37,7 +37,7 @@ final class MagazineSitemapContributor implements SitemapContributorInterface
             ->whereNotNull('slug')
             ->where('slug', '!=', '')
             ->orderBy('id')
-            ->get(['slug', 'category_id', 'updated_at'])
+            ->get(['slug', 'title', 'category_id', 'updated_at'])
             ->unique('slug');
 
         $entries = collect([SitemapEntry::make(
@@ -52,6 +52,7 @@ final class MagazineSitemapContributor implements SitemapContributorInterface
                 $this->encoder->join($context->baseUrl, [$prefix, $thread->slug]),
                 $thread->updated_at?->toAtomString(),
                 localized: false,
+                label: $thread->title,
             ));
         }
 
@@ -79,11 +80,12 @@ final class MagazineSitemapContributor implements SitemapContributorInterface
             ->flip();
 
         $byCategory = $threads->whereNotNull('category_id')->groupBy('category_id');
-        foreach (Category::query()->whereIn('id', $byCategory->keys())->orderBy('id')->get(['id']) as $category) {
+        foreach (Category::query()->whereIn('id', $byCategory->keys())->orderBy('id')->get(['id', 'name', 'name_en']) as $category) {
             $entries->push(SitemapEntry::make(
                 $this->encoder->join($context->baseUrl, [$prefix, 'categories', (string) $category->id]),
                 $byCategory[$category->id]->max('updated_at')?->toAtomString(),
                 localized: $otherLangCategoryIds->has($category->id),
+                label: ($context->lang === 'en' ? $category->name_en : null) ?: $category->name,
             ));
         }
     }
@@ -99,7 +101,7 @@ final class MagazineSitemapContributor implements SitemapContributorInterface
             ->whereNotNull('slug')
             ->where('slug', '!=', '')
             ->orderBy('id')
-            ->get(['slug', 'updated_at'])
+            ->get(['slug', 'title', 'updated_at'])
             ->unique('slug');
 
         foreach ($guideThreads as $thread) {
@@ -107,6 +109,7 @@ final class MagazineSitemapContributor implements SitemapContributorInterface
                 $this->encoder->join($context->baseUrl, [$thread->slug]),
                 $thread->updated_at?->toAtomString(),
                 localized: false,
+                label: $thread->title,
             ));
         }
     }

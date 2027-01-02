@@ -308,6 +308,21 @@ Test: `BackofficeSearchTest::test_category_lists_search_by_name_slug_and_parent`
     file on Spaces (no cleanup yet). Checked in a bench with a stub endpoint (paste, drop, Upload tab, GIF refused,
     419); PHPUnit `EditorImageUploadTest` covers the server with fake storage. **Not checked: a real upload from
     cag.local**, because the local `.env` writes into the production bucket prefix.
+  - **Our pages in the link dialog** (`LinkList` → `GET {admin|backoffice}/editor/links`, `EditorLinkController` →
+    `EditorLinkIndex`): Jodit's own link dialog (Jodit 4.22 `link.list` + `suggestFromText`). The URL field's
+    dropdown lists our pages with their type in grey (Tour, Camp, Reiseziel, Touren · Land, Magazin …), filters as
+    you type, and "Suggested" / the hint under the field offer the pages that share words with the selected text
+    (German filler words like "hier", "mehr", "über" ignored). The pages are exactly the sitemap's: the index runs
+    the sitemap contributors (`SitemapEntry` got an optional `label`, never written to the XML), so only
+    indexable, canonical, parameter-free, inventory-gated URLs are offered, plus contact/AGB/privacy/imprint.
+    Pages on both domains are linked by path (`/guidings/offer/…`, works in DE and EN text); magazine and guide
+    articles of one domain only get their full address and show the domain. Labels follow the admin language.
+    About 1,120 pages; cached with `Cache::flexible` (fresh 1 h, served stale up to a day while rebuilding; cold
+    build ~3 s locally), browser-cached 5 min, loaded once per page view when a link dialog first opens. Checked in
+    the local backoffice: "pike fishing in Sweden" suggested a Swedish camp and tours; picking one wrote
+    `<a href="/guidings/offer/…">pike fishing in Sweden</a>`, content check clean.
+  - The adapter and Jodit script tags now carry `?v={filemtime}`: without it staff kept the old editor after a
+    deploy (seen locally: the browser ran the cached adapter).
 - **SEO hint:** the status bar lists the headings (`Headings: H2 × 3, H3 × 5`) and warns in plain words when the
   content has an H1 (the page title is already the H1, see the design system) or skips a level (H2 → H4). H1 stays
   available in Format, as in CKEditor; the hint never blocks saving.

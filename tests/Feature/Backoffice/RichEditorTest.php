@@ -54,7 +54,7 @@ class RichEditorTest extends TestCase
         foreach ([
             'class AssetLoader', 'class RichEditorRegistry', 'class RichEditorInstance', 'class HtmlFormatter',
             'class StylesControl', 'class ContentCheck', 'class DraftStore', 'class TypingShortcuts',
-            'class ImageUpload', "'openImageProperties'", "setAttribute('loading', 'lazy')", 'X-CSRF-TOKEN',
+            'class ImageUpload', 'class LinkList', 'suggestFromText', 'Jodit.atom', "'openImageProperties'", "setAttribute('loading', 'lazy')", 'X-CSRF-TOKEN',
             'IntersectionObserver', "'instanceReady'", 'getData()', 'setData(html)',
             'updateElement()', 'destroy()',
             // No CDN at run time: Jodit would load Ace and js-beautify from cdnjs otherwise.
@@ -75,9 +75,10 @@ class RichEditorTest extends TestCase
     {
         foreach (['backoffice', 'admin'] as $shell) {
             $this->get("/{$shell}/faq/create/home")->assertOk()
-                ->assertSee('assets/admin/js/rich-editor.js', false)
-                ->assertSee('data-jodit-js="'.asset('vendor/jodit/jodit.fat.min.js').'"', false)
-                ->assertSee('data-jodit-css="'.asset('vendor/jodit/jodit.fat.min.css').'"', false)
+                // Versioned by file time, so a deploy never leaves staff on a cached old editor.
+                ->assertSee('assets/admin/js/rich-editor.js?v='.filemtime(public_path('assets/admin/js/rich-editor.js')), false)
+                ->assertSee('data-jodit-js="'.asset('vendor/jodit/jodit.fat.min.js').'?v='.filemtime(public_path('vendor/jodit/jodit.fat.min.js')).'"', false)
+                ->assertSee('data-jodit-css="'.asset('vendor/jodit/jodit.fat.min.css').'?v='.filemtime(public_path('vendor/jodit/jodit.fat.min.css')).'"', false)
                 ->assertDontSee('<script src="'.asset('vendor/jodit/jodit.fat.min.js').'"', false)
                 ->assertSee('RichEditor.replace', false)
                 ->assertDontSee('cdn.ckeditor.com', false);
