@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Exception;
+use Illuminate\Support\Facades\Artisan;
 
 class ICalFeedController extends Controller
 {
@@ -37,7 +39,7 @@ class ICalFeedController extends Controller
                 'feed' => $feed
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to get iCal feed', [
                 'feed_id' => $feed->id,
                 'user_id' => Auth::id(),
@@ -111,7 +113,7 @@ class ICalFeedController extends Controller
                 'sync_result' => $syncResult
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to create iCal feed', [
                 'user_id' => Auth::id(),
                 'error' => $e->getMessage(),
@@ -186,7 +188,7 @@ class ICalFeedController extends Controller
                 'feed' => $feed->fresh()
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to update iCal feed', [
                 'feed_id' => $feed->id,
                 'user_id' => Auth::id(),
@@ -221,7 +223,7 @@ class ICalFeedController extends Controller
                 'message' => 'iCal feed deleted successfully'
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to delete iCal feed', [
                 'feed_id' => $feed->id,
                 'user_id' => Auth::id(),
@@ -257,7 +259,7 @@ class ICalFeedController extends Controller
                 'data' => $result
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to sync iCal feed', [
                 'feed_id' => $feed->id,
                 'user_id' => Auth::id(),
@@ -303,7 +305,7 @@ class ICalFeedController extends Controller
                 ]
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to sync all iCal feeds', [
                 'user_id' => Auth::id(),
                 'error' => $e->getMessage()
@@ -327,14 +329,14 @@ class ICalFeedController extends Controller
             $noCleanup = $request->input('no_cleanup', false);
 
             // Run the SyncICalFeeds command for the current user
-            $command = \Artisan::call('ical:sync-feeds', [
+            $command = Artisan::call('ical:sync-feeds', [
                 '--user-id' => $userId,
                 '--force' => $force,
                 '--no-cleanup' => $noCleanup
             ]);
 
             // Get the command output
-            $output = \Artisan::output();
+            $output = Artisan::output();
 
             // Parse the output to extract results
             $successCount = 0;
@@ -363,7 +365,7 @@ class ICalFeedController extends Controller
                 ]
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to sync all iCal feeds via command', [
                 'user_id' => Auth::id(),
                 'error' => $e->getMessage()
@@ -389,7 +391,7 @@ class ICalFeedController extends Controller
                 'feeds' => $feeds
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to get iCal feeds', [
                 'user_id' => Auth::id(),
                 'error' => $e->getMessage()
@@ -427,7 +429,7 @@ class ICalFeedController extends Controller
                 'message' => $result['message'] ?? $result['error']
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return response()->json([
                 'success' => false,
                 'valid' => false,

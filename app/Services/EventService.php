@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Exception;
 use App\Models\CalendarSchedule;
 use Illuminate\Support\Facades\Log;
+use DateTime;
 
 class EventService {
 
@@ -82,7 +83,7 @@ class EventService {
 
             list( $hour, $minutes ) = explode( ':', $increment );
 
-            $date = new \DateTime( $hour . ':' . $minutes );
+            $date = new DateTime( $hour . ':' . $minutes );
 
             $times[(string) $increment] = $date->format( $format );
         }

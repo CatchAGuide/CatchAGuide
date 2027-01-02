@@ -11,6 +11,7 @@ use App\Models\UserGuest;
 use App\Models\VacationBooking;
 use App\Models\Vacation;
 use App\Models\VacationPackage;
+use App\Support\Backoffice\AdminShell;
 use Illuminate\Support\Facades\DB;
 
 
@@ -53,8 +54,8 @@ class AdminController extends Controller
         );
 
         $monthlyBookingsAccepted = (clone $monthlyBookingsQuery)->where('status', 'accepted')->count();
-        // Treat cancelled + rejected as one "cancelled" bucket
-        $monthlyBookingsCancelled = (clone $monthlyBookingsQuery)->whereIn('status', ['cancelled', 'rejected'])->count();
+        // Treat cancelled + rejected + expired as one "cancelled" bucket
+        $monthlyBookingsCancelled = (clone $monthlyBookingsQuery)->whereIn('status', ['cancelled', 'rejected', 'expired'])->count();
         $monthlyBookingsPending = (clone $monthlyBookingsQuery)->where('status', 'pending')->count();
         $monthlyBookingsTotal = $monthlyBookingsAccepted + $monthlyBookingsCancelled + $monthlyBookingsPending;
 
@@ -68,7 +69,7 @@ class AdminController extends Controller
         );
 
         $lastMonthBookingsAccepted = (clone $lastMonthBookingsQuery)->where('status', 'accepted')->count();
-        $lastMonthBookingsCancelled = (clone $lastMonthBookingsQuery)->whereIn('status', ['cancelled', 'rejected'])->count();
+        $lastMonthBookingsCancelled = (clone $lastMonthBookingsQuery)->whereIn('status', ['cancelled', 'rejected', 'expired'])->count();
         $lastMonthBookingsPending = (clone $lastMonthBookingsQuery)->where('status', 'pending')->count();
         $lastMonthBookingsTotal = $lastMonthBookingsAccepted + $lastMonthBookingsCancelled + $lastMonthBookingsPending;
 
@@ -78,7 +79,7 @@ class AdminController extends Controller
         );
 
         $thisYearBookingsAccepted = (clone $thisYearBookingsQuery)->where('status', 'accepted')->count();
-        $thisYearBookingsCancelled = (clone $thisYearBookingsQuery)->whereIn('status', ['cancelled', 'rejected'])->count();
+        $thisYearBookingsCancelled = (clone $thisYearBookingsQuery)->whereIn('status', ['cancelled', 'rejected', 'expired'])->count();
         $thisYearBookingsPending = (clone $thisYearBookingsQuery)->where('status', 'pending')->count();
         $thisYearBookingsTotal = $thisYearBookingsAccepted + $thisYearBookingsCancelled + $thisYearBookingsPending;
 
@@ -89,7 +90,7 @@ class AdminController extends Controller
         );
 
         $lastYearBookingsAccepted = (clone $lastYearBookingsQuery)->where('status', 'accepted')->count();
-        $lastYearBookingsCancelled = (clone $lastYearBookingsQuery)->whereIn('status', ['cancelled', 'rejected'])->count();
+        $lastYearBookingsCancelled = (clone $lastYearBookingsQuery)->whereIn('status', ['cancelled', 'rejected', 'expired'])->count();
         $lastYearBookingsPending = (clone $lastYearBookingsQuery)->where('status', 'pending')->count();
         $lastYearBookingsTotal = $lastYearBookingsAccepted + $lastYearBookingsCancelled + $lastYearBookingsPending;
         
@@ -216,7 +217,8 @@ class AdminController extends Controller
         $seasonalTrends = $this->getSeasonalTrends($completedApprovedBookings);
         $vacationStats = $this->getVacationStats();
 
-        return view('admin.pages.index', compact(
+        // The backoffice has its own dashboard layout (CRM mockup) over the same figures.
+        return view(AdminShell::isBackoffice() ? 'backoffice.pages.dashboard' : 'admin.pages.index', compact(
             'totalBookings',
             'guestBookings',
             'monthlyRevenue',

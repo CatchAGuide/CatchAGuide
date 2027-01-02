@@ -37,11 +37,18 @@ class Booking extends Model implements HasStatusHistoryContract
             'pending' => __('admin.guiding_booking_status.pending'),
             'accepted' => __('admin.guiding_booking_status.accepted'),
             'rejected' => __('admin.guiding_booking_status.rejected'),
+            'expired' => __('admin.guiding_booking_status.expired'),
             'cancelled' => __('admin.guiding_booking_status.cancelled'),
         ];
     }
 
+    protected $casts = [
+        // Effective booking terms when the guide confirmed (Trello #1024): BookingTermsSnapshot.
+        'booking_terms' => 'array',
+    ];
+
     protected $fillable = [
+        'booking_number',
         'price',
         'cag_percent',
         'count_of_users',
@@ -76,6 +83,15 @@ class Booking extends Model implements HasStatusHistoryContract
         'is_reviewed',
     ];
     
+    /**
+     * The booking number shown to guides (Trello #1000). The CRM sets it once it's built; until
+     * then it's empty and "#id" is shown.
+     */
+    public function displayNumber(): string
+    {
+        return filled($this->booking_number) ? (string) $this->booking_number : '#'.$this->id;
+    }
+
     /**
      * bookings.user_id points to users.id when is_guest = 0 and to
      * user_guests.id when is_guest = 1. This conditional relation is only

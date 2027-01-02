@@ -10,6 +10,8 @@ use App\Models\Trip;
 use GuzzleHttp\Client;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
+use InvalidArgumentException;
+use Throwable;
 
 class ListingLocationNormalizer
 {
@@ -70,7 +72,7 @@ class ListingLocationNormalizer
     public function configFor(string $listingType): array
     {
         if (! isset(self::LISTING_TYPES[$listingType])) {
-            throw new \InvalidArgumentException("Unknown listing type [{$listingType}]");
+            throw new InvalidArgumentException("Unknown listing type [{$listingType}]");
         }
 
         return self::LISTING_TYPES[$listingType];
@@ -254,7 +256,7 @@ class ListingLocationNormalizer
                 'country' => $address['country'] ?? null,
                 'country_short' => $address['country_code'] ?? null,
             ];
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $error = $e->getMessage();
             Log::warning('Nominatim geocode failed in listings:normalize-locations', [
                 'listing_type' => $listing::class,

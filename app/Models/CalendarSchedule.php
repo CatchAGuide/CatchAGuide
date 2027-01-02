@@ -11,8 +11,14 @@ class CalendarSchedule extends Model
     
     protected $table = 'calendar_schedule';
 
+    public const SOURCE_MANUAL = 'manual';
+
+    /** Busy day imported from a guide's private calendar (ICalService). */
+    public const SOURCE_ICAL = 'ical';
+
     protected $fillable = [
         'type',
+        'source',
         'date',
         'note',
         'guiding_id',
@@ -80,6 +86,8 @@ class CalendarSchedule extends Model
             switch ($this->booking->status) {
                 case 'accepted':
                     return $userName . " ({$guestCount} " . ($guestCount > 1 ? 'guests' : 'guest') . ")";
+                case 'expired':
+                    return 'Expired: ' . $userName;
                 case 'cancelled':
                     return 'Cancelled: ' . $userName;
                 case 'rejected':
@@ -116,7 +124,8 @@ class CalendarSchedule extends Model
                 case 'accepted':
                     return '#28a745'; // Green for confirmed bookings
                 case 'cancelled':
-                    return '#6c757d'; // Gray for cancelled
+                case 'expired':
+                    return '#6c757d'; // Gray for cancelled / expired
                 case 'rejected':
                     return '#dc3545'; // Red for rejected
                 case 'pending':

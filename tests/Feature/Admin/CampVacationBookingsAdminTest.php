@@ -34,7 +34,7 @@ class CampVacationBookingsAdminTest extends TestCase
         return $employee;
     }
 
-    private function createBooking(string $status = CampVacationBooking::STATUS_OPEN): CampVacationBooking
+    private function createBooking(string $status = CampVacationBooking::STATUS_NEW): CampVacationBooking
     {
         return CampVacationBooking::query()->create([
             'source_type' => CampVacationBooking::SOURCE_CAMP,
@@ -88,17 +88,17 @@ class CampVacationBookingsAdminTest extends TestCase
 
         $response = $this->patchJson(
             route('admin.camp-vacation-bookings.update-status', $booking),
-            ['status' => CampVacationBooking::STATUS_IN_PROCESS]
+            ['status' => CampVacationBooking::STATUS_CLARIFYING]
         );
 
         $response->assertOk();
         $response->assertJson([
             'success' => true,
-            'status' => CampVacationBooking::STATUS_IN_PROCESS,
+            'status' => CampVacationBooking::STATUS_CLARIFYING,
         ]);
 
         $this->assertSame(
-            CampVacationBooking::STATUS_IN_PROCESS,
+            CampVacationBooking::STATUS_CLARIFYING,
             $booking->fresh()->status
         );
     }
@@ -110,7 +110,7 @@ class CampVacationBookingsAdminTest extends TestCase
 
         $response = $this->patchJson(
             route('admin.camp-vacation-bookings.update-status', $booking),
-            ['status' => CampVacationBooking::STATUS_DONE]
+            ['status' => CampVacationBooking::STATUS_BOOKED]
         );
 
         $response->assertOk();
@@ -120,8 +120,8 @@ class CampVacationBookingsAdminTest extends TestCase
             ->where('bookable_type', $booking->getMorphClass())
             ->where('bookable_id', $booking->id)
             ->sole();
-        $this->assertSame(CampVacationBooking::STATUS_OPEN, $change->from_status);
-        $this->assertSame(CampVacationBooking::STATUS_DONE, $change->to_status);
+        $this->assertSame(CampVacationBooking::STATUS_NEW, $change->from_status);
+        $this->assertSame(CampVacationBooking::STATUS_BOOKED, $change->to_status);
         $this->assertSame($employee->id, $change->employee_id);
     }
 
@@ -130,7 +130,7 @@ class CampVacationBookingsAdminTest extends TestCase
         $this->actingAsEmployee();
         $booking = $this->createBooking();
 
-        $this->patchJson(route('admin.camp-vacation-bookings.update-status', $booking), ['status' => CampVacationBooking::STATUS_OPEN])->assertOk();
+        $this->patchJson(route('admin.camp-vacation-bookings.update-status', $booking), ['status' => CampVacationBooking::STATUS_NEW])->assertOk();
 
         $this->assertSame(0, $booking->statusChanges()->count());
     }
@@ -140,15 +140,15 @@ class CampVacationBookingsAdminTest extends TestCase
         $employee = $this->actingAsEmployee();
         $booking = $this->createBooking();
 
-        $this->patchJson(route('admin.camp-vacation-bookings.update-status', $booking), ['status' => CampVacationBooking::STATUS_IN_PROCESS]);
-        $this->patchJson(route('admin.camp-vacation-bookings.update-status', $booking), ['status' => CampVacationBooking::STATUS_DONE]);
+        $this->patchJson(route('admin.camp-vacation-bookings.update-status', $booking), ['status' => CampVacationBooking::STATUS_CLARIFYING]);
+        $this->patchJson(route('admin.camp-vacation-bookings.update-status', $booking), ['status' => CampVacationBooking::STATUS_BOOKED]);
 
         $items = $this->getJson(route('admin.camp-vacation-bookings.status-history', $booking))
             ->assertOk()
             ->json('items');
 
         $this->assertCount(3, $items);
-        $this->assertSame([CampVacationBooking::STATUS_DONE, CampVacationBooking::STATUS_IN_PROCESS, 'created'], array_column($items, 'to'));
+        $this->assertSame([CampVacationBooking::STATUS_BOOKED, CampVacationBooking::STATUS_CLARIFYING, 'created'], array_column($items, 'to'));
         $this->assertSame($employee->name, $items[0]['by']);
         $this->assertSame(__('admin.booking_status_history.received'), $items[2]['to_label']);
     }
@@ -157,7 +157,7 @@ class CampVacationBookingsAdminTest extends TestCase
     {
         $employee = $this->actingAsEmployee();
         $booking = $this->createBooking();
-        $this->patchJson(route('admin.camp-vacation-bookings.update-status', $booking), ['status' => CampVacationBooking::STATUS_IN_PROCESS]);
+        $this->patchJson(route('admin.camp-vacation-bookings.update-status', $booking), ['status' => CampVacationBooking::STATUS_CLARIFYING]);
 
         $this->get(route('admin.camp-vacation-bookings.index'))
             ->assertOk()
@@ -205,14 +205,14 @@ class CampVacationBookingsAdminTest extends TestCase
             'preferred_date' => now()->addMonths(5)->toDateString(),
             'number_of_persons' => 7,
             'message' => '',
-            'status' => CampVacationBooking::STATUS_DONE,
+            'status' => CampVacationBooking::STATUS_BOOKED,
         ])->assertRedirect(route('admin.camp-vacation-bookings.index'));
 
         $booking = CampVacationBooking::query()
             ->where('email', 'manual-no-message@example.com')
             ->sole();
         $this->assertNull($booking->message);
-        $this->assertSame(CampVacationBooking::STATUS_DONE, $booking->status);
+        $this->assertSame(CampVacationBooking::STATUS_BOOKED, $booking->status);
         $this->assertSame($camp->id, (int) $booking->source_id);
     }
 

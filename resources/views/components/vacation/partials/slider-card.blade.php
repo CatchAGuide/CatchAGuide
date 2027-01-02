@@ -25,6 +25,7 @@
             gallery-class="vacation-slider-card__gallery"
             :lazy="false"
         />
+        <x-favourite-heart :type="$pillar" :id="$card['id'] ?? 0" />
         <x-vacation.partials.image-pillar-badge
             :pillar="$pillar"
             :badge="$card['badge'] ?? null"

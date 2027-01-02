@@ -19,6 +19,8 @@ use App\Models\Trip;
 use App\Models\TripBooking;
 use App\Presenters\Vacation\TripInquiryPayloadFormatter;
 use App\Rules\Recaptcha;
+use Throwable;
+use Illuminate\Support\Facades\Log;
 
 class ZoisController extends Controller
 {
@@ -60,7 +62,17 @@ class ZoisController extends Controller
         }
 
         // Save to database (structured booking rows only when date + party size are provided)
-        if (in_array(strtolower((string) $sourceType), [CampVacationBooking::SOURCE_CAMP, CampVacationBooking::SOURCE_VACATION], true) && $sourceId && $hasBookingDetails) {
+        // With the CRM on, every message is a contact case first; the team hands it over to the
+        // product (CRM D29). Without it, date + party size still create the camp/trip request.
+        $crm = (bool) config('crm.enabled');
+        if ($crm && $hasBookingDetails) {
+            $description .= "\n\n".__('crm.contact.booking_details', [
+                'date' => (string) $request->input('preferred_date'),
+                'persons' => (int) $request->input('number_of_persons'),
+            ]);
+        }
+
+        if (! $crm && in_array(strtolower((string) $sourceType), [CampVacationBooking::SOURCE_CAMP, CampVacationBooking::SOURCE_VACATION], true) && $sourceId && $hasBookingDetails) {
             CampVacationBooking::create([
                 'source_type' => strtolower((string) $sourceType),
                 'source_id' => (int) $sourceId,
@@ -71,9 +83,9 @@ class ZoisController extends Controller
                 'phone_country_code' => $request->countryCode,
                 'phone' => $request->phone,
                 'message' => $description,
-                'status' => CampVacationBooking::STATUS_OPEN,
+                'status' => CampVacationBooking::STATUS_NEW,
             ]);
-        } elseif (strtolower((string) $sourceType) === TripBooking::SOURCE_TRIP && $sourceId && $hasBookingDetails) {
+        } elseif (! $crm && strtolower((string) $sourceType) === TripBooking::SOURCE_TRIP && $sourceId && $hasBookingDetails) {
             TripBooking::create([
                 'source_type' => TripBooking::SOURCE_TRIP,
                 'source_id' => (int) $sourceId,
@@ -84,7 +96,7 @@ class ZoisController extends Controller
                 'phone_country_code' => $request->countryCode,
                 'phone' => $request->phone,
                 'message' => $description,
-                'status' => TripBooking::STATUS_OPEN,
+                'status' => TripBooking::STATUS_NEW,
             ]);
         } else {
             ContactSubmission::create([
@@ -93,7 +105,8 @@ class ZoisController extends Controller
                 'phone' => $request->countryCode . ' ' . $request->phone,
                 'description' => $description,
                 'source_type' => $sourceType,
-                'source_id' => $sourceId
+                'source_id' => $sourceId,
+                'language' => app()->getLocale(),
             ]);
         }
 
@@ -133,8 +146,8 @@ class ZoisController extends Controller
                     $request->countryCode,
                     $contactMailExtra
                 ));
-            } catch (\Throwable $e) {
-                \Log::error('Vacation booking customer mail failed', [
+            } catch (Throwable $e) {
+                Log::error('Vacation booking customer mail failed', [
                     'email' => $guestEmail,
                     'error' => $e->getMessage(),
                 ]);
@@ -149,8 +162,8 @@ class ZoisController extends Controller
                     $request->countryCode,
                     $contactMailExtra
                 ));
-            } catch (\Throwable $e) {
-                \Log::error('Vacation booking admin mail failed', [
+            } catch (Throwable $e) {
+                Log::error('Vacation booking admin mail failed', [
                     'email' => $adminEmail,
                     'error' => $e->getMessage(),
                 ]);

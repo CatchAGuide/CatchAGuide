@@ -16,10 +16,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _modules_pageLoader__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./modules/pageLoader */ "./resources/js/modules/pageLoader.js");
 /* harmony import */ var _modules_bottomNavViewport__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./modules/bottomNavViewport */ "./resources/js/modules/bottomNavViewport.js");
 /* harmony import */ var _modules_listingMobileBookBar__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./modules/listingMobileBookBar */ "./resources/js/modules/listingMobileBookBar.js");
-/* harmony import */ var _modules_scrollReveal__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./modules/scrollReveal */ "./resources/js/modules/scrollReveal.js");
-/* harmony import */ var lucide__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! lucide */ "./node_modules/lucide/dist/esm/lucide.js");
-/* harmony import */ var lucide__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! lucide */ "./node_modules/lucide/dist/esm/iconsAndAliases.js");
+/* harmony import */ var _modules_tourBookBarHandoff__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./modules/tourBookBarHandoff */ "./resources/js/modules/tourBookBarHandoff.js");
+/* harmony import */ var _modules_scrollReveal__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./modules/scrollReveal */ "./resources/js/modules/scrollReveal.js");
+/* harmony import */ var lucide__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! lucide */ "./node_modules/lucide/dist/esm/lucide.js");
+/* harmony import */ var lucide__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! lucide */ "./node_modules/lucide/dist/esm/iconsAndAliases.js");
 // require("./bootstrap");
+
 
 
 
@@ -40,9 +42,10 @@ document.addEventListener('DOMContentLoaded', function () {
   (0,_modules_pageLoader__WEBPACK_IMPORTED_MODULE_4__.initPageLoader)();
   (0,_modules_bottomNavViewport__WEBPACK_IMPORTED_MODULE_5__.initBottomNavViewport)();
   (0,_modules_listingMobileBookBar__WEBPACK_IMPORTED_MODULE_6__.initListingMobileBookBar)();
-  (0,_modules_scrollReveal__WEBPACK_IMPORTED_MODULE_7__.initScrollReveal)();
-  (0,lucide__WEBPACK_IMPORTED_MODULE_8__.createIcons)({
-    icons: lucide__WEBPACK_IMPORTED_MODULE_9__
+  (0,_modules_tourBookBarHandoff__WEBPACK_IMPORTED_MODULE_7__.initTourBookBarHandoff)();
+  (0,_modules_scrollReveal__WEBPACK_IMPORTED_MODULE_8__.initScrollReveal)();
+  (0,lucide__WEBPACK_IMPORTED_MODULE_9__.createIcons)({
+    icons: lucide__WEBPACK_IMPORTED_MODULE_10__
   });
 });
 
@@ -821,6 +824,52 @@ var initSelfSwiper = function initSelfSwiper() {
     }, 200);
   });
 };
+
+/***/ },
+
+/***/ "./resources/js/modules/tourBookBarHandoff.js"
+/*!****************************************************!*\
+  !*** ./resources/js/modules/tourBookBarHandoff.js ***!
+  \****************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   TOUR_BOOK_BAR_SELECTOR: () => (/* binding */ TOUR_BOOK_BAR_SELECTOR),
+/* harmony export */   TOUR_BOOK_BAR_VISIBLE_CLASS: () => (/* binding */ TOUR_BOOK_BAR_VISIBLE_CLASS),
+/* harmony export */   TOUR_BOOK_CARD_SELECTOR: () => (/* binding */ TOUR_BOOK_CARD_SELECTOR),
+/* harmony export */   initTourBookBarHandoff: () => (/* binding */ initTourBookBarHandoff)
+/* harmony export */ });
+var TOUR_BOOK_CARD_SELECTOR = '#booking-tour';
+var TOUR_BOOK_BAR_SELECTOR = '.guidings-book-mobile';
+var TOUR_BOOK_BAR_VISIBLE_CLASS = 'is-visible';
+
+/**
+ * Tour page, phones and tablets: show the floating booking bar only while the
+ * in-page booking card is scrolled off above the viewport.
+ *
+ * The observer's root is stretched far below the viewport, so the card counts
+ * as "intersecting" until it has left through the top. A plain root would miss
+ * jumps (anchors, scroll restoration) that go straight from below to above.
+ */
+function initTourBookBarHandoff() {
+  var card = document.querySelector(TOUR_BOOK_CARD_SELECTOR);
+  var bar = document.querySelector(TOUR_BOOK_BAR_SELECTOR);
+  if (!bar) {
+    return;
+  }
+  if (!card || !('IntersectionObserver' in window)) {
+    bar.classList.add(TOUR_BOOK_BAR_VISIBLE_CLASS);
+    return;
+  }
+  var observer = new IntersectionObserver(function (entries) {
+    var isIntersecting = entries[entries.length - 1].isIntersecting;
+    bar.classList.toggle(TOUR_BOOK_BAR_VISIBLE_CLASS, !isIntersecting);
+  }, {
+    rootMargin: '0px 0px 100000px 0px'
+  });
+  observer.observe(card);
+}
 
 /***/ },
 
@@ -69614,6 +69663,18 @@ const replaceElement = (element, { nameAttr, icons, attrs }) => {
 
 /***/ },
 
+/***/ "./resources/sass/admin/layout.scss"
+/*!******************************************!*\
+  !*** ./resources/sass/admin/layout.scss ***!
+  \******************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+// extracted by mini-css-extract-plugin
+
+
+/***/ },
+
 /***/ "./resources/sass/admin/_category-pages.scss"
 /*!***************************************************!*\
   !*** ./resources/sass/admin/_category-pages.scss ***!
@@ -69650,6 +69711,18 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
+/***/ "./resources/sass/guide-area/guide-area.scss"
+/*!***************************************************!*\
+  !*** ./resources/sass/guide-area/guide-area.scss ***!
+  \***************************************************/
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+// extracted by mini-css-extract-plugin
+
+
+/***/ },
+
 /***/ "./resources/sass/admin/_offer-sendout.scss"
 /*!**************************************************!*\
   !*** ./resources/sass/admin/_offer-sendout.scss ***!
@@ -69678,18 +69751,6 @@ __webpack_require__.r(__webpack_exports__);
 /*!****************************************!*\
   !*** ./resources/sass/admin/auth.scss ***!
   \****************************************/
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-// extracted by mini-css-extract-plugin
-
-
-/***/ },
-
-/***/ "./resources/sass/admin/layout.scss"
-/*!******************************************!*\
-  !*** ./resources/sass/admin/layout.scss ***!
-  \******************************************/
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
@@ -69804,12 +69865,13 @@ __webpack_require__.r(__webpack_exports__);
 /******/ 		var installedChunks = {
 /******/ 			"/js/app": 0,
 /******/ 			"css/maps": 0,
-/******/ 			"css/admin-layout": 0,
 /******/ 			"css/admin-auth": 0,
 /******/ 			"css/admin-sales-builder": 0,
 /******/ 			"css/admin-offer-sendout": 0,
+/******/ 			"css/guide-area": 0,
 /******/ 			"css/app": 0,
-/******/ 			"css/admin-category-pages": 0
+/******/ 			"css/admin-category-pages": 0,
+/******/ 			"css/admin-layout": 0
 /******/ 		};
 /******/ 		
 /******/ 		// no chunk on demand loading
@@ -69859,14 +69921,15 @@ __webpack_require__.r(__webpack_exports__);
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module depends on other loaded chunks and execution need to be delayed
-/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-layout","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/app","css/admin-category-pages"], () => (__webpack_require__("./resources/js/app.js")))
-/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-layout","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/app","css/admin-category-pages"], () => (__webpack_require__("./resources/sass/app.scss")))
-/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-layout","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/app","css/admin-category-pages"], () => (__webpack_require__("./resources/sass/admin/_offer-sendout.scss")))
-/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-layout","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/app","css/admin-category-pages"], () => (__webpack_require__("./resources/sass/admin/_sales-builder.scss")))
-/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-layout","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/app","css/admin-category-pages"], () => (__webpack_require__("./resources/sass/admin/auth.scss")))
-/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-layout","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/app","css/admin-category-pages"], () => (__webpack_require__("./resources/sass/admin/layout.scss")))
-/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-layout","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/app","css/admin-category-pages"], () => (__webpack_require__("./resources/sass/admin/_category-pages.scss")))
-/******/ 	var __webpack_exports__ = __webpack_require__.O(undefined, ["css/maps","css/admin-layout","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/app","css/admin-category-pages"], () => (__webpack_require__("./resources/sass/maps.scss")))
+/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/guide-area","css/app","css/admin-category-pages","css/admin-layout"], () => (__webpack_require__("./resources/js/app.js")))
+/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/guide-area","css/app","css/admin-category-pages","css/admin-layout"], () => (__webpack_require__("./resources/sass/app.scss")))
+/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/guide-area","css/app","css/admin-category-pages","css/admin-layout"], () => (__webpack_require__("./resources/sass/guide-area/guide-area.scss")))
+/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/guide-area","css/app","css/admin-category-pages","css/admin-layout"], () => (__webpack_require__("./resources/sass/admin/_offer-sendout.scss")))
+/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/guide-area","css/app","css/admin-category-pages","css/admin-layout"], () => (__webpack_require__("./resources/sass/admin/_sales-builder.scss")))
+/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/guide-area","css/app","css/admin-category-pages","css/admin-layout"], () => (__webpack_require__("./resources/sass/admin/auth.scss")))
+/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/guide-area","css/app","css/admin-category-pages","css/admin-layout"], () => (__webpack_require__("./resources/sass/admin/layout.scss")))
+/******/ 	__webpack_require__.O(undefined, ["css/maps","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/guide-area","css/app","css/admin-category-pages","css/admin-layout"], () => (__webpack_require__("./resources/sass/admin/_category-pages.scss")))
+/******/ 	var __webpack_exports__ = __webpack_require__.O(undefined, ["css/maps","css/admin-auth","css/admin-sales-builder","css/admin-offer-sendout","css/guide-area","css/app","css/admin-category-pages","css/admin-layout"], () => (__webpack_require__("./resources/sass/maps.scss")))
 /******/ 	__webpack_exports__ = __webpack_require__.O(__webpack_exports__);
 /******/ 	
 /******/ })()

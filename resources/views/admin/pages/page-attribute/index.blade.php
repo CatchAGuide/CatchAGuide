@@ -1,6 +1,7 @@
+@use('App\Models\PageAttribute')
 @extends('admin.layouts.app')
 
-@section('title', 'Page Attribute')
+@section('title', __('admin.page_titles.page_attributes'))
 
 @section('content')
     <div class="side-app">
@@ -25,19 +26,19 @@
                 <div class="col-xl-12">
                     <div class="card">
                         <div class="card-header">
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAttribute"><i class="fa fa-plus" ></i> Page Attribute</button>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAttribute"><i class="fa fa-plus" ></i> {{ __('admin.legacy.page_attribute') }}</button>
                         </div>
                         <div class="card-body table-responsive">
                             <table id="attributeTable" class="table">
                                 <thead>
                                     <tr>
-                                        <th class="wd-15p border-bottom-0">Page</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.page') }}</th>
                                         <th class="wd-10p border-bottom-0">Domain</th>
-                                        <th class="wd-10p border-bottom-0">Uri</th>
-                                        <th class="wd-10p border-bottom-0">Type</th>
-                                        <th class="wd-10p border-bottom-0">Content</th>
-                                        <th class="wd-10p border-bottom-0">Deleted At</th>
-                                        <th class="wd-25p border-bottom-0">Aktionen</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.uri') }}</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.type') }}</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.content') }}</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.deleted_at') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -82,7 +83,7 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Neues Gewässer hinzufügen?</h5>
+                            <h5 class="modal-title" id="exampleModalLabel">{{ __('admin.page_titles.page_attribute_add') }}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
@@ -90,11 +91,11 @@
                                 @csrf
                                 @method('post')
                             
-                                @include('admin.pages.page-attribute.partials.fields', ['row' => new \App\Models\PageAttribute])
+                                @include('admin.pages.page-attribute.partials.fields', ['row' => new PageAttribute])
                             </form>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zurück</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('admin.legacy.back') }}</button>
                         </div>
                     </div>
                 </div>
@@ -106,7 +107,7 @@
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel">Neues Gewässer hinzufügen?</h5>
+                            <h5 class="modal-title" id="exampleModalLabel">{{ __('admin.page_titles.page_attribute_edit') }}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
@@ -117,7 +118,7 @@
                             </form>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zurück</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('admin.legacy.back') }}</button>
                         </div>
                     </div>
                 </div>
@@ -133,7 +134,8 @@
 @endsection
 @section('js_after')
 <script>
-    let attributetable = new DataTable('#attributeTable');
+    // The DataTables build loaded here (1.10) has no global DataTable constructor: use the jQuery API.
+    let attributetable = $('#attributeTable').DataTable();
 </script>
 @endsection
 

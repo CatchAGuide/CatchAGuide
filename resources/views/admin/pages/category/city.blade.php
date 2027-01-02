@@ -30,8 +30,9 @@
             <div class="row row-sm">
                 <div class="col-lg-12">
                     <div class="card">
-                        <div class="card-header">
+                        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
                             <a href="{{ route('admin.category.city.create') }}" class="btn btn-primary">Add City</a>
+                            @include('admin.pages.category.partials.list-search', ['placeholder' => 'admin.category_pages.search.placeholder_geo'])
                         </div>
                         <div class="card-body">
                             <table class="table blog-table table-bordered table-striped text-nowrap border-bottom">
@@ -42,7 +43,7 @@
                                     <th width="22%" class="border-bottom-0">Region</th>
                                     <th width="22%" class="border-bottom-0">City</th>
                                     <th width="12%" class="border-bottom-0 text-center">Languages</th>
-                                    <th width="18%" class="border-bottom-0">Aktionen</th>
+                                    <th width="18%" class="border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -79,6 +80,9 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                            @if($rows->isEmpty() && filled(request('q')))
+                                <p class="text-muted text-center my-3">{{ __('admin.category_pages.search.empty', ['term' => request('q')]) }}</p>
+                            @endif
                             {{ $rows->links() }}
                         </div>
                     </div>

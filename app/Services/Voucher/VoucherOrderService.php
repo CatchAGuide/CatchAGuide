@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\VoucherOrder;
 use App\Services\Checkout\TourCheckoutQuote;
 use App\Services\HelperService;
+use App\Services\Legal\TermsConsentRecorder;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -27,6 +28,7 @@ class VoucherOrderService
         private readonly VoucherPdfGenerator $pdfs,
         private readonly HelperService $helper,
         private readonly VoucherMailer $mailer,
+        private readonly TermsConsentRecorder $consents,
     ) {}
 
     /**
@@ -48,7 +50,7 @@ class VoucherOrderService
         $order = VoucherOrder::create([
             'voucher_code' => $this->codes->generate(),
             'kind' => VoucherOrderKind::Order,
-            'status' => VoucherOrder::STATUS_OPEN,
+            'status' => VoucherOrder::STATUS_BOOKED,
             'guiding_id' => $guiding->id,
             'guide_id' => $guiding->user_id,
             'user_id' => $currentUser?->getKey(),
@@ -74,6 +76,7 @@ class VoucherOrderService
 
         $order->setRelation('guiding', $guiding);
         $order->setRelation('guide', $guide);
+        $this->consents->record($order, $locale);
 
         if ($order->design_type->generatesPdf()) {
             $this->attachPdf($order);

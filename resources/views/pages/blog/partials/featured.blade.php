@@ -1,8 +1,9 @@
+@use('Illuminate\Support\Str')
 @php
     $articleUrl = route($blogPrefix.'.thread.show', [$featured->slug]);
     $categoryName = $featured->category ? getLocalizedValue($featured->category) : null;
     $title = $featured->title;
-    $excerpt = \Illuminate\Support\Str::limit(strip_tags($featured->excerpt ?: ''), 180);
+    $excerpt = Str::limit(strip_tags($featured->excerpt ?: ''), 180);
 @endphp
 <article class="cag-mag-featured">
     <a

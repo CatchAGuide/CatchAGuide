@@ -292,6 +292,68 @@ per page. Migrate a component onto tokens when you touch it, never in bulk. To f
 check). Cursor gets the same rules from `.cursor/rules/design-system.mdc`. If you change a token, update the doc,
 `_tokens.scss` and the audit script's constants together.
 
+### Two admin shells: `/admin` (old) and `/backoffice` (new, behind `BACKOFFICE_ENABLED`)
+
+Both shells serve the same controllers and page views: every admin page route lives once in
+`routes/web/admin/panel.php`, which `routes/web/admin.php` loads as `admin.*` and `routes/web/backoffice.php` as
+`backoffice.*`. Add new admin pages there, not to either shell file. Page views keep
+`@extends('admin.layouts.app')`, which picks the layout through `App\Support\Backoffice\AdminShell`: the old
+Sash layout (`admin.layouts.legacy`) or the mockup's shell (`backoffice.layouts.app`). Inside the backoffice,
+`ShellAwareUrlGenerator` maps `route('admin.x')` (and `redirect()->route()`) to `backoffice.x` when that exists, so
+pages stay in the shell they were opened in. Scripts that build URLs by hand use `$adminPath`, never a literal
+`/admin/`. The backoffice sidebar is `App\Support\Backoffice\BackofficeMenu` (groups from the CRM mockup, plus
+Content/Settings for modules the mockup lacks); a new admin page needs an entry there and in the old
+`sticky-sidebar`. Its look is `resources/sass/backoffice/` (mockup tokens), which restyles the shared Bootstrap/Sash
+components under `body.bo`, so the old `/admin` is untouched. The CRM exists only in the backoffice. A few pages have their own backoffice markup in the mockup's layout (`bo-*` classes from
+`resources/sass/backoffice/_pages.scss`): the dashboard (`backoffice.pages.dashboard`, chosen by
+`AdminController@index` through `AdminShell::isBackoffice()`, same figures as the old one) and the CRM pages. The offer
+builder is shared by both shells, so its backoffice look is only an override (`resources/sass/backoffice/_sales-builder.scss`,
+all under `body.bo`); don't change its Livewire markup for one shell. The old pages' backoffice look (titles, soft row actions, chips, motion) is
+`_legacy-pages.scss`, again CSS only. On desktop (≥ 992px) backoffice links to `…/create` and `…/edit` open in a
+modal (`backoffice/layouts/partials/form-modal*.blade.php`): an iframe loads the page with `?bo_modal=1`, which the
+layout renders without sidebar/header; a success flash reloads the parent page. Links that must not open there get
+`data-bo-no-modal`. Pages use the full content width: don't add a max-width to `.bo-page` again. Plain tables in the backoffice get a browser pager (25 rows) and,
+under 768px, a card layout from `backoffice/layouts/partials/table-tools-script.blade.php` (CSS in `_legacy-pages.scss`); DataTables
+and tables with their own pager are left alone. Opt out with `data-bo-paginate="off"` / `data-bo-table="plain"`.
+The booking lists (tours, camps, trips, vouchers), customers and All listings have their own backoffice views
+(`backoffice.pages.{bookings,customers,listings}.*`, server-side paging through `App\Services\Backoffice\Lists\*`);
+their row buttons, modals and scripts are partials shared with the old views, so change those once for both shells.
+Don't write an inline `@php($x = …)` in a view that later has a `@php … @endphp` block: Blade swallows everything between. State and open
+items: `docs/crm/HANDOFF.md`. Smoke tests: `AdminShellsSmokeTest` opens every plain admin page in both shells,
+`AdminRecordPagesSmokeTest` every record page (newest record, ids from type hints or its explicit list; GET routes
+that change data, like `change-status/{id}`, stay out), `Smoke\PublicSiteSmokeTest` the public site in both
+languages, and `tests/Feature/CrmOn/` reruns the booking/checkout test classes with the CRM on, failing on any
+error the CRM reports. Rebuild
+`public/css/backoffice.css` with `npx sass --style=compressed --no-source-map` and update its id in
+`public/mix-manifest.json`; `npm run dev` rewrites every compiled asset.
+
+### Sales CRM (Backoffice › Sales, behind `CRM_ENABLED`)
+
+Spec: Jonas's "CRM implementation project plan" v2 (decisions D1–D43) wins over the claude.ai mockup; the
+analysis is in `docs/crm/` (PDF 2 = data mapping, PDF 3 = tables and migrations). Legacy tables stay the source
+(D1): `crm_cases` points to a legacy record via `source_type`/`source_id`, and a status set in the CRM writes back
+to it (D30). Each product phase (3–7) plugs in two classes and touches nothing shared: an adapter implementing
+`App\Contracts\Crm\CaseSourceAdapter` (listed in `config('crm.sources')`) and rules implementing
+`App\Contracts\Crm\CaseRules` (`config('crm.rules')`, usually extending `SharedCaseRules`). Rules are hard-coded (D12); the Next step box has no action buttons (D11). Sales › Rules & logic
+(`backoffice.sales.rules`, Livewire `Admin\Crm\RulesEditor`) edits versions in `crm_rule_sets` (`RuleSetStore`; defaults in
+`RuleSetDefaults` = today's coded rules), but nothing in the case flow reads them yet, on purpose (1 Jan 2027). All case changes go through
+`App\Services\Crm\CaseWorkflow` so they land in the activity log; legacy → case goes through `CaseSync`, which runs
+after the legacy save so a CRM error never blocks a booking. Case numbers: `CaseNumberGenerator` (`CAG-YYMM-XXXX`,
+shared with `bookings.booking_number`). Since step 1.6 (27 Dec 2026) camp/trip requests, voucher orders and contact
+messages store the CRM step as their `status` (`new` … `lost`, trait `HasCrmStatus`; old history rows keep
+`open`/`in_process`/`done`), and the tour expiry job stores `expired`; `cancelled` now only means an accepted tour
+cancelled later. Product reports keep `open`/`in_process`/`done`. The CRM goes live as a whole (D43), so keep it switched off in production
+until every phase is accepted. `App\Listeners\RestrictMailRecipients` keeps staging (a production copy) from
+mailing real guests and guides: outside production it drops recipients not in `MAIL_RECIPIENT_ALLOWLIST`.
+Adapters (`app/Services/Crm/Sources/`): `BookingCaseSource` (tours; Requested = `pending`, Lost on a pending
+request must go through the guide's decline page, Lost on an accepted tour is a guest cancellation, Closed sets
+`is_paid`), `Camp`/`TripRequestCaseSource`, `VoucherCaseSource`, `ContactCaseSource`. `CrmServiceProvider` syncs
+on every `eloquent.saved` of an adapter's model, only while `CRM_ENABLED` is on. With the CRM on, every contact form
+message becomes a contact case first (D29; date and party size go into its text), and offers are made only from a
+case (`admin.sales.offers.create` redirects, D31). A hand-made case gets its legacy row with its first offer
+(`CaseOfferStarter`) or voucher order (`VoucherRequestConverter::convertCase`). `crm:daily` (01:40) completes
+travelled Booked cases. Checkouts write `terms_consents` through `TermsConsentRecorder` (D41).
+
 ### Guide status
 
 `app/Enums/GuideStatus.php` + `app/Services/Guide/GuideStatusService.php` (with a `HasGuideStatus` trait) model the
@@ -303,8 +365,18 @@ These apply to all new/changed code in this repo, not just Cursor sessions.
 
 - **Laravel/SOLID**: thin controllers — no business rules, queries, or formatting in them; extract Services/Actions/
   Traits. Prefer Eloquent (relationships, scopes, eager `with()`) over `DB::`/raw SQL; justify raw SQL when used.
-  Always `use` classes at the top — never inline fully-qualified `\App\Models\X::...`. Search for an existing
-  Service/Trait/scope/Livewire component/Blade partial before adding a new one.
+  Search for an existing Service/Trait/scope/Livewire component/Blade partial before adding a new one.
+- **Imports, never inline namespaces**: every class is imported with `use` at the top of the file and used by its
+  short name, including global ones (`use Exception;`, `use Throwable;`) and facades
+  (`use Illuminate\Support\Facades\Log;`, not `\Log::`). Never write `\App\Models\X::...`, `new \Foo\Bar`,
+  `catch (\Exception $e)` inline. In Blade put `@use('App\Models\X')` at the top of the view (or `use` inside an
+  existing top `@php` block). If the short name clashes, import with an alias (`use App\Models\Cache as
+  CacheModel;`). Enforced by `tests/Unit/Architecture/CodeConventionsTest.php`.
+- **Config, never env() in code**: `env()` is called only inside `config/*.php`. Every setting (keys, URLs,
+  feature flags, limits, service credentials) gets a key in the matching config file (a new file for a new
+  system, e.g. `config/crm.php`), read with `config('file.key')`. No `env()` fallbacks in code either:
+  `config('cag.en_app_url', env(...))` is wrong, put the default in the config file. `env()` returns null once the
+  config is cached in production. Also enforced by `CodeConventionsTest`.
 - **i18n**: locales are `resources/lang/{en,de}/`. Never hardcode user-facing text (Blade, Livewire, controllers,
   validation messages, flashes, emails) — use `__('file.key')` / `@lang` / `trans()`. Adding a copy key means adding
   it to **both** `en` and `de`. Prefer extending an existing lang file over creating a new one.

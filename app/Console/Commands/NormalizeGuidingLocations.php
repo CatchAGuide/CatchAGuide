@@ -7,6 +7,7 @@ use App\Services\Location\CountryResolver;
 use GuzzleHttp\Client;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class NormalizeGuidingLocations extends Command
 {
@@ -217,7 +218,7 @@ class NormalizeGuidingLocations extends Command
                 'country' => $address['country'] ?? null,
                 'country_short' => $address['country_code'] ?? null,
             ];
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::warning('Nominatim geocode failed in normalize-locations', [
                 'guiding_id' => $guiding->id,
                 'error' => $e->getMessage(),

@@ -17,6 +17,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Throwable;
+use Illuminate\Support\Facades\Log;
 
 class OfferSendoutController extends Controller
 {
@@ -200,7 +202,7 @@ class OfferSendoutController extends Controller
                 ->locale($locale)
                 ->cc($ceoEmail)
                 ->send(new OfferFollowUpMail($payload));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to send follow-up email: ' . $e->getMessage(),
@@ -411,7 +413,7 @@ class OfferSendoutController extends Controller
             $mailable = new OfferSendoutMail($payload);
             $messageId = $mailable->messageId;
             
-            \Log::info('Sending offer email', [
+            Log::info('Sending offer email', [
                 'to' => $recipientEmail,
                 'cc' => $adminEmail,
                 'locale' => $locale,
@@ -423,12 +425,12 @@ class OfferSendoutController extends Controller
                 ->cc($adminEmail)
                 ->send($mailable);
             
-            \Log::info('Offer email sent successfully', [
+            Log::info('Offer email sent successfully', [
                 'to' => $recipientEmail,
                 'message_id' => $messageId,
             ]);
-        } catch (\Throwable $e) {
-            \Log::error('Failed to send offer email', [
+        } catch (Throwable $e) {
+            Log::error('Failed to send offer email', [
                 'to' => $recipientEmail,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -627,7 +629,7 @@ class OfferSendoutController extends Controller
         try {
             $parsed = Carbon::parse($date);
             return $parsed->format('j M Y');
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return $date;
         }
     }
@@ -840,8 +842,8 @@ class OfferSendoutController extends Controller
                 'boats' => $boatsWithData,
                 'guidings' => $guidingsWithData,
             ]);
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('OfferSendoutController::campOptions failed', [
+        } catch (Throwable $e) {
+            Log::warning('OfferSendoutController::campOptions failed', [
                 'camp_id' => $camp->id,
                 'message' => $e->getMessage(),
             ]);

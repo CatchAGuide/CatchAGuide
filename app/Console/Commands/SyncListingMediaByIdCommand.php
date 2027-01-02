@@ -17,6 +17,7 @@ use League\Flysystem\UnableToCheckFileExistence;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Throwable;
 
 class SyncListingMediaByIdCommand extends Command
 {
@@ -174,7 +175,7 @@ class SyncListingMediaByIdCommand extends Command
         $objectStorage->write($relativePath, $contents, ['visibility' => $visibility]);
         $pathResolver->forgetExistsCache($relativePath);
         $uploaded++;
-      } catch (\Throwable $e) {
+      } catch (Throwable $e) {
         $failed++;
         $this->newLine();
         $this->warn("  Failed: {$objectKey} — {$e->getMessage()}");
@@ -439,7 +440,7 @@ class SyncListingMediaByIdCommand extends Command
       if ($objectStorage->exists($relativePath)) {
         return true;
       }
-    } catch (\Throwable) {
+    } catch (Throwable) {
       // Fall through to direct disk check.
     }
 
@@ -450,7 +451,7 @@ class SyncListingMediaByIdCommand extends Command
   {
     try {
       return $this->retryStorageCall(fn () => $disk->exists($objectKey));
-    } catch (UnableToCheckFileExistence|\Throwable $e) {
+    } catch (UnableToCheckFileExistence|Throwable $e) {
       $existenceCheckWarnings++;
 
       if ($existenceCheckWarnings <= 3) {
@@ -469,7 +470,7 @@ class SyncListingMediaByIdCommand extends Command
     for ($attempt = 1; $attempt <= $attempts; $attempt++) {
       try {
         return $callback();
-      } catch (\Throwable $e) {
+      } catch (Throwable $e) {
         $lastException = $e;
 
         if ($attempt === $attempts || ! $this->isRetryableStorageError($e)) {
@@ -483,7 +484,7 @@ class SyncListingMediaByIdCommand extends Command
     throw $lastException;
   }
 
-  private function isRetryableStorageError(\Throwable $e): bool
+  private function isRetryableStorageError(Throwable $e): bool
   {
     $message = strtolower($e->getMessage());
 

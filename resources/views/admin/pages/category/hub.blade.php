@@ -1,3 +1,4 @@
+@use('App\Domain\CategoryPage\CategoryPageScope')
 @extends('admin.layouts.app')
 
 @section('title', __('admin.category_pages.hub_title'))
@@ -31,7 +32,7 @@
                         <div class="category-pages-card__scopes">
                             <span class="category-pages-card__scopes-label">{{ __('admin.category_pages.scopes_label') }}</span>
                             @foreach($card['scopes'] as $scope)
-                                <span class="category-pages-card__chip">{{ \App\Domain\CategoryPage\CategoryPageScope::label($scope) }}</span>
+                                <span class="category-pages-card__chip">{{ CategoryPageScope::label($scope) }}</span>
                             @endforeach
                         </div>
                         <a href="{{ route($card['route']) }}" class="btn btn-primary category-pages-card__cta">

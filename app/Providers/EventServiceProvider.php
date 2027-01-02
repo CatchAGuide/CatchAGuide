@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
 use App\Listeners\AddPlainTextAlternative;
+use App\Listeners\RestrictMailRecipients;
 use App\Listeners\LogSentEmail;
 
 use App\Events\BookingStatusChanged;
 use App\Listeners\BookingAcceptedListener;
+use App\Listeners\SnapshotBookingTerms;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -26,9 +28,11 @@ class EventServiceProvider extends ServiceProvider
             SendEmailVerificationNotification::class,
         ],
         BookingStatusChanged::class => [
+            SnapshotBookingTerms::class,
             BookingAcceptedListener::class,
         ],
         MessageSending::class => [
+            RestrictMailRecipients::class,
             AddPlainTextAlternative::class,
         ],
         MessageSent::class => [

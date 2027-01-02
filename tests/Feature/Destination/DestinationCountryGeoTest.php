@@ -12,6 +12,8 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 class DestinationCountryGeoTest extends TestCase
 {
@@ -25,8 +27,8 @@ class DestinationCountryGeoTest extends TestCase
         URL::forceRootUrl('http://localhost');
 
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            DDoSProtectionMiddleware::class,
         ]);
 
         // These tests cover page rendering; the inventory gate has its own tests

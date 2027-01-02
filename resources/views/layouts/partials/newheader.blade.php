@@ -1,3 +1,4 @@
+@use('App\Repositories\Vacation\VacationDestinationRepository')
 @include('layouts.modal.loginModal')
 @include('layouts.modal.registerModal')
 @include('layouts.modal.guideApplicationModal')
@@ -7,7 +8,7 @@
     $isOffers = request()->is('offers*') || request()->routeIs('offers.*');
     $isDestinationOrCategoryPage = request()->is('destination*') || request()->is('category-page*') || request()->is('guidings/methods*') || request()->is('targets*');
     $vacationPillarCountrySlug = request()->route('slug');
-    $vacationDestinations = app(\App\Repositories\Vacation\VacationDestinationRepository::class);
+    $vacationDestinations = app(VacationDestinationRepository::class);
     $showVacationHeaderSubtitle = request()->routeIs('vacations.index')
         || request()->routeIs('vacations.country')
         || request()->routeIs('vacations.all-offers')

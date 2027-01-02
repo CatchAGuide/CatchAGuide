@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
-use App\Contracts\Booking\HasDoneReasonContract;
+use App\Contracts\Booking\HasStatusHistoryContract;
+use App\Enums\Crm\ProductType;
 use App\Enums\VoucherDesign;
 use App\Enums\VoucherOrderKind;
-use App\Traits\HasDoneReason;
+use App\Traits\HasCrmStatus;
 use App\Traits\HasStatusHistory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
  * A tour bought as a gift voucher (see the voucher_orders migrations). CaG takes no payment:
@@ -25,19 +27,24 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * list shows what is still open and what the guide has already settled. Every change is logged
  * (HasStatusHistory).
  */
-class VoucherOrder extends Model implements HasDoneReasonContract
+class VoucherOrder extends Model implements HasStatusHistoryContract
 {
-    use HasDoneReason, HasStatusHistory;
+    use HasStatusHistory, HasCrmStatus {
+        HasCrmStatus::statusLabel insteadof HasStatusHistory;
+    }
 
-    public const STATUS_OPEN = 'open';
-    public const STATUS_IN_PROCESS = 'in_process';
-    public const STATUS_DONE = 'done';
+    public const STATUS_NEW = 'new';
+    public const STATUS_CLARIFYING = 'clarifying';
+    public const STATUS_OFFER_SENT = 'offer_sent';
+    public const STATUS_BOOKED = 'booked';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_CLOSED = 'closed';
+    public const STATUS_LOST = 'lost';
 
     protected $fillable = [
         'voucher_code',
         'kind',
         'status',
-        'done_reason',
         'guiding_id',
         'guide_id',
         'user_id',
@@ -74,7 +81,50 @@ class VoucherOrder extends Model implements HasDoneReasonContract
         'commission_rate' => 'decimal:4',
         'commission_amount' => 'decimal:2',
         'valid_until' => 'date',
+        // Guide Area › Vouchers; written by GuideVoucherService, not fillable.
+        'is_paid' => 'boolean',
+        'paid_at' => 'datetime',
+        'is_sent' => 'boolean',
+        'sent_at' => 'datetime',
+        'is_cancelled' => 'boolean',
+        'cancelled_at' => 'datetime',
     ];
+
+    public static function crmProduct(): ProductType
+    {
+        return ProductType::Voucher;
+    }
+
+    protected static function booted(): void
+    {
+        // Short reference ("G-0001") for guides and buyers; tour orders only.
+        static::created(function (VoucherOrder $order) {
+            // kind is null in memory when the column default ('order') was used.
+            if (($order->kind ?? VoucherOrderKind::Order) === VoucherOrderKind::Order && $order->public_id === null) {
+                $order->assignPublicId();
+            }
+        });
+    }
+
+    /** Next free "G-nnnn" number; retried when two orders are created at the same moment. */
+    public function assignPublicId(): void
+    {
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $last = (int) static::query()
+                ->whereNotNull('public_id')
+                ->selectRaw('MAX(CAST(SUBSTRING(public_id, 3) AS UNSIGNED)) AS n')
+                ->value('n');
+            $candidate = 'G-'.str_pad((string) ($last + 1 + $attempt), 4, '0', STR_PAD_LEFT);
+
+            try {
+                $this->forceFill(['public_id' => $candidate])->saveQuietly();
+
+                return;
+            } catch (UniqueConstraintViolationException) {
+                continue;
+            }
+        }
+    }
 
     public function guiding(): BelongsTo
     {
@@ -97,14 +147,6 @@ class VoucherOrder extends Model implements HasDoneReasonContract
     }
 
     /** Same labels as the other admin request lists. */
-    public static function statusOptions(): array
-    {
-        return [
-            self::STATUS_OPEN => __('message.contact_request_status.open'),
-            self::STATUS_IN_PROCESS => __('message.contact_request_status.in_process'),
-            self::STATUS_DONE => __('message.contact_request_status.done'),
-        ];
-    }
 
     /** Tour vouchers bought at checkout; finance and the guide's lists only ever see these. */
     public function scopeOrders(Builder $query): Builder
@@ -138,15 +180,17 @@ class VoucherOrder extends Model implements HasDoneReasonContract
             return $query;
         }
 
-        $like = '%'.$term.'%';
+        $like = '%'.addcslashes($term, '%_\\').'%';
 
+        // CONCAT_WS skips a missing last name (CONCAT would give NULL and hide the order).
         return $query->where(fn (Builder $q) => $q
             ->where('voucher_code', 'like', $like)
             ->orWhere('tour_title_snapshot', 'like', $like)
             ->orWhere('request_region', 'like', $like)
             ->orWhere('request_country', 'like', $like)
             ->orWhere('buyer_email', 'like', $like)
-            ->orWhereRaw("CONCAT(buyer_first_name, ' ', buyer_last_name) like ?", [$like]));
+            ->orWhere('buyer_phone', 'like', $like)
+            ->orWhereRaw("CONCAT_WS(' ', buyer_first_name, buyer_last_name) like ?", [$like]));
     }
 
     public function buyerName(): string

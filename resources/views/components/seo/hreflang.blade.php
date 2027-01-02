@@ -1,3 +1,5 @@
+@use('App\Services\Seo\LocalePathMapper')
+@use('App\Services\Seo\PaginationSeo')
 @php
     // Hreflang for the same logical page on .com (en) and .de (de).
     // Magazine prefixes differ; LocalePathMapper keeps alternates correct.
@@ -14,7 +16,7 @@
         $path = $path === '/' ? '' : ltrim($path, '/');
         $currentLang = app()->getLocale();
 
-        $mapper = app(\App\Services\Seo\LocalePathMapper::class);
+        $mapper = app(LocalePathMapper::class);
         $enBase = rtrim(config('cag.en_app_url'), '/');
         $deBase = rtrim(config('cag.de_app_url'), '/');
 
@@ -25,7 +27,7 @@
         // are page N of the other domain too — not page 1, which would contradict the canonical.
         // Follows the canonical: the layouts' default canonical keeps ?page=N, a page's own
         // canonical section may drop it.
-        $page = app(\App\Services\Seo\PaginationSeo::class)->currentPage(request());
+        $page = app(PaginationSeo::class)->currentPage(request());
         $canonicalKeepsPage = ! $__env->hasSection('canonical')
             || str_contains($__env->yieldContent('canonical'), '?page='.$page);
         if ($page > 1 && $canonicalKeepsPage) {

@@ -5,6 +5,7 @@ namespace Tests\Unit\Camp;
 use App\Services\Camp\CampDataProcessor;
 use Illuminate\Http\Request;
 use Tests\TestCase;
+use App\Models\Camp;
 
 class CampDataProcessorTest extends TestCase
 {
@@ -33,7 +34,7 @@ class CampDataProcessorTest extends TestCase
 
     public function test_edit_form_stringifies_array_best_travel_times_for_textarea(): void
     {
-        $camp = new \App\Models\Camp();
+        $camp = new Camp();
         $camp->forceFill([
             'id' => 1,
             'title' => 'Camp',

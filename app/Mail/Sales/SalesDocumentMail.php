@@ -41,8 +41,13 @@ class SalesDocumentMail extends Mailable
             ->subject($doc['subject'])
             ->with(['doc' => $doc] + app(SalesLinks::class)->shell($this->document->locale()));
 
+        // With the CRM on, every offer is sent from a case, and every CRM email replies to the
+        // shared booking inbox (D19). Without it, replies go to the employee who made the offer.
+        $crmReplyTo = config('crm.enabled') ? (string) config('crm.reply_to') : '';
         $replyTo = $this->document->creator?->email;
-        if (filled($replyTo)) {
+        if ($crmReplyTo !== '') {
+            $mail->replyTo($crmReplyTo);
+        } elseif (filled($replyTo)) {
             $mail->replyTo($replyTo, $this->document->creator->name);
         }
 

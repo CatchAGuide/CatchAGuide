@@ -14,7 +14,7 @@
                 <div>
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="{{ route('admin.employees.index') }}">System</a></li>
-                        <li class="breadcrumb-item"><a href="{{ route('admin.employees.index') }}">Mitarbeiter</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('admin.employees.index') }}">{{ __('admin.legacy.employees') }}</a></li>
                         <li class="breadcrumb-item active" aria-current="page">@yield('title')</li>
                     </ol>
                 </div>
@@ -37,10 +37,10 @@
                                         <thead>
                                         <tr>
                                             <th class="wd-15p border-bottom-0">Name</th>
-                                            <th class="wd-15p border-bottom-0">E-Mail Adresse</th>
+                                            <th class="wd-15p border-bottom-0">{{ __('admin.legacy.email_address') }}</th>
                                             <th class="wd-15p border-bottom-0">{{ __('admin.employees.deleted_at') }}</th>
                                             <th class="wd-15p border-bottom-0">{{ __('admin.employees.deleted_by') }}</th>
-                                            <th class="wd-15p border-bottom-0 text-center">Aktionen</th>
+                                            <th class="wd-15p border-bottom-0 text-center">{{ __('admin.legacy.actions') }}</th>
                                         </tr>
                                         </thead>
                                         <tbody>

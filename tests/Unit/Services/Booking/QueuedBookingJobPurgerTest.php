@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
+use stdClass;
 
 class QueuedBookingJobPurgerTest extends TestCase
 {
@@ -73,7 +74,7 @@ class QueuedBookingJobPurgerTest extends TestCase
     {
         return DB::table('jobs')->insertGetId([
             'queue' => 'default',
-            'payload' => json_encode(['data' => ['command' => serialize(new \stdClass())]]),
+            'payload' => json_encode(['data' => ['command' => serialize(new stdClass())]]),
             'attempts' => 0,
             'available_at' => now()->getTimestamp(),
             'created_at' => now()->getTimestamp(),

@@ -14,6 +14,8 @@ use App\Services\Guide\GuideProfileService;
 use App\Services\Guide\GuideVerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use App\Services\Guide\GuideStatusService;
+use RuntimeException;
 
 class GuidesController extends Controller
 {
@@ -32,6 +34,15 @@ class GuidesController extends Controller
         return view('admin.pages.guides.index', [
             'guides' => $guides
         ]);
+    }
+
+    /**
+     * Guides are not created in the admin: they apply through the site and are approved under
+     * Guide requests, so "create" leads there.
+     */
+    public function create()
+    {
+        return redirect()->route('admin.guide-requests.index')->with('info', __('admin.create_elsewhere.guides'));
     }
 
     /**
@@ -116,7 +127,7 @@ class GuidesController extends Controller
     public function changeGuideStatus(User $guide)
     {
         $verificationService = app(GuideVerificationService::class);
-        $statusService = app(\App\Services\Guide\GuideStatusService::class);
+        $statusService = app(GuideStatusService::class);
 
         // Deactivating a guide (verified or still pending) must become a normal user,
         // not leave them stuck as pending.
@@ -127,16 +138,16 @@ class GuidesController extends Controller
                 'Admin deactivated guide status'
             );
 
-            return redirect()->back()->with('message', 'Der Status wurde erfolgreich geändert!');
+            return redirect()->back()->with('message', __('admin.flash.status_updated'));
         }
 
         try {
             $verificationService->approveUserLegacy($guide, (int) auth()->id());
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             return redirect()->back()->withErrors(['general' => $e->getMessage()]);
         }
 
-        return redirect()->back()->with('message', 'Der Status wurde erfolgreich geändert!');
+        return redirect()->back()->with('message', __('admin.flash.status_updated'));
     }
 
     /*

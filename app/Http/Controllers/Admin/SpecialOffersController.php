@@ -13,6 +13,7 @@ use App\Services\Media\ListingGalleryImageProcessor;
 use App\Services\Media\ListingMediaRelocator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class SpecialOffersController extends Controller
 {
@@ -110,8 +111,8 @@ class SpecialOffersController extends Controller
             }
 
             return redirect()->route('admin.special-offers.index')
-                ->with('success', 'Special offer created successfully.');
-        } catch (\Exception $e) {
+                ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.special_offer')]));
+        } catch (Exception $e) {
             Log::error('SpecialOffersController::store - Error creating special offer', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -126,7 +127,7 @@ class SpecialOffersController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error creating special offer: ' . $e->getMessage());
+                ->with('error', __('admin.flash.create_failed', ['item' => __('admin.flash.items.special_offer'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -252,8 +253,8 @@ class SpecialOffersController extends Controller
             }
 
             return redirect()->route('admin.special-offers.index')
-                ->with('success', 'Special offer updated successfully.');
-        } catch (\Exception $e) {
+                ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.special_offer')]));
+        } catch (Exception $e) {
             Log::error('SpecialOffersController::update - Error updating special offer', [
                 'special_offer_id' => $specialOffer->id,
                 'error' => $e->getMessage(),
@@ -269,7 +270,7 @@ class SpecialOffersController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error updating special offer: ' . $e->getMessage());
+                ->with('error', __('admin.flash.update_failed', ['item' => __('admin.flash.items.special_offer'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -285,7 +286,7 @@ class SpecialOffersController extends Controller
         $this->cacheService->clearSpecialOffersListCache();
 
         return redirect()->route('admin.special-offers.index')
-            ->with('success', 'Special offer deleted successfully.');
+            ->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.special_offer')]));
     }
 
     /**

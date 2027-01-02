@@ -55,6 +55,7 @@
             'items' => [
                 ['label' => __('homepage.filter-magazine'), 'url' => route($blogPrefix.'.index')],
                 ['label' => __('message.contact'), 'url' => route('additional.contact')],
+                ['label' => __('guest_bookings.find.nav'), 'url' => route('guest-bookings.find')],
                 ['label' => __('message.about-us'), 'url' => route('additional.about_us')],
                 // Signed-in visitors only: for guests (and crawlers) /profile/settings is a
                 // redirect to the login page, so every page linked a 2-hop URL.

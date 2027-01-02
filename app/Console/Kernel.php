@@ -40,9 +40,15 @@ class Kernel extends ConsoleKernel
         $schedule->command('bookings:send-guest-reviews')->hourly();
         // Automatic "successfully completed fishing tour" reviews are disabled (Dec 2026): they are
         // hidden from the site and ratings (Review global scope), so don't schedule new ones.
+        // Account & security: clear the old account type's data 30 days after a switch.
+        $schedule->command('guide-area:purge-account-type-data')->dailyAt('03:20')->withoutOverlapping();
         $schedule->command('bookings:send-guest-tour-reminders')->hourly();
         $schedule->command('bookings:send-guide-reminders')->hourly();
         $schedule->command('bookings:send-guide-reminders-12hrs')->hourly();
+        // D40: the guide gets a reminder 2 days before the tour, like the guest. The command and
+        // mail existed but were never scheduled; it starts with the CRM go-live (D43).
+        $schedule->command('bookings:send-guide-upcoming-tour-reminders')->hourly()
+            ->when(fn () => (bool) config('crm.enabled'));
       
         // Precompute catalog filter maps (guidings listing + offers tours/trips/camps)
         $schedule->command('catalog:generate-filters --dump')
@@ -81,6 +87,9 @@ class Kernel extends ConsoleKernel
 
         // Offers past their "valid until" date become expired (Admin › Sales › Offers).
         $schedule->command('sales:expire-offers')->dailyAt('01:10')->withoutOverlapping();
+
+        // CRM: travelled Booked cases become Completed (no-op while CRM_ENABLED is off).
+        $schedule->command('crm:daily')->dailyAt('01:40')->withoutOverlapping();
 
         // Purge threat_intelligence rows older than retention window (default 7 days)
         $schedule->command('threat-intelligence:cleanup')

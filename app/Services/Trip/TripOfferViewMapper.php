@@ -9,6 +9,7 @@ use App\Models\Trip;
 use App\Models\Water;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Maps a Trip model to a view-ready array for the public trip offer page.
@@ -441,7 +442,7 @@ class TripOfferViewMapper
 
     private function titleCase(string $value): string
     {
-        return \Illuminate\Support\Str::title(str_replace('_', ' ', $value));
+        return Str::title(str_replace('_', ' ', $value));
     }
 
     /**

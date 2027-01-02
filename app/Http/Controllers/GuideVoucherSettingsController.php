@@ -31,6 +31,10 @@ class GuideVoucherSettingsController extends Controller
             return redirect()->route('profile.becomeguide');
         }
 
+        if ($guide->usesGuideArea()) {
+            return redirect()->route('guide.area.vouchers.settings');
+        }
+
         return view('pages.profile.vouchers', [
             'tours' => $this->settings->tours($guide),
             'design' => $guide->voucherDesign(),
@@ -39,14 +43,16 @@ class GuideVoucherSettingsController extends Controller
     }
 
     /**
-     * Sample of the standard voucher with the guide's own name and contact details.
+     * Sample of the standard voucher with the guide's own name and contact details. Previews
+     * follow the page's language (English on catchaguide.com, Trello #1008); real vouchers
+     * still use the guide's language.
      */
     public function sample(VoucherPdfGenerator $pdfs): Response
     {
         $guide = auth()->user();
         abort_unless($guide->canViewGuideTools(), 403);
 
-        return $this->pdf($pdfs, $this->settings->sampleOrder($guide));
+        return $this->pdf($pdfs, $this->settings->sampleOrder($guide, null, app()->getLocale()));
     }
 
     /**
@@ -57,7 +63,7 @@ class GuideVoucherSettingsController extends Controller
         $guide = auth()->user();
         abort_unless($guide->canViewGuideTools() && (int) $guiding->user_id === (int) $guide->id, 404);
 
-        return $this->pdf($pdfs, $this->settings->sampleOrder($guide, $guiding));
+        return $this->pdf($pdfs, $this->settings->sampleOrder($guide, $guiding, app()->getLocale()));
     }
 
     /**

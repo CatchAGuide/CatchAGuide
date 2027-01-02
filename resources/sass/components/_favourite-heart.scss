@@ -1,0 +1,86 @@
+// The heart on a listing card's image (<x-favourite-heart>): top right, saves the listing.
+
+$fav-heart-size: 36px;
+$fav-heart-inset: 10px;
+
+.cag-fav-heart {
+    position: absolute;
+    top: $fav-heart-inset;
+    right: $fav-heart-inset;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: $fav-heart-size;
+    height: $fav-heart-size;
+    padding: 0;
+    border: 0;
+    border-radius: $cag-radius-pill;
+    background: rgba($cag-white, 0.92);
+    color: $cag-slate;
+    box-shadow: $cag-shadow-badge;
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+
+    svg path {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+        stroke-linejoin: round;
+    }
+
+    &:hover {
+        transform: scale(1.08);
+        background: $cag-white;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $cag-coral;
+        outline-offset: 2px;
+    }
+
+    &.is-saved {
+        color: $cag-coral;
+
+        svg path {
+            fill: currentColor;
+        }
+    }
+
+    &.is-busy {
+        pointer-events: none;
+        opacity: 0.75;
+    }
+}
+
+// The home/landing card's media is a link, so the heart sits on the card itself.
+.cag-home-offer {
+    position: relative;
+}
+
+// Badges that used the top-right corner move left of the heart.
+$fav-heart-clearance: $fav-heart-inset + $fav-heart-size + 8px;
+
+.offers-card__gallery:has(> .cag-fav-heart) {
+    .offers-card__ribbon,
+    .offers-card__rating-badge {
+        right: $fav-heart-clearance;
+    }
+}
+
+.vacation-product-card__media:has(> .cag-fav-heart),
+.vacation-slider-card__media:has(> .cag-fav-heart),
+.vacation-camp-list-card__gallery:has(> .cag-fav-heart),
+.vacation-trip-list-card__gallery:has(> .cag-fav-heart) {
+    .vacation-pillar-badge {
+        top: $fav-heart-inset + 7px; // centred on the heart
+        right: $fav-heart-clearance;
+    }
+}
+
+.cag-home-offer:has(> .cag-fav-heart) {
+    .cag-home-offer__rating-badge,
+    .cag-home-offer__new-badge {
+        right: $fav-heart-clearance;
+    }
+}

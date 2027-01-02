@@ -44,7 +44,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        throw new \RuntimeException(
+        throw new RuntimeException(
             'Not reversible: this migration recovers category_entities/languages/faqs data that has no '
             .'other surviving source once the legacy geo tables are dropped. Rolling it back would delete '
             .'live geo category-page content, not restore the pre-migration state — restore from a database '
@@ -55,7 +55,7 @@ return new class extends Migration
     private function loadFixture(): array
     {
         if (! file_exists(self::FIXTURE_PATH)) {
-            throw new \RuntimeException('Missing fixture: '.self::FIXTURE_PATH);
+            throw new RuntimeException('Missing fixture: '.self::FIXTURE_PATH);
         }
 
         return json_decode(file_get_contents(self::FIXTURE_PATH), true, 512, JSON_THROW_ON_ERROR);

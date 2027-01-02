@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use App\Models\User;
 
 class CreatePaymentsTable extends Migration
 {
@@ -15,7 +16,7 @@ class CreatePaymentsTable extends Migration
             $table->boolean('is_completed')->default(false);
             $table->enum('type', ['deposit', 'withdraw']);
 
-            $table->foreignIdFor(\App\Models\User::class)->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(User::class)->constrained()->cascadeOnDelete();
         });
     }
 

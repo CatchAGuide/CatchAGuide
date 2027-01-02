@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\DoneReason;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreManualTripBookingRequest;
 use App\Models\EmailLog;
@@ -16,11 +15,18 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
+use App\Services\Backoffice\Lists\VacationRequestList;
+use App\Support\Backoffice\AdminShell;
 
 class TripBookingsController extends Controller
 {
-    public function index(BookingStatusHistory $history)
+    public function index(BookingStatusHistory $history, Request $request, VacationRequestList $list)
     {
+        if (AdminShell::isBackoffice()) {
+            return view('backoffice.pages.bookings.requests', $list->trips($request) + ['kind' => 'trip']);
+        }
+
         $bookingRequests = TripBooking::query()
             ->where('source_type', TripBooking::SOURCE_TRIP)
             ->with(['review', 'latestStatusChange.employee'])
@@ -61,15 +67,13 @@ class TripBookingsController extends Controller
     public function updateStatus(Request $request, TripBooking $tripBooking, BookingStatusHistory $history)
     {
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:open,in_process,done'],
-            'done_reason' => ['nullable', Rule::enum(DoneReason::class)],
+            'status' => ['required', 'string', Rule::in(array_keys(TripBooking::statusOptions()))],
         ]);
 
         $history->change(
             $tripBooking,
             $validated['status'],
             $request->user('employees'),
-            doneReason: DoneReason::tryFrom((string) ($validated['done_reason'] ?? '')),
         );
 
         if ($request->wantsJson()) {
@@ -77,14 +81,14 @@ class TripBookingsController extends Controller
                 'success' => true,
                 'status' => $tripBooking->status,
                 'status_label' => $tripBooking->statusLabel(),
-                'done_reason' => $tripBooking->doneReason()?->value,
+                'done_reason' => null,
                 'status_summary' => $history->summary($tripBooking),
             ]);
         }
 
         return redirect()
             ->route('admin.trip-bookings.index')
-            ->with('success', 'Status updated.');
+            ->with('success', __('admin.flash.status_updated'));
     }
 
     public function storeManual(StoreManualTripBookingRequest $request, BookingStatusHistory $history)
@@ -118,7 +122,7 @@ class TripBookingsController extends Controller
                 'phone_country_code' => $data['phone_country_code'] ?? null,
                 'phone' => $data['phone'] ?? null,
                 'message' => $data['message'] ?? null,
-                'status' => $data['status'] ?? TripBooking::STATUS_OPEN,
+                'status' => $data['status'] ?? TripBooking::STATUS_NEW,
             ]);
 
             $history->created($booking, $request->user('employees'));
@@ -126,7 +130,7 @@ class TripBookingsController extends Controller
 
         return redirect()
             ->route('admin.trip-bookings.index')
-            ->with('success', 'Trip booking request created successfully.');
+            ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.trip_request')]));
     }
 
     public function searchTrips(Request $request)
@@ -207,7 +211,7 @@ class TripBookingsController extends Controller
         if (empty($booking->email)) {
             return redirect()
                 ->route('admin.trip-bookings.index')
-                ->with('error', 'This booking request does not have a valid recipient email.');
+                ->with('error', __('admin.flash.no_recipient'));
         }
 
         try {
@@ -215,10 +219,10 @@ class TripBookingsController extends Controller
                 $message->to($booking->email, $booking->name ?? null)
                     ->subject($validated['subject']);
             });
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             return redirect()
                 ->route('admin.trip-bookings.index')
-                ->with('error', 'Failed to send reply email. Please try again.');
+                ->with('error', __('admin.flash.reply_failed'));
         }
 
         EmailLog::create([
@@ -238,7 +242,7 @@ class TripBookingsController extends Controller
 
         return redirect()
             ->route('admin.trip-bookings.index')
-            ->with('success', 'Reply sent successfully to ' . e($booking->email) . '.');
+            ->with('success', __('admin.flash.reply_sent', ['email' => e($booking->email)]));
     }
 
     public function sendReviewRequest(Request $request, TripBooking $tripBooking, VacationReviewService $reviews)
@@ -250,7 +254,7 @@ class TripBookingsController extends Controller
 
         try {
             $sent = $reviews->sendRequest($tripBooking);
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             report($exception);
 
             return redirect()->to($back)->with('error', __('admin.vacation_reviews.request_failed'));

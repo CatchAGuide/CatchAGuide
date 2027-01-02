@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use DB;
+use App\Models\AccommodationType;
 
 class AccommodationTypeSeeder extends Seeder
 {
@@ -30,7 +31,7 @@ class AccommodationTypeSeeder extends Seeder
         ];
 
         foreach ($accommodationTypes as $type) {
-            \App\Models\AccommodationType::create($type);
+            AccommodationType::create($type);
         }
     }
 }

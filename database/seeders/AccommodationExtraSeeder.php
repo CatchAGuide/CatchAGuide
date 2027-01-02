@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use DB;
 use Illuminate\Database\Seeder;
+use App\Models\AccommodationExtra;
 
 class AccommodationExtraSeeder extends Seeder
 {
@@ -22,7 +23,7 @@ class AccommodationExtraSeeder extends Seeder
         ];
 
         foreach ($accommodationExtras as $extra) {
-            \App\Models\AccommodationExtra::create($extra);
+            AccommodationExtra::create($extra);
         }
     }
 }

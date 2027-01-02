@@ -2,7 +2,6 @@
 
 namespace App\Traits;
 
-use App\Contracts\Booking\HasDoneReasonContract;
 use App\Models\BookingStatusChange;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
@@ -25,14 +24,11 @@ trait HasStatusHistory
     }
 
     /**
-     * Label of the current status, with the done reason when there is one ("Done · Booked").
+     * Label of the current status.
      */
     public function statusLabel(): string
     {
         $status = (string) ($this->status ?: 'open');
-        $label = static::statusOptions()[$status] ?? $status;
-        $doneReason = $this instanceof HasDoneReasonContract ? $this->doneReason() : null;
-
-        return $doneReason ? $label.' · '.$doneReason->label() : $label;
+        return static::statusOptions()[$status] ?? $status;
     }
 }

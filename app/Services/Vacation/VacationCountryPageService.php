@@ -17,6 +17,7 @@ use App\Services\Homepage\HomepageCountrySelector;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use App\Support\Maps\MapMarkerCollection;
 
 class VacationCountryPageService
 {
@@ -228,7 +229,7 @@ class VacationCountryPageService
                 ->whereNotNull('longitude')
                 ->get(['id', 'title', 'slug', 'location', 'latitude', 'longitude', 'thumbnail_path', 'price_per_person', 'currency']);
 
-            $markers = array_merge($markers, \App\Support\Maps\MapMarkerCollection::fromTrips($trips, $filter->productPageQuery()));
+            $markers = array_merge($markers, MapMarkerCollection::fromTrips($trips, $filter->productPageQuery()));
         }
 
         if ($filter->showsCamps() && $filter->pillar !== 'trips') {
@@ -242,7 +243,7 @@ class VacationCountryPageService
                 $camp->title = translate($camp->title);
             }
 
-            $markers = array_merge($markers, \App\Support\Maps\MapMarkerCollection::fromCamps($camps, $filter->productPageQuery()));
+            $markers = array_merge($markers, MapMarkerCollection::fromCamps($camps, $filter->productPageQuery()));
         }
 
         return $markers;

@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use GuzzleHttp\Client;
 use App\Models\Guiding;
 use Illuminate\Console\Command;
+use Exception;
+use Illuminate\Support\Facades\Log;
 
 class GenerateGuidingsCountry extends Command
 {
@@ -54,7 +56,7 @@ class GenerateGuidingsCountry extends Command
         $searchString = $guiding->location;
 
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new Client();
             
             $placeId = null;
             // First try with regions (countries) if the search string is short (likely a country name)
@@ -236,8 +238,8 @@ class GenerateGuidingsCountry extends Command
                     }
                 }
             }
-        } catch (\Exception $e) {
-            \Log::error('Google Places API Error: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Google Places API Error: ' . $e->getMessage());
         }
     }
 }

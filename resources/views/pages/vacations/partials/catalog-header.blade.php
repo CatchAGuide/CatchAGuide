@@ -1,9 +1,10 @@
+@use('App\Repositories\Vacation\VacationDestinationRepository')
 @php
     use App\Domain\Vacation\CountrySlug;
     use App\Domain\Vacation\VacationListingFilter;
     use App\Services\Search\ListingSearchStateService;
 
-    $vacationDestinations = app(\App\Repositories\Vacation\VacationDestinationRepository::class);
+    $vacationDestinations = app(VacationDestinationRepository::class);
     $vacationCountryOptions = $vacationDestinations->countriesForSearch();
     $titleTag = in_array($titleTag ?? 'h1', ['h1', 'p', 'div'], true) ? ($titleTag ?? 'h1') : 'h1';
     $isVacationListingPdp = $titleTag === 'p';

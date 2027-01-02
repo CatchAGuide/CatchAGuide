@@ -19,6 +19,7 @@ use App\Services\Trip\TripSeoService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class TripsController extends Controller
 {
@@ -100,8 +101,8 @@ class TripsController extends Controller
             }
 
             return redirect()->route('admin.trips.index')
-                ->with('success', 'Trip created successfully.');
-        } catch (\Exception $e) {
+                ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.trip')]));
+        } catch (Exception $e) {
             Log::error('TripsController::store - Error creating trip', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -116,7 +117,7 @@ class TripsController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error creating trip: ' . $e->getMessage());
+                ->with('error', __('admin.flash.create_failed', ['item' => __('admin.flash.items.trip'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -193,8 +194,8 @@ class TripsController extends Controller
             }
 
             return redirect()->route('admin.trips.index')
-                ->with('success', 'Trip updated successfully.');
-        } catch (\Exception $e) {
+                ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.trip')]));
+        } catch (Exception $e) {
             Log::error('TripsController::update - Error updating trip', [
                 'trip_id' => $trip->id,
                 'error'   => $e->getMessage(),
@@ -210,7 +211,7 @@ class TripsController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error updating trip: ' . $e->getMessage());
+                ->with('error', __('admin.flash.update_failed', ['item' => __('admin.flash.items.trip'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -222,7 +223,7 @@ class TripsController extends Controller
         $this->cacheService->clearTripsListCache();
 
         return redirect()->route('admin.trips.index')
-            ->with('success', 'Trip deleted successfully.');
+            ->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.trip')]));
     }
 
     /**

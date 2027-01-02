@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Alle Vacations')
+@section('title', __('admin.page_titles.vacations'))
 
 @section('custom_style')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.css">
@@ -77,7 +77,7 @@
                 <div class="col-lg-12">
                     <div class="card">
                         <div class="card-header">
-                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addVacationModal">
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addVacationModal" data-vacation-create>
                                 <i class="fas fa-plus"></i>Vacation
                             </button>
                         </div>
@@ -220,6 +220,13 @@
 
     // Load the API when the document is ready
     document.addEventListener('DOMContentLoaded', loadGoogleMapsAPI);
+
+    // /vacations/create lands here with ?create=1: open the new-vacation form.
+    if (new URLSearchParams(window.location.search).get('create') === '1') {
+        window.addEventListener('load', function () {
+            document.querySelector('[data-vacation-create]')?.click();
+        });
+    }
 
     // Add modal event listener to reinitialize autocomplete when modal opens
     document.querySelector('#addVacationModal').addEventListener('shown.bs.modal', function () {
@@ -661,7 +668,7 @@
         
         // Change form action
         const form = document.querySelector('#addVacationModal form');
-        form.action = `/admin/vacations/${id}`;
+        form.action = `{{ $adminPath }}/vacations/${id}`;
         
         // Add method spoofing for PUT request
         if (!form.querySelector('input[name="_method"]')) {
@@ -679,7 +686,7 @@
         }
 
         // Fetch vacation data
-        fetch(`/admin/vacations/${id}/edit`)
+        fetch(`{{ $adminPath }}/vacations/${id}/edit`)
             .then(response => response.json())
             .then(data => {
                 // Helper function to safely set form values

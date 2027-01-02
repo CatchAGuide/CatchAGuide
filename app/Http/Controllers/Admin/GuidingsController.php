@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Exception;
 
 class GuidingsController extends Controller
 {
@@ -640,7 +641,7 @@ class GuidingsController extends Controller
             $guiding->status = 1;
         }
         $guiding->save();
-        return back()->with('success', 'Der Status wurde erfolgreich geändert');
+        return back()->with('success', __('admin.flash.status_updated'));
     }
 
     /**
@@ -712,7 +713,7 @@ class GuidingsController extends Controller
                 } else {
                     $failed[] = $lang;
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $failed[] = $lang;
             }
         }

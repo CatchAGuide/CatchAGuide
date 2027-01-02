@@ -4,6 +4,10 @@ namespace App\Services\Media;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use DateTimeInterface;
+use DateTimeImmutable;
+use Exception;
+use Throwable;
 
 /**
  * Recycle-bin / backup for listing media.
@@ -57,7 +61,7 @@ class MediaTrashService
     /**
      * Relative trash/backup destination for a live media path.
      */
-    public function trashRelativePath(string $originalPath, ?\DateTimeInterface $when = null): string
+    public function trashRelativePath(string $originalPath, ?DateTimeInterface $when = null): string
     {
         $normalized = $this->pathResolver->normalizePath($originalPath);
         $when ??= now();
@@ -80,7 +84,7 @@ class MediaTrashService
     /**
      * Copy a live file into `_trash` without deleting the live object.
      */
-    public function backup(string $path, ?\DateTimeInterface $when = null): ?string
+    public function backup(string $path, ?DateTimeInterface $when = null): ?string
     {
         $from = $this->pathResolver->normalizePath($path);
         if ($from === '' || $this->isTrashPath($from)) {
@@ -123,7 +127,7 @@ class MediaTrashService
      * @param  array<int, mixed>  $paths
      * @return array<int, string> Backup destinations written
      */
-    public function backupMany(array $paths, ?\DateTimeInterface $when = null): array
+    public function backupMany(array $paths, ?DateTimeInterface $when = null): array
     {
         $backedUp = [];
 
@@ -300,7 +304,7 @@ class MediaTrashService
         ];
     }
 
-    public function isExpiredTrashPath(string $relativePath, \DateTimeInterface $cutoff): bool
+    public function isExpiredTrashPath(string $relativePath, DateTimeInterface $cutoff): bool
     {
         $date = $this->dateFromTrashPath($relativePath);
         if ($date === null) {
@@ -308,12 +312,12 @@ class MediaTrashService
         }
 
         try {
-            $fileDate = new \DateTimeImmutable($date);
-        } catch (\Exception) {
+            $fileDate = new DateTimeImmutable($date);
+        } catch (Exception) {
             return false;
         }
 
-        return $fileDate < \DateTimeImmutable::createFromInterface($cutoff)->setTime(0, 0);
+        return $fileDate < DateTimeImmutable::createFromInterface($cutoff)->setTime(0, 0);
     }
 
     /**
@@ -322,7 +326,7 @@ class MediaTrashService
      */
     public function shouldPurgeTrashPath(
         string $relativePath,
-        \DateTimeInterface $cutoff,
+        DateTimeInterface $cutoff,
         array $protectedDatesByEntity,
     ): bool {
         if (! $this->isTrashPath($relativePath)) {
@@ -481,7 +485,7 @@ class MediaTrashService
 
         try {
             $files = Storage::disk($diskName)->allFiles($directory);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::debug('MediaTrashService list failed', [
                 'directory' => $directory,
                 'error' => $e->getMessage(),

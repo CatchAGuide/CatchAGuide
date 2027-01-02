@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use DB;
+use App\Models\BathroomAmenity;
 
 class BathroomAmenitySeeder extends Seeder
 {
@@ -27,7 +28,7 @@ class BathroomAmenitySeeder extends Seeder
         ];
 
         foreach ($bathroomAmenities as $amenity) {
-            \App\Models\BathroomAmenity::create($amenity);
+            BathroomAmenity::create($amenity);
         }
     }
 }

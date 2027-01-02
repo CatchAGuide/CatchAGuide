@@ -6,6 +6,8 @@ use App\Domain\CategoryPage\CategoryPageEntityType;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Closure;
+use PDO;
 
 /**
  * Dumps every table behind the admin category hub (targets, methods, category_pages,
@@ -88,7 +90,7 @@ class ExportCategoryPagesSqlCommand extends Command
         return self::SUCCESS;
     }
 
-    private function exportTable(mixed $handle, string $table, ?\Closure $scope = null, ?string $deleteWhere = null): void
+    private function exportTable(mixed $handle, string $table, ?Closure $scope = null, ?string $deleteWhere = null): void
     {
         $query = DB::table($table);
 
@@ -126,7 +128,7 @@ class ExportCategoryPagesSqlCommand extends Command
         fwrite($handle, "\n");
     }
 
-    private function quoteValue(\PDO $pdo, mixed $value): string
+    private function quoteValue(PDO $pdo, mixed $value): string
     {
         if ($value === null) {
             return 'NULL';

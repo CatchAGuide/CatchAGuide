@@ -173,12 +173,12 @@
 @section('js_after')
 
 <script>
-    let methodtable = new DataTable('#methodtable');
+    let methodtable = $('#methodtable').DataTable();
 </script>
 <script>
-    let targettable = new DataTable('#targettable');
+    let targettable = $('#targettable').DataTable();
 </script>
 <script>
-    let watertable = new DataTable('#watertable');
+    let watertable = $('#watertable').DataTable();
 </script>
 @endsection

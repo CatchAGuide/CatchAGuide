@@ -7,6 +7,8 @@ use App\Models\Thread;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 /**
  * Hreflang must only point at pages that exist on the other domain. Magazine and guide articles
@@ -25,8 +27,8 @@ class HreflangAlternatesTest extends TestCase
         URL::forceRootUrl('http://localhost');
         app()->setLocale('de');
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            DDoSProtectionMiddleware::class,
         ]);
     }
 

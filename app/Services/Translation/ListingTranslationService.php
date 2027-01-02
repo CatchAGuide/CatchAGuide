@@ -15,6 +15,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Throwable;
+use InvalidArgumentException;
+use App\Services\Trip\TripCacheService;
 
 class ListingTranslationService
 {
@@ -100,7 +103,7 @@ class ListingTranslationService
       $this->storeTranslation($listing, $config['language_type'], $targetLanguage, $storedFields, $fields, $listingType);
 
       return true;
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
       Log::error('Listing translation failed', [
         'listing_type' => $listingType,
         'listing_id' => $listing->getKey(),
@@ -361,7 +364,7 @@ class ListingTranslationService
   public function configFor(string $listingType): array
   {
     if (! isset(self::LISTING_TYPES[$listingType])) {
-      throw new \InvalidArgumentException("Unknown listing type [{$listingType}]");
+      throw new InvalidArgumentException("Unknown listing type [{$listingType}]");
     }
 
     return self::LISTING_TYPES[$listingType];
@@ -460,7 +463,7 @@ class ListingTranslationService
     $this->clearTranslationCache($listing, $listingType);
 
     if ($listing instanceof Trip && ! empty($listing->slug)) {
-      app(\App\Services\Trip\TripCacheService::class)->clearTripOfferCacheBySlug((string) $listing->slug);
+      app(TripCacheService::class)->clearTripOfferCacheBySlug((string) $listing->slug);
     }
   }
 
@@ -805,7 +808,7 @@ class ListingTranslationService
     if ($engine === 'gemini') {
       try {
         return TranslationEngineFactory::make('gemini')->batchTranslate($fields, $toLanguage, $fromLanguage);
-      } catch (\Throwable $e) {
+      } catch (Throwable $e) {
         Log::error('Gemini listing translation failed, falling back to Google Translate', [
           'error' => $e->getMessage(),
         ]);

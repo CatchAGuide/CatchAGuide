@@ -1,3 +1,4 @@
+@use('App\Services\Seo\SeoRobotsPolicy')
 @extends('layouts.app-v2')
 
 
@@ -10,7 +11,7 @@
 
 @section('description', __('vacations.hub_header_subtitle'))
 
-@php $seoRobots = app(\App\Services\Seo\SeoRobotsPolicy::class); @endphp
+@php $seoRobots = app(SeoRobotsPolicy::class); @endphp
 @if($seoRobots->shouldNoindexVacations(request()))
 @section('meta_robots')
     <meta name="robots" content="{{ $seoRobots->robotsContentForVacations(request()) }}" />

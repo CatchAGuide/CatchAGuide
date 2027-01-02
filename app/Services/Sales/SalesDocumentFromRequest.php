@@ -91,8 +91,8 @@ class SalesDocumentFromRequest
             $document = $this->writer->save(new SalesDocument, $header, $cards, $actor);
             $document->forceFill(['source_type' => $sourceType, 'source_id' => $request->id])->save();
 
-            if ($request->status === $request::STATUS_OPEN) {
-                $this->statusHistory->change($request, $request::STATUS_IN_PROCESS, $actor, BookingStatusChange::REASON_OFFER_CREATED);
+            if ($request->status === $request::STATUS_NEW) {
+                $this->statusHistory->change($request, $request::STATUS_CLARIFYING, $actor, BookingStatusChange::REASON_OFFER_CREATED);
             }
 
             return $document;

@@ -6,6 +6,8 @@ use App\Models\GuideThread;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 /**
  * One <title>, and a meta description taken from the page's own copy: plain text, at most 160
@@ -23,8 +25,8 @@ class HeadMetaTest extends TestCase
         URL::forceRootUrl('http://localhost');
         app()->setLocale('de');
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            DDoSProtectionMiddleware::class,
         ]);
     }
 

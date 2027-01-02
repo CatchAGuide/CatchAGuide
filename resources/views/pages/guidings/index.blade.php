@@ -1,3 +1,5 @@
+@use('App\Services\Seo\SeoRobotsPolicy')
+@use('Illuminate\Support\Str')
 @extends('layouts.app-v2')
 
 @php
@@ -21,7 +23,7 @@
 @endphp
 
 @section('title', $listingTitle)
-@section('description', \Illuminate\Support\Str::limit($listingSubtitle, 155))
+@section('description', Str::limit($listingSubtitle, 155))
 
 @section('canonical')
     @inject('paginationSeo', 'App\Services\Seo\PaginationSeo')
@@ -32,7 +34,7 @@
 @section('header_sub_title', '')
 
 @php
-    $seoRobots = app(\App\Services\Seo\SeoRobotsPolicy::class);
+    $seoRobots = app(SeoRobotsPolicy::class);
 @endphp
 @if($seoRobots->shouldNoindexGuidings(request()))
     @section('meta_robots')

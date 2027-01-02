@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 
 class ModelChangeHistory extends Model
 {
@@ -56,7 +57,7 @@ class ModelChangeHistory extends Model
     /**
      * Get changes for a specific model
      */
-    public static function getChangesForModel(string $modelType, int $modelId, array $fields = null): \Illuminate\Database\Eloquent\Collection
+    public static function getChangesForModel(string $modelType, int $modelId, array $fields = null): Collection
     {
         $query = self::where('model_type', $modelType)
                     ->where('model_id', $modelId)
@@ -109,7 +110,7 @@ class ModelChangeHistory extends Model
     /**
      * Get models that have any changes since a specific date
      */
-    public static function getModelsWithChangesSince(string $modelType, Carbon $since): \Illuminate\Database\Eloquent\Collection
+    public static function getModelsWithChangesSince(string $modelType, Carbon $since): Collection
     {
         return self::where('model_type', $modelType)
                   ->where('changed_at', '>', $since)

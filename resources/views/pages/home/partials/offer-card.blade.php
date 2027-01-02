@@ -42,6 +42,7 @@
             </span>
         @endif
     </a>
+    <x-favourite-heart :type="$type" :id="$card['id'] ?? 0" />
     <div class="cag-home-offer__body">
         <h3 class="cag-home-offer__title">
             <a href="{{ $card['url'] }}">{{ $card['title'] }}</a>

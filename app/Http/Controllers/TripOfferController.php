@@ -18,6 +18,7 @@ use App\Services\Vacation\VacationReviewStats;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\View\View;
+use Throwable;
 
 class TripOfferController extends Controller
 {
@@ -224,7 +225,7 @@ class TripOfferController extends Controller
                 if (!$d) return null;
                 try {
                     return $d->copy()->locale($locale)->isoFormat('DD. MMM YYYY');
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     // Fallback (English month abbreviations)
                     return $d->format('d. M Y');
                 }

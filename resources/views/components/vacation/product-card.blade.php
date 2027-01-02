@@ -39,6 +39,7 @@
             :gallery-id="($card['type'] ?? 'listing') . '-' . ($card['id'] ?? uniqid())"
             :url="$card['url']"
         />
+        <x-favourite-heart :type="$pillar" :id="$card['id'] ?? 0" />
         <x-vacation.partials.image-pillar-badge
             :pillar="$pillar"
             :badge="$card['badge'] ?? null"

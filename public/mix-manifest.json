@@ -1,5 +1,5 @@
 {
-    "/js/app.js": "/js/app.js?id=7672b02b71a088adcd14c0b9d66d6a73",
+    "/js/app.js": "/js/app.js?id=e6cf7d480080c5e62173acaff26d4e58",
     "/js/maps.js": "/js/maps.js?id=692a3510c86ff6a470d217df7be8210f",
     "/images/vendor/leaflet/dist/marker-icon-2x.png?00179c4c1ee830d3a108412ae0d294f55776cfeb085c60129a39aa6fc4ae2528": "/images/vendor/leaflet/dist/marker-icon-2x.png?00179c4c1ee830d3a108412ae0d294f55776cfeb085c60129a39aa6fc4ae2528?id=da330e712dc6fc8c7d58fb25a970b9ca",
     "/images/vendor/leaflet/dist/marker-icon.png?574c3a5cca85f4114085b6841596d62f00d7c892c7b03f28cbfa301deb1dc437": "/images/vendor/leaflet/dist/marker-icon.png?574c3a5cca85f4114085b6841596d62f00d7c892c7b03f28cbfa301deb1dc437?id=1045a925825f69b0a8742f01f3387f73",
@@ -7,17 +7,19 @@
     "/js/places.js": "/js/places.js?id=64bb4feb01dcc5a0762216fd537c2092",
     "/js/tour-checkout.js": "/js/tour-checkout.js?id=0c51f1168f443bfb6c0448630e58a2df",
     "/js/booking-reject.js": "/js/booking-reject.js?id=f8dc3e31e3c1e8c6075d49a9aeff3d88",
-    "/js/camp-checkout.js": "/js/camp-checkout.js?id=4501f0f653533a8182c15fe6d8ce52a4",
+    "/js/camp-checkout.js": "/js/camp-checkout.js?id=dfe67aaacf5b2ba34e48fa562c002369",
     "/js/trip-checkout.js": "/js/trip-checkout.js?id=d95a0e37e86d978a8dbe41857e1aa23a",
     "/js/voucher-checkout.js": "/js/voucher-checkout.js?id=48aa92891df7e35ffbcc43e0c6cae254",
     "/js/voucher-landing.js": "/js/voucher-landing.js?id=dd829d4b0ac8733a62e65c8a0aae2728",
     "/css/maps.css": "/css/maps.css?id=60a1234fb116ae7cd45ce2b3173215a0",
     "/images/vendor/leaflet/dist/layers.png?1dbbe9d028e292f36fcba8f8b3a28d5e8932754fc2215b9ac69e4cdecf5107c6": "/images/vendor/leaflet/dist/layers.png?1dbbe9d028e292f36fcba8f8b3a28d5e8932754fc2215b9ac69e4cdecf5107c6?id=3d61d49c98ea3572cae4482e97b666d0",
     "/images/vendor/leaflet/dist/layers-2x.png?066daca850d8ffbef007af00b06eac0015728dee279c51f3cb6c716df7c42edf": "/images/vendor/leaflet/dist/layers-2x.png?066daca850d8ffbef007af00b06eac0015728dee279c51f3cb6c716df7c42edf?id=f905cd0e87fcdde8969be92b8a9a3fa9",
-    "/css/admin-layout.css": "/css/admin-layout.css?id=120fe32b598ebe503afbcf172319d2e7",
-    "/css/admin-auth.css": "/css/admin-auth.css?id=da5cc796b8f33df7139a649977d7cddf",
+    "/css/admin-auth.css": "/css/admin-auth.css?id=4f272c11af33090284b14c89e0945e68",
     "/css/admin-sales-builder.css": "/css/admin-sales-builder.css?id=298f3a8c7a7a6b48d4f7b5c8d25aa8e3",
     "/css/admin-offer-sendout.css": "/css/admin-offer-sendout.css?id=13e9edb8aa692fdd6e14d3fcf594330d",
-    "/css/app.css": "/css/app.css?id=b862a1676df5e953aaceea0628d4b1e3",
-    "/css/admin-category-pages.css": "/css/admin-category-pages.css?id=1ead3108d9e130935939f783bb1afb26"
+    "/css/guide-area.css": "/css/guide-area.css?id=215e9aebf9139e6a6120a6c9d1158e5b",
+    "/css/app.css": "/css/app.css?id=c957b8fdb282e417a205c1b1cd5a8911",
+    "/css/admin-category-pages.css": "/css/admin-category-pages.css?id=1ead3108d9e130935939f783bb1afb26",
+    "/css/admin-layout.css": "/css/admin-layout.css?id=120fe32b598ebe503afbcf172319d2e7",
+    "/css/backoffice.css": "/css/backoffice.css?id=ae3796da1ae761c07793dfacf388f35d"
 }

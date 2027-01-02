@@ -167,7 +167,9 @@ class TripMobileLayoutTest extends TestCase
 
         $response->assertOk();
         $response->assertDontSee('trip-offer-page__booking-note', false);
-        $response->assertDontSee('listing-mobile-book__note', false);
+        // The bar keeps an empty, hidden note element for the checkout script to fill; no visible note.
+        $response->assertDontSee('data-camp-booking-price-note>', false);
+        $response->assertSee('data-camp-booking-price-note hidden></span>', false);
     }
 
     public function test_draft_trip_page_does_not_render_the_mobile_book_bar(): void

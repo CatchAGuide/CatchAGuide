@@ -2,7 +2,6 @@
 
 namespace App\Services\Booking;
 
-use App\Contracts\Booking\HasDoneReasonContract;
 use App\Contracts\Booking\HasStatusHistoryContract;
 use App\Enums\DoneReason;
 use App\Models\BookingStatusChange;
@@ -19,28 +18,17 @@ class BookingStatusHistory
 {
     /**
      * Returns false when the request already has that status (nothing is logged).
-     *
-     * For requests with a done reason (booked / no reply), "done" keeps the given reason, and
-     * switching only the reason (done · no reply → done · booked) counts as a change. Leaving
-     * "done" clears it.
      */
-    public function change(HasStatusHistoryContract&Model $booking, string $status, ?Employee $actor, ?string $reason = null, ?DoneReason $doneReason = null): bool
+    public function change(HasStatusHistoryContract&Model $booking, string $status, ?Employee $actor, ?string $reason = null): bool
     {
         $from = $booking->status;
-        $tracksReason = $booking instanceof HasDoneReasonContract;
-        $newDoneReason = $tracksReason && $status === 'done' ? $doneReason : null;
-
-        if ($from === $status && (! $tracksReason || $booking->doneReason() === $newDoneReason)) {
+        if ($from === $status) {
             return false;
         }
 
-        DB::transaction(function () use ($booking, $from, $status, $actor, $reason, $tracksReason, $newDoneReason) {
-            $attributes = ['status' => $status];
-            if ($tracksReason) {
-                $attributes['done_reason'] = $newDoneReason?->value;
-            }
-            $booking->forceFill($attributes)->save();
-            $this->log($booking, $from, $status, $actor, $reason ?? $newDoneReason?->value);
+        DB::transaction(function () use ($booking, $from, $status, $actor, $reason) {
+            $booking->forceFill(['status' => $status])->save();
+            $this->log($booking, $from, $status, $actor, $reason);
         });
 
         return true;
@@ -59,7 +47,9 @@ class BookingStatusHistory
      */
     public function timeline(HasStatusHistoryContract&Model $booking): array
     {
-        $labels = $booking::statusOptions();
+        // Old rows (before the CRM steps, 27 Dec 2026) carry open / in_process / done, with the
+        // done reason in `reason`.
+        $labels = method_exists($booking, 'historyStatusOptions') ? $booking::historyStatusOptions() : $booking::statusOptions();
 
         $changes = $booking->statusChanges()->with('employee')->get();
 

@@ -38,6 +38,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use App\Services\Sales\SalesTexts;
+use App\Services\Customer\CustomerFavouriteService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -52,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(SalesTexts::class);
         // One live-translation budget per request and per queued job.
         $this->app->scoped(LiveTranslationBudget::class);
+        // The hearts on listing cards read the user's saved listings once per request.
+        $this->app->scoped(CustomerFavouriteService::class);
         // Small master tables behind Guiding's name getters, loaded once per request.
         $this->app->scoped(GuidingMasterDataLookup::class);
         // Camp/trip review averages for listing cards, loaded once per request.

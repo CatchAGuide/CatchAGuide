@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Collection')
 @php
     $offerModules = $offerModules ?? [
         'tour' => collect(),
@@ -32,7 +33,7 @@
             'sub' => __('homepage.offers_trips_sub'),
         ],
     ];
-    $hasAnyOffers = collect($offerModules)->contains(fn ($items) => $items instanceof \Illuminate\Support\Collection && $items->isNotEmpty());
+    $hasAnyOffers = collect($offerModules)->contains(fn ($items) => $items instanceof Collection && $items->isNotEmpty());
 @endphp
 
 @if($hasAnyOffers)

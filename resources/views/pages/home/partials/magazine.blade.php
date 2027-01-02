@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @if(($magazineThreads ?? collect())->isNotEmpty())
 <section class="cag-home-section cag-home-magazine" data-cag-reveal>
     <div class="cag-home-container">
@@ -20,7 +21,7 @@
                     </div>
                     <h3 class="cag-home-magazine__card-title">{{ $thread->title }}</h3>
                     @if(!empty($thread->excerpt))
-                        <p class="cag-home-magazine__excerpt">{{ \Illuminate\Support\Str::limit(strip_tags($thread->excerpt), 90) }}</p>
+                        <p class="cag-home-magazine__excerpt">{{ Str::limit(strip_tags($thread->excerpt), 90) }}</p>
                     @endif
                 </a>
             @endforeach

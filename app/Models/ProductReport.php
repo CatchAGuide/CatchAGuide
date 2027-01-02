@@ -6,6 +6,7 @@ use App\Contracts\Booking\HasStatusHistoryContract;
 use App\Traits\HasStatusHistory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Throwable;
 
 class ProductReport extends Model implements HasStatusHistoryContract
 {
@@ -164,7 +165,7 @@ class ProductReport extends Model implements HasStatusHistoryContract
                 self::SOURCE_TRIP => route('admin.trips.edit', $model),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return null;
         }
     }

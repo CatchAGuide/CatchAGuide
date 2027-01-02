@@ -1,8 +1,9 @@
+@use('Illuminate\Contracts\Pagination\Paginator')
 @php
     $placeLat = request()->get('placeLat', request()->get('placelat'));
     $placeLng = request()->get('placeLng', request()->get('placelng'));
     $hasPlaceCoords = filled($placeLat) && filled($placeLng);
-    $mainGuidingIds = collect($guidings instanceof \Illuminate\Contracts\Pagination\Paginator ? $guidings->items() : $guidings)
+    $mainGuidingIds = collect($guidings instanceof Paginator ? $guidings->items() : $guidings)
         ->pluck('id')
         ->map(fn ($id) => (int) $id)
         ->all();

@@ -1,3 +1,4 @@
+@use('App\Support\SitePrimaryNav')
 <!DOCTYPE html>
 <html lang="{{app()->getLocale()}}">
 
@@ -154,7 +155,7 @@
 
 </head>
 
-<body @class(['has-cag-bottom-nav' => \App\Support\SitePrimaryNav::usesLayoutBottomNav()])>
+<body @class(['has-cag-bottom-nav' => SitePrimaryNav::usesLayoutBottomNav()])>
 
   
 <!-- /.preloader -->

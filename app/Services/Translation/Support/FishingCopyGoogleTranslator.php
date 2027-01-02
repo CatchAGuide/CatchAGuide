@@ -4,6 +4,7 @@ namespace App\Services\Translation\Support;
 
 use Illuminate\Support\Facades\Log;
 use Stichoza\GoogleTranslate\GoogleTranslate;
+use Throwable;
 
 /**
  * The free, unofficial Google Translate engine (no API key, no per-request cost) used as the
@@ -31,7 +32,7 @@ class FishingCopyGoogleTranslator
             $translator = new GoogleTranslate('en');
             $translator->translate($text);
             $detected = strtolower((string) $translator->getLastDetectedSource());
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::warning('Google language detection failed', ['error' => $e->getMessage()]);
 
             return null;
@@ -57,7 +58,7 @@ class FishingCopyGoogleTranslator
 
             try {
                 $translated[$key] = $this->translate($text, $toLanguage, $fromLanguage);
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 Log::error('Google Translate failed for field', [
                     'key' => $key,
                     'error' => $e->getMessage(),

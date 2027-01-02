@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use DB;
 use Illuminate\Database\Seeder;
+use App\Models\AccommodationRentalCondition;
 
 class AccommodationRentalConditionSeeder extends Seeder
 {
@@ -24,7 +25,7 @@ class AccommodationRentalConditionSeeder extends Seeder
         ];
 
         foreach ($accommodationRentalConditions as $condition) {
-            \App\Models\AccommodationRentalCondition::create($condition);
+            AccommodationRentalCondition::create($condition);
         }
     }
 }

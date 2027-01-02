@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @extends('layouts.app-v2-1')
 
 @section('title', __('guidings.rating_title'))
@@ -58,9 +59,9 @@
                             @php
                                 $tripDate = null;
                                 if ($booking->calendar_schedule) {
-                                    $tripDate = \Carbon\Carbon::parse($booking->calendar_schedule->date)->format('D, M j, Y');
+                                    $tripDate = Carbon::parse($booking->calendar_schedule->date)->format('D, M j, Y');
                                 } elseif ($booking->blocked_event) {
-                                    $tripDate = \Carbon\Carbon::parse($booking->blocked_event->from)->format('D, M j, Y');
+                                    $tripDate = Carbon::parse($booking->blocked_event->from)->format('D, M j, Y');
                                 }
                             @endphp
                             {{ $tripDate ?? '–' }}

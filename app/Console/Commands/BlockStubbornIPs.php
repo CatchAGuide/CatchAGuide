@@ -6,6 +6,8 @@ use Illuminate\Console\Command;
 use App\Services\DDoSProtectionService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Exception;
+use App\Services\DDoSNotificationService;
 
 class BlockStubbornIPs extends Command
 {
@@ -172,7 +174,7 @@ class BlockStubbornIPs extends Command
                 $blockedCount++;
                 $this->line("✅ Blocked {$ip} (violations: {$data['total_violations']})");
                 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $this->error("❌ Failed to block {$ip}: " . $e->getMessage());
             }
         }
@@ -187,7 +189,7 @@ class BlockStubbornIPs extends Command
     private function sendBlockingNotification(array $stubbornIPs, int $blockedCount): void
     {
         try {
-            $notificationService = app(\App\Services\DDoSNotificationService::class);
+            $notificationService = app(DDoSNotificationService::class);
             
             $details = [
                 'blocked_count' => $blockedCount,
@@ -202,7 +204,7 @@ class BlockStubbornIPs extends Command
             
             $this->info("📧 Notification sent to administrators");
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->warn("⚠️ Failed to send notification: " . $e->getMessage());
         }
     }

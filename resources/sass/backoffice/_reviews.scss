@@ -1,0 +1,9 @@
+// Tour reviews (admin.pages.reviews.index): the old page's panel styles live in
+// resources/sass/admin/_reviews-panel.scss under .admin-shell, which the backoffice body lacks.
+@import '../admin/reviews-panel';
+
+body.bo {
+  @include admin-reviews-panel;
+
+  .reviews-hero { box-shadow: none; border-color: $bo-border; border-radius: $bo-radius; }
+}

@@ -31,11 +31,13 @@ mix.webpackConfig({
 });
 
 mix.sass("resources/sass/app.scss", "public/css/app.css");
+mix.sass("resources/sass/guide-area/guide-area.scss", "public/css/guide-area.css");
 mix.sass("resources/sass/admin/_offer-sendout.scss", "public/css/admin-offer-sendout.css");
 mix.sass("resources/sass/admin/_sales-builder.scss", "public/css/admin-sales-builder.css");
 mix.sass("resources/sass/admin/auth.scss", "public/css/admin-auth.css");
 mix.sass("resources/sass/admin/layout.scss", "public/css/admin-layout.css");
 mix.sass("resources/sass/admin/_category-pages.scss", "public/css/admin-category-pages.css");
+mix.sass("resources/sass/backoffice/backoffice.scss", "public/css/backoffice.css");
 // creates 'dist/app.css'
 
 mix.js("resources/js/app.js", "public/js/app.js");

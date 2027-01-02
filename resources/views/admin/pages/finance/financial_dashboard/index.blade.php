@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @extends('admin.layouts.app')
 
 @php($t = __('admin.financial_dashboard'))
@@ -71,7 +72,7 @@
                         <label>{{ $t['filter_month'] }}</label>
                         <select class="form-select form-select-sm" x-model.number="month" @change="queueReload()" :disabled="period === 'all'">
                             @foreach(range(1, 12) as $m)
-                                <option value="{{ $m }}">{{ \Carbon\Carbon::createFromDate((int) date('Y'), $m, 1)->translatedFormat('F') }}</option>
+                                <option value="{{ $m }}">{{ Carbon::createFromDate((int) date('Y'), $m, 1)->translatedFormat('F') }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -251,7 +252,7 @@
 
 @push('js_after')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+{{-- Alpine comes with Livewire 3 (@livewireScripts); a second copy rendered every x-for twice. --}}
 <script>
 function financialTrackingDashboard(cfg) {
     let trendChart = null;

@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Alle Mitarbeiter')
+@section('title', __('admin.page_titles.employees'))
 
 @section('content')
     <div class="side-app">
@@ -59,7 +59,7 @@
                 <div class="col-lg-12">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <a href="{{ route('admin.employees.create') }}" class="btn btn-primary">Mitarbeiter erstellen</a>
+                            <a href="{{ route('admin.employees.create') }}" class="btn btn-primary">{{ __('admin.page_titles.employee_create') }}</a>
                             <a href="{{ route('admin.employees.trashed') }}" class="btn btn-outline-secondary">{{ __('admin.employees.view_trashed') }}</a>
                         </div>
                         <div class="card-body">
@@ -68,9 +68,9 @@
                                     <thead>
                                     <tr>
                                         <th class="wd-15p border-bottom-0">Name</th>
-                                        <th class="wd-15p border-bottom-0">E-Mail Adresse</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.email_address') }}</th>
                                         <th class="wd-15p border-bottom-0">{{ __('admin.employees.password_reset_by') }} / {{ __('admin.employees.password_reset_at') }}</th>
-                                        <th class="wd-15p border-bottom-0 text-center">Aktionen</th>
+                                        <th class="wd-15p border-bottom-0 text-center">{{ __('admin.legacy.actions') }}</th>
                                     </tr>
                                     </thead>
                                     <tbody>

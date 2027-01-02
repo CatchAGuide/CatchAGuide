@@ -1,3 +1,4 @@
+@use('App\Services\Translation\GuidingTranslationService')
 @extends('admin.layouts.app')
 
 @section('title', __('admin.guidings.page_title'))
@@ -272,8 +273,8 @@
                                 </thead>
                                 <tbody>
                                     @php
-                                        $translationService = app(\App\Services\Translation\GuidingTranslationService::class);
-                                        $translationTargetLangs = \App\Services\Translation\GuidingTranslationService::defaultTargetLanguages();
+                                        $translationService = app(GuidingTranslationService::class);
+                                        $translationTargetLangs = GuidingTranslationService::defaultTargetLanguages();
                                     @endphp
                                     @foreach($guidings as $guiding)
                                     @php
@@ -443,13 +444,13 @@
                                     <thead>
                                     <tr>
                                         <th class="wd-15p border-bottom-0">ID</th>
-                                        <th class="wd-15p border-bottom-0">Name des Guidings</th>
-                                        <th class="wd-15p border-bottom-0">Ort</th>
-                                        <th class="wd-10p border-bottom-0">Guide Name</th>
-                                        <th class="wd-25p border-bottom-0">Preis pro Person</th>
-                                        <th class="wd-25p border-bottom-0">Preis 2 Personen</th>
-                                        <th class="wd-25p border-bottom-0">Preis 3 Personen</th>
-                                        <th class="wd-25p border-bottom-0">Aktionen</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.tour_name') }}</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.place') }}</th>
+                                        <th class="wd-10p border-bottom-0">{{ __('admin.legacy.guide_name') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.price_per_person') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.price_two') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.price_three') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -670,7 +671,7 @@
                 var $btn = $(this);
                 $btn.prop('disabled', true);
                 $.ajax({
-                    url: '{{ url("admin/guidings") }}/' + id + '/language',
+                    url: '{{ url($adminPath.'/guidings') }}/' + id + '/language',
                     method: 'POST',
                     data: { language: language, _token: '{{ csrf_token() }}' },
                     headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
@@ -761,7 +762,7 @@
             var bsModal = new bootstrap.Modal(guidingDetailsModal);
             var currentDetails = null;
             var currentGuidingId = null;
-            var showBaseUrl = '{{ url("admin/guidings") }}';
+            var showBaseUrl = '{{ url($adminPath.'/guidings') }}';
             var labels = (window.guidingDetailsTranslations && window.guidingDetailsTranslations.labels) || {};
             var stepsConfig = (window.guidingDetailsTranslations && window.guidingDetailsTranslations.steps) || [];
             var fieldMeta = (window.guidingDetailsTranslations && window.guidingDetailsTranslations.fieldMeta) || {};
@@ -781,7 +782,7 @@
                 $('#guidingDetailsLangSwitch').empty().append('<option value="">—</option>');
                 bsModal.show();
 
-                $.get('{{ url("admin/guidings") }}/' + id + '/details')
+                $.get('{{ url($adminPath.'/guidings') }}/' + id + '/details')
                     .done(function(res) {
                         if (res && res.error) {
                             $('#guidingDetailsLoading').addClass('d-none');

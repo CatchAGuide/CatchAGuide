@@ -3,6 +3,9 @@
 namespace App\Domain\Vacation;
 
 use Illuminate\Http\Request;
+use InvalidArgumentException;
+use App\Http\Controllers\TripOfferController;
+use App\Http\Controllers\CampOfferController;
 
 enum VacationPillar: string
 {
@@ -24,7 +27,7 @@ enum VacationPillar: string
         };
 
         if ($pillar === null) {
-            throw new \InvalidArgumentException('Unable to resolve vacation pillar from route.');
+            throw new InvalidArgumentException('Unable to resolve vacation pillar from route.');
         }
 
         return self::fromRoute($pillar);
@@ -126,8 +129,8 @@ enum VacationPillar: string
     public function offerControllerClass(): string
     {
         return match ($this) {
-            self::Trips => \App\Http\Controllers\TripOfferController::class,
-            self::Camps => \App\Http\Controllers\CampOfferController::class,
+            self::Trips => TripOfferController::class,
+            self::Camps => CampOfferController::class,
         };
     }
 }

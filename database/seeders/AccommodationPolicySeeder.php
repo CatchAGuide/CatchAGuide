@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use DB;
 use Illuminate\Database\Seeder;
+use App\Models\AccommodationPolicy;
 
 class AccommodationPolicySeeder extends Seeder
 {
@@ -26,7 +27,7 @@ class AccommodationPolicySeeder extends Seeder
         ];
 
         foreach ($accommodationPolicies as $policy) {
-            \App\Models\AccommodationPolicy::create($policy);
+            AccommodationPolicy::create($policy);
         }
     }
 }

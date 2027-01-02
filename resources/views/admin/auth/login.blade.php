@@ -1,133 +1,99 @@
+{{-- Employee sign-in: form on the left, a quiet product panel on the right (hidden on small screens). --}}
 @extends('admin.auth.layouts.app')
 
 @section('content')
-    <div class="admin-auth">
-        <div class="admin-auth__orbit"></div>
-        <div class="admin-auth__grid"></div>
+    <div class="auth">
+        <main class="auth__main">
+            <a class="auth__logo" href="{{ url('/') }}">
+                <img src="{{ asset('assets/images/logo/CatchAGuide_Logo_PNG.png') }}" alt="{{ config('app.name') }}" width="168" height="40">
+            </a>
 
-        <div class="admin-auth__container container">
-            <div class="row align-items-center justify-content-center g-4">
-                <div class="col-xl-5 col-lg-6 col-md-9">
-                    <div class="admin-auth__card">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div class="admin-auth__headline">
-                                <span class="admin-auth__badge">
-                                    <span class="admin-auth__badge-dot"></span>
-                                    {{ __('admin.auth.badge') }}
-                                </span>
-                                <h1 class="admin-auth__title mb-0">
-                                    {{ __('admin.auth.welcome_back') }}
-                                </h1>
-                                <p class="admin-auth__subtitle mb-0">
-                                    {{ __('admin.auth.subtitle') }}
-                                </p>
-                            </div>
-                            <div class="admin-auth__brand ms-3">
-                                <img src="{{ asset('assets/images/logo/CatchAGuide_Logo_PNG.png') }}" class="header-brand-img" alt="{{ config('app.name') }}">
-                            </div>
-                        </div>
+            <div class="auth__form-wrap">
+                <h1 class="auth__title">{{ __('admin.auth.heading') }}</h1>
+                <p class="auth__lead">{{ __('admin.auth.subtitle') }}</p>
 
-                        <div class="admin-auth__errors">
-                            @if ($errors->any())
-                                <div class="alert alert-danger mb-2">
-                                    <ul class="mb-0">
-                                        @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            @endif
+                @if ($errors->any() || session('error'))
+                    <div class="auth__alert" role="alert">
+                        @foreach ($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
+                        @if (session('error'))
+                            <div>{{ session('error') }}</div>
+                        @endif
+                    </div>
+                @endif
 
-                            @if (session('error'))
-                                <div class="alert alert-danger mb-0">
-                                    {{ session('error') }}
-                                </div>
-                            @endif
-                        </div>
+                <form class="auth__form" method="POST" action="{{ route('admin.auth.login') }}" novalidate>
+                    @csrf
 
-                        <form class="admin-auth__form" method="POST" action="{{ route('admin.auth.login') }}">
-                            @csrf
+                    <div class="auth__field">
+                        <label class="auth__label" for="admin-email">{{ __('admin.auth.email_label') }}</label>
+                        <input id="admin-email" class="auth__input @error('email') is-invalid @enderror" type="email" name="email"
+                               value="{{ old('email') }}" placeholder="{{ __('admin.auth.email_placeholder') }}"
+                               required autofocus autocomplete="username" @error('email') aria-invalid="true" @enderror>
+                    </div>
 
-                            <div>
-                                <label class="admin-auth__label" for="admin-email">{{ __('admin.auth.email_label') }}</label>
-                                <div class="admin-auth__input-group">
-                                    <span class="admin-auth__input-icon">
-                                        <i class="zmdi zmdi-email" aria-hidden="true"></i>
-                                    </span>
-                                    <input
-                                        id="admin-email"
-                                        class="admin-auth__input"
-                                        type="email"
-                                        name="email"
-                                        value="{{ old('email') }}"
-                                        placeholder="{{ __('admin.auth.email_placeholder') }}"
-                                        required
-                                        autocomplete="email"
-                                    >
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="admin-auth__label" for="admin-password">{{ __('admin.auth.password_label') }}</label>
-                                <div class="admin-auth__input-group">
-                                    <span class="admin-auth__input-icon">
-                                        <i class="zmdi zmdi-lock" aria-hidden="true"></i>
-                                    </span>
-                                    <input
-                                        id="admin-password"
-                                        class="admin-auth__input"
-                                        type="password"
-                                        name="password"
-                                        placeholder="{{ __('admin.auth.password_placeholder') }}"
-                                        required
-                                        autocomplete="current-password"
-                                    >
-                                </div>
-                            </div>
-
-                            <div class="admin-auth__meta">
-                                <label class="admin-auth__remember">
-                                    <input type="checkbox" name="remember">
-                                    <span>{{ __('admin.auth.remember_me') }}</span>
-                                </label>
-
-                                {{--<a href="#" class="admin-auth__forgot">Passwort vergessen?</a>--}}
-                            </div>
-
-                            <div class="admin-auth__submit">
-                                <button type="submit" class="admin-auth__submit-btn">
-                                    {{ __('admin.auth.login_button') }}
-                                </button>
-                            </div>
-                        </form>
-
-                        <div class="admin-auth__footer">
-                            <span>{{ __('admin.auth.session_note_label') }}</span> {{ __('admin.auth.session_note_text') }}
-                        </div>
-
-                        <div class="admin-auth__sparkline admin-auth__sparkline--inline mt-3">
-                            <div class="admin-auth__sparkline-label">
-                                <span>{{ __('admin.auth.active_admins_today') }}</span>
-                                <span class="admin-auth__sparkline-badge">
-                                    <i class="zmdi zmdi-trending-up"></i>
-                                    {{ __('admin.auth.trend_positive') }}
-                                </span>
-                            </div>
-                            <div class="admin-auth__sparkline-chart" aria-hidden="true">
-                                <span class="admin-auth__sparkline-bar" style="height: 35%"></span>
-                                <span class="admin-auth__sparkline-bar" style="height: 65%"></span>
-                                <span class="admin-auth__sparkline-bar" style="height: 45%"></span>
-                                <span class="admin-auth__sparkline-bar" style="height: 75%"></span>
-                                <span class="admin-auth__sparkline-bar" style="height: 55%"></span>
-                                <span class="admin-auth__sparkline-bar" style="height: 85%"></span>
-                                <span class="admin-auth__sparkline-bar" style="height: 60%"></span>
-                                <span class="admin-auth__sparkline-bar" style="height: 90%"></span>
-                                <span class="admin-auth__sparkline-bar" style="height: 70%"></span>
-                            </div>
+                    <div class="auth__field">
+                        <label class="auth__label" for="admin-password">{{ __('admin.auth.password_label') }}</label>
+                        <div class="auth__password">
+                            <input id="admin-password" class="auth__input @error('password') is-invalid @enderror" type="password" name="password"
+                                   required autocomplete="current-password" @error('password') aria-invalid="true" @enderror>
+                            <button type="button" class="auth__toggle" data-auth-toggle aria-controls="admin-password"
+                                    data-show="{{ __('admin.auth.show_password') }}" data-hide="{{ __('admin.auth.hide_password') }}">{{ __('admin.auth.show_password') }}</button>
                         </div>
                     </div>
+
+                    <label class="auth__remember">
+                        <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+                        <span>{{ __('admin.auth.remember_me') }}</span>
+                    </label>
+
+                    <button type="submit" class="auth__submit">{{ __('admin.auth.login_button') }}</button>
+                </form>
+
+                <p class="auth__note">{{ __('admin.auth.session_note') }}</p>
+            </div>
+
+            <footer class="auth__footer">
+                <span>© {{ now()->year }} {{ config('app.name') }}</span>
+                <a href="{{ url('/') }}">{{ __('admin.auth.back_to_site') }}</a>
+            </footer>
+        </main>
+
+        <aside class="auth__aside" aria-hidden="true">
+            <div class="auth__aside-inner">
+                <p class="auth__eyebrow">{{ __('admin.auth.aside_eyebrow') }}</p>
+                <p class="auth__aside-title">{{ __('admin.auth.aside_title') }}</p>
+                <ul class="auth__points">
+                    <li>{{ __('admin.auth.aside_point_requests') }}</li>
+                    <li>{{ __('admin.auth.aside_point_listings') }}</li>
+                    <li>{{ __('admin.auth.aside_point_sites') }}</li>
+                </ul>
+
+                {{-- An abstract work list (no real data), to hint at the product without numbers. --}}
+                <div class="auth__preview">
+                    <div class="auth__preview-bar"><span></span><span></span><span></span></div>
+                    @foreach (['tour', 'camp', 'trip', 'voucher'] as $kind)
+                        <div class="auth__preview-row">
+                            <span class="auth__chip auth__chip--{{ $kind }}"></span>
+                            <span class="auth__line auth__line--long"></span>
+                            <span class="auth__line"></span>
+                        </div>
+                    @endforeach
                 </div>
             </div>
-        </div>
+        </aside>
     </div>
+
+    <script>
+        document.querySelectorAll('[data-auth-toggle]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var input = document.getElementById(button.getAttribute('aria-controls'));
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                button.textContent = show ? button.dataset.hide : button.dataset.show;
+                button.setAttribute('aria-pressed', show ? 'true' : 'false');
+            });
+        });
+    </script>
 @endsection

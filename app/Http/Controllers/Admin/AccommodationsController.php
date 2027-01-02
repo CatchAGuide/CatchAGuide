@@ -13,6 +13,7 @@ use App\Services\Media\ListingGalleryImageProcessor;
 use App\Services\Media\ListingMediaRelocator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class AccommodationsController extends Controller
 {
@@ -103,8 +104,8 @@ class AccommodationsController extends Controller
             }
 
             return redirect()->route('admin.accommodations.index')
-                ->with('success', 'Accommodation created successfully.');
-        } catch (\Exception $e) {
+                ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.accommodation')]));
+        } catch (Exception $e) {
             Log::error('AccommodationsController::store - Error creating accommodation', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -119,7 +120,7 @@ class AccommodationsController extends Controller
             
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error creating accommodation: ' . $e->getMessage());
+                ->with('error', __('admin.flash.create_failed', ['item' => __('admin.flash.items.accommodation'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -204,8 +205,8 @@ class AccommodationsController extends Controller
             }
 
             return redirect()->route('admin.accommodations.index')
-                ->with('success', 'Accommodation updated successfully.');
-        } catch (\Exception $e) {
+                ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.accommodation')]));
+        } catch (Exception $e) {
             Log::error('AccommodationsController::update - Error updating accommodation', [
                 'accommodation_id' => $accommodation->id,
                 'error' => $e->getMessage(),
@@ -221,7 +222,7 @@ class AccommodationsController extends Controller
             
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error updating accommodation: ' . $e->getMessage());
+                ->with('error', __('admin.flash.update_failed', ['item' => __('admin.flash.items.accommodation'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -236,7 +237,7 @@ class AccommodationsController extends Controller
         $this->cacheService->clearAccommodationCache($accommodation->id);
 
         return redirect()->route('admin.accommodations.index')
-            ->with('success', 'Accommodation deleted successfully.');
+            ->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.accommodation')]));
     }
 
     /**

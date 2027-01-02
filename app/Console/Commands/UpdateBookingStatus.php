@@ -10,6 +10,7 @@ use App\Models\Booking;
 use App\Mail\Ceo\BookingExpireMailToCEO;
 use App\Mail\Guest\GuestBookingExpiredMail;
 use App\Mail\Guide\GuideBookingExpiredMail;
+use Throwable;
 
 class UpdateBookingStatus extends Command
 {
@@ -56,7 +57,8 @@ class UpdateBookingStatus extends Command
                 $guiding = $booking->guiding;
                 $guide = $guiding?->user;
 
-                $booking->status = 'cancelled';
+                // Not answered in time → expired (D33). 'cancelled' means an accepted tour cancelled later.
+                $booking->status = 'expired';
                 $booking->save();
 
                 if (!$user || !$guiding || !$guide) {
@@ -79,7 +81,7 @@ class UpdateBookingStatus extends Command
                 if ($guestEmail && !CheckEmailLog('guest_booking_expired', $target, $guestEmail)) {
                     try {
                         Mail::to($guestEmail)->locale($guestLocale)->send(new GuestBookingExpiredMail($booking, $user, $guiding, $guide));
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         Log::error('update:booking-status failed guest expiry email', [
                             'booking_id' => $booking->id,
                             'email' => $guestEmail,
@@ -91,7 +93,7 @@ class UpdateBookingStatus extends Command
                 if ($guide->email && !CheckEmailLog('guide_booking_expired', $target, $guide->email)) {
                     try {
                         Mail::to($guide->email)->locale($guide->language ?? app()->getLocale())->send(new GuideBookingExpiredMail($booking, $user, $guiding, $guide));
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         Log::error('update:booking-status failed guide expiry email', [
                             'booking_id' => $booking->id,
                             'email' => $guide->email,
@@ -104,7 +106,7 @@ class UpdateBookingStatus extends Command
                 if ($adminEmail && !CheckEmailLog('booking_expire_mail_to_ceo', $target, $adminEmail)) {
                     try {
                         Mail::to($adminEmail)->locale('de')->send(new BookingExpireMailToCEO($booking, $guiding, $guide, $user));
-                    } catch (\Throwable $e) {
+                    } catch (Throwable $e) {
                         Log::error('update:booking-status failed CEO expiry email', [
                             'booking_id' => $booking->id,
                             'email' => $adminEmail,
@@ -112,7 +114,7 @@ class UpdateBookingStatus extends Command
                         ]);
                     }
                 }
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 Log::error('update:booking-status failed for booking', [
                     'booking_id' => $booking->id,
                     'error' => $e->getMessage(),

@@ -134,7 +134,7 @@
 
 @section('js_after')
 <script>
-    let boatextratable = new DataTable('#boatextratable');
+    let boatextratable = $('#boatextratable').DataTable();
 </script>
 @endsection
 

@@ -139,8 +139,11 @@ class GuidingBookingStatusHistoryTest extends TestCase
     {
         $booking = $this->createBooking('pending', ['expires_at' => now()->subHour()]);
 
-        $booking->status = 'cancelled';
-        $booking->save();
+        $this->artisan('update:booking-status')->assertSuccessful();
+
+        // Since CRM step 1.6 (D33) the job stores `expired`; `cancelled` is a later cancellation.
+        $booking->refresh();
+        $this->assertSame('expired', $booking->status);
 
         $change = $booking->statusChanges()->first();
         $this->assertSame(BookingStatusChange::REASON_EXPIRED, $change->reason);

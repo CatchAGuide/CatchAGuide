@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @extends('pages.profile.layouts.profile')
 @section('title', __('profile.bookings'))
 @section('profile-content')
@@ -241,7 +242,7 @@
 
             {{-- @if(!$authUser->is_guide)
                 @if($booking->calendar_schedule || $booking->blocked_event)
-                    @if(\Carbon\Carbon::now() < ($booking->getBookingDate() ?? \Carbon\Carbon::now()) && $booking->status != "storniert")
+                    @if(Carbon::now() < ($booking->getBookingDate() ?? Carbon::now()) && $booking->status != "storniert")
                         <a href="{{route('profile.stornobooking', $booking->id)}}">
                             <button class="thm-btn">JETZT STORNIEREN</button>
                         </a>

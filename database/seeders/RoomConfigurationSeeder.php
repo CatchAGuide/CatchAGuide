@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use DB;
+use App\Models\RoomConfiguration;
 
 class RoomConfigurationSeeder extends Seeder
 {
@@ -25,7 +26,7 @@ class RoomConfigurationSeeder extends Seeder
         ];
 
         foreach ($roomConfigurations as $config) {
-            \App\Models\RoomConfiguration::create($config);
+            RoomConfiguration::create($config);
         }
     }
 }

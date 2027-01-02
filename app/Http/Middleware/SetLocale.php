@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Route;
 
 use Closure;
+use Illuminate\Support\Facades\App;
 
 class SetLocale
 {
@@ -27,14 +28,14 @@ class SetLocale
         }
 
         if ($normalizedDomain === 'catchaguide.com') {
-          \App::setLocale('en');
+          App::setLocale('en');
         } elseif ($normalizedDomain === 'catchaguide.de') {
-          \App::setLocale('de');
+          App::setLocale('de');
         }
       }
 
       if(session()->has('locale')){
-        \App::setLocale(session()->get('locale'));
+        App::setLocale(session()->get('locale'));
       }
         
       return $next($request);

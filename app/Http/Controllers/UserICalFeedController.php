@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Response;
+use Exception;
 
 class UserICalFeedController extends Controller
 {
@@ -53,7 +54,7 @@ class UserICalFeedController extends Controller
                 'Content-Disposition' => 'attachment; filename="' . $feed->name . '.ics"',
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to generate iCal feed', [
                 'feed_id' => $feed->id,
                 'token' => $token,
@@ -96,7 +97,7 @@ class UserICalFeedController extends Controller
                 ]
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to get user iCal feed', [
                 'feed_id' => $feed->id,
                 'user_id' => Auth::id(),
@@ -139,7 +140,7 @@ class UserICalFeedController extends Controller
                 'secure_feed_url' => $feed->getSecureFeedUrl(),
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to create user iCal feed', [
                 'user_id' => Auth::id(),
                 'error' => $e->getMessage()
@@ -180,7 +181,7 @@ class UserICalFeedController extends Controller
                 })
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to get user iCal feeds', [
                 'user_id' => Auth::id(),
                 'error' => $e->getMessage()
@@ -229,7 +230,7 @@ class UserICalFeedController extends Controller
                 'feed' => $feed->fresh()
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to update user iCal feed', [
                 'feed_id' => $feed->id,
                 'user_id' => Auth::id(),
@@ -264,7 +265,7 @@ class UserICalFeedController extends Controller
                 'message' => 'iCal feed deleted successfully'
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to delete user iCal feed', [
                 'feed_id' => $feed->id,
                 'user_id' => Auth::id(),
@@ -301,7 +302,7 @@ class UserICalFeedController extends Controller
                 'secure_feed_url' => $feed->fresh()->getSecureFeedUrl(),
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to regenerate feed token', [
                 'feed_id' => $feed->id,
                 'user_id' => Auth::id(),
@@ -348,7 +349,7 @@ class UserICalFeedController extends Controller
                 'Content-Disposition' => 'attachment; filename="' . $feed->name . '.ics"',
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to get iCal feed content', [
                 'feed_id' => $feed->id,
                 'user_id' => Auth::id(),
@@ -382,7 +383,7 @@ class UserICalFeedController extends Controller
                 'expires_in' => 30 - (time() % 30), // Seconds until next OTP
             ]);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to generate OTP: ' . $e->getMessage()

@@ -645,7 +645,7 @@
         var offersRedirectCountryFields = ['country', 'country_short', 'city', 'region', 'place', 'placeLat', 'placeLng', 'bounds_ne_lat', 'bounds_ne_lng', 'bounds_sw_lat', 'bounds_sw_lng', 'place_types'];
         var offersRedirectSpeciesFields = ['species[]'];
         var offersRedirectMethodFields = ['methods[]'];
-        var offersRedirectDefaults = { num_guests: @json((string) \App\Domain\Offers\OfferListingFilter::DEFAULT_GUESTS) };
+        var offersRedirectDefaults = { num_guests: @json((string) OfferListingFilter::DEFAULT_GUESTS) };
 
         function offersRedirectFieldHasValue(el) {
             if (!el) {

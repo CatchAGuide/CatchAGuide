@@ -26,14 +26,16 @@ class AdminCategoryMethodsController extends Controller
         private CategoryPageContentService $content
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
         $scopes = CategoryPageScope::forDimension(CategoryPageDimension::METHODS);
 
         $rows = Method::query()
+            ->when(filled($request->query('q')), fn ($query) => $query->search((string) $request->query('q')))
             ->orderBy('name')
             ->with(['categoryPage' => fn ($query) => $query->where('type', 'Methods')])
-            ->paginate(25);
+            ->paginate(25)
+            ->withQueryString();
 
         $rows->getCollection()->transform(function ($method) use ($scopes) {
             $method->scope_completeness = $this->content->completenessForMethod($method->id, $scopes);
@@ -44,6 +46,16 @@ class AdminCategoryMethodsController extends Controller
         });
 
         return view('admin.pages.category.methods', compact('rows', 'scopes'));
+    }
+
+    /**
+     * A page exists for every entry of the listing attribute, so a new one starts as a new
+     * attribute in Settings; its page then shows in this list.
+     */
+    public function create()
+    {
+        return redirect()->route('admin.settings.attributes.index', ['type' => 'methods'])
+            ->with('info', __('admin.create_elsewhere.methods'));
     }
 
     public function update(Request $request, $id)
@@ -92,7 +104,7 @@ class AdminCategoryMethodsController extends Controller
                     'scope' => $scope,
                     'language' => $locale,
                 ])
-                ->with('success', 'Method category page saved.');
+                ->with('success', __('admin.flash.saved', ['item' => __('admin.flash.items.method_page')]));
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Method category save failed', ['message' => $e->getMessage()]);

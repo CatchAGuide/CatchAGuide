@@ -9,13 +9,19 @@ use App\Models\User;
 use App\Models\UserInformation;
 use App\Services\Admin\CustomerCreator;
 use App\Services\Admin\ListingOwnerSearch;
-use App\Services\Media\PublicImageFilename;
+use App\Services\Media\GuideProfilePhotoUploadService;
 use Illuminate\Http\Request;
+use App\Services\Backoffice\Lists\CustomerList;
+use App\Support\Backoffice\AdminShell;
 
 class CustomersController extends Controller
 {
-    public function index()
+    public function index(Request $request, CustomerList $list)
     {
+        if (AdminShell::isBackoffice()) {
+            return view('backoffice.pages.customers.index', $list->build($request));
+        }
+
         return view('admin.pages.customers.index', [
             'customers' => User::all()
         ]);
@@ -60,7 +66,7 @@ class CustomersController extends Controller
         ]);
     }
 
-    public function update(UpdateCustomerRequest $request, User $customer)
+    public function update(UpdateCustomerRequest $request, User $customer, GuideProfilePhotoUploadService $photos)
     {
         $userFields = [
             'firstname',
@@ -83,21 +89,8 @@ class CustomersController extends Controller
         }
 
         if ($request->hasFile('profile_image')) {
-            $image = $request->file('profile_image');
-            $imageName = PublicImageFilename::make($image);
-
-            $uploadPath = public_path('uploads/profile_images');
-            if (!file_exists($uploadPath)) {
-                mkdir($uploadPath, 0755, true);
-            }
-
-            $image->move($uploadPath, $imageName);
-
-            if ($customer->profil_image && file_exists(public_path('uploads/profile_images/' . $customer->profil_image))) {
-                unlink(public_path('uploads/profile_images/' . $customer->profil_image));
-            }
-
-            $customer->profil_image = $imageName;
+            // WebP onto the media storage, like the guide's own upload (never public/).
+            $photos->store($customer, $request->file('profile_image'));
         }
 
         if ($userData !== []) {
@@ -128,7 +121,7 @@ class CustomersController extends Controller
             }
         }
 
-        return redirect()->route('admin.customers.index')->with('success', 'Kunde wurde erfolgreich aktualisiert');
+        return redirect()->route('admin.customers.index')->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.customer')]));
     }
 
 
@@ -141,6 +134,6 @@ class CustomersController extends Controller
     {
         $customer = User::find($customerid);
         $customer->delete();
-        return back()->with('success', "Der Kunde wurde erfolgreich gelöscht");
+        return back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.customer')]));
     }
 }

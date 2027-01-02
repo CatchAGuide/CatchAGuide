@@ -139,7 +139,7 @@ class GuideThreadsController extends Controller
 
         $thread->update($data);
 
-        return redirect()->back()->with('message', 'Der Beitrag wurde erfolgreich bearbeitet');
+        return redirect()->back()->with('message', __('admin.flash.updated', ['item' => __('admin.flash.items.post')]));
     }
 
     public function destroy(GuideThread $thread)

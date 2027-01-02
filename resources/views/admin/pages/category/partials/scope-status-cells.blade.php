@@ -1,3 +1,4 @@
+@use('App\Domain\CategoryPage\CategoryPageScope')
 @php
     $scopes = $scopes ?? [];
     $completeness = $completeness ?? [];
@@ -11,8 +12,8 @@
     @endphp
     <td class="text-center category-index__scope-cell">
         <span class="category-index__scope-badge category-index__scope-badge--{{ $state }}"
-            title="{{ \App\Domain\CategoryPage\CategoryPageScope::label($scope) }}">
-            {{ \App\Domain\CategoryPage\CategoryPageScope::label($scope) }}
+            title="{{ CategoryPageScope::label($scope) }}">
+            {{ CategoryPageScope::label($scope) }}
         </span>
     </td>
 @endforeach

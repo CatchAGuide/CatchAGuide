@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 class TourCheckoutTest extends TestCase
 {
@@ -28,9 +31,9 @@ class TourCheckoutTest extends TestCase
         URL::forceRootUrl('http://localhost');
 
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            ThrottleRequestsWithRedis::class,
+            DDoSProtectionMiddleware::class,
         ]);
     }
 

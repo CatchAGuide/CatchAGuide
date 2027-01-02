@@ -146,7 +146,7 @@ class VoucherOrdersAdminTest extends TestCase
         return VoucherOrder::create([
             'voucher_code' => 'CAG-V-'.strtoupper(substr(md5(uniqid('', true)), 0, 6)),
             'kind' => VoucherOrderKind::Request,
-            'status' => VoucherOrder::STATUS_OPEN,
+            'status' => VoucherOrder::STATUS_NEW,
             'request_country' => 'Spanien',
             'request_region' => 'Ebro',
             'price_total' => 150,
@@ -191,23 +191,22 @@ class VoucherOrdersAdminTest extends TestCase
         $employee = auth('employees')->user();
         $request = $this->landingRequest('Stella Status');
 
-        $this->patchJson(route('admin.voucher-orders.update-status', $request), ['status' => 'in_process'])
+        $this->patchJson(route('admin.voucher-orders.update-status', $request), ['status' => 'clarifying'])
             ->assertOk()
-            ->assertJson(['success' => true, 'status' => 'in_process'])
+            ->assertJson(['success' => true, 'status' => 'clarifying'])
             ->assertJsonPath('status_summary', __('admin.booking_status_history.last_changed', [
                 'name' => $employee->name,
                 'date' => $request->fresh()->latestStatusChange->created_at->format('M j, Y g:i A'),
             ]));
 
-        $this->patchJson(route('admin.voucher-orders.update-status', $request), ['status' => 'done', 'done_reason' => 'booked'])
+        $this->patchJson(route('admin.voucher-orders.update-status', $request), ['status' => 'booked'])
             ->assertOk()
-            ->assertJson(['status' => 'done', 'done_reason' => 'booked']);
+            ->assertJson(['status' => 'booked']);
 
         $request->refresh();
-        $this->assertSame('done', $request->status);
-        $this->assertSame('booked', $request->done_reason);
+        $this->assertSame('booked', $request->status);
         $this->assertSame(
-            [['in_process', 'done'], ['open', 'in_process']],
+            [['clarifying', 'booked'], ['new', 'clarifying']],
             $request->statusChanges->map(fn ($change) => [$change->from_status, $change->to_status])->all(),
         );
         $this->assertTrue($request->statusChanges->every(fn ($change) => $change->employee_id === $employee->id));
@@ -215,18 +214,18 @@ class VoucherOrdersAdminTest extends TestCase
         // Newest first, ending with the request itself coming in from the site.
         $items = $this->getJson(route('admin.voucher-orders.status-history', $request))->assertOk()->json('items');
         $this->assertCount(3, $items);
-        $this->assertSame('done', $items[0]['to']);
+        $this->assertSame('booked', $items[0]['to']);
         $this->assertSame($employee->name, $items[0]['by']);
         $this->assertSame(__('admin.booking_status_history.received'), $items[2]['to_label']);
 
         // Picking the current status again logs nothing.
-        $this->patchJson(route('admin.voucher-orders.update-status', $request), ['status' => 'done', 'done_reason' => 'booked'])->assertOk();
+        $this->patchJson(route('admin.voucher-orders.update-status', $request), ['status' => 'booked'])->assertOk();
         $this->assertCount(2, $request->fresh()->statusChanges);
 
-        $this->get(route('admin.voucher-orders.index', ['kind' => 'request', 'status' => 'done']))
+        $this->get(route('admin.voucher-orders.index', ['kind' => 'request', 'status' => 'booked']))
             ->assertOk()
             ->assertSee($request->voucher_code);
-        $this->get(route('admin.voucher-orders.index', ['kind' => 'request', 'status' => 'open']))
+        $this->get(route('admin.voucher-orders.index', ['kind' => 'request', 'status' => 'new']))
             ->assertOk()
             ->assertDontSee($request->voucher_code);
     }
@@ -237,23 +236,22 @@ class VoucherOrdersAdminTest extends TestCase
         $employee = auth('employees')->user();
         $order = $this->order('Settledbuyer');
 
-        $this->patchJson(route('admin.voucher-orders.update-status', $order), ['status' => 'in_process'])
+        $this->patchJson(route('admin.voucher-orders.update-status', $order), ['status' => 'completed'])
             ->assertOk()
-            ->assertJson(['success' => true, 'status' => 'in_process']);
+            ->assertJson(['success' => true, 'status' => 'completed']);
 
-        $this->patchJson(route('admin.voucher-orders.update-status', $order), ['status' => 'done', 'done_reason' => 'booked'])
+        $this->patchJson(route('admin.voucher-orders.update-status', $order), ['status' => 'closed'])
             ->assertOk()
-            ->assertJson(['status' => 'done', 'done_reason' => 'booked', 'status_label' => __('message.contact_request_status.done').' · '.__('admin.done_reason.booked')]);
+            ->assertJson(['status' => 'closed', 'status_label' => __('crm.status.closed')]);
 
         $order->refresh();
-        $this->assertSame('done', $order->status);
-        $this->assertSame('booked', $order->done_reason);
+        $this->assertSame('closed', $order->status);
         $this->assertSame($employee->id, $order->latestStatusChange->employee_id);
 
-        $this->get(route('admin.voucher-orders.index', ['kind' => 'order', 'status' => 'done']))
+        $this->get(route('admin.voucher-orders.index', ['kind' => 'order', 'status' => 'closed']))
             ->assertOk()
             ->assertSee($order->voucher_code);
-        $this->get(route('admin.voucher-orders.index', ['kind' => 'order', 'status' => 'open']))
+        $this->get(route('admin.voucher-orders.index', ['kind' => 'order', 'status' => 'booked']))
             ->assertOk()
             ->assertDontSee($order->voucher_code);
     }
@@ -262,11 +260,12 @@ class VoucherOrdersAdminTest extends TestCase
     {
         $request = $this->landingRequest('Guarded');
 
-        $this->patchJson(route('admin.voucher-orders.update-status', $request), ['status' => 'done'])->assertUnauthorized();
+        $this->patchJson(route('admin.voucher-orders.update-status', $request), ['status' => 'closed'])->assertUnauthorized();
 
         $this->actingAsEmployee();
         $this->patchJson(route('admin.voucher-orders.update-status', $request), ['status' => 'archived'])->assertUnprocessable();
-        $this->assertSame('open', $request->fresh()->status);
+        $this->patchJson(route('admin.voucher-orders.update-status', $request), ['status' => 'done'])->assertUnprocessable();
+        $this->assertSame('new', $request->fresh()->status);
     }
 
     public function test_the_gift_voucher_faq_page_is_managed_in_admin(): void

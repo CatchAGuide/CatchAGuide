@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use App\Contracts\Booking\HasDoneReasonContract;
-use App\Traits\HasDoneReason;
+use App\Contracts\Booking\HasStatusHistoryContract;
+use App\Enums\Crm\ProductType;
+use App\Traits\HasCrmStatus;
 use App\Traits\HasStatusHistory;
 use App\Traits\HasVacationReview;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,13 +12,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 
-class TripBooking extends Model implements HasDoneReasonContract
+class TripBooking extends Model implements HasStatusHistoryContract
 {
-    use HasDoneReason, HasFactory, HasStatusHistory, HasVacationReview;
+    use HasFactory, HasStatusHistory, HasVacationReview, HasCrmStatus {
+        HasCrmStatus::statusLabel insteadof HasStatusHistory;
+    }
 
-    public const STATUS_OPEN = 'open';
-    public const STATUS_IN_PROCESS = 'in_process';
-    public const STATUS_DONE = 'done';
+    public const STATUS_NEW = 'new';
+    public const STATUS_CLARIFYING = 'clarifying';
+    public const STATUS_OFFER_SENT = 'offer_sent';
+    public const STATUS_BOOKED = 'booked';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_CLOSED = 'closed';
+    public const STATUS_LOST = 'lost';
 
     public const SOURCE_TRIP = 'trip';
 
@@ -53,6 +60,11 @@ class TripBooking extends Model implements HasDoneReasonContract
         'estimated_total' => 'decimal:2',
     ];
 
+    public static function crmProduct(): ProductType
+    {
+        return ProductType::Trip;
+    }
+
     public function trip(): BelongsTo
     {
         return $this->belongsTo(Trip::class, 'source_id');
@@ -81,14 +93,6 @@ class TripBooking extends Model implements HasDoneReasonContract
         return app()->getLocale();
     }
 
-    public static function statusOptions(): array
-    {
-        return [
-            self::STATUS_OPEN => __('message.contact_request_status.open'),
-            self::STATUS_IN_PROCESS => __('message.contact_request_status.in_process'),
-            self::STATUS_DONE => __('message.contact_request_status.done'),
-        ];
-    }
 
     public static function sourceTypeLabel(string $type): string
     {
@@ -97,16 +101,28 @@ class TripBooking extends Model implements HasDoneReasonContract
         return $label !== $key ? $label : ($type ?: '—');
     }
 
+    /** @var array{0: string, 1: ?Model}|null  source loaded once per instance, keyed by type:id */
+    private ?array $sourceModelCache = null;
+
     public function getSourceModel(): ?Model
     {
         if (empty($this->source_type) || empty($this->source_id)) {
             return null;
         }
 
-        return match (strtolower($this->source_type)) {
+        // The list pages call several getSource*() helpers per row: load the listing once.
+        $key = strtolower($this->source_type).':'.$this->source_id;
+        if ($this->sourceModelCache !== null && $this->sourceModelCache[0] === $key) {
+            return $this->sourceModelCache[1];
+        }
+
+        $model = match (strtolower($this->source_type)) {
             self::SOURCE_TRIP => Trip::find($this->source_id),
             default => null,
         };
+        $this->sourceModelCache = [$key, $model];
+
+        return $model;
     }
 
     public function getSourceLabel(): ?string

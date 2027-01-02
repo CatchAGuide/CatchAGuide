@@ -7,6 +7,7 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Throwable;
 
 class ListingTranslationCommand extends Command
 {
@@ -127,7 +128,7 @@ class ListingTranslationCommand extends Command
         } else {
           $results['failed']++;
         }
-      } catch (\Throwable $e) {
+      } catch (Throwable $e) {
         $results['failed']++;
         $this->error("\nFailed [{$listingType}] ID {$listing->id} → {$targetLanguage}: {$e->getMessage()}");
       }

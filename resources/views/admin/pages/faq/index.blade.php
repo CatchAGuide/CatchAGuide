@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Alle Faq\'s')
+@section('title', __('admin.legacy.faqs'))
 
 @section('content')
     <div class="side-app">
@@ -25,7 +25,7 @@
                 <div class="col-lg-12">
                     <div class="card">
                         <div class="card-header">
-                            <a href="{{ route('admin.faq.create',$page) }}" class="btn btn-primary">FAQ Erstellen</a>
+                            <a href="{{ route('admin.faq.create',$page) }}" class="btn btn-primary">{{ __('admin.legacy.faq_create') }}</a>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
@@ -33,10 +33,10 @@
                                     <thead>
                                     <tr>
                                         <th class="wd-15p border-bottom-0">ID</th>
-                                        <th class="wd-15p border-bottom-0">Language</th>
-                                        <th class="wd-15p border-bottom-0">Frage</th>
-                                        <th class="wd-15p border-bottom-0">Antwort</th>
-                                        <th class="wd-25p border-bottom-0">Aktionen</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.language') }}</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.question') }}</th>
+                                        <th class="wd-15p border-bottom-0">{{ __('admin.legacy.answer') }}</th>
+                                        <th class="wd-25p border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -65,8 +65,8 @@
                                             </div>
                                         </td>
                                     </tr>
-                                    </tbody>
                                     @endforeach
+                                    </tbody>
                                 </table>
                             </div>
                         </div>

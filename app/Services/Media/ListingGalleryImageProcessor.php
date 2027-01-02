@@ -4,6 +4,7 @@ namespace App\Services\Media;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class ListingGalleryImageProcessor
 {
@@ -161,7 +162,7 @@ class ListingGalleryImageProcessor
                     $processedFilenames[] = $originalFilename;
                     $newUploadCount++;
                     $retainedBasenames[basename($originalFilename)] = true;
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                     Log::error("ListingGalleryImageProcessor [{$listingKey}] upload failed", [
                         'error' => $e->getMessage(),
                         'filename' => $image->getClientOriginalName(),
@@ -181,7 +182,7 @@ class ListingGalleryImageProcessor
                     $filename = ($slug ?: $options['temp_slug']) . '-cropped-' . count($galleryImages) . '-' . time();
                     $galleryImages[] = media_upload($image, $directory, $filename, 75, $entityId);
                     $processedFilenames[] = $originalFilename;
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                     Log::error("ListingGalleryImageProcessor [{$listingKey}] cropped upload failed", [
                         'error' => $e->getMessage(),
                     ]);
@@ -228,7 +229,7 @@ class ListingGalleryImageProcessor
             $directory = $this->paths->entityDirectory($listingKey, $entityId);
 
             return media_upload($image, $directory, $filename, 75, $entityId);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error("ListingGalleryImageProcessor [{$listingKey}] extra file upload failed", [
                 'field' => $fieldName,
                 'error' => $e->getMessage(),

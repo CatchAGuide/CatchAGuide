@@ -37,8 +37,8 @@ class GuidingBookingStatusLogger
     private function reason(Booking $booking, ?string $from, string $to): ?string
     {
         if (request()->route() === null) {
-            // No HTTP request: update:booking-status cancels pending requests the guide never answered.
-            return $from === 'pending' && $to === 'cancelled' && $booking->expires_at && Carbon::parse($booking->expires_at)->isPast()
+            // No HTTP request: update:booking-status expires pending requests the guide never answered.
+            return $from === 'pending' && in_array($to, ['expired', 'cancelled'], true) && $booking->expires_at && Carbon::parse($booking->expires_at)->isPast()
                 ? BookingStatusChange::REASON_EXPIRED
                 : null;
         }

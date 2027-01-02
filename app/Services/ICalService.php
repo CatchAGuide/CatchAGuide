@@ -9,6 +9,8 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Sabre\VObject\Reader;
+use Exception;
+use InvalidArgumentException;
 
 class ICalService
 {
@@ -59,7 +61,7 @@ class ICalService
                 'message' => "Successfully synced {$syncedCount} events"
             ];
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $error = "iCal sync failed: " . $e->getMessage();
             Log::error('iCal sync error', [
                 'feed_id' => $feed->id,
@@ -93,13 +95,13 @@ class ICalService
 
             return $events;
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('iCal parsing error', [
                 'feed_id' => $feed->id,
                 'error' => $e->getMessage()
             ]);
             
-            throw new \Exception("Failed to parse iCal content: " . $e->getMessage());
+            throw new Exception("Failed to parse iCal content: " . $e->getMessage());
         }
     }
 
@@ -178,7 +180,7 @@ class ICalService
                 'categories' => $categories,
             ];
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::warning('Failed to parse VEVENT', [
                 'feed_id' => $feed->id,
                 'error' => $e->getMessage()
@@ -340,7 +342,7 @@ class ICalService
                 // Date only format: 20231201
                 return Carbon::createFromFormat('Ymd', $value);
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return null;
         }
     }
@@ -394,12 +396,14 @@ class ICalService
                     // Update existing event
                     $existingEvent->update([
                         'type' => $event['event_type'] ?? 'custom_schedule',
+                        'source' => CalendarSchedule::SOURCE_ICAL,
                         'note' => $note,
                     ]);
                 } else {
                     // Create new event
                     CalendarSchedule::create([
                         'type' => $event['event_type'] ?? 'custom_schedule',
+                        'source' => CalendarSchedule::SOURCE_ICAL,
                         'date' => $event['start_time']->format('Y-m-d'),
                         'note' => $note,
                         'user_id' => $feed->user_id,
@@ -411,7 +415,7 @@ class ICalService
 
                 $syncedCount++;
 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 Log::error('Failed to sync event to calendar', [
                     'feed_id' => $feed->id,
                     'event' => $event,
@@ -447,7 +451,7 @@ class ICalService
                 ]);
             }
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Failed to cleanup past events', [
                 'feed_id' => $feed->id,
                 'error' => $e->getMessage()
@@ -576,7 +580,7 @@ class ICalService
 
             return ['valid' => true, 'message' => 'Valid iCal feed'];
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return ['valid' => false, 'error' => $e->getMessage()];
         }
     }
@@ -595,7 +599,7 @@ class ICalService
         if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
             $error = 'Only http/https calendar URLs are allowed';
             if ($throw) {
-                throw new \InvalidArgumentException($error);
+                throw new InvalidArgumentException($error);
             }
             return $error;
         }
@@ -611,7 +615,7 @@ class ICalService
         if (in_array($host, $blockedHosts, true) || str_ends_with($host, '.local') || str_ends_with($host, '.internal')) {
             $error = 'This calendar URL is not allowed';
             if ($throw) {
-                throw new \InvalidArgumentException($error);
+                throw new InvalidArgumentException($error);
             }
             return $error;
         }
@@ -628,7 +632,7 @@ class ICalService
             if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
                 $error = 'This calendar URL points to a private or reserved network';
                 if ($throw) {
-                    throw new \InvalidArgumentException($error);
+                    throw new InvalidArgumentException($error);
                 }
                 return $error;
             }

@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Alle Vacations')
+@section('title', __('admin.page_titles.vacation_bookings'))
 
 @section('custom_style')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.css">
@@ -666,7 +666,7 @@
         
         // Change form action
         const form = document.querySelector('#addVacationModal form');
-        form.action = `/admin/vacations/${id}`;
+        form.action = `{{ $adminPath }}/vacations/${id}`;
         
         // Add method spoofing for PUT request
         if (!form.querySelector('input[name="_method"]')) {
@@ -684,7 +684,7 @@
         }
 
         // Fetch vacation data
-        fetch(`/admin/vacations/${id}/edit`)
+        fetch(`{{ $adminPath }}/vacations/${id}/edit`)
             .then(response => response.json())
             .then(data => {
                 // Helper function to safely set form values

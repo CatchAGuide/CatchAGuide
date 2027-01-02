@@ -7,6 +7,7 @@ use App\Models\Thread;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 class MagazineListingTest extends TestCase
 {
@@ -22,7 +23,7 @@ class MagazineListingTest extends TestCase
         URL::forceRootUrl('http://localhost');
         app()->setLocale('en');
 
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
         $this->marker = 'magfeat_'.uniqid();
     }
 

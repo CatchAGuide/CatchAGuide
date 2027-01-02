@@ -6,13 +6,15 @@ use App\Services\Media\ListingGalleryImageProcessor;
 use App\Services\Media\MediaTrashService;
 use Illuminate\Http\Request;
 use Tests\TestCase;
+use DateTimeImmutable;
+use Mockery;
 
 class MediaTrashServiceTest extends TestCase
 {
     public function test_trash_path_uses_entity_folder_and_date(): void
     {
         $service = app(MediaTrashService::class);
-        $when = new \DateTimeImmutable('2026-08-18 15:00:00');
+        $when = new DateTimeImmutable('2026-08-18 15:00:00');
 
         $this->assertSame(
             '_trash/guidings/42/2026-08-18/a.webp',
@@ -23,7 +25,7 @@ class MediaTrashServiceTest extends TestCase
     public function test_legacy_flat_paths_use_zero_entity_id(): void
     {
         $service = app(MediaTrashService::class);
-        $when = new \DateTimeImmutable('2026-08-18');
+        $when = new DateTimeImmutable('2026-08-18');
 
         $this->assertSame(
             '_trash/guidings-images/0/2026-08-18/a.webp',
@@ -34,7 +36,7 @@ class MediaTrashServiceTest extends TestCase
     public function test_expired_trash_paths_are_detected_from_date_segment(): void
     {
         $service = app(MediaTrashService::class);
-        $cutoff = new \DateTimeImmutable('2026-08-10');
+        $cutoff = new DateTimeImmutable('2026-08-10');
 
         $this->assertTrue($service->isExpiredTrashPath('_trash/guidings/42/2026-08-01/a.webp', $cutoff));
         $this->assertFalse($service->isExpiredTrashPath('_trash/guidings/42/2026-08-18/a.webp', $cutoff));
@@ -68,7 +70,7 @@ class MediaTrashServiceTest extends TestCase
             '_trash/camps/28/2026-08-01/c.webp',
         ];
         $protected = $service->protectedDatesByEntity($paths, 2);
-        $cutoff = new \DateTimeImmutable('2026-09-20');
+        $cutoff = new DateTimeImmutable('2026-09-20');
 
         $this->assertFalse($service->shouldPurgeTrashPath('_trash/camps/28/2026-09-10/a.webp', $cutoff, $protected));
         $this->assertFalse($service->shouldPurgeTrashPath('_trash/camps/28/2026-09-09/b.webp', $cutoff, $protected));
@@ -132,9 +134,9 @@ class MediaTrashServiceTest extends TestCase
 
     public function test_unchanged_gallery_save_does_not_copy_live_files_to_trash(): void
     {
-        $trash = \Mockery::mock(MediaTrashService::class)->makePartial();
+        $trash = Mockery::mock(MediaTrashService::class)->makePartial();
         $trash->shouldReceive('backupMany')->never();
-        $trash->shouldReceive('trashMany')->once()->with([], \Mockery::on(function ($keep) {
+        $trash->shouldReceive('trashMany')->once()->with([], Mockery::on(function ($keep) {
             return in_array('special-offers/1/a.webp', $keep, true)
                 && in_array('special-offers/1/b.webp', $keep, true);
         }))->andReturn([]);
@@ -164,11 +166,11 @@ class MediaTrashServiceTest extends TestCase
 
     public function test_removed_gallery_file_is_trashed_without_copying_kept_files(): void
     {
-        $trash = \Mockery::mock(MediaTrashService::class)->makePartial();
+        $trash = Mockery::mock(MediaTrashService::class)->makePartial();
         $trash->shouldReceive('backupMany')->never();
         $trash->shouldReceive('trashMany')
             ->once()
-            ->with(['special-offers/1/b.webp'], \Mockery::type('array'))
+            ->with(['special-offers/1/b.webp'], Mockery::type('array'))
             ->andReturn(['_trash/special-offers/1/2026-09-15/b.webp']);
 
         $this->app->instance(MediaTrashService::class, $trash);

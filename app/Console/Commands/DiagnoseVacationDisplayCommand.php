@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use App\Models\Vacation;
 use App\Models\Language;
+use Exception;
+use Illuminate\Support\Facades\Cache;
 
 class DiagnoseVacationDisplayCommand extends Command
 {
@@ -125,7 +127,7 @@ class DiagnoseVacationDisplayCommand extends Command
                 } else {
                     $this->error("❌ No translated accommodations returned");
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $this->error("❌ Error in getTranslatedAccommodations: " . $e->getMessage());
                 $this->line("Stack trace: " . $e->getTraceAsString());
             }
@@ -138,7 +140,7 @@ class DiagnoseVacationDisplayCommand extends Command
             $cacheKey = 'vacation_relation_translation_' . $firstAccommodation->id . '_accommodation_en';
             $this->line("Cache key: " . $cacheKey);
             
-            $cachedData = \Cache::get($cacheKey);
+            $cachedData = Cache::get($cacheKey);
             if ($cachedData) {
                 $this->info("✅ Cache contains data");
                 $this->line("Cached title: " . ($cachedData->title ?? 'N/A'));
@@ -168,7 +170,7 @@ class DiagnoseVacationDisplayCommand extends Command
             $this->line("- translatedGuidings count: " . $translatedGuidings->count());
             $this->line("- translatedExtras count: " . $translatedExtras->count());
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error("❌ Error simulating controller: " . $e->getMessage());
         }
         

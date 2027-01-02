@@ -52,7 +52,7 @@ class MonthlyHighlightController extends Controller
 
         return redirect()
             ->route('admin.monthly-highlights.index')
-            ->with('success', 'Monthly highlight created.');
+            ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.monthly_highlight')]));
     }
 
     public function edit(MonthlyHighlight $monthlyHighlight): View
@@ -84,7 +84,7 @@ class MonthlyHighlightController extends Controller
 
         return redirect()
             ->route('admin.monthly-highlights.index')
-            ->with('success', 'Monthly highlight updated.');
+            ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.monthly_highlight')]));
     }
 
     public function destroy(MonthlyHighlight $monthlyHighlight): RedirectResponse
@@ -95,7 +95,7 @@ class MonthlyHighlightController extends Controller
 
         return redirect()
             ->route('admin.monthly-highlights.index')
-            ->with('success', 'Monthly highlight deleted.');
+            ->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.monthly_highlight')]));
     }
 
     private function forgetHomepageSeasonCache(int $month): void

@@ -1,3 +1,4 @@
+@use('App\Support\Maps\MapMarkerCollection')
 @extends('layouts.app-v2')
 
 @section('title', $row_data->title)
@@ -693,7 +694,7 @@
 
     @php
         $grayIds = [];
-        $vacationMapMarkers = \App\Support\Maps\MapMarkerCollection::fromVacations($vacations, $grayIds);
+        $vacationMapMarkers = MapMarkerCollection::fromVacations($vacations, $grayIds);
         $mapCenterLat = request()->get('placeLat')
             ?: (isset($vacations[0]) ? $vacations[0]->latitude : config('services.maps.default_center.lat'));
         $mapCenterLng = request()->get('placeLng')

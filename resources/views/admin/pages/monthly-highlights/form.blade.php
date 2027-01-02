@@ -1,3 +1,4 @@
+@use('App\Models\MonthlyHighlight')
 @extends('admin.layouts.app')
 
 @section('title', $pageTitle)
@@ -23,7 +24,7 @@
                                 <h3 class="card-title mb-1">@yield('title')</h3>
                                 <p class="text-muted mb-0 small">
                                     Powers the homepage season module. Each card pairs a country with a target fish
-                                    (up to {{ \App\Models\MonthlyHighlight::MAX_ITEMS }} cards).
+                                    (up to {{ MonthlyHighlight::MAX_ITEMS }} cards).
                                 </p>
                             </div>
                         </div>
@@ -103,7 +104,7 @@
                                     $oldCards = old('cards', $cards);
                                 @endphp
 
-                                @for($i = 0; $i < \App\Models\MonthlyHighlight::MAX_ITEMS; $i++)
+                                @for($i = 0; $i < MonthlyHighlight::MAX_ITEMS; $i++)
                                     @php
                                         $card = $oldCards[$i] ?? ['country_id' => null, 'target_id' => null];
                                     @endphp

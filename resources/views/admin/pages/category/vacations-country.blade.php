@@ -37,10 +37,10 @@
                             <table class="table blog-table table-bordered table-striped text-nowrap border-bottom">
                                 <thead>
                                 <tr>
-                                    <th width="10%" class="border-bottom-0 text-center">Language</th>
+                                    <th width="10%" class="border-bottom-0 text-center">{{ __('admin.legacy.language') }}</th>
                                     <th width="30%" class="border-bottom-0">Country</th>
                                     <th width="45%" class="border-bottom-0">Region</th>
-                                    <th width="15%" class="border-bottom-0">Aktionen</th>
+                                    <th width="15%" class="border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                 </tr>
                                 </thead>
                                 <tbody>

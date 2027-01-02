@@ -1,10 +1,12 @@
+@use('App\Services\Media\MediaEnvironmentResolver')
+@use('App\Services\Media\MediaWriteStorageResolver')
 @php
-    $mediaUsesObjectStorage = app(\App\Services\Media\MediaWriteStorageResolver::class)->usesObjectStorage();
+    $mediaUsesObjectStorage = app(MediaWriteStorageResolver::class)->usesObjectStorage();
     $mediaCdnBase = $mediaUsesObjectStorage
         ? rtrim((string) config('filesystems.disks.' . config('media_storage.disk', 'do_spaces') . '.url', ''), '/')
         : '';
     $mediaEnvPrefix = $mediaUsesObjectStorage
-        ? app(\App\Services\Media\MediaEnvironmentResolver::class)->bucketPrefix()
+        ? app(MediaEnvironmentResolver::class)->bucketPrefix()
         : '';
     $mediaLocalBase = rtrim(url('/'), '/');
 @endphp

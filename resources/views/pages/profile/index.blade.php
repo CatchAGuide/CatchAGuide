@@ -1,3 +1,5 @@
+@use('App\Models\Booking')
+@use('Carbon\Carbon')
 @extends('pages.profile.layouts.profile')
 @section('title', __('profile.profile'))
 @section('profile-content')
@@ -54,7 +56,7 @@
                     <div class="stat-content">
                         @php
                             // Get bookings where the user is the guide
-                            $guideBookings = \App\Models\Booking::whereHas('guiding', function ($query) {
+                            $guideBookings = Booking::whereHas('guiding', function ($query) {
                                 $query->where('user_id', Auth::id());
                             })->where('status', 'accepted');
                             $totalEarnings = $guideBookings->sum('price') ?? 0;
@@ -158,7 +160,7 @@
                         </h6>
                         <p class="activity-item-meta">
                             <span class="profile-date-display">
-                                {{ \Carbon\Carbon::parse($booking->book_date)->format('D, M j, Y') }}
+                                {{ Carbon::parse($booking->book_date)->format('D, M j, Y') }}
                             </span>
                             •
                             <span class="profile-status-badge status-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span>
@@ -213,9 +215,9 @@
                                         <div class="detail-row">
                                             <strong>{{ __('profile.scheduled_date') }}:</strong> 
                                             @if($booking->calendar_schedule)
-                                                {{ \Carbon\Carbon::parse($booking->calendar_schedule->date)->format('l, F j, Y') }}
+                                                {{ Carbon::parse($booking->calendar_schedule->date)->format('l, F j, Y') }}
                                             @elseif($booking->blocked_event)
-                                                {{ \Carbon\Carbon::parse($booking->blocked_event->from)->format('l, F j, Y') }}
+                                                {{ Carbon::parse($booking->blocked_event->from)->format('l, F j, Y') }}
                                             @else
                                                 <span class="text-danger">{{ __('profile.date_not_available') }}</span>
                                             @endif
@@ -407,9 +409,9 @@
                                         <div class="detail-row">
                                             <strong>{{ __('profile.scheduled_date') }}:</strong> 
                                             @if($booking->calendar_schedule)
-                                                {{ \Carbon\Carbon::parse($booking->calendar_schedule->date)->format('l, F j, Y') }}
+                                                {{ Carbon::parse($booking->calendar_schedule->date)->format('l, F j, Y') }}
                                             @elseif($booking->blocked_event)
-                                                {{ \Carbon\Carbon::parse($booking->blocked_event->from)->format('l, F j, Y') }}
+                                                {{ Carbon::parse($booking->blocked_event->from)->format('l, F j, Y') }}
                                             @else
                                                 <span class="text-danger">{{ __('profile.date_not_available') }}</span>
                                             @endif

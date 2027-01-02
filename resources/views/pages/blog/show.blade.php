@@ -1,8 +1,9 @@
+@use('Illuminate\Support\Str')
 @extends('layouts.app-v2')
 
 @php
     $title = $thread->title;
-    $excerpt = $thread->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($thread->body), 160);
+    $excerpt = $thread->excerpt ?: Str::limit(strip_tags($thread->body), 160);
     $articleUrl = route($blogPrefix.'.thread.show', [$thread->slug]);
     $imageUrl = url($thread->getThumbnailPath());
     $categoryName = $thread->category ? getLocalizedValue($thread->category) : null;

@@ -2,6 +2,8 @@
 
 namespace App\Services\Media;
 
+use InvalidArgumentException;
+
 class ListingMediaPathBuilder
 {
     public function folder(string $listingKey): string
@@ -9,7 +11,7 @@ class ListingMediaPathBuilder
         $folder = config("media_storage.listing_folders.{$listingKey}");
 
         if (! is_string($folder) || $folder === '') {
-            throw new \InvalidArgumentException("Unknown listing folder for [{$listingKey}]");
+            throw new InvalidArgumentException("Unknown listing folder for [{$listingKey}]");
         }
 
         return $folder;

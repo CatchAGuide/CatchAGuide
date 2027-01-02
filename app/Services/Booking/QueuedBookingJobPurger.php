@@ -7,6 +7,7 @@ use Illuminate\Contracts\Database\ModelIdentifier;
 use Illuminate\Support\Facades\DB;
 use ReflectionObject;
 use Throwable;
+use Illuminate\Events\CallQueuedListener;
 
 /**
  * Removes rows from the database queue's `jobs` table that still reference a given
@@ -88,7 +89,7 @@ class QueuedBookingJobPurger
 
         // Some queue jobs keep their serialized event/mailable data as a nested
         // serialized string (e.g. Illuminate\Events\CallQueuedListener::$data).
-        if ($value instanceof \Illuminate\Events\CallQueuedListener && is_string($value->data)) {
+        if ($value instanceof CallQueuedListener && is_string($value->data)) {
             try {
                 $nested = @unserialize($value->data);
             } catch (Throwable $e) {

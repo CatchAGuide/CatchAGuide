@@ -6,6 +6,7 @@ use App\Mail\DDoSAlertMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class DDoSNotificationService
 {
@@ -208,7 +209,7 @@ class DDoSNotificationService
                 'admin_email' => $this->adminEmail,
                 'details' => $details
             ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::channel('ddos_alerts')->error('Failed to send DDoS alert email', [
                 'alert_type' => $alertType,
                 'error' => $e->getMessage(),

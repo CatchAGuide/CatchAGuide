@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Vacation\CountrySlug;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -42,6 +43,19 @@ class CategoryEntity extends Model
                 $entity->slug = CountrySlug::canonicalize($entity->slug) ?? $entity->slug;
             }
         });
+    }
+
+    /** Admin search: name, slug or country code, or the name of the country/region it belongs to. */
+    public function scopeSearch(Builder $query, string $term): Builder
+    {
+        $like = '%'.addcslashes(trim($term), '%_\\').'%';
+
+        return $query->where(fn (Builder $w) => $w
+            ->where('name', 'like', $like)
+            ->orWhere('slug', 'like', $like)
+            ->orWhere('countrycode', 'like', $like)
+            ->orWhereHas('country', fn (Builder $country) => $country->where('name', 'like', $like))
+            ->orWhereHas('region', fn (Builder $region) => $region->where('name', 'like', $like)));
     }
 
     public function scopeCountries($query)

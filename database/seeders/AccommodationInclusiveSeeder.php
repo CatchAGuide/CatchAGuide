@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use DB;
 use Illuminate\Database\Seeder;
+use App\Models\AccommodationInclusive;
 
 class AccommodationInclusiveSeeder extends Seeder
 {
@@ -22,7 +23,7 @@ class AccommodationInclusiveSeeder extends Seeder
         ];
 
         foreach ($accommodationInclusives as $inclusive) {
-            \App\Models\AccommodationInclusive::create($inclusive);
+            AccommodationInclusive::create($inclusive);
         }
     }
 }

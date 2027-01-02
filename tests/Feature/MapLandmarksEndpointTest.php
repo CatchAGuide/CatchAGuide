@@ -6,12 +6,14 @@ use App\Http\Controllers\MapLandmarkController;
 use App\Services\Maps\LandmarkService;
 use Illuminate\Http\Request;
 use Tests\TestCase;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Route;
 
 class MapLandmarksEndpointTest extends TestCase
 {
     public function test_landmarks_endpoint_validates_bounds(): void
     {
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
 
         $request = Request::create('/maps/landmarks', 'GET', [
             'sw_lat' => 'bad',
@@ -52,7 +54,7 @@ class MapLandmarksEndpointTest extends TestCase
     public function test_landmarks_route_is_registered(): void
     {
         $this->assertTrue(
-            \Illuminate\Support\Facades\Route::has('maps.landmarks'),
+            Route::has('maps.landmarks'),
             'Expected maps.landmarks named route to be registered'
         );
     }

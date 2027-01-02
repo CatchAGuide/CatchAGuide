@@ -8,6 +8,7 @@ use App\Models\Trip;
 use App\Models\TripBooking;
 use App\Models\User;
 use App\Presenters\Vacation\TripQuotePresenter;
+use App\Services\Legal\TermsConsentRecorder;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -21,6 +22,7 @@ class TripBookingSubmissionService
 {
     public function __construct(
         private readonly TripQuotePresenter $presenter,
+        private readonly TermsConsentRecorder $consents,
     ) {}
 
     /**
@@ -69,10 +71,11 @@ class TripBookingSubmissionService
             'phone_country_code' => $contact['country_code'],
             'phone' => $contact['phone'],
             'message' => $summary,
-            'status' => TripBooking::STATUS_OPEN,
+            'status' => TripBooking::STATUS_NEW,
         ]);
 
         $booking->setRelation('user', $currentUser);
+        $this->consents->record($booking, $locale);
 
         if (! app()->environment('local')) {
             $this->notify($booking, $trip, $guestMessage);

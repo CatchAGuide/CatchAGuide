@@ -32,19 +32,21 @@ class SendGuideTourReminders extends Command
      */
     public function handle()
     {
-        // Remind when ~24 hours remain on a longer response window (typically 48h).
-        // Skip newly created bookings: a 24h expiry window would otherwise match
-        // immediately and duplicate the initial "please respond" booking email.
+        // Remind when ~24 hours remain, only on the 48h response window (D39): a request with
+        // the short 24h window (tour 3 days away or less) never had 24h "left" to remind about,
+        // and would otherwise get this mail a few hours before it expires.
         $now = Carbon::now();
         $twentyFourHoursLater = Carbon::now()->addHours(24);
-        
+
         $query = Booking::where('status', 'pending')
             ->whereNotNull('expires_at')
             ->where('expires_at', '>', $now)
             ->where('expires_at', '<=', $twentyFourHoursLater)
             ->where('created_at', '<=', $now->copy()->subHours(20));
-        
-        $bookings = $query->with(['guiding.user', 'registeredUser', 'guestUser'])->get();
+
+        $bookings = $query->with(['guiding.user', 'registeredUser', 'guestUser'])->get()
+            ->filter(fn (Booking $booking) => $booking->created_at
+                && $booking->created_at->diffInHours($booking->expires_at, true) > 24);
         
         $count = 0;
         foreach ($bookings as $booking) {

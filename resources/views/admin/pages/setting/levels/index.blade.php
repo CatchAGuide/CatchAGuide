@@ -78,6 +78,6 @@
 
 @section('js_after')
 <script>
-    let inclussion = new DataTable('#inclussion');
+    let inclussion = $('#inclussion').DataTable();
 </script>
 @endsection

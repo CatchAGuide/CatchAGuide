@@ -1,3 +1,5 @@
+@use('App\Domain\Vacation\VacationPillar')
+@use('App\Services\Seo\SeoRobotsPolicy')
 @extends('layouts.app-v2')
 
 @php
@@ -9,7 +11,7 @@
 @section('header_sub_title', $vm->headerSubtitle())
 @section('description', $vm->metaDescription())
 
-@php $seoRobots = app(\App\Services\Seo\SeoRobotsPolicy::class); @endphp
+@php $seoRobots = app(SeoRobotsPolicy::class); @endphp
 @if($noindex ?? false)
 {{-- Below the inventory gate: still reachable, kept out of the index. --}}
 @section('meta_robots')
@@ -87,7 +89,7 @@
     >
         @if($vm->listings->total() > 0)
             @foreach($vm->cards as $card)
-                @if($vm->pillar === \App\Domain\Vacation\VacationPillar::Camps)
+                @if($vm->pillar === VacationPillar::Camps)
                     <x-vacation.camp-list-row :card="$card" />
                 @else
                     <x-vacation.trip-list-row :card="$card" />

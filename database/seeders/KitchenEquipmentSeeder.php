@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use DB;
+use App\Models\KitchenEquipment;
 
 class KitchenEquipmentSeeder extends Seeder
 {
@@ -35,7 +36,7 @@ class KitchenEquipmentSeeder extends Seeder
         ];
 
         foreach ($kitchenEquipment as $equipment) {
-            \App\Models\KitchenEquipment::create($equipment);
+            KitchenEquipment::create($equipment);
         }
     }
 }

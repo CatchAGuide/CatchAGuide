@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Http;
 use App\Services\DDoSNotificationService;
 use App\Services\DDoSProtectionService;
 use App\Services\Translation\GeminiTranslationService;
+use Exception;
 
 class TestDDoSProtection extends Command
 {
@@ -81,7 +82,7 @@ class TestDDoSProtection extends Command
                 if ($i % 3 === 0) {
                     $this->line("   Request " . ($i + 1) . ": SUCCESS");
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 if (str_contains($e->getMessage(), 'Rate limit')) {
                     $rateLimitedCount++;
                     if ($i % 3 === 0) {
@@ -118,7 +119,7 @@ class TestDDoSProtection extends Command
                 $result = $geminiService->translate($input);
                 $allowedCount++;
                 $this->line("   Test " . ($index + 1) . ": ALLOWED " . ($index === 4 ? '✅' : '❌'));
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 if (str_contains($e->getMessage(), 'Rate limit') || str_contains($e->getMessage(), 'Invalid')) {
                     $blockedCount++;
                     $this->line("   Test " . ($index + 1) . ": BLOCKED ✅");
@@ -167,7 +168,7 @@ class TestDDoSProtection extends Command
                     $allowedCount++;
                     $this->line("   Test " . ($index + 1) . ": ALLOWED (" . $response->status() . ") " . ($index === 4 ? '✅' : '❌'));
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 if ($index === 4) {
                     $this->line("   Test " . ($index + 1) . ": TIMEOUT (likely rate limited) ⚠️");
                     $allowedCount++;
@@ -205,7 +206,7 @@ class TestDDoSProtection extends Command
                 if ($i % 5 === 0) {
                     $this->line("   Request " . ($i + 1) . ": " . $response->status());
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $timeoutCount++;
                 if ($i % 5 === 0) {
                     $this->line("   Request " . ($i + 1) . ": TIMEOUT");
@@ -246,7 +247,7 @@ class TestDDoSProtection extends Command
                 if ($i % 3 === 0) {
                     $this->line("   Request " . ($i + 1) . ": " . $response->status());
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $timeoutCount++;
                 if ($i % 3 === 0) {
                     $this->line("   Request " . ($i + 1) . ": TIMEOUT");
@@ -282,7 +283,7 @@ class TestDDoSProtection extends Command
                     $allowedCount++;
                     $this->line("   Test " . ($index + 1) . ": ALLOWED (" . $response->status() . ") " . ($index === 3 ? '✅' : '❌'));
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 if ($index === 3) {
                     $this->line("   Test " . ($index + 1) . ": TIMEOUT (likely rate limited) ⚠️");
                     $allowedCount++;
@@ -316,7 +317,7 @@ class TestDDoSProtection extends Command
             $this->newLine();
             $this->line('Admin email: ' . config('mail.admin_email'));
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error('❌ Failed to send test email: ' . $e->getMessage());
             $this->newLine();
             $this->line('💡 Make sure your mail configuration is correct in .env file');

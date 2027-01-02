@@ -15,7 +15,7 @@
         @section('title', 'Booking Already Rejected')
     @endif
 @endif
-@if($booking->status == 'cancelled')
+@if(in_array($booking->status, ['cancelled', 'expired'], true))
     @if(app()->getLocale() == 'en')
         @section('title', ' Booking Canceled')
     @elseif(app()->getLocale() == 'de')
@@ -44,7 +44,7 @@
                                 Buchung abgelehnt
                             @endif
                         @endif
-                        @if($booking->status == 'cancelled')
+                        @if(in_array($booking->status, ['cancelled', 'expired'], true))
                             @if(app()->getLocale() == 'en')
                                 Booking Canceled
                             @elseif(app()->getLocale() == 'de')
@@ -67,7 +67,7 @@
                                 Es tut uns leid, aber die Buchung, die Sie versuchen zu {{$action}} hat bereits abgelehnt worden. 
                             @endif
                         @endif
-                        @if($booking->status == 'cancelled')
+                        @if(in_array($booking->status, ['cancelled', 'expired'], true))
                             @if(app()->getLocale() == 'en')
                                 We apologize, but the booking you are trying to {{$action}} has already been cancelled. 
                             @elseif(app()->getLocale() == 'de')

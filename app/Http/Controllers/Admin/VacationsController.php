@@ -11,6 +11,7 @@ use App\Services\Vacation\VacationComponentSync;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Exception;
 
 class VacationsController extends Controller
 {
@@ -31,9 +32,10 @@ class VacationsController extends Controller
         return view('admin.pages.vacations.bookings',compact('bookings'));
     }
 
+    /** Vacations are created in the form on the list page; ?create=1 opens it. */
     public function create()
     {
-        return view('admin.pages.vacations.create');
+        return redirect()->route('admin.vacations.index', ['create' => 1]);
     }
 
     private function formatRequestData(Request $request)
@@ -57,7 +59,7 @@ class VacationsController extends Controller
                             } else {
                                 $data[$field] = [];
                             }
-                        } catch (\Exception $e) {
+                        } catch (Exception $e) {
                             Log::error("Error processing JSON field {$field}:", [
                                 'error' => $e->getMessage(),
                                 'value' => $data[$field]
@@ -81,7 +83,7 @@ class VacationsController extends Controller
             }
 
             return $data;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in formatRequestData:', [
                 'error' => $e->getMessage(),
                 'stack_trace' => $e->getTraceAsString()
@@ -155,9 +157,9 @@ class VacationsController extends Controller
 
                 return redirect()
                     ->route('admin.vacations.index')
-                    ->with('success', 'Vacation created successfully');
+                    ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.vacation')]));
 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
                 Log::error('Error creating vacation:', [
                     'error' => $e->getMessage(),
@@ -166,7 +168,7 @@ class VacationsController extends Controller
                 throw $e;
             }
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in vacation store:', [
                 'error' => $e->getMessage(),
                 'stack_trace' => $e->getTraceAsString()
@@ -174,7 +176,7 @@ class VacationsController extends Controller
             
             return redirect()
                 ->back()
-                ->with('error', 'An error occurred while creating the vacation: ' . $e->getMessage())
+                ->with('error', __('admin.flash.create_failed', ['item' => __('admin.flash.items.vacation'), 'error' => $e->getMessage()]))
                 ->withInput();
         }
     }
@@ -209,8 +211,8 @@ class VacationsController extends Controller
             });
 
             return response()->json($data);
-        } catch (\Exception $e) {
-            \Log::error('Error in vacation edit:', [
+        } catch (Exception $e) {
+            Log::error('Error in vacation edit:', [
                 'error' => $e->getMessage(),
                 'stack_trace' => $e->getTraceAsString()
             ]);
@@ -256,9 +258,9 @@ class VacationsController extends Controller
 
                 return redirect()
                     ->route('admin.vacations.index')
-                    ->with('success', 'Vacation updated successfully');
+                    ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.vacation')]));
 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
                 Log::error('Error in vacation update:', [
                     'error' => $e->getMessage(),
@@ -267,7 +269,7 @@ class VacationsController extends Controller
                 throw $e;
             }
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in vacation update:', [
                 'error' => $e->getMessage(),
                 'stack_trace' => $e->getTraceAsString()
@@ -275,7 +277,7 @@ class VacationsController extends Controller
             
             return redirect()
                 ->back()
-                ->with('error', 'An error occurred while updating the vacation: ' . $e->getMessage())
+                ->with('error', __('admin.flash.update_failed', ['item' => __('admin.flash.items.vacation'), 'error' => $e->getMessage()]))
                 ->withInput();
         }
     }
@@ -284,7 +286,7 @@ class VacationsController extends Controller
     {
         $vacation = Vacation::find($id);
         $vacation->delete();
-        return redirect()->route('admin.vacations.index')->with('success', 'Vacation deleted successfully');
+        return redirect()->route('admin.vacations.index')->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.vacation')]));
     }
 
     public function changeVacationStatus($id)
@@ -292,7 +294,7 @@ class VacationsController extends Controller
         $vacation = Vacation::find($id);
         $vacation->status = !$vacation->status;
         $vacation->save();
-        return redirect()->route('admin.vacations.index')->with('success', 'Vacation status changed successfully');
+        return redirect()->route('admin.vacations.index')->with('success', __('admin.flash.status_updated'));
     }
 
     private function saveImages($request, ?int $vacationId = null)
@@ -342,7 +344,7 @@ class VacationsController extends Controller
             ]);
 
             return view('admin.pages.vacations.show', compact('booking'));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Error in vacation booking show:', [
                 'error' => $e->getMessage(),
                 'stack_trace' => $e->getTraceAsString()
@@ -350,7 +352,7 @@ class VacationsController extends Controller
             
             return redirect()
                 ->route('admin.vacations.bookings')
-                ->with('error', 'An error occurred while loading the booking details: ' . $e->getMessage());
+                ->with('error', __('admin.flash.load_failed', ['error' => $e->getMessage()]));
         }
     }
 }

@@ -8,6 +8,7 @@ use App\Models\Camp;
 use App\Models\CampVacationBooking;
 use App\Models\User;
 use App\Presenters\Vacation\CampQuotePresenter;
+use App\Services\Legal\TermsConsentRecorder;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -21,6 +22,7 @@ class CampBookingSubmissionService
 {
     public function __construct(
         private readonly CampQuotePresenter $presenter,
+        private readonly TermsConsentRecorder $consents,
     ) {}
 
     /**
@@ -71,10 +73,11 @@ class CampBookingSubmissionService
             'phone_country_code' => $contact['country_code'],
             'phone' => $contact['phone'],
             'message' => $summary,
-            'status' => CampVacationBooking::STATUS_OPEN,
+            'status' => CampVacationBooking::STATUS_NEW,
         ]);
 
         $booking->setRelation('user', $currentUser);
+        $this->consents->record($booking, $locale);
 
         if (! app()->environment('local')) {
             $this->notify($booking, $camp, $guestMessage);

@@ -7,6 +7,7 @@ use App\Services\Vacation\VacationFilterApplicator;
 use Illuminate\Database\Eloquent\Builder;
 use Mockery;
 use Tests\TestCase;
+use Closure;
 
 class VacationFilterApplicatorGuestsTest extends TestCase
 {
@@ -15,7 +16,7 @@ class VacationFilterApplicatorGuestsTest extends TestCase
         $applicator = $this->app->make(VacationFilterApplicator::class);
 
         $query = Mockery::mock(Builder::class);
-        $query->shouldReceive('where')->once()->with(Mockery::type(\Closure::class))->andReturnUsing(function ($closure) use ($query) {
+        $query->shouldReceive('where')->once()->with(Mockery::type(Closure::class))->andReturnUsing(function ($closure) use ($query) {
             $inner = Mockery::mock(Builder::class);
             $inner->shouldReceive('whereNull')->once()->with('group_size_max')->andReturnSelf();
             $inner->shouldReceive('orWhere')->once()->with('group_size_max', '>=', 4)->andReturnSelf();
@@ -51,7 +52,7 @@ class VacationFilterApplicatorGuestsTest extends TestCase
         $applicator = $this->app->make(VacationFilterApplicator::class);
 
         $query = Mockery::mock(Builder::class);
-        $query->shouldReceive('where')->once()->with(Mockery::type(\Closure::class))->andReturnSelf();
+        $query->shouldReceive('where')->once()->with(Mockery::type(Closure::class))->andReturnSelf();
 
         $result = $applicator->applyToCampQuery($query, VacationListingFilter::fromRequest([
             'pillar' => 'camps',

@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 <div>
   <div wire:loading wire:target="checkout">
     <x-loading.overlay :message="__('checkout.please_wait_while_processing')" />
@@ -34,7 +35,7 @@
                             <div class="alert alert-warning mb-3" role="alert" id="dateSelectionAlert">
                                <i class="fas fa-calendar-alt me-2"></i>
                                @if($selectedDate)
-                                {{ str_replace('{date}', \Carbon\Carbon::parse($selectedDate)->format('F j, Y'), __('checkout.you_have_selected_date')) }}
+                                {{ str_replace('{date}', Carbon::parse($selectedDate)->format('F j, Y'), __('checkout.you_have_selected_date')) }}
                                @else
                                 @lang('checkout.please_select_a_date_to_proceed')
                                @endif

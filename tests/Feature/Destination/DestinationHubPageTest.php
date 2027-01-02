@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use App\Http\Middleware\DDoSProtectionMiddleware;
 
 class DestinationHubPageTest extends TestCase
 {
@@ -31,8 +33,8 @@ class DestinationHubPageTest extends TestCase
         Cache::forget('guiding_category_availability_v1');
 
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \App\Http\Middleware\DDoSProtectionMiddleware::class,
+            ThrottleRequests::class,
+            DDoSProtectionMiddleware::class,
         ]);
     }
 
@@ -91,8 +93,9 @@ class DestinationHubPageTest extends TestCase
         $response = $this->get(route('destination'));
 
         $response->assertOk();
-        $response->assertSee(__('destination.title'), false);
-        $response->assertSee(__('destination.header_sub_title'), false);
+        // Escaped: the copy contains "&", which the page correctly renders as &amp;.
+        $response->assertSee(__('destination.title'));
+        $response->assertSee(__('destination.header_sub_title'));
         $response->assertSee('cag-site-nav', false);
         $response->assertSee('cag-site-nav-shell', false);
         $response->assertSee('cag-site-nav--overlay', false);

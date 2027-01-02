@@ -1,0 +1,329 @@
+// Backoffice list pages rebuilt in the CRM layout (bookings: tours, camps, trips, vouchers;
+// customers; all listings): .bo-dtable is a real table on desktop and a card per row on phones.
+// The row actions and status menus are shared with the old pages, so they're restyled here.
+body.bo {
+  .bo-dlist-page { display: flex; flex-direction: column; gap: 16px; }
+
+  // ---- Figures above a list ----
+  .bo-stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+
+  .bo-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 16px;
+    border: 1px solid $bo-border;
+    border-radius: $bo-radius-lg;
+    background: $bo-surface;
+    box-shadow: $bo-shadow;
+  }
+
+  .bo-stat__label { font-size: 12px; color: $bo-muted; }
+  .bo-stat__value { font-size: 20px; font-weight: 600; color: $bo-text; font-variant-numeric: tabular-nums; }
+  .bo-stat__value--ok { color: $bo-success; }
+
+  .bo-field--narrow { flex: 0 0 90px; min-width: 90px !important; }
+
+  // ---- The table ----
+  .bo-dtable-wrap { overflow-x: auto; }
+
+  .bo-dtable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+
+    > thead th {
+      padding: 10px 12px;
+      border-bottom: 1px solid $bo-border;
+      background: $bo-surface;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-align: left;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: $bo-faint;
+    }
+
+    > tbody > tr > td {
+      padding: 12px 10px;
+      border-bottom: 1px solid $bo-border-row;
+      vertical-align: top;
+      color: $bo-text;
+    }
+
+    > tbody > tr:last-child > td { border-bottom: 0; }
+    > tbody > tr:hover > td { background: $bo-surface-hover; }
+    > tbody > tr:has(.dropdown-menu.show) > td { position: relative; z-index: 3; }
+    th.bo-num, td.bo-num { text-align: right; }
+    a { color: $bo-link; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .bo-empty { padding: 32px 16px; }
+  }
+
+  .bo-dtable td > .bo-strong,
+  .bo-dtable td > a.bo-strong { display: block; }
+  .bo-dtable .bo-ellipsis { display: block; max-width: 200px; }
+  .bo-dtable__sub { display: block; margin-top: 2px; font-size: 12px; color: $bo-muted; }
+  a.bo-dtable__sub { color: $bo-muted; }
+  .bo-dtable__id { width: 1%; }
+  .bo-dtable__id > .bo-strong { white-space: nowrap; }
+  .bo-dtable__date > .bo-strong, .bo-dtable__money > .bo-strong { white-space: nowrap; }
+  .bo-dtable__date, .bo-dtable__id { max-width: 130px; }
+  .bo-dtable__status { min-width: 130px; max-width: 170px; }
+  .bo-dtable__actions { width: 1%; min-width: 118px; text-align: right; white-space: nowrap; }
+  .bo-dtable__actions-h { width: 1%; }
+
+  .bo-dtable__history {
+    display: block;
+    max-width: 200px;
+    margin-top: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 11.5px;
+    line-height: 1.35;
+    text-align: left;
+    color: $bo-muted;
+    cursor: pointer;
+
+    &:hover { color: $bo-primary-ink; text-decoration: underline; }
+  }
+
+  .bo-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; }
+
+  // Small labels: checkout type, role, voucher kind, paid.
+  .bo-mini-tag {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: $bo-neutral-bg;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: $bo-muted;
+  }
+
+  .bo-mini-tag--guest, .bo-mini-tag--request, .bo-mini-tag--pending { background: $bo-warning-bg; color: $bo-warning; }
+  .bo-mini-tag--guide, .bo-mini-tag--ok { background: $bo-success-bg; color: $bo-success; }
+  .bo-mini-tag--provider, .bo-mini-tag--order { background: $bo-primary-soft; color: $bo-primary-ink; }
+  .bo-mini-tag--active { background: $bo-success-bg; color: $bo-success; }
+  .bo-mini-tag--draft { background: $bo-warning-bg; color: $bo-warning; }
+  .bo-mini-tag--type { background: $bo-info-bg; color: $bo-info; }
+
+  // Tour booking state.
+  .bo-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: $bo-neutral-bg;
+    color: $bo-muted;
+
+    &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  }
+
+  .bo-state--pending { background: $bo-warning-bg; color: $bo-warning; }
+  .bo-state--accepted { background: $bo-success-bg; color: $bo-success; }
+  .bo-state--rejected, .bo-state--cancelled { background: #fde4e4; color: #a52222; }
+
+  // Product cell: thumbnail, title, place, link.
+  .bo-product { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .bo-product__thumb { flex: none; width: 40px; height: 40px; border-radius: $bo-radius-sm; object-fit: cover; background: $bo-neutral-bg; }
+  .bo-product__thumb--empty { display: inline-block; }
+  .bo-product__body { min-width: 0; flex: 1 1 auto; }
+
+  .bo-product__open {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid $bo-border-input;
+    border-radius: $bo-radius-sm;
+    font-size: 12px;
+    color: $bo-text-2 !important;
+    text-decoration: none !important;
+
+    &:hover { background: $bo-surface-hover; }
+  }
+
+  .bo-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .bo-person__body { min-width: 0; }
+
+  // ---- Shared row actions (old partials), restyled as quiet icon buttons ----
+  .bo-dtable__actions {
+    // Up to three buttons a row, so a long set (camp requests have eight) wraps instead of
+    // pushing the table wider than the page.
+    .btn-group, .booking-table__actions-inline { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 106px; }
+    .booking-table__actions { display: inline-flex; align-items: flex-start; gap: 4px; }
+
+    .btn {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      margin: 0 !important;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 1px solid $bo-border-input !important;
+      border-radius: $bo-radius-sm !important;
+      background: $bo-surface;
+      box-shadow: none;
+      font-size: 12px;
+      color: $bo-text-2;
+
+      &:hover { background: $bo-surface-hover; color: $bo-primary-ink; }
+    }
+
+    .btn-success, .btn-outline-success { color: $bo-success; }
+    .btn-danger, .btn-outline-danger { color: #a52222; }
+    .btn-warning { background: $bo-warning-bg; color: $bo-warning; border-color: #f0d9a3 !important; }
+    .btn-outline-warning { color: #b7791f; }
+    .btn-outline-info, .btn-outline-primary { color: $bo-primary-ink; }
+    .btn-dark { color: $bo-text; }
+    .dropdown-menu { font-size: 13px; }
+  }
+
+  // Status menu of the CRM steps (shared partial): chips in the CRM colours.
+  .bo-dtable .js-status-dropdown-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: $bo-neutral-bg;
+    font-size: 12px;
+    font-weight: 600;
+    color: $bo-muted;
+
+    &::after { display: none; }
+    .fa-caret-down { margin-left: 2px !important; opacity: .6; }
+  }
+
+  .bo-dtable .js-status-dropdown-btn.btn-status-new { background: $bo-primary-soft; color: $bo-primary-ink; }
+  .bo-dtable .js-status-dropdown-btn.btn-status-clarifying { background: $bo-info-bg; color: $bo-info; }
+  .bo-dtable .js-status-dropdown-btn.btn-status-offer_sent { background: $bo-warning-bg; color: $bo-warning; }
+  .bo-dtable .js-status-dropdown-btn.btn-status-booked,
+  .bo-dtable .js-status-dropdown-btn.btn-status-completed { background: $bo-success-bg; color: $bo-success; }
+  .bo-dtable .js-status-dropdown-btn.btn-status-closed { background: #e6e4ee; color: $bo-text; }
+
+  .bo-dtable .js-status-summary {
+    display: block;
+    max-width: 200px;
+    margin-top: 4px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    text-align: left;
+    white-space: normal;
+    text-decoration: none;
+    color: $bo-muted !important;
+
+    .fa { display: none; }
+    &:hover { color: $bo-primary-ink !important; text-decoration: underline; }
+  }
+
+  // Search dropdowns in the create modals (their own page styles aren't on these pages).
+  #source-dropdown, #trip-dropdown, #guiding-dropdown {
+    border-radius: $bo-radius;
+    background: $bo-surface;
+    box-shadow: $bo-shadow-pop;
+
+    .source-card, .guiding-card { cursor: pointer; border-left: 0; border-right: 0; }
+    .source-card:hover, .guiding-card:hover { background: $bo-surface-hover; }
+  }
+
+  // ---- Laptops: a little tighter so every column fits without scrolling ----
+  @media (max-width: 1440px) {
+    .bo-dtable .bo-ellipsis { max-width: 160px; }
+    .bo-dtable > thead th, .bo-dtable > tbody > tr > td { padding-left: 8px; padding-right: 8px; }
+    .bo-dtable__status { min-width: 120px; max-width: 150px; }
+    .bo-dtable__sub { font-size: 11.5px; }
+  }
+
+  // ---- Phones: a card per row ----
+  @media (max-width: 1100px) {
+    .bo-dtable-wrap { overflow: visible; }
+
+    .bo-dtable {
+      display: block;
+
+      > thead { display: none; }
+      > tbody { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+
+      > tbody > tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 10px 14px;
+        padding: 12px 14px;
+        border: 1px solid $bo-border;
+        border-radius: $bo-radius-lg;
+        background: $bo-surface;
+      }
+
+      > tbody > tr:hover > td { background: none; }
+
+      > tbody > tr > td {
+        display: block;
+        width: auto !important;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        text-align: left !important;
+        white-space: normal;
+
+        &[data-label]::before {
+          content: attr(data-label);
+          display: block;
+          margin-bottom: 2px;
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: .05em;
+          text-transform: uppercase;
+          color: $bo-faint;
+        }
+      }
+
+      > tbody > tr > td.bo-empty { grid-column: 1 / -1; text-align: center !important; }
+      .bo-dtable__who, .bo-dtable__what, .bo-dtable__actions { grid-column: 1 / -1; }
+      .bo-dtable__actions { padding-top: 10px; border-top: 1px dashed $bo-border-row; }
+      .bo-dtable__actions .btn-group, .bo-dtable__actions .booking-table__actions,
+      .bo-dtable__actions .booking-table__actions-inline { flex-wrap: wrap; justify-content: flex-start; max-width: none; }
+      .bo-ellipsis { max-width: 100%; }
+      .bo-dtable__history, .js-status-summary { max-width: 100%; }
+    }
+  }
+}
+
+// All listings: wider title, facts line (guests, duration, images …).
+body.bo {
+  .bo-dtable .bo-ellipsis--wide { max-width: 380px; }
+  .bo-dtable__facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 11.5px; color: $bo-faint; }
+  .bo-dtable__facts .fa { margin-right: 2px; font-size: 10.5px; }
+  .bo-dtable__sub .bo-tag { margin-right: 4px; font-size: 11px; }
+  .bo-mini-tag--inactive { background: $bo-neutral-bg; color: $bo-muted; }
+
+  @media (max-width: 1440px) {
+    .bo-dtable .bo-ellipsis--wide { max-width: 300px; }
+  }
+
+  @media (max-width: 1100px) {
+    .bo-dtable .bo-ellipsis--wide { max-width: 100%; }
+  }
+}
+
+// Phones: range text above, the page links wrap instead of running off the screen.
+@media (max-width: 575.98px) {
+  body.bo .bo-caselist__foot { flex-wrap: wrap; gap: 8px; }
+  body.bo .bo-pager { max-width: 100%; }
+  body.bo .bo-pager nav > div:last-child { display: block !important; }
+  body.bo .bo-pager nav > div:last-child > div:first-child { display: none; }
+  body.bo .bo-pager .pagination { flex-wrap: wrap; row-gap: 4px; }
+}

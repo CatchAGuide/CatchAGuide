@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Employee extends Authenticatable
 {
@@ -49,7 +50,7 @@ class Employee extends Authenticatable
     /**
      * The employee who soft-deleted this record.
      */
-    public function deletedByUser(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function deletedByUser(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'deleted_by');
     }
@@ -57,7 +58,7 @@ class Employee extends Authenticatable
     /**
      * The employee who last reset this user's password.
      */
-    public function passwordResetByUser(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function passwordResetByUser(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'password_reset_by');
     }

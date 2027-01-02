@@ -5,6 +5,7 @@ namespace App\Console\Commands\CategoryPages;
 use App\Models\MonthlyHighlight;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Prep tool for docs/category-pages-data-consolidation-plan.md §14's "Phase 4 handoff" —
@@ -51,7 +52,7 @@ class RemapMonthlyHighlightCountryIdsCommand extends Command
                 DB::commit();
                 $this->info('Remap committed.');
             }
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             DB::rollBack();
             throw $e;
         }

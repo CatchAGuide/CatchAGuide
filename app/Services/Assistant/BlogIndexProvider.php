@@ -3,6 +3,7 @@
 namespace App\Services\Assistant;
 
 use App\Models\Thread;
+use Throwable;
 
 final class BlogIndexProvider
 {
@@ -69,7 +70,7 @@ final class BlogIndexProvider
             }
 
             return route('blog.thread.show', ['slug' => $thread->slug]);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             $prefix = app()->getLocale() === 'de' ? '/angelmagazin/' : '/fishing-magazine/';
 
             return url($prefix . $thread->slug);

@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Intervention\Image\Facades\Image;
+use Illuminate\Database\QueryException;
 
 class AdminCategoryCityController extends Controller
 {
@@ -30,9 +31,11 @@ class AdminCategoryCityController extends Controller
     ) {
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $rows = CategoryEntity::cities()->with(['country', 'region'])->paginate(25);
+        $rows = CategoryEntity::cities()->with(['country', 'region'])
+            ->when(filled($request->query('q')), fn ($query) => $query->search((string) $request->query('q')))
+            ->paginate(25)->withQueryString();
         $languagesByEntity = $this->languagesByEntity($rows->pluck('id'), CategoryPageEntityType::GEO_CITY);
 
         $data = compact('rows', 'languagesByEntity');
@@ -134,11 +137,11 @@ class AdminCategoryCityController extends Controller
 
             DB::commit();
 
-            return redirect()->back()->with('success', 'City Successfully Added!');
+            return redirect()->back()->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.city')]));
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
         }
@@ -424,11 +427,11 @@ class AdminCategoryCityController extends Controller
 
             DB::commit();
 
-            return redirect()->back()->with('success', 'City Successfully Updated!');
+            return redirect()->back()->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.city')]));
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Ooops Something went wrong. Please reload the page.']);
         }
@@ -455,7 +458,7 @@ class AdminCategoryCityController extends Controller
             $city->delete();
 
             DB::commit();
-            return redirect()->back()->with('success', 'City Successfully Deleted!');
+            return redirect()->back()->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.city')]));
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->back()->withErrors(['message' => 'Error deleting city']);

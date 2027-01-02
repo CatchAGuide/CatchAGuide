@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 use App\Models\Booking;
 use App\Mail\GuideReminder12Hours;
+use Throwable;
 
 class SendGuideReminders12Hours extends Command
 {
@@ -60,7 +61,7 @@ class SendGuideReminders12Hours extends Command
                     $this->info("Skipping duplicate 12-hour reminder for booking #{$booking->id} to {$guide->email}");
                     $skipped++;
                 }
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 Log::error('bookings:send-guide-reminders-12hrs failed', [
                     'booking_id' => $booking->id,
                     'error' => $e->getMessage(),

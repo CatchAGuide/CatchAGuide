@@ -96,6 +96,15 @@
             });
         </script>
 
+        @isset($case)
+            {{-- Offer opened from its CRM case (D31): the way back to the case. --}}
+            {{-- Cases exist only in the backoffice, so this uses its classes. --}}
+            <div class="bo-case__nav bo-offer-case">
+                <a href="{{ route('backoffice.sales.cases.show', $case) }}" class="bo-btn bo-btn--ghost">‹ {{ __('crm.offers.back_to_case') }}</a>
+                <span class="bo-muted">{{ __('crm.offers.in_case', ['number' => $case->case_number, 'name' => $case->customer_name ?? '–']) }}</span>
+            </div>
+        @endisset
+
         @livewire('admin.sales-document-builder', ['document' => $document])
     </div>
 </div>

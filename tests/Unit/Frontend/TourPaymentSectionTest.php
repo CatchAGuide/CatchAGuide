@@ -11,26 +11,30 @@ class TourPaymentSectionTest extends TestCase
         return dirname(__DIR__, 3).DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $relative);
     }
 
-    public function test_tour_page_payment_section_uses_highlight_and_method_cards(): void
+    public function test_tour_page_includes_the_payment_and_cancellation_card(): void
     {
         $blade = (string) file_get_contents($this->projectPath('resources/views/pages/guidings/newIndex.blade.php'));
+        $partial = (string) file_get_contents($this->projectPath('resources/views/pages/guidings/partials/tour-payment.blade.php'));
 
-        $this->assertStringContainsString('tour-payment', $blade);
-        $this->assertStringContainsString('tour-payment__highlight', $blade);
-        $this->assertStringContainsString('tour-payment__methods', $blade);
-        $this->assertStringContainsString('tour-payment__method', $blade);
-        $this->assertStringContainsString("@lang('booking.no_payment_now')", $blade);
-        $this->assertStringContainsString('$paymentMethods->isNotEmpty()', $blade);
+        $this->assertStringContainsString("@include('pages.guidings.partials.tour-payment')", $blade);
+        $this->assertStringContainsString('tour-payment__steps', $partial);
+        $this->assertStringContainsString('tour-payment__rules', $partial);
+        $this->assertStringContainsString('tour-payment__pay', $partial);
+        $this->assertStringContainsString("{{ __('booking.payment_card.title') }}", $partial);
+        $this->assertStringContainsString("{{ __('booking.how_you_can_pay') }}", $partial);
+        $this->assertStringNotContainsString('tour-payment__highlight', $partial);
         $this->assertStringNotContainsString('payment-icon me-2', $blade);
     }
 
-    public function test_tour_payment_scss_styles_method_grid(): void
+    public function test_tour_payment_scss_styles_the_two_column_card(): void
     {
         $scss = (string) file_get_contents($this->projectPath('resources/sass/page/guiding.scss'));
 
         $this->assertStringContainsString('.tour-payment', $scss);
-        $this->assertStringContainsString('&__highlight', $scss);
-        $this->assertStringContainsString('&__methods', $scss);
-        $this->assertStringContainsString('grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));', $scss);
+        $this->assertStringContainsString('&__steps', $scss);
+        $this->assertStringContainsString('&__rules', $scss);
+        $this->assertStringContainsString('&__note', $scss);
+        $this->assertStringContainsString('&__pay', $scss);
+        $this->assertStringNotContainsString('minmax(9.5rem, 1fr)', $scss);
     }
 }

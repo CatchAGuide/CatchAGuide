@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\Cacheable;
+use App\Traits\SearchableByName;
 
 class Target extends Model
 {
-    use HasFactory, Cacheable;
+    use HasFactory, Cacheable, SearchableByName;
 
     protected $fillable = [
         'name',

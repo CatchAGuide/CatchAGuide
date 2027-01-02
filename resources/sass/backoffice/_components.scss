@@ -1,0 +1,335 @@
+// The old admin's page views (Bootstrap 5 + the Sash theme) shown in the backoffice look:
+// these rules restyle their shared building blocks, so every module matches the mockup
+// without a second copy of its markup. Scoped to body.bo, the old /admin is untouched.
+
+body.bo {
+  // ---------- Page frame of the shared views ----------
+  .side-app,
+  .main-container,
+  .container-fluid.main-container {
+    padding: 0;
+    max-width: none;
+  }
+
+  .side-app > .main-container { display: flex; flex-direction: column; gap: 14px; }
+
+  .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin: 0 0 14px;
+    padding: 0;
+    min-height: 0;
+    border: 0;
+    background: none;
+
+    .breadcrumb { display: none; }
+  }
+
+  .page-title,
+  h1.page-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: $bo-text;
+  }
+
+  h1, h2, h3, h4, h5, h6,
+  .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: $bo-font;
+    color: $bo-text;
+  }
+
+  .text-muted { color: $bo-muted !important; }
+
+  // ---------- Cards ----------
+  .card {
+    border: 0;
+    border-radius: $bo-radius-lg;
+    background: $bo-surface;
+    box-shadow: $bo-shadow;
+    margin-bottom: 14px;
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 0;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid $bo-border-row;
+    background: none;
+  }
+
+  .card-header:first-child { border-radius: $bo-radius-lg $bo-radius-lg 0 0; }
+
+  .card-title,
+  .card-header h3,
+  .card-header h4,
+  .card-header h5 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: none;
+    color: $bo-text;
+
+    &::before { display: none; }
+  }
+
+  .card-body { padding: 16px; }
+
+  .card-footer {
+    padding: 12px 16px;
+    border-top: 1px solid $bo-border-row;
+    background: none;
+  }
+
+  // ---------- Tables ----------
+  .table {
+    margin-bottom: 0;
+    color: $bo-text;
+    border-color: $bo-border-row;
+    font-size: 13.5px;
+
+    > :not(caption) > * > * {
+      padding: 10px 12px;
+      border-bottom-color: $bo-border-row;
+      vertical-align: middle;
+    }
+
+    > thead > tr > th,
+    > thead > tr > td {
+      background: $bo-surface-soft;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: $bo-muted;
+      border-bottom: 0;
+      white-space: nowrap;
+    }
+
+    > tbody > tr:hover > * { background: $bo-surface-hover; }
+  }
+
+  .table-bordered > :not(caption) > * > * { border-width: 0 0 1px; }
+  .table-striped > tbody > tr:nth-of-type(odd) > * { --bs-table-accent-bg: transparent; }
+  .table-responsive { border-radius: $bo-radius-lg; }
+
+  // ---------- Buttons ----------
+  .btn {
+    border-radius: $bo-radius;
+    font-family: $bo-font;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: none;
+  }
+
+  .btn-sm { font-size: 13px; border-radius: $bo-radius-sm; }
+
+  .btn-primary {
+    background: $bo-primary;
+    border-color: $bo-primary;
+    color: #fff;
+
+    &:hover, &:focus { background: $bo-primary-strong; border-color: $bo-primary-strong; color: #fff; }
+  }
+
+  .btn-outline-primary {
+    border-color: $bo-border-input;
+    color: $bo-primary-strong;
+    background: $bo-surface;
+
+    &:hover, &.active { background: $bo-primary-soft; border-color: $bo-primary; color: $bo-primary-ink; }
+  }
+
+  .btn-secondary,
+  .btn-light {
+    background: $bo-surface;
+    border-color: $bo-border-input;
+    color: $bo-text;
+
+    &:hover { background: $bo-surface-hover; border-color: $bo-border-input; color: $bo-text; }
+  }
+
+  .btn-outline-secondary,
+  .btn-default {
+    background: $bo-surface;
+    border-color: $bo-border-input;
+    color: $bo-text-2;
+
+    &:hover, &.active { background: $bo-neutral-bg; color: $bo-text; border-color: $bo-border-input; }
+  }
+
+  .btn-success { background: $bo-success; border-color: $bo-success; color: #fff; }
+  .btn-danger { background: $bo-danger; border-color: $bo-danger; color: #fff; }
+  .btn-warning { background: #e8a317; border-color: #e8a317; color: #2f2b3d; }
+  .btn-info { background: $bo-info; border-color: $bo-info; color: #fff; }
+  .btn-outline-danger { border-color: #f1b8bb; color: $bo-danger; background: $bo-surface; }
+  .btn-outline-danger:hover { background: $bo-danger-bg; color: $bo-danger; }
+  .btn-outline-success { border-color: #a9dfc0; color: $bo-success; background: $bo-surface; }
+  .btn-outline-success:hover { background: $bo-success-bg; color: $bo-success; }
+  .btn-link { color: $bo-link; font-weight: 500; }
+
+  // Pill groups (filters) look like the mockup's chips.
+  .btn-group > .btn { border-radius: 0; }
+  .btn-group > .btn:first-child { border-radius: 17px 0 0 17px; }
+  .btn-group > .btn:last-child { border-radius: 0 17px 17px 0; }
+
+  // ---------- Forms ----------
+  .form-control,
+  .form-select,
+  .input-group-text {
+    font-family: $bo-font;
+    font-size: 14px;
+    color: $bo-text;
+    border: 1px solid $bo-border-input;
+    border-radius: $bo-radius;
+    background-color: $bo-surface;
+    box-shadow: none;
+  }
+
+  .form-control,
+  .form-select { min-height: 38px; }
+
+  .form-control-sm,
+  .form-select-sm { min-height: 32px; font-size: 13px; }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: $bo-primary;
+    box-shadow: 0 0 0 3px rgba(110, 98, 229, .15);
+  }
+
+  .form-label,
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: $bo-text-2;
+  }
+
+  .form-check-input:checked { background-color: $bo-primary; border-color: $bo-primary; }
+  .form-switch .form-check-input:focus { box-shadow: 0 0 0 3px rgba(110, 98, 229, .15); }
+
+  .select2-container--default .select2-selection--single,
+  .select2-container--default .select2-selection--multiple {
+    min-height: 38px;
+    border: 1px solid $bo-border-input;
+    border-radius: $bo-radius;
+  }
+
+  .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 36px; }
+  .select2-container--default .select2-selection--single .select2-selection__arrow { height: 36px; }
+  .select2-container--default .select2-results__option--highlighted[aria-selected] { background: $bo-primary; }
+  .select2-dropdown { border-color: $bo-border-input; border-radius: $bo-radius; }
+
+  // ---------- Badges, alerts ----------
+  .badge {
+    font-family: $bo-font;
+    font-weight: 600;
+    font-size: 11.5px;
+    border-radius: 5px;
+    padding: 3px 7px;
+  }
+
+  .badge.bg-primary, .bg-primary-transparent { background: $bo-primary-soft !important; color: $bo-primary-ink !important; }
+  .badge.bg-success, .bg-success-transparent { background: $bo-success-bg !important; color: $bo-success !important; }
+  .badge.bg-info, .bg-info-transparent { background: $bo-info-bg !important; color: $bo-info !important; }
+  .badge.bg-warning, .bg-warning-transparent { background: $bo-warning-bg !important; color: $bo-warning !important; }
+  .badge.bg-danger, .bg-danger-transparent { background: $bo-danger-bg !important; color: $bo-danger !important; }
+  .badge.bg-secondary, .badge.bg-light, .badge.bg-dark { background: $bo-neutral-bg !important; color: $bo-text-2 !important; }
+
+  .alert {
+    border: 0;
+    border-radius: $bo-radius;
+    font-size: 13.5px;
+  }
+
+  .alert-success { background: $bo-success-bg; color: $bo-success; }
+  .alert-danger { background: $bo-danger-bg; color: $bo-danger; }
+  .alert-warning { background: $bo-warning-bg; color: $bo-warning; }
+  .alert-info { background: $bo-info-bg; color: $bo-info; }
+
+  // ---------- Tabs, pagination, dropdowns, modals ----------
+  .nav-tabs {
+    gap: 4px;
+    border-bottom: 1px solid $bo-border;
+
+    .nav-link {
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: $bo-muted;
+      background: none;
+
+      &.active, &:hover { color: $bo-primary-ink; border-bottom-color: $bo-primary; background: none; }
+    }
+  }
+
+  .nav-pills .nav-link {
+    border-radius: 17px;
+    color: $bo-text-2;
+
+    &.active { background: $bo-primary-soft; color: $bo-primary-ink; font-weight: 600; }
+  }
+
+  .pagination {
+    gap: 4px;
+
+    .page-link {
+      border: 1px solid $bo-border-input;
+      border-radius: $bo-radius-sm;
+      color: $bo-text-2;
+      font-size: 13px;
+    }
+
+    .page-item.active .page-link { background: $bo-primary; border-color: $bo-primary; color: #fff; }
+    .page-item.disabled .page-link { color: $bo-faint; }
+  }
+
+  .dropdown-menu {
+    border: 1px solid $bo-border;
+    border-radius: $bo-radius-lg;
+    box-shadow: $bo-shadow-pop;
+    font-size: 13.5px;
+  }
+
+  .dropdown-item:hover,
+  .dropdown-item:focus { background: $bo-surface-hover; color: $bo-text; }
+
+  .modal-content {
+    border: 0;
+    border-radius: $bo-radius-lg;
+    box-shadow: $bo-shadow-pop;
+  }
+
+  .modal-header,
+  .modal-footer { border-color: $bo-border-row; }
+  .modal-title { font-size: 16px; font-weight: 600; }
+
+  // ---------- DataTables ----------
+  .dataTables_wrapper {
+    font-size: 13.5px;
+
+    .dataTables_filter input,
+    .dataTables_length select {
+      border: 1px solid $bo-border-input;
+      border-radius: $bo-radius;
+      min-height: 34px;
+    }
+
+    .dataTables_info { color: $bo-muted; }
+  }
+
+  // Sash leftovers that would fight the shell.
+  .app-content,
+  .main-content { margin: 0; padding: 0; }
+  #back-to-top { display: none !important; }
+}

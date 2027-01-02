@@ -1,3 +1,4 @@
+@use('App\Domain\CategoryPage\CategoryPageScope')
 @php
     $scopes = $scopes ?? [];
     $activeScope = $activeScope ?? ($scopes[0] ?? 'tours');
@@ -16,7 +17,7 @@
                     <button type="button"
                         class="category-editor__tab scope-tab {{ $activeScope === $scope ? 'is-active' : '' }} {{ $filled ? 'is-filled' : 'is-empty' }}"
                         data-scope="{{ $scope }}">
-                        {{ \App\Domain\CategoryPage\CategoryPageScope::label($scope) }}
+                        {{ CategoryPageScope::label($scope) }}
                     </button>
                 @endforeach
             </div>

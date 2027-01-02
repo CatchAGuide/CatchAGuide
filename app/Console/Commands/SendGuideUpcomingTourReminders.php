@@ -8,6 +8,7 @@ use App\Models\Guide;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\Guide\GuideUpcomingTourMail;
+use Exception;
 
 class SendGuideUpcomingTourReminders extends Command
 {
@@ -37,7 +38,8 @@ class SendGuideUpcomingTourReminders extends Command
         // Find bookings that are scheduled to happen in 48 hours and have been accepted
         $targetDate = Carbon::now()->addHours(48)->toDateString();
         
-        $bookings = Booking::where('status', 'accepted')
+        $bookings = Booking::with('guiding.user')
+            ->where('status', 'accepted')
             ->whereDate('book_date', $targetDate)
             ->get();
             
@@ -45,8 +47,8 @@ class SendGuideUpcomingTourReminders extends Command
         
         foreach ($bookings as $booking) {
             $guide = $booking->guiding;
-            
-            if ($guide) {
+
+            if ($guide && $guide->user && $guide->user->email) {
                 $this->info("Sending reminder to guide {$guide->user->firstname} {$guide->user->lastname} for booking #{$booking->id}");
                 
                 try {
@@ -54,7 +56,7 @@ class SendGuideUpcomingTourReminders extends Command
                         Mail::to($guide->user->email)->locale($guide->user->language ?? app()->getLocale())->send(new GuideUpcomingTourMail($guide, $booking));
                         $this->info("Reminder sent successfully.");
                     }
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                     $this->error("Failed to send reminder: {$e->getMessage()}");
                 }
             }

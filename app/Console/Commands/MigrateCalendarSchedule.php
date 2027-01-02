@@ -9,6 +9,7 @@ use App\Models\Guiding;
 use App\Models\Booking;
 use App\Services\CalendarScheduleService;
 use Carbon\Carbon;
+use Exception;
 
 /**
  * Calendar Schedule Migration Command
@@ -211,7 +212,7 @@ class MigrateCalendarSchedule extends Command
                     $tableRef = $booking->is_guest ? 'user_guests' : 'users';
                     $note .= " ({$userType} not found) [{$tableRef}.id={$booking->user_id}]";
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $userType = $booking->is_guest ? 'Guest' : 'User';
                 $tableRef = $booking->is_guest ? 'user_guests' : 'users';
                 $note .= " ({$userType} error: {$e->getMessage()}) [{$tableRef}.id={$booking->user_id}]";

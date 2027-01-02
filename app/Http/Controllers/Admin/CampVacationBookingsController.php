@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\DoneReason;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreManualCampVacationBookingRequest;
 use App\Models\Camp;
@@ -16,11 +15,18 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
+use App\Services\Backoffice\Lists\VacationRequestList;
+use App\Support\Backoffice\AdminShell;
 
 class CampVacationBookingsController extends Controller
 {
-    public function index(BookingStatusHistory $history)
+    public function index(BookingStatusHistory $history, Request $request, VacationRequestList $list)
     {
+        if (AdminShell::isBackoffice()) {
+            return view('backoffice.pages.bookings.requests', $list->camps($request) + ['kind' => 'camp']);
+        }
+
         $bookingRequests = CampVacationBooking::query()
             ->whereIn('source_type', [CampVacationBooking::SOURCE_CAMP, CampVacationBooking::SOURCE_VACATION])
             ->with(['review', 'latestStatusChange.employee'])
@@ -61,15 +67,13 @@ class CampVacationBookingsController extends Controller
     public function updateStatus(Request $request, CampVacationBooking $campVacationBooking, BookingStatusHistory $history)
     {
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:open,in_process,done'],
-            'done_reason' => ['nullable', Rule::enum(DoneReason::class)],
+            'status' => ['required', 'string', Rule::in(array_keys(CampVacationBooking::statusOptions()))],
         ]);
 
         $history->change(
             $campVacationBooking,
             $validated['status'],
             $request->user('employees'),
-            doneReason: DoneReason::tryFrom((string) ($validated['done_reason'] ?? '')),
         );
 
         if ($request->wantsJson()) {
@@ -77,14 +81,14 @@ class CampVacationBookingsController extends Controller
                 'success' => true,
                 'status' => $campVacationBooking->status,
                 'status_label' => $campVacationBooking->statusLabel(),
-                'done_reason' => $campVacationBooking->doneReason()?->value,
+                'done_reason' => null,
                 'status_summary' => $history->summary($campVacationBooking),
             ]);
         }
 
         return redirect()
             ->route('admin.camp-vacation-bookings.index')
-            ->with('success', 'Status updated.');
+            ->with('success', __('admin.flash.status_updated'));
     }
 
     public function storeManual(StoreManualCampVacationBookingRequest $request, BookingStatusHistory $history)
@@ -122,7 +126,7 @@ class CampVacationBookingsController extends Controller
                 'phone_country_code' => $data['phone_country_code'] ?? null,
                 'phone' => $data['phone'] ?? null,
                 'message' => $data['message'] ?? null,
-                'status' => $data['status'] ?? CampVacationBooking::STATUS_OPEN,
+                'status' => $data['status'] ?? CampVacationBooking::STATUS_NEW,
             ]);
 
             $history->created($booking, $request->user('employees'));
@@ -130,7 +134,7 @@ class CampVacationBookingsController extends Controller
 
         return redirect()
             ->route('admin.camp-vacation-bookings.index')
-            ->with('success', 'Camp/Vacation booking request created successfully.');
+            ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.camp_request')]));
     }
 
     public function searchSources(Request $request)
@@ -214,7 +218,7 @@ class CampVacationBookingsController extends Controller
         if (empty($booking->email)) {
             return redirect()
                 ->route('admin.camp-vacation-bookings.index')
-                ->with('error', 'This booking request does not have a valid recipient email.');
+                ->with('error', __('admin.flash.no_recipient'));
         }
 
         try {
@@ -222,10 +226,10 @@ class CampVacationBookingsController extends Controller
                 $message->to($booking->email, $booking->name ?? null)
                     ->subject($validated['subject']);
             });
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             return redirect()
                 ->route('admin.camp-vacation-bookings.index')
-                ->with('error', 'Failed to send reply email. Please try again.');
+                ->with('error', __('admin.flash.reply_failed'));
         }
 
         EmailLog::create([
@@ -245,7 +249,7 @@ class CampVacationBookingsController extends Controller
 
         return redirect()
             ->route('admin.camp-vacation-bookings.index')
-            ->with('success', 'Reply sent successfully to ' . e($booking->email) . '.');
+            ->with('success', __('admin.flash.reply_sent', ['email' => e($booking->email)]));
     }
 
     public function sendReviewRequest(Request $request, CampVacationBooking $campVacationBooking, VacationReviewService $reviews)
@@ -257,7 +261,7 @@ class CampVacationBookingsController extends Controller
 
         try {
             $sent = $reviews->sendRequest($campVacationBooking);
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             report($exception);
 
             return redirect()->to($back)->with('error', __('admin.vacation_reviews.request_failed'));

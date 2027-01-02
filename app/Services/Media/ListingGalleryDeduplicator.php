@@ -2,6 +2,8 @@
 
 namespace App\Services\Media;
 
+use Closure;
+
 /**
  * Collapse duplicate listing gallery entries caused by re-saving existing previews.
  *
@@ -15,7 +17,7 @@ class ListingGalleryDeduplicator
 {
     public function __construct(
         private readonly ListingGalleryRetention $retention,
-        private readonly ?\Closure $existsChecker = null,
+        private readonly ?Closure $existsChecker = null,
     ) {}
 
     /**

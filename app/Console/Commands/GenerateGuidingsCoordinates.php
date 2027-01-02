@@ -6,6 +6,7 @@ use GuzzleHttp\Client;
 use App\Models\Guiding;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class GenerateGuidingsCoordinates extends Command
 {
@@ -86,7 +87,7 @@ class GenerateGuidingsCoordinates extends Command
                 // Sleep to avoid hitting API rate limits
                 sleep(1);
                 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $errors++;
                 $this->error("✗ Error processing guiding ID: {$guiding->id} - {$e->getMessage()}");
                 Log::error('Generate Coordinates Error', [
@@ -123,7 +124,7 @@ class GenerateGuidingsCoordinates extends Command
         $this->info("Testing Google Maps API key...");
         
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new Client();
             $response = $client->get('https://maps.googleapis.com/maps/api/geocode/json', [
                 'query' => [
                     'address' => 'London, UK',
@@ -146,7 +147,7 @@ class GenerateGuidingsCoordinates extends Command
                 return true; // Continue with alternative services
             }
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->warn("✗ Failed to test Google Maps API: {$e->getMessage()}");
             $this->info("Will use alternative geocoding services.");
             return true; // Continue with alternative services
@@ -221,7 +222,7 @@ class GenerateGuidingsCoordinates extends Command
     private function getCoordinatesFromNominatim($guiding, $searchString)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new Client();
             
             // Use OpenStreetMap Nominatim API (free, no API key required)
             $response = $client->get('https://nominatim.openstreetmap.org/search', [
@@ -266,7 +267,7 @@ class GenerateGuidingsCoordinates extends Command
                 return false;
             }
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Nominatim API Error', [
                 'guiding_id' => $guiding->id,
                 'location' => $searchString,
@@ -326,7 +327,7 @@ class GenerateGuidingsCoordinates extends Command
                 return $this->getCoordinatesDirect($guiding, $searchString);
             }
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Google Coordinates Generation Error', [
                 'guiding_id' => $guiding->id,
                 'location' => $searchString,
@@ -385,7 +386,7 @@ class GenerateGuidingsCoordinates extends Command
     private function getCoordinatesDirect($guiding, $searchString)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new Client();
             
             // Use Google Geocoding API to get coordinates
             $response = $client->get('https://maps.googleapis.com/maps/api/geocode/json', [
@@ -439,7 +440,7 @@ class GenerateGuidingsCoordinates extends Command
                 return false;
             }
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Direct Google Geocoding API Error', [
                 'guiding_id' => $guiding->id,
                 'location' => $searchString,

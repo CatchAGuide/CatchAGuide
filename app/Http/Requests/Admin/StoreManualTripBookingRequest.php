@@ -27,9 +27,10 @@ class StoreManualTripBookingRequest extends FormRequest
             'message' => ['nullable', 'string'],
 
             'status' => ['nullable', 'string', 'in:' . implode(',', [
-                TripBooking::STATUS_OPEN,
-                TripBooking::STATUS_IN_PROCESS,
-                TripBooking::STATUS_DONE,
+                TripBooking::STATUS_NEW,
+                TripBooking::STATUS_CLARIFYING,
+                TripBooking::STATUS_OFFER_SENT,
+                TripBooking::STATUS_BOOKED,
             ])],
         ];
     }

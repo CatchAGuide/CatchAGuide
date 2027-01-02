@@ -40,7 +40,7 @@ class Handler extends ExceptionHandler
         });
 
         $this->renderable(function (TokenMismatchException $exception, $request) {
-            if ($request->is('admin/*')) {
+            if ($request->is('admin/*', 'backoffice/*')) {
                 // Handle admin routes
                 return redirect()->route('admin.auth.logins')
                     ->with('error', __('Sorry, your session has expired.'));

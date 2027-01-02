@@ -15,6 +15,10 @@ use App\Services\Media\MediaUrlResolver;
 use App\Services\Media\MediaWriteStorageResolver;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image;
+use GuzzleHttp\Client;
+use Illuminate\Support\Facades\Log;
+use App\Models\Location;
+use Illuminate\Http\Request;
 
 if (!function_exists('two')) {
     function two($number) {
@@ -408,7 +412,7 @@ if (! function_exists('asset')) {
                     return media_url($path);
                 }
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Application not fully booted; fall through to default asset URL.
         }
 
@@ -420,7 +424,7 @@ if (!function_exists('getCoordinatesFromLocation')) {
     function getCoordinatesFromLocation(string $location, bool $cityCheck = false): ?array 
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new Client();
             $response = $client->get('https://maps.googleapis.com/maps/api/geocode/json', [
                 'query' => [
                     'address' => $location,
@@ -474,8 +478,8 @@ if (!function_exists('getCoordinatesFromLocation')) {
 
                 return $parsedResult;
             }
-        } catch (\Exception $e) {
-            \Log::error('Google Maps API error: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Google Maps API error: ' . $e->getMessage());
         }
 
         return null;
@@ -489,7 +493,7 @@ if (!function_exists('getLocationDetailsGoogle')) {
 
         // First check in the locations table using JSON key lookups for translated variants
         try {
-            $location = \App\Models\Location::where(function($query) use ($city, $country, $region) {
+            $location = Location::where(function($query) use ($city, $country, $region) {
                 // Allow direct English matches first
                 if (!empty($city)) {
                     $query->orWhere('city', $city);
@@ -525,8 +529,8 @@ if (!function_exists('getLocationDetailsGoogle')) {
                     'region' => $location->region
                 ];
             }
-        } catch (\Exception $e) {
-            \Log::error('Location JSON lookup error: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Location JSON lookup error: ' . $e->getMessage());
         }
 
         // If not found in DB, try to translate using Gemini
@@ -560,8 +564,8 @@ if (!function_exists('getLocationDetailsGoogle')) {
                         'region' => $resolved['region'] ?? null,
                     ];
                 }
-            } catch (\Exception $e) {
-                \Log::error('Google Places fallback error in getLocationDetailsGoogle: ' . $e->getMessage());
+            } catch (Exception $e) {
+                Log::error('Google Places fallback error in getLocationDetailsGoogle: ' . $e->getMessage());
             }
         }
 
@@ -577,7 +581,7 @@ if (! function_exists('guidingLocationGeoParams')) {
      */
     function guidingLocationGeoParams($request): array
     {
-        if (! $request instanceof \Illuminate\Http\Request) {
+        if (! $request instanceof Request) {
             return [];
         }
 
@@ -610,7 +614,7 @@ if (!function_exists('getLocationDetails')) {
         }
 
         // First check in the locations table
-        $location = \App\Models\Location::where(function($query) use ($searchString) {
+        $location = Location::where(function($query) use ($searchString) {
             $query->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(translation, '$.city')) = ?", [$searchString])
                   ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(translation, '$.city')) LIKE ?", ['%' . $searchString . '%'])
                   ->orWhereRaw("JSON_UNQUOTE(JSON_EXTRACT(translation, '$.country')) = ?", [$searchString])
@@ -632,7 +636,7 @@ if (!function_exists('getLocationDetails')) {
         }
 
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new Client();
             
             $placeId = null;
             // First try with regions (countries) if the search string is short (likely a country name)
@@ -779,7 +783,7 @@ if (!function_exists('getLocationDetails')) {
                         }
 
                         if (!empty($translation['city']) || !empty($translation['country'])) {
-                            \App\Models\Location::updateOrCreate(
+                            Location::updateOrCreate(
                                 [
                                     'city' => $location['city'],
                                     'country' => $location['country'],
@@ -799,8 +803,8 @@ if (!function_exists('getLocationDetails')) {
                     }
                 }
             }
-        } catch (\Exception $e) {
-            \Log::error('Google Places API Error: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Google Places API Error: ' . $e->getMessage());
         }
 
         return null;

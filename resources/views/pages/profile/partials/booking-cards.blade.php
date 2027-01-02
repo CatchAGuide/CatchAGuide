@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @if($bookings && $bookings->count() > 0)
     <!-- My Bookings -->
     @foreach($bookings as $index => $booking)
@@ -5,8 +6,8 @@
              data-completed="{{ 
                 $booking->status == 'accepted' && 
                 (
-                    ($booking->calendar_schedule && \Carbon\Carbon::parse($booking->calendar_schedule->date)->isPast()) ||
-                    ($booking->blocked_event && \Carbon\Carbon::parse($booking->blocked_event->from)->isPast())
+                    ($booking->calendar_schedule && Carbon::parse($booking->calendar_schedule->date)->isPast()) ||
+                    ($booking->blocked_event && Carbon::parse($booking->blocked_event->from)->isPast())
                 ) ? 'true' : 'false' 
              }}"
              data-created="{{ $booking->created_at->getTimestamp() }}"
@@ -63,9 +64,9 @@
                             <h6>Trip Date</h6>
                             <p>
                                 @if($booking->calendar_schedule)
-                                    {{ \Carbon\Carbon::parse($booking->calendar_schedule->date)->format('D, M j, Y') }}
+                                    {{ Carbon::parse($booking->calendar_schedule->date)->format('D, M j, Y') }}
                                 @elseif($booking->blocked_event)
-                                    {{ \Carbon\Carbon::parse($booking->blocked_event->from)->format('D, M j, Y') }}
+                                    {{ Carbon::parse($booking->blocked_event->from)->format('D, M j, Y') }}
                                 @else
                                     <span class="text-danger">Cancelled</span>
                                 @endif
@@ -141,8 +142,8 @@
              data-completed="{{ 
                 $booking->status == 'accepted' && 
                 (
-                    ($booking->calendar_schedule && \Carbon\Carbon::parse($booking->calendar_schedule->date)->isPast()) ||
-                    ($booking->blocked_event && \Carbon\Carbon::parse($booking->blocked_event->from)->isPast())
+                    ($booking->calendar_schedule && Carbon::parse($booking->calendar_schedule->date)->isPast()) ||
+                    ($booking->blocked_event && Carbon::parse($booking->blocked_event->from)->isPast())
                 ) ? 'true' : 'false' 
              }}"
              data-created="{{ $booking->created_at->getTimestamp() }}"
@@ -199,9 +200,9 @@
                             <h6>Trip Date</h6>
                             <p>
                                 @if($booking->calendar_schedule)
-                                    {{ \Carbon\Carbon::parse($booking->calendar_schedule->date)->format('D, M j, Y') }}
+                                    {{ Carbon::parse($booking->calendar_schedule->date)->format('D, M j, Y') }}
                                 @elseif($booking->blocked_event)
-                                    {{ \Carbon\Carbon::parse($booking->blocked_event->from)->format('D, M j, Y') }}
+                                    {{ Carbon::parse($booking->blocked_event->from)->format('D, M j, Y') }}
                                 @else
                                     <span class="text-danger">Not Available</span>
                                 @endif

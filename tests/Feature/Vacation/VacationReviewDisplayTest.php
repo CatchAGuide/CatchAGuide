@@ -92,7 +92,7 @@ class VacationReviewDisplayTest extends TestCase
             'phone' => '1700000000',
             'message' => 'Test request',
             'language' => 'de',
-            'status' => CampVacationBooking::STATUS_DONE,
+            'status' => CampVacationBooking::STATUS_CLOSED,
         ], $attributes));
     }
 
@@ -238,7 +238,7 @@ class VacationReviewDisplayTest extends TestCase
     {
         $this->actingAsEmployee();
         $open = $this->doneCampBooking();
-        $inProcess = $this->doneCampBooking(['status' => CampVacationBooking::STATUS_IN_PROCESS, 'email' => 'in-process@example.com']);
+        $inProcess = $this->doneCampBooking(['status' => CampVacationBooking::STATUS_CLARIFYING, 'email' => 'in-process@example.com']);
 
         $this->get(route('admin.vacation-reviews.index', ['tab' => 'open']))
             ->assertOk()
@@ -330,7 +330,7 @@ class VacationReviewDisplayTest extends TestCase
             'phone' => '1700000001',
             'message' => 'Test request',
             'language' => 'en',
-            'status' => TripBooking::STATUS_DONE,
+            'status' => TripBooking::STATUS_CLOSED,
         ]);
 
         $this->post(route('admin.trip-bookings.review-request', $booking), ['return' => 'reviews'])

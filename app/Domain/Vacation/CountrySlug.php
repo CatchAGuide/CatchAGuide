@@ -3,6 +3,7 @@
 namespace App\Domain\Vacation;
 
 use App\Services\Location\CountryResolver;
+use Throwable;
 
 /**
  * Canonical country URL segment helper.
@@ -84,7 +85,7 @@ final class CountrySlug
     {
         try {
             $resolver = app(CountryResolver::class);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return [];
         }
 

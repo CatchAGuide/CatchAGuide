@@ -10,6 +10,9 @@ use App\Models\Guiding;
 use App\Models\Trip;
 use App\Models\TripBooking;
 use App\Models\User;
+use App\Services\Backoffice\Lists\CollectionPage;
+use App\Services\Backoffice\Lists\ListRequest;
+use App\Support\Backoffice\AdminShell;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -24,6 +27,10 @@ class ConsolidatedListingsController extends Controller
 
     public function index(Request $request)
     {
+        if (AdminShell::isBackoffice()) {
+            return $this->backofficeIndex($request);
+        }
+
         $filters = $this->normalizeFilters($request);
 
         $rows = $this->buildRows($filters);
@@ -39,6 +46,42 @@ class ConsolidatedListingsController extends Controller
             'filters' => $filters,
             'typeOptions' => $this->typeOptions(),
             'statusOptions' => $this->statusOptions(),
+        ]);
+    }
+
+    /**
+     * Backoffice › Listings › All listings: one type at a time (pills with counts), search, status
+     * and bookings filters, paged on the server (the old page hands every row to DataTables).
+     */
+    private function backofficeIndex(Request $request)
+    {
+        $types = array_keys($this->typeOptions());
+        $statuses = array_filter($this->statusOptions(), fn (string $key) => $key !== '', ARRAY_FILTER_USE_KEY);
+        $filters = ListRequest::from($request, array_keys($statuses), ['bookings' => ['1', '0'], 'type' => $types]);
+        $type = $filters->get('type');
+
+        $rows = $this->buildRows([
+            'types' => $types,
+            'status' => $filters->status,
+            'has_bookings' => $filters->get('bookings') === null ? null : $filters->get('bookings') === '1',
+            'price_min' => null,
+            'price_max' => null,
+            'q' => mb_strtolower($filters->q),
+            'owner_q' => '',
+        ])->sortByDesc(fn (array $r) => (int) ($r['created_at_ts'] ?? 0))->values();
+
+        $typeCounts = $rows->countBy('type')->all();
+        if ($type !== null) {
+            $rows = $rows->where('type', $type)->values();
+        }
+
+        return view('backoffice.pages.listings.index', [
+            'rows' => CollectionPage::make($rows, $filters->perPage, $request),
+            'filters' => $filters,
+            'type' => $type,
+            'typeOptions' => $this->typeOptions(),
+            'typeCounts' => $typeCounts,
+            'statusOptions' => $statuses,
         ]);
     }
 
@@ -153,19 +196,19 @@ class ConsolidatedListingsController extends Controller
             }
 
             if ($filters['q'] !== '') {
-                $hay = strtolower(implode(' ', array_filter([
+                $hay = mb_strtolower(implode(' ', array_filter([
                     $r['title'] ?? null,
                     $r['description'] ?? null,
                     $r['location'] ?? null,
                     $r['owner_name'] ?? null,
                 ])));
-                if (strpos($hay, $filters['q']) === false) {
+                if (! str_contains($hay, $filters['q'])) {
                     return false;
                 }
             }
 
             if ($filters['owner_q'] !== '') {
-                $owner = strtolower((string) ($r['owner_name'] ?? ''));
+                $owner = mb_strtolower((string) ($r['owner_name'] ?? ''));
                 if ($owner === '' || strpos($owner, $filters['owner_q']) === false) {
                     return false;
                 }
@@ -686,8 +729,9 @@ class ConsolidatedListingsController extends Controller
         $priceMin = is_numeric($priceMin) ? (float) $priceMin : null;
         $priceMax = is_numeric($priceMax) ? (float) $priceMax : null;
 
-        $q = strtolower(trim((string) $request->input('q', '')));
-        $ownerQ = strtolower(trim((string) $request->input('owner_q', '')));
+        // mb_: strtolower leaves Ä/Ö/Ü as they are, so "österreich" would never match "Österreich".
+        $q = mb_strtolower(trim((string) $request->input('q', '')));
+        $ownerQ = mb_strtolower(trim((string) $request->input('owner_q', '')));
 
         return [
             'types' => $types,

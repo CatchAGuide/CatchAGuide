@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Alle Kategorien')
+@section('title', __('admin.page_titles.blog_categories'))
 
 @section('content')
     <div class="side-app">
@@ -26,7 +26,7 @@
                 <div class="col-lg-12">
                     <div class="card">
                         <div class="card-header">
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCategoryModal">Kategorie erstellen</button>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCategoryModal">{{ __('admin.page_titles.category_create') }}</button>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
@@ -35,7 +35,7 @@
                                     <tr>
                                         <th class="wd-15p border-bottom-0">Name</th>
                                         <th class="wd-15p border-bottom-0">Slug</th>
-                                        <th class="wd-5p border-bottom-0">Aktionen</th>
+                                        <th class="wd-5p border-bottom-0">{{ __('admin.legacy.actions') }}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -62,7 +62,7 @@
                                             <div class="modal-dialog">
                                                 <div class="modal-content">
                                                     <div class="modal-header">
-                                                        <h5 class="modal-title" id="editCategoryModalLabel-{{ $category->id }}">Kategorie #{{ $category->id }} editieren</h5>
+                                                        <h5 class="modal-title" id="editCategoryModalLabel-{{ $category->id }}">{{ __('admin.legacy.category_edit', ['id' => $category->id]) }}</h5>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                     </div>
                                                     <form action="{{ route('admin.blog.categories.update', $category) }}" method="POST">
@@ -82,8 +82,8 @@
                                                             </div>
                                                         </div>
                                                         <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">abbrechen</button>
-                                                            <button type="submit" class="btn btn-primary">Speichern</button>
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('admin.legacy.cancel') }}</button>
+                                                            <button type="submit" class="btn btn-primary">{{ __('admin.legacy.save') }}</button>
                                                         </div>
                                                     </form>
                                                 </div>
@@ -106,7 +106,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="createCategoryModalLabel">Kategorie erstellen</h5>
+                        <h5 class="modal-title" id="createCategoryModalLabel">{{ __('admin.page_titles.category_create') }}</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <form action="{{ route('admin.blog.categories.store') }}" method="POST">
@@ -124,8 +124,8 @@
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">abbrechen</button>
-                            <button type="submit" class="btn btn-primary">Erstellen</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('admin.legacy.cancel') }}</button>
+                            <button type="submit" class="btn btn-primary">{{ __('admin.legacy.create') }}</button>
                         </div>
                     </form>
                 </div>

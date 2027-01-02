@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use App\Traits\Cacheable;
+use Illuminate\Support\Str;
 
 class Thread extends Model
 {
@@ -34,7 +35,7 @@ class Thread extends Model
 
     public function getThumbnailPath()
     {
-        $thumbnail_path = \Str::replace('public', 'storage', $this->thumbnail_path);
+        $thumbnail_path = Str::replace('public', 'storage', $this->thumbnail_path);
 
         return url('/'.$thumbnail_path);
     }

@@ -1,0 +1,111 @@
+// The offer builder (livewire/admin/sales-document-builder) in the backoffice: the CRM mockup's
+// colours, type and cards over the builder's own layout. The builder is shared with the old /admin,
+// whose look comes from resources/sass/admin/_sales-builder.scss; nothing here reaches it, because
+// this file is only in backoffice.css and every rule is under body.bo.
+
+body.bo {
+  .sb {
+    max-width: none;
+    padding-block: 0 32px;
+    font-family: $bo-font;
+    color: $bo-text;
+  }
+
+  // The shell's header already has the breadcrumb.
+  .sb-crumbs { display: none; }
+
+  .sb-title { font-size: 22px; font-weight: 600; color: $bo-text; }
+
+  .sb-step {
+    border-color: $bo-border;
+    background: $bo-surface;
+    color: $bo-muted;
+    font-weight: 500;
+
+    &.is-done { border-color: transparent; background: $bo-primary-soft; color: $bo-primary-ink; }
+    &.is-now { border-color: transparent; background: $bo-gradient; color: #fff; box-shadow: $bo-shadow-active; }
+  }
+
+  .sb-step-arrow { color: $bo-faint; }
+
+  .sb-panel {
+    gap: 14px;
+    padding: 18px 20px;
+    border-color: $bo-border;
+    border-radius: $bo-radius-lg;
+    background: $bo-surface;
+    box-shadow: $bo-shadow;
+
+    h2 {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      color: $bo-text;
+    }
+  }
+
+  .sb-label { font-size: 12px; font-weight: 500; color: $bo-muted; }
+  .sb-hint { color: $bo-muted; }
+
+  .sb-seg {
+    gap: 4px;
+    padding: 4px;
+    border: 0;
+    border-radius: 10px;
+    background: #e9e7f3;
+
+    button {
+      border-radius: $bo-radius-sm;
+      color: $bo-text-2;
+      font-family: $bo-font;
+
+      &.is-on { background: $bo-surface; color: $bo-primary-ink; font-weight: 600; box-shadow: 0 1px 3px rgba(47, 43, 61, .15); }
+    }
+  }
+
+  .sb-x:hover:not(:disabled) { color: $bo-danger; }
+
+  .sb-card {
+    border-color: $bo-border;
+    border-radius: 10px;
+    background: $bo-surface-soft;
+
+    &__head { border-bottom-color: $bo-border-row; }
+    &__link { color: $bo-link; }
+  }
+
+  .sb-combo__list {
+    border-color: $bo-border;
+    border-radius: $bo-radius;
+    box-shadow: $bo-shadow-pop;
+  }
+
+  .sb-totals {
+    border: 1px solid $bo-border;
+    border-top: 4px solid $bo-primary;
+    border-radius: $bo-radius-lg;
+    background: $bo-surface;
+    color: $bo-text;
+    box-shadow: 0 -6px 20px rgba(47, 43, 61, .12);
+
+    &__meta { color: $bo-muted; opacity: 1; }
+    &__big { font-family: $bo-font; font-size: 24px; font-variant-numeric: tabular-nums; color: $bo-text; }
+    &__jump { color: $bo-danger; }
+    &__warns .sb-hint { color: $bo-muted; }
+  }
+
+  .sb-log span { font-family: $bo-font; color: $bo-faint; }
+
+  .sb-preview { top: $bo-header-height + 16px; }
+
+  .sb-frame {
+    border-color: $bo-border;
+    border-radius: $bo-radius-lg;
+    box-shadow: $bo-shadow;
+  }
+
+  .sb-urlbar { font-family: $bo-font; border-bottom-color: $bo-border; }
+
+  .sb-mailhead { font-family: $bo-font; }
+}

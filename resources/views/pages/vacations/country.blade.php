@@ -1,3 +1,5 @@
+@use('App\Services\Seo\SeoRobotsPolicy')
+@use('Illuminate\Support\Str')
 @extends('layouts.app-v2')
 
 @php
@@ -17,7 +19,7 @@
     // "Angelurlaub in Schweden" already names the section; appending it again read
     // "Angelurlaub in Schweden — Angelurlaub" in the browser tab and in search results.
     $sectionLabel = __('vacations.hub_breadcrumb');
-    $documentTitle = \Illuminate\Support\Str::contains($listingTitle, $sectionLabel, ignoreCase: true)
+    $documentTitle = Str::contains($listingTitle, $sectionLabel, ignoreCase: true)
         ? $listingTitle
         : $listingTitle . ' — ' . $sectionLabel;
     $faqHeading = filled($destination->scopedCmsValue('faq_title'))
@@ -28,9 +30,9 @@
 @section('title', $documentTitle)
 @section('header_title', $listingTitle)
 @section('header_sub_title', $countrySubtitle)
-@section('description', \Illuminate\Support\Str::limit($countrySubtitle ?: $countryIntro ?: ($isAllOffers ? __('vacations.all_offers_subtitle') : __('vacations.country_meta_description', ['country' => $countryName])), 155))
+@section('description', Str::limit($countrySubtitle ?: $countryIntro ?: ($isAllOffers ? __('vacations.all_offers_subtitle') : __('vacations.country_meta_description', ['country' => $countryName])), 155))
 
-@php $seoRobots = app(\App\Services\Seo\SeoRobotsPolicy::class); @endphp
+@php $seoRobots = app(SeoRobotsPolicy::class); @endphp
 @if($noindex ?? false)
 {{-- Below the inventory gate: still reachable, kept out of the index. --}}
 @section('meta_robots')

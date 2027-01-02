@@ -12,6 +12,9 @@ class BookingStatusChange extends Model
 
     public const REASON_CREATED = 'created';
     public const REASON_OFFER_CREATED = 'offer_created';
+    public const REASON_OFFER_SENT = 'offer_sent';
+    public const REASON_CONFIRMATION_SENT = 'confirmation_sent';
+    public const REASON_TRAVEL_ENDED = 'travel_ended';
 
     /** Guiding bookings: who changed the status when no employee did. */
     public const REASON_GUIDE = 'guide';

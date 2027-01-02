@@ -54,6 +54,7 @@
                     />
                 @endif
 
+                <x-favourite-heart type="camp" :id="$card['id'] ?? 0" />
                 <x-vacation.partials.image-pillar-badge pillar="camp" :badge="$card['badge'] ?? null" />
             </div>
         </div>

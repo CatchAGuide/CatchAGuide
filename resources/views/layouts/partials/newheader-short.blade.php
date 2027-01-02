@@ -1,3 +1,5 @@
+@use('App\Repositories\Vacation\VacationDestinationRepository')
+@use('Illuminate\Support\Str')
 @include('layouts.modal.loginModal')
 @include('layouts.modal.registerModal')
 @include('layouts.modal.guideApplicationModal')
@@ -5,7 +7,7 @@
 @php
     $isCheckout = (request()->is('checkout') || request()->is('checkout/thank-you/*')) ? 1 : 0;
     $currentVacationCountry = $currentVacationCountry ?? null;
-    $vacationDestinations = app(\App\Repositories\Vacation\VacationDestinationRepository::class);
+    $vacationDestinations = app(VacationDestinationRepository::class);
     $vacationCountryOptions = ($isVacation ?? false)
         ? $vacationDestinations->countriesForSearch()
         : collect();
@@ -189,7 +191,7 @@
 
                                     $additionalFiltersText = $additionalFilterNames->implode(', ');
                                     // Limit length and add ellipsis if too long
-                                    $additionalFiltersText = \Illuminate\Support\Str::limit($additionalFiltersText, 30, '...');
+                                    $additionalFiltersText = Str::limit($additionalFiltersText, 30, '...');
                                 @endphp
                                 @if($additionalFilterNames->isNotEmpty())
                                     · {{ $additionalFiltersText }}

@@ -14,6 +14,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class SaveGuidingDraftJob implements ShouldQueue
 {
@@ -122,7 +123,7 @@ class SaveGuidingDraftJob implements ShouldQueue
             }
             app(MediaTrashService::class)->trashMany($pathsToDelete, $committed);
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             Log::error('Error saving draft: ' . $e->getMessage());
             throw $e;

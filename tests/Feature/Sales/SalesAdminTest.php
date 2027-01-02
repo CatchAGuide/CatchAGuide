@@ -39,6 +39,7 @@ class SalesAdminTest extends TestCase
 
     public function test_builder_page_renders_with_the_product_options(): void
     {
+        config(['crm.enabled' => false]); // with the CRM on, offers start from a case (D31)
         $tour = $this->makeTour();
 
         $this->actingAs($this->employee, 'employees')

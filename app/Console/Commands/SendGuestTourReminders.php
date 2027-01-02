@@ -7,6 +7,7 @@ use App\Models\Booking;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
+use Exception;
 
 class SendGuestTourReminders extends Command
 {
@@ -54,7 +55,7 @@ class SendGuestTourReminders extends Command
                 
                 $count++;
                 $this->info("Sent reminder for booking #{$booking->id}");
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $this->error("Failed to send reminder for booking #{$booking->id}: {$e->getMessage()}");
             }
         }

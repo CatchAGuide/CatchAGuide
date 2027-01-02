@@ -24,11 +24,11 @@ class GuideVoucherSettingsService
     /**
      * Unsaved sample order for a voucher preview: placeholder recipient, sender and guide
      * (Mustermann), and the given tour (title, location, duration, fishing type, QR code) or a
-     * made-up one, in the guide's language like a real voucher.
+     * made-up one, in the guide's language like a real voucher, or in $locale when given.
      */
-    public function sampleOrder(User $guide, ?Guiding $tour = null): VoucherOrder
+    public function sampleOrder(User $guide, ?Guiding $tour = null, ?string $locale = null): VoucherOrder
     {
-        $locale = VoucherLanguage::forGuide($guide, app()->getLocale());
+        $locale ??= VoucherLanguage::forGuide($guide, app()->getLocale());
         $order = $this->withLocale($locale, fn () => VoucherOrderGuestMail::sample()->order);
         $order->forceFill([
             'recipient_names' => 'Max Mustermann',

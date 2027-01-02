@@ -48,7 +48,7 @@ class SalesFromRequestTest extends TestCase
             'phone_country_code' => '+49',
             'phone' => '151 2345678',
             'message' => 'We are two anglers.',
-            'status' => CampVacationBooking::STATUS_OPEN,
+            'status' => CampVacationBooking::STATUS_NEW,
         ], $overrides));
     }
 
@@ -63,7 +63,7 @@ class SalesFromRequestTest extends TestCase
 
         // An open request moves to "in process", logged as done by the employee because of the offer.
         $change = $request->statusChanges()->sole();
-        $this->assertSame(CampVacationBooking::STATUS_IN_PROCESS, $change->to_status);
+        $this->assertSame(CampVacationBooking::STATUS_CLARIFYING, $change->to_status);
         $this->assertSame(BookingStatusChange::REASON_OFFER_CREATED, $change->reason);
         $this->assertSame($this->employee->id, $change->employee_id);
         $response->assertRedirect(route('admin.sales.offers.edit', $document));
@@ -85,7 +85,7 @@ class SalesFromRequestTest extends TestCase
         // Current listing prices: 4 nights × 116 + 4 days × 65.
         $this->assertSame('724.00', (string) $document->total_amount);
 
-        $this->assertSame(CampVacationBooking::STATUS_IN_PROCESS, $request->refresh()->status);
+        $this->assertSame(CampVacationBooking::STATUS_CLARIFYING, $request->refresh()->status);
 
         // Converting again opens the same offer.
         $this->post(route('admin.sales.offers.from-camp-request', $request))->assertRedirect(route('admin.sales.offers.edit', $document));
@@ -122,7 +122,7 @@ class SalesFromRequestTest extends TestCase
             'phone' => '170 1234567',
             'language' => 'de',
             'message' => 'Flexible.',
-            'status' => TripBooking::STATUS_OPEN,
+            'status' => TripBooking::STATUS_NEW,
         ]);
 
         $this->actingAs($this->employee, 'employees')->post(route('admin.sales.offers.from-trip-request', $request))->assertRedirect();

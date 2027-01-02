@@ -2,32 +2,42 @@
 
 namespace App\Models;
 
-use App\Contracts\Booking\HasDoneReasonContract;
-use App\Traits\HasDoneReason;
+use App\Contracts\Booking\HasStatusHistoryContract;
+use App\Enums\Crm\ProductType;
+use App\Traits\HasCrmStatus;
 use App\Traits\HasStatusHistory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Throwable;
 
-class ContactSubmission extends Model implements HasDoneReasonContract
+class ContactSubmission extends Model implements HasStatusHistoryContract
 {
-    use HasDoneReason, HasFactory, HasStatusHistory;
+    use HasFactory, HasStatusHistory, HasCrmStatus {
+        HasCrmStatus::statusLabel insteadof HasStatusHistory;
+    }
 
-    public const STATUS_OPEN = 'open';
-    public const STATUS_IN_PROCESS = 'in_process';
-    public const STATUS_DONE = 'done';
+    public const STATUS_NEW = 'new';
+    public const STATUS_CLARIFYING = 'clarifying';
+    public const STATUS_OFFER_SENT = 'offer_sent';
+    public const STATUS_BOOKED = 'booked';
+    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_CLOSED = 'closed';
+    public const STATUS_LOST = 'lost';
 
     public const SOURCE_GUIDING = 'guiding';
     public const SOURCE_VACATION = 'vacation';
     public const SOURCE_CAMP = 'camp';
     public const SOURCE_TRIP = 'trip';
 
-    public static function statusOptions(): array
+    public static function crmProduct(): ProductType
     {
-        return [
-            self::STATUS_OPEN => __('message.contact_request_status.open'),
-            self::STATUS_IN_PROCESS => __('message.contact_request_status.in_process'),
-            self::STATUS_DONE => __('message.contact_request_status.done'),
-        ];
+        return ProductType::Contact;
+    }
+
+    /** Contact messages skip Offer sent, Booked and Completed: they are handed over or lost (D29). */
+    public static function crmSteps(): array
+    {
+        return ProductType::Contact->steps();
     }
 
     /**
@@ -181,7 +191,7 @@ class ContactSubmission extends Model implements HasDoneReasonContract
                 self::SOURCE_TRIP => route('admin.trips.edit', $model),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return null;
         }
     }
@@ -190,6 +200,7 @@ class ContactSubmission extends Model implements HasDoneReasonContract
         'name',
         'email',
         'phone',
+        'language',
         'description',
         'source_type',
         'source_id',

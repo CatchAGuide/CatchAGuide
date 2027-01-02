@@ -24,11 +24,22 @@ use App\Events\BookingStatusChanged;
 use App\Services\BookingService;
 use App\Services\Booking\BookingStatusHistory;
 use App\Services\Booking\QueuedBookingJobPurger;
+use InvalidArgumentException;
+use Exception;
+use Illuminate\Support\Facades\Log;
+use stdClass;
+use App\Services\Backoffice\Lists\TourBookingList;
+use App\Support\Backoffice\AdminShell;
 
 class BookingsController extends Controller
 {
-    public function index(BookingStatusHistory $history)
+    public function index(BookingStatusHistory $history, Request $request, TourBookingList $list)
     {
+        // The backoffice pages and filters on the server (the old page loads every booking).
+        if (AdminShell::isBackoffice()) {
+            return view('backoffice.pages.bookings.tours', $list->build($request));
+        }
+
         $booking = Booking::with('employee', 'guiding.user', 'blocked_event', 'calendar_schedule', 'latestStatusChange.employee')
             ->orderBy('created_at', 'DESC')
             ->get();
@@ -110,7 +121,7 @@ class BookingsController extends Controller
 
         return redirect()
             ->route('admin.bookings.index')
-            ->with('success', 'Booking created successfully.');
+            ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.booking')]));
     }
 
     public function show(Booking $booking)
@@ -143,8 +154,8 @@ class BookingsController extends Controller
      */
     private function allowedStatusTargets(Booking $booking): array
     {
-        if (in_array($booking->status, ['pending', 'rejected', 'cancelled'], true)) {
-            return ['pending', 'accepted', 'rejected', 'cancelled'];
+        if (in_array($booking->status, ['pending', 'rejected', 'cancelled', 'expired'], true)) {
+            return ['pending', 'accepted', 'rejected', 'expired', 'cancelled'];
         }
 
         if ($booking->status === 'accepted') {
@@ -161,7 +172,7 @@ class BookingsController extends Controller
         $data = $request->validate([
             'email' => 'nullable|email',
             'phone' => 'nullable|string|max:255',
-            'status' => 'nullable|string|in:pending,accepted,rejected,cancelled',
+            'status' => 'nullable|string|in:pending,accepted,rejected,expired,cancelled',
             'admin_comment' => 'nullable|string|max:10000',
         ]);
 
@@ -339,13 +350,13 @@ class BookingsController extends Controller
                         : null,
                 ],
             ]);
-        } catch (\InvalidArgumentException $e) {
+        } catch (InvalidArgumentException $e) {
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
             ], 422);
-        } catch (\Exception $e) {
-            \Log::error('Admin in-place booking reschedule failed: ' . $e->getMessage(), [
+        } catch (Exception $e) {
+            Log::error('Admin in-place booking reschedule failed: ' . $e->getMessage(), [
                 'booking_id' => $booking->id ?? null,
             ]);
 
@@ -432,8 +443,8 @@ class BookingsController extends Controller
                 'emails_skipped' => count($emailsSkipped)
             ]);
             
-        } catch (\Exception $e) {
-            \Log::error('Error sending booking request emails: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Error sending booking request emails: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Error sending emails: ' . $e->getMessage()
@@ -518,8 +529,8 @@ class BookingsController extends Controller
                 'success' => true,
                 'message' => 'Invoice email sent successfully to ' . $guideEmail . '.'
             ]);
-        } catch (\Exception $e) {
-            \Log::error('Error sending guide invoice email: ' . $e->getMessage(), [
+        } catch (Exception $e) {
+            Log::error('Error sending guide invoice email: ' . $e->getMessage(), [
                 'booking_id' => $booking->id ?? null
             ]);
 
@@ -584,8 +595,8 @@ class BookingsController extends Controller
                 'success' => true,
                 'html' => $guideInvoiceEmail
             ]);
-        } catch (\Exception $e) {
-            \Log::error('Error rendering guide invoice preview: ' . $e->getMessage(), [
+        } catch (Exception $e) {
+            Log::error('Error rendering guide invoice preview: ' . $e->getMessage(), [
                 'booking_id' => $booking->id ?? null,
             ]);
 
@@ -661,8 +672,8 @@ class BookingsController extends Controller
                     'booking' => $rejection
                 ])->render();
 
-            } catch (\Exception $e) {
-                \Log::error('Error rendering rejected booking email template: ' . $e->getMessage());
+            } catch (Exception $e) {
+                Log::error('Error rendering rejected booking email template: ' . $e->getMessage());
             }
         }
 
@@ -680,8 +691,8 @@ class BookingsController extends Controller
                     'guide' => $guide,
                     'textNote' => $text,
                 ])->render();
-            } catch (\Exception $e) {
-                \Log::error('Error rendering cancelled booking email template: ' . $e->getMessage());
+            } catch (Exception $e) {
+                Log::error('Error rendering cancelled booking email template: ' . $e->getMessage());
             }
         }
 
@@ -690,8 +701,8 @@ class BookingsController extends Controller
                 $acceptedBookingEmail = view('mails.guest.accepted_mail', compact(
                     'user', 'guide', 'guiding', 'booking'
                 ))->render();
-            } catch (\Exception $e) {
-                \Log::error('Error rendering accepted booking email template: ' . $e->getMessage());
+            } catch (Exception $e) {
+                Log::error('Error rendering accepted booking email template: ' . $e->getMessage());
             }
 
             try {
@@ -710,8 +721,8 @@ class BookingsController extends Controller
                         'location' => $location,
                         'date' => $eventDate
                     ])->render();
-            } catch (\Exception $e) {
-                \Log::error('Error rendering tour reminder email template: ' . $e->getMessage());
+            } catch (Exception $e) {
+                Log::error('Error rendering tour reminder email template: ' . $e->getMessage());
             }
             
             try {
@@ -723,9 +734,9 @@ class BookingsController extends Controller
                 $guestReviewEmail = view('mails.guest.guest_review', compact(
                     'userName', 'guideName', 'location', 'reviewUrl'
                 ))->render();
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 dd($e->getMessage());
-                \Log::error('Error rendering guest review email template: ' . $e->getMessage());
+                Log::error('Error rendering guest review email template: ' . $e->getMessage());
             }
         }
         
@@ -744,8 +755,8 @@ class BookingsController extends Controller
             $guideBookingRequestEmail = view('mails.guide.guide_booking_request', compact(
                 'user', 'guide', 'guiding', 'booking'
             ))->render();
-        } catch (\Exception $e) {
-            \Log::error('Error rendering guide booking request email template: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Error rendering guide booking request email template: ' . $e->getMessage());
         }
         
         // Render guide expired booking email
@@ -753,8 +764,8 @@ class BookingsController extends Controller
             $guideExpiredBookingEmail = view('mails.guide.guide_expired_booking', compact(
                 'user', 'guide', 'guiding', 'booking'
             ))->render();
-        } catch (\Exception $e) {
-            \Log::error('Error rendering guide expired booking email template: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Error rendering guide expired booking email template: ' . $e->getMessage());
         }
 
         // Render guide cancelled booking email
@@ -763,8 +774,8 @@ class BookingsController extends Controller
                 $guideCancelledBookingEmail = view('mails.guide.guide_booking_cancelled_mail', compact(
                     'user', 'guide', 'guiding', 'booking'
                 ))->render();
-            } catch (\Exception $e) {
-                \Log::error('Error rendering guide cancelled booking email template: ' . $e->getMessage());
+            } catch (Exception $e) {
+                Log::error('Error rendering guide cancelled booking email template: ' . $e->getMessage());
             }
         }
 
@@ -773,8 +784,8 @@ class BookingsController extends Controller
             $guideReminderEmail = view('mails.guide.guide_reminder', compact(
                 'user', 'guide', 'guiding', 'booking'
             ))->render();
-        } catch (\Exception $e) {
-            \Log::error('Error rendering guide reminder email template: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Error rendering guide reminder email template: ' . $e->getMessage());
         }
         
         // Render guide upcoming tour email if applicable
@@ -783,9 +794,9 @@ class BookingsController extends Controller
                 $guideAcceptedBookingEmail = view('mails.guide.guide_accepted_mail', compact(
                     'user', 'guide', 'guiding', 'booking'
                 ))->render();
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 dd($e->getMessage());
-                \Log::error('Error rendering guide accepted booking email template: ' . $e->getMessage());
+                Log::error('Error rendering guide accepted booking email template: ' . $e->getMessage());
             }
 
             try {
@@ -794,8 +805,8 @@ class BookingsController extends Controller
                         'guide' => $guiding,
                         'booking' => $booking,
                     ])->render();
-            } catch (\Exception $e) {
-                \Log::error('Error rendering guide upcoming tour email template: ' . $e->getMessage());
+            } catch (Exception $e) {
+                Log::error('Error rendering guide upcoming tour email template: ' . $e->getMessage());
             }
         }
 
@@ -804,8 +815,8 @@ class BookingsController extends Controller
             $guideReminder12hrsEmail = view('mails.guide.guide_reminder_12hrs', compact(
                 'user', 'guide', 'guiding', 'booking'
             ))->render();
-        } catch (\Exception $e) {
-            \Log::error('Error rendering guide 12hrs reminder email template: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Error rendering guide 12hrs reminder email template: ' . $e->getMessage());
         }
         
         // Render guide review confirmation email
@@ -813,7 +824,7 @@ class BookingsController extends Controller
             // Check if review exists, if not create a mock object for preview purposes
             $review = $booking->review;
             if (!$review) {
-                $review = new \stdClass();
+                $review = new stdClass();
                 $review->grandtotal_score = 8.5;
                 $review->guide_score = 9.0;
                 $review->region_water_score = 8.0;
@@ -830,8 +841,8 @@ class BookingsController extends Controller
                     'region_water_score' => round($review->region_water_score, 1),
                     'overall_score' => round($review->overall_score, 1),
                 ])->render();
-        } catch (\Exception $e) {
-            \Log::error('Error rendering guide review confirmation email template: ' . $e->getMessage());
+        } catch (Exception $e) {
+            Log::error('Error rendering guide review confirmation email template: ' . $e->getMessage());
         }
         
         return response()->json([

@@ -17,6 +17,14 @@
     .status-history-list li.is-done::before,
     .status-history-list li.is-done-booked::before { background: #198754; }
     .status-history-list li.is-done-no_reply::before { background: #64748b; }
+    /* CRM steps (camp/trip requests, voucher orders, contact requests) */
+    .status-history-list li.is-new::before { background: #0d6efd; }
+    .status-history-list li.is-clarifying::before { background: #0dcaf0; }
+    .status-history-list li.is-offer_sent::before { background: #ffc107; }
+    .status-history-list li.is-booked::before,
+    .status-history-list li.is-completed::before { background: #198754; }
+    .status-history-list li.is-closed::before { background: #212529; }
+    .status-history-list li.is-lost::before { background: #64748b; }
     /* Guiding bookings */
     .status-history-list li.is-pending::before { background: #ffc107; }
     .status-history-list li.is-accepted::before { background: #198754; }
@@ -35,6 +43,20 @@
     .request-status-dot--open { background: #0d6efd; }
     .request-status-dot--in_process { background: #ffc107; }
     .request-status-dot--done { background: #198754; }
+    .request-status-dot--new { background: #0d6efd; }
+    .request-status-dot--clarifying { background: #0dcaf0; }
+    .request-status-dot--offer_sent { background: #ffc107; }
+    .request-status-dot--booked,
+    .request-status-dot--completed { background: #198754; }
+    .request-status-dot--closed { background: #212529; }
+    .request-status-dot--lost { background: #64748b; }
+    .js-status-dropdown-btn.btn-status-new { background-color: #0d6efd; border-color: #0d6efd; color: #fff; }
+    .js-status-dropdown-btn.btn-status-clarifying { background-color: #0dcaf0; border-color: #0dcaf0; color: #000; }
+    .js-status-dropdown-btn.btn-status-offer_sent { background-color: #ffc107; border-color: #ffc107; color: #000; }
+    .js-status-dropdown-btn.btn-status-booked,
+    .js-status-dropdown-btn.btn-status-completed { background-color: #198754; border-color: #198754; color: #fff; }
+    .js-status-dropdown-btn.btn-status-closed { background-color: #212529; border-color: #212529; color: #fff; }
+    .js-status-dropdown-btn.btn-status-lost { background-color: #64748b; border-color: #64748b; color: #fff; }
     .request-status-option__icon { width: 1rem; text-align: center; flex: 0 0 auto; }
     .request-status-option--booked .request-status-option__icon { color: #198754; }
     .request-status-option--no_reply .request-status-option__icon { color: #64748b; }
@@ -128,7 +150,8 @@
 
         // Status menu (admin.partials.request-status-dropdown). Delegated, so rows on every
         // DataTables page work.
-        var statusClasses = ['btn-status-open', 'btn-status-in_process', 'btn-status-done', 'btn-done-booked', 'btn-done-no_reply'];
+        var statusClasses = ['btn-status-open', 'btn-status-in_process', 'btn-status-done', 'btn-done-booked', 'btn-done-no_reply',
+            'btn-status-new', 'btn-status-clarifying', 'btn-status-offer_sent', 'btn-status-booked', 'btn-status-completed', 'btn-status-closed', 'btn-status-lost'];
 
         document.addEventListener('click', function (event) {
             var option = event.target.closest('.js-status-option');

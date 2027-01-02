@@ -24,7 +24,7 @@ class StoreManualBookingRequest extends FormRequest
             'number_of_guests' => ['required', 'integer', 'min:1'],
             'notes' => ['nullable', 'string'],
             'price_override' => ['nullable', 'numeric', 'min:0'],
-            'status' => ['nullable', 'in:pending,accepted,rejected,cancelled'],
+            'status' => ['nullable', 'in:pending,accepted,rejected,expired,cancelled'],
             'send_emails' => ['sometimes', 'boolean'],
         ];
     }

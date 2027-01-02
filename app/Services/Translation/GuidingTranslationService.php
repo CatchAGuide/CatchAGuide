@@ -8,6 +8,9 @@ use App\Services\Translation\Support\FishingCopyGoogleTranslator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
+use Exception;
+use Illuminate\Support\Collection;
+use Throwable;
 
 class GuidingTranslationService
 {
@@ -321,7 +324,7 @@ class GuidingTranslationService
             $this->storeTranslation($guiding, $targetLanguage, $translatedFields);
 
             return true;
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Log::error('Guiding translation failed', [
                 'guiding_id' => $guiding->id,
                 'target_language' => $targetLanguage,
@@ -769,7 +772,7 @@ class GuidingTranslationService
      * @param  int|null  $status  Filter by status (1 = active). Null = all statuses.
      * @return \Illuminate\Support\Collection Guiding models
      */
-    public function getGuidingsMissingTranslations(array $targetLanguages, ?int $status = 1): \Illuminate\Support\Collection
+    public function getGuidingsMissingTranslations(array $targetLanguages, ?int $status = 1): Collection
     {
         $query = Guiding::query()->with(['user', 'guidingTargets', 'guidingMethods', 'guidingWaters']);
 
@@ -823,7 +826,7 @@ class GuidingTranslationService
         if ($engine === 'gemini') {
             try {
                 return TranslationEngineFactory::make('gemini')->batchTranslate($fields, $toLanguage, $fromLanguage);
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 Log::error('Gemini guiding translation failed, falling back to Google Translate', [
                     'error' => $e->getMessage(),
                 ]);

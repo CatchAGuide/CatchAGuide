@@ -63,6 +63,36 @@
         }
     }
 
+    // The booking card (#personSelect) and the floating bar are separate forms
+    // for the same tour, so a guest count picked in one is copied to the other.
+    function applyPersonToWidgets(person) {
+        document.querySelectorAll('[data-guidings-book]').forEach(function (root) {
+            var index = optionsFor(root).findIndex(function (option) {
+                return String(option.person) === String(person);
+            });
+            if (index !== -1) {
+                applySelection(root, index);
+            }
+        });
+    }
+
+    function copyPersonToCard(root) {
+        var personInput = root.querySelector('[data-guidings-book-person]');
+        var personSelect = document.getElementById('personSelect');
+        if (!personInput || !personSelect || personSelect.value === personInput.value) {
+            return;
+        }
+
+        personSelect.value = personInput.value;
+        personSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    document.addEventListener('change', function (event) {
+        if (event.target && event.target.id === 'personSelect' && event.target.value) {
+            applyPersonToWidgets(event.target.value);
+        }
+    });
+
     function setDateOnWidgets(selectedDate) {
         document.querySelectorAll('[data-guidings-book]').forEach(function (root) {
             var dateInput = root.querySelector('[data-guidings-book-date]');
@@ -106,6 +136,7 @@
         var currentIndex = parseInt(root.getAttribute('data-guidings-book-index') || '0', 10) || 0;
         var delta = parseInt(button.getAttribute('data-guidings-book-delta') || '0', 10) || 0;
         applySelection(root, currentIndex + delta);
+        copyPersonToCard(root);
     });
 
     window.addEventListener('dateSelected', function (event) {

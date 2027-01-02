@@ -1,4 +1,6 @@
+@use('Illuminate\Support\Str')
 @extends('admin.layouts.app')
+@use('App\Models\CampVacationBooking')
 
 @section('title', 'Camp/Vacation Booking Requests')
 
@@ -195,9 +197,9 @@
         </div>
 
         @php
-            $statsOpen = $bookingRequests->where('status', 'open')->count();
-            $statsInProcess = $bookingRequests->where('status', 'in_process')->count();
-            $statsDone = $bookingRequests->where('status', 'done')->count();
+            $statsOpen = $bookingRequests->where('status', 'new')->count();
+            $statsInProcess = $bookingRequests->whereIn('status', ['clarifying', 'offer_sent'])->count();
+            $statsDone = $bookingRequests->whereIn('status', ['booked', 'completed', 'closed', 'lost'])->count();
         @endphp
 
         <div class="row row-sm mb-3">
@@ -205,9 +207,9 @@
                 <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between">
                     <div class="d-flex flex-wrap gap-3">
                         <span class="meta-pill"><i class="fa fa-inbox"></i> Total: <strong>{{ $bookingRequests->count() }}</strong></span>
-                        <span class="meta-pill"><i class="fa fa-folder-open"></i> Open: <strong>{{ $statsOpen }}</strong></span>
-                        <span class="meta-pill"><i class="fa fa-spinner"></i> In process: <strong>{{ $statsInProcess }}</strong></span>
-                        <span class="meta-pill"><i class="fa fa-check-circle"></i> Done: <strong>{{ $statsDone }}</strong> @include('admin.partials.done-split', ['requests' => $bookingRequests])</span>
+                        <span class="meta-pill"><i class="fa fa-folder-open"></i> {{ __('crm.legacy.stat_new') }}: <strong>{{ $statsOpen }}</strong></span>
+                        <span class="meta-pill"><i class="fa fa-spinner"></i> {{ __('crm.legacy.stat_in_progress') }}: <strong>{{ $statsInProcess }}</strong></span>
+                        <span class="meta-pill"><i class="fa fa-check-circle"></i> {{ __('crm.legacy.stat_finished') }}: <strong>{{ $statsDone }}</strong> @include('admin.partials.done-split', ['requests' => $bookingRequests])</span>
                     </div>
                     <div class="ms-auto">
                         <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#manualCampVacationBookingModal">
@@ -240,13 +242,13 @@
                                 <tbody>
                                     @forelse($bookingRequests as $request)
                                         @php
-                                            $rowStatus = $request->status ?? 'open';
+                                            $rowStatus = $request->status ?? 'new';
                                             $sourceType = strtolower($request->source_type);
                                             $frontUrl = $request->getSourceFrontUrl();
                                             $thumbUrl = $request->getSourceThumbnailUrl();
                                             $sourceTitle = $request->getSourceTitle();
                                             $sourceLocation = $request->getSourceLocation();
-                                            $sourceLabel = \App\Models\CampVacationBooking::sourceTypeLabel($request->source_type);
+                                            $sourceLabel = CampVacationBooking::sourceTypeLabel($request->source_type);
                                             $preferredDateStr = optional($request->preferred_date)->format('Y-m-d');
                                             $replySubject = 'Re: Booking request';
                                             if (!empty($sourceTitle)) {
@@ -275,10 +277,10 @@
                                                     <div class="cr-source-cell__body">
                                                         <span class="cr-source-cell__badge cr-source-cell__badge--{{ $sourceType }}">{{ $sourceLabel }} #{{ $request->source_id }}</span>
                                                         @if($sourceTitle)
-                                                            <span class="cr-source-cell__title">{{ \Illuminate\Support\Str::limit($sourceTitle, 42) }}</span>
+                                                            <span class="cr-source-cell__title">{{ Str::limit($sourceTitle, 42) }}</span>
                                                         @endif
                                                         @if($sourceLocation)
-                                                            <span class="cr-source-cell__location">{{ \Illuminate\Support\Str::limit($sourceLocation, 48) }}</span>
+                                                            <span class="cr-source-cell__location">{{ Str::limit($sourceLocation, 48) }}</span>
                                                         @endif
                                                     </div>
                                                     <span class="cr-source-cell__links">
@@ -302,66 +304,7 @@
                                                 ])
                                             </td>
                                             <td class="col-actions cr-td-actions text-end text-nowrap" data-label="Actions">
-                                                @unless(isset($offers[$request->id]))
-                                                    <form id="offer-from-request-{{ $request->id }}" method="POST" action="{{ route('admin.sales.offers.from-camp-request', $request) }}" class="d-none">@csrf</form>
-                                                @endunless
-                                                @include('admin.pages.vacation-reviews.partials.request-button', ['booking' => $request, 'url' => route('admin.camp-vacation-bookings.review-request', $request), 'part' => 'form'])
-                                                <div class="btn-group btn-group-sm">
-                                                    @if(isset($offers[$request->id]))
-                                                        <a href="{{ route('admin.sales.offers.edit', $offers[$request->id]['id']) }}"
-                                                           class="btn btn-success"
-                                                           data-bs-toggle="tooltip"
-                                                           title="{{ __('sales.request.open_offer', ['number' => $offers[$request->id]['number']]) }}"
-                                                           aria-label="{{ __('sales.request.open_offer', ['number' => $offers[$request->id]['number']]) }}">
-                                                            <i class="fas fa-file-invoice"></i>
-                                                        </a>
-                                                    @else
-                                                        <button type="submit"
-                                                                form="offer-from-request-{{ $request->id }}"
-                                                                class="btn btn-outline-success"
-                                                                data-bs-toggle="tooltip"
-                                                                title="{{ __('sales.request.create_offer') }}"
-                                                                aria-label="{{ __('sales.request.create_offer') }}">
-                                                            <i class="fas fa-file-invoice"></i>
-                                                        </button>
-                                                    @endif
-                                                    <button type="button"
-                                                            class="btn btn-outline-info js-view-message"
-                                                            data-message="{{ e($request->message) }}"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#messageModal"
-                                                            title="View message">
-                                                        <i class="fa fa-eye"></i>
-                                                    </button>
-                                                    <button type="button"
-                                                            class="btn {{ $request->admin_comment ? 'btn-warning' : 'btn-outline-secondary' }}"
-                                                            onclick="showCampBookingCommentModal({{ $request->id }})"
-                                                            title="Admin comment (internal)">
-                                                        <i class="fa fa-comment"></i>
-                                                    </button>
-                                                    @if(!empty($request->email))
-                                                        <button type="button"
-                                                                class="btn btn-outline-primary js-reply-btn"
-                                                                data-id="{{ $request->id }}"
-                                                                data-name="{{ e($request->name ?? '') }}"
-                                                                data-email="{{ e($request->email) }}"
-                                                                data-subject="{{ e($replySubject) }}"
-                                                                data-bs-toggle="modal"
-                                                                data-bs-target="#replyModal"
-                                                                title="Reply">
-                                                            <i class="fa fa-reply"></i>
-                                                        </button>
-                                                        <button type="button"
-                                                                class="btn btn-outline-secondary js-history-btn"
-                                                                data-url="{{ route('admin.camp-vacation-bookings.email-history', $request) }}"
-                                                                data-bs-toggle="modal"
-                                                                data-bs-target="#historyModal"
-                                                                title="Email history">
-                                                            <i class="fa fa-history"></i>
-                                                        </button>
-                                                        @include('admin.pages.vacation-reviews.partials.request-button', ['booking' => $request, 'url' => route('admin.camp-vacation-bookings.review-request', $request)])
-                                                    @endif
-                                                </div>
+                                                @include('admin.pages.camp-vacation-bookings.partials.row-actions', ['request' => $request, 'offers' => $offers])
                                             </td>
                                         </tr>
                                     @empty
@@ -382,566 +325,10 @@
     </div>
 </div>
 
-<!-- Manual Camp/Vacation Booking Request Modal -->
-<div class="modal fade" id="manualCampVacationBookingModal" tabindex="-1" aria-labelledby="manualCampVacationBookingModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="manualCampVacationBookingModalLabel">Create camp/vacation booking request</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form method="POST" action="{{ route('admin.camp-vacation-bookings.store') }}" onsubmit="return validateManualCampVacationBookingForm()">
-                @csrf
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-lg-7">
-                            <div class="card border-0 shadow-sm mb-4 position-relative">
-                                <div class="card-header border-0">
-                                    <h5 class="mb-0">Camp / Vacation</h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="mb-3 position-relative">
-                                        <input type="text"
-                                               id="source-search-input"
-                                               class="form-control"
-                                               placeholder="Select camp or vacation…"
-                                               autocomplete="off">
-                                        <input type="hidden" name="source_type" id="source-type-input">
-                                        <input type="hidden" name="source_id" id="source-id-input">
-
-                                        <div id="source-dropdown"
-                                             class="card position-absolute w-100 mt-1 d-none"
-                                             style="z-index: 1055; max-height: 260px; overflow-y: auto;">
-                                            <div id="source-dropdown-list"></div>
-
-                                            <div id="source-dropdown-loading" class="text-center py-2 small text-muted d-none">
-                                                Loading…
-                                            </div>
-
-                                            <div id="source-dropdown-empty" class="text-center py-2 small text-muted d-none">
-                                                No results found.
-                                            </div>
-                                        </div>
-
-                                        <div class="text-danger small mt-1 d-none" id="source-error">
-                                            Please select a camp or vacation.
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-header border-0">
-                                    <h5 class="mb-0">Request details</h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">Preferred date</label>
-                                            <input type="date"
-                                                   name="preferred_date"
-                                                   class="form-control"
-                                                   min="{{ now()->toDateString() }}"
-                                                   max="{{ now()->copy()->addYears(2)->toDateString() }}"
-                                                   required>
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">Number of persons</label>
-                                            <input type="number" name="number_of_persons" class="form-control" min="1" max="99" value="1" required>
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">Initial status</label>
-                                            <select name="status" class="form-control">
-                                                <option value="open" selected>Open</option>
-                                                <option value="in_process">In process</option>
-                                                <option value="done">Done</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-12 mb-3">
-                                            <label class="form-label">Message</label>
-                                            <textarea name="message" rows="3" class="form-control" placeholder="Internal details / guest message (optional)"></textarea>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-5">
-                            <div class="card border-0 shadow-sm mb-4">
-                                <div class="card-header border-0">
-                                    <h5 class="mb-0">Guest details</h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="mb-3">
-                                        <label class="form-label">Name</label>
-                                        <input type="text" name="name" class="form-control" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label">Email</label>
-                                        <input type="email" name="email" class="form-control">
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-4 mb-3">
-                                            <label class="form-label">Country code</label>
-                                            <input type="text" name="phone_country_code" class="form-control" value="+49">
-                                        </div>
-                                        <div class="col-md-8 mb-3">
-                                            <label class="form-label">Phone</label>
-                                            <input type="text" name="phone" class="form-control">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="card border-0 shadow-sm">
-                                <div class="card-header border-0">
-                                    <h5 class="mb-0">How this works</h5>
-                                </div>
-                                <div class="card-body">
-                                    <ul class="list-unstyled mb-0">
-                                        <li class="mb-2">
-                                            <strong>DB only:</strong>
-                                            This creates a booking request record without triggering email flows.
-                                        </li>
-                                        <li class="mb-0">
-                                            <strong>Source:</strong>
-                                            The request is linked to the selected camp/vacation via <code>source_type</code>/<code>source_id</code>.
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Create request</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="messageModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="messageModalLabel">Booking request message</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div id="messageModalContent" style="white-space: pre-wrap; word-break: break-word;"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="replyModal" tabindex="-1" aria-labelledby="replyModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <form method="POST" action="{{ route('admin.camp-vacation-bookings.reply') }}" id="replyForm">
-                @csrf
-                <input type="hidden" name="camp_vacation_booking_id" id="reply_booking_id" value="{{ old('camp_vacation_booking_id') }}">
-                <input type="hidden" name="recipient_display" id="reply_recipient_hidden" value="{{ old('recipient_display') }}">
-
-                <div class="modal-header">
-                    <h5 class="modal-title" id="replyModalLabel">Reply to booking request</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Recipient</label>
-                        <input type="text" class="form-control" id="reply_recipient_display" value="{{ old('recipient_display') }}" readonly>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="reply_subject" class="form-label">Subject</label>
-                        <input type="text" class="form-control" id="reply_subject" name="subject" value="{{ old('subject', 'Re: Your booking request') }}" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="reply_body" class="form-label">Message</label>
-                        <textarea class="form-control" id="reply_body" name="body" rows="12" required>{{ old('body') }}</textarea>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Send Email</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="historyModal" tabindex="-1" aria-labelledby="historyModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="historyModalLabel">Email history</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div id="historyLoading" class="text-muted">Loading…</div>
-                <div id="historyEmpty" class="text-muted d-none">No emails sent yet.</div>
-                <div id="historyList" class="d-none"></div>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- Admin comment modal (camp/vacation booking request) -->
-<div class="modal fade" id="campBookingCommentModal" tabindex="-1" aria-labelledby="campBookingCommentModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="campBookingCommentModalLabel">Comment</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="camp-booking-comment-id" value="">
-                <label for="camp-booking-comment-text" class="form-label">Internal notes (plain text)</label>
-                <textarea class="form-control" id="camp-booking-comment-text" rows="6" placeholder="Contacted guest, follow-ups, open todos…"></textarea>
-                <p class="form-text text-muted small mb-0">Not sent to guests.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" onclick="saveCampBookingComment()">Save</button>
-            </div>
-        </div>
-    </div>
-</div>
-@include('admin.partials.booking-status-history')
+@include('admin.pages.camp-vacation-bookings.partials.index-modals')
 @endsection
 
 @section('js_after')
-<script>
-function campBookingCommentUrl(id) {
-    return `{{ url('/admin/camp-vacation-bookings') }}/${id}/comment`;
-}
-
-function showCampBookingCommentModal(id) {
-    fetch(campBookingCommentUrl(id), {
-        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-    })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (data) {
-        document.getElementById('camp-booking-comment-id').value = data.id;
-        document.getElementById('camp-booking-comment-text').value = data.admin_comment || '';
-        new bootstrap.Modal(document.getElementById('campBookingCommentModal')).show();
-    })
-    .catch(function () { alert('Failed to load comment.'); });
-}
-
-function saveCampBookingComment() {
-    var id = document.getElementById('camp-booking-comment-id').value;
-    var text = document.getElementById('camp-booking-comment-text').value;
-    var token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-    fetch(campBookingCommentUrl(id), {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': token
-        },
-        body: JSON.stringify({ admin_comment: text })
-    })
-    .then(function (r) {
-        if (!r.ok) return r.text().then(function (t) { throw new Error(t || r.status); });
-        return r.json();
-    })
-    .then(function (data) {
-        if (data && data.success) {
-            var inst = bootstrap.Modal.getInstance(document.getElementById('campBookingCommentModal'));
-            if (inst) inst.hide();
-            window.location.reload();
-        }
-    })
-    .catch(function () { alert('Failed to save comment.'); });
-}
-
-    function validateManualCampVacationBookingForm() {
-        const typeVal = document.getElementById('source-type-input')?.value;
-        const idVal = document.getElementById('source-id-input')?.value;
-        const errorEl = document.getElementById('source-error');
-        if (!typeVal || !idVal) {
-            if (errorEl) errorEl.classList.remove('d-none');
-            return false;
-        }
-        if (errorEl) errorEl.classList.add('d-none');
-        return true;
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-        // message modal
-        document.querySelectorAll('.js-view-message').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const msg = this.getAttribute('data-message') || '';
-                const el = document.getElementById('messageModalContent');
-                if (el) el.textContent = msg;
-            });
-        });
-
-        // Keep status menus out of table overflow clipping (Bootstrap 5.0 has no data-bs-popper-config).
-        document.querySelectorAll('#camp-vacation-bookings-datatable .js-status-dropdown-btn').forEach(function (btn) {
-            if (typeof bootstrap === 'undefined' || !bootstrap.Dropdown) return;
-            if (bootstrap.Dropdown.getInstance(btn)) return;
-            new bootstrap.Dropdown(btn, {
-                boundary: 'viewport',
-                popperConfig: function (defaultBsPopperConfig) {
-                    return Object.assign({}, defaultBsPopperConfig, { strategy: 'fixed' });
-                }
-            });
-        });
-
-
-        // Reply modal + CKEditor
-        let replyEditorInitialized = false;
-        function ensureReplyEditor() {
-            if (replyEditorInitialized) return;
-            if (typeof CKEDITOR !== 'undefined') {
-                CKEDITOR.replace('reply_body');
-                replyEditorInitialized = true;
-            }
-        }
-
-        document.querySelectorAll('.js-reply-btn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const id = this.getAttribute('data-id');
-                const name = this.getAttribute('data-name') || '';
-                const email = this.getAttribute('data-email') || '';
-                const subject = this.getAttribute('data-subject') || 'Re: Your booking request';
-                const recipient = (name ? name + ' ' : '') + '<' + email + '>';
-
-                const idEl = document.getElementById('reply_booking_id');
-                const recEl = document.getElementById('reply_recipient_display');
-                const recHiddenEl = document.getElementById('reply_recipient_hidden');
-                const subjEl = document.getElementById('reply_subject');
-
-                if (idEl) idEl.value = id || '';
-                if (recEl) recEl.value = recipient;
-                if (recHiddenEl) recHiddenEl.value = recipient;
-                if (subjEl) subjEl.value = subject;
-
-                ensureReplyEditor();
-                if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.reply_body) {
-                    CKEDITOR.instances.reply_body.setData('');
-                } else {
-                    const bodyEl = document.getElementById('reply_body');
-                    if (bodyEl) bodyEl.value = '';
-                }
-            });
-        });
-
-        // History modal
-        document.querySelectorAll('.js-history-btn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const url = this.getAttribute('data-url');
-                const loading = document.getElementById('historyLoading');
-                const empty = document.getElementById('historyEmpty');
-                const list = document.getElementById('historyList');
-                if (!loading || !empty || !list) return;
-
-                loading.classList.remove('d-none');
-                empty.classList.add('d-none');
-                list.classList.add('d-none');
-                list.innerHTML = '';
-
-                fetch(url, { headers: { 'Accept': 'application/json' } })
-                    .then(r => r.json())
-                    .then(data => {
-                        loading.classList.add('d-none');
-                        const items = (data && data.items) ? data.items : [];
-                        if (!items.length) {
-                            empty.classList.remove('d-none');
-                            return;
-                        }
-                        const html = items.map(item => {
-                            const body = item.body_html ? item.body_html : '<em>No body saved.</em>';
-                            return `
-                                <div class="card mb-3">
-                                    <div class="card-body">
-                                        <div class="d-flex justify-content-between align-items-start gap-3">
-                                            <div>
-                                                <div class="fw-semibold">${item.subject || ''}</div>
-                                                <div class="text-muted small">${item.created_at || ''} · ${item.email || ''}</div>
-                                            </div>
-                                            <span class="badge bg-light text-dark">#${item.id}</span>
-                                        </div>
-                                        <hr>
-                                        <div>${body}</div>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('');
-                        list.innerHTML = html;
-                        list.classList.remove('d-none');
-                    })
-                    .catch(() => {
-                        loading.classList.add('d-none');
-                        empty.textContent = 'Failed to load email history.';
-                        empty.classList.remove('d-none');
-                    });
-            });
-        });
-    });
-
-    // Camp/Vacation dropdown search + selection (lazy load + search + infinite scroll)
-    (function () {
-        const searchInput = document.getElementById('source-search-input');
-        const typeInput = document.getElementById('source-type-input');
-        const idInput = document.getElementById('source-id-input');
-        const dropdown = document.getElementById('source-dropdown');
-        const listEl = document.getElementById('source-dropdown-list');
-        const loadingEl = document.getElementById('source-dropdown-loading');
-        const emptyEl = document.getElementById('source-dropdown-empty');
-        if (!searchInput || !dropdown || !listEl || !typeInput || !idInput) return;
-
-        const apiUrl = @json(route('admin.camp-vacation-bookings.sources-search'));
-
-        let currentTerm = '';
-        let currentPage = 1;
-        let nextPage = null;
-        let isLoading = false;
-        let debounceTimer = null;
-
-        function openDropdown() { dropdown.classList.remove('d-none'); }
-        function closeDropdown() { dropdown.classList.add('d-none'); }
-        function setLoading(state) {
-            isLoading = state;
-            if (loadingEl) loadingEl.classList.toggle('d-none', !state);
-        }
-        function clearList() {
-            listEl.innerHTML = '';
-            if (emptyEl) emptyEl.classList.add('d-none');
-        }
-
-        function renderSourceCard(item) {
-            const div = document.createElement('div');
-            div.className = 'source-card border-0 border-bottom';
-            div.dataset.sourceType = item.type;
-            div.dataset.sourceId = item.id;
-            div.dataset.label = item.title;
-            const placeholderUrl = @json(asset('images/placeholder_guide.jpg'));
-            div.innerHTML = `
-                <div class="card-body py-2 px-2 d-flex align-items-center">
-                    <div class="me-3">
-                        <img src="${item.thumbnail_url}"
-                             alt="Source thumbnail"
-                             class="rounded"
-                             loading="lazy"
-                             onerror="this.onerror=null;this.src='${placeholderUrl}';"
-                             style="width: 40px; height: 40px; object-fit: cover;">
-                    </div>
-                    <div class="flex-grow-1">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-warning text-dark" style="font-size: 0.7rem;">Camp</span>
-                            <div class="fw-semibold mb-0">${item.title}</div>
-                        </div>
-                        <div class="text-muted small">
-                            ID #${item.id}${item.location ? ' · ' + item.location : ''}
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            div.addEventListener('click', function () {
-                const type = 'camp';
-                const id = this.dataset.sourceId;
-                const label = this.dataset.label || ('ID #' + id);
-                typeInput.value = type;
-                idInput.value = id;
-                searchInput.value = label;
-
-                const errorEl = document.getElementById('source-error');
-                if (errorEl) errorEl.classList.add('d-none');
-                closeDropdown();
-            });
-
-            return div;
-        }
-
-        function loadSources({ reset = false } = {}) {
-            if (isLoading) return;
-
-            if (reset) {
-                currentPage = 1;
-                nextPage = null;
-                clearList();
-            }
-
-            setLoading(true);
-
-            const params = new URLSearchParams();
-            params.set('page', String(currentPage));
-            params.set('per_page', '20');
-            if (currentTerm) params.set('q', currentTerm);
-
-            fetch(apiUrl + '?' + params.toString(), { headers: { 'Accept': 'application/json' } })
-                .then(r => r.json())
-                .then(json => {
-                    const data = Array.isArray(json.data) ? json.data : [];
-                    if (reset && data.length === 0) {
-                        if (emptyEl) emptyEl.classList.remove('d-none');
-                    } else {
-                        if (emptyEl) emptyEl.classList.add('d-none');
-                    }
-                    data.forEach(item => listEl.appendChild(renderSourceCard(item)));
-                    nextPage = json.next_page || null;
-                    currentPage = json.current_page || currentPage;
-                })
-                .catch(() => {
-                    if (reset && emptyEl) {
-                        emptyEl.textContent = 'Failed to load results.';
-                        emptyEl.classList.remove('d-none');
-                    }
-                })
-                .finally(() => setLoading(false));
-        }
-
-        function ensureInitialLoaded() {
-            if (!listEl.childElementCount && !isLoading) {
-                loadSources({ reset: true });
-            }
-        }
-
-        searchInput.addEventListener('focus', function () { openDropdown(); ensureInitialLoaded(); });
-        searchInput.addEventListener('click', function () { openDropdown(); ensureInitialLoaded(); });
-
-        searchInput.addEventListener('input', function () {
-            currentTerm = this.value.toLowerCase().trim();
-            if (debounceTimer) window.clearTimeout(debounceTimer);
-            debounceTimer = window.setTimeout(() => loadSources({ reset: true }), 250);
-        });
-
-        dropdown.addEventListener('scroll', function () {
-            if (!nextPage || isLoading) return;
-            const threshold = 40;
-            if (dropdown.scrollTop + dropdown.clientHeight + threshold >= dropdown.scrollHeight) {
-                currentPage = nextPage;
-                loadSources();
-            }
-        });
-
-        document.addEventListener('click', function (e) {
-            if (!dropdown.contains(e.target) && e.target !== searchInput) {
-                closeDropdown();
-            }
-        });
-    })();
-
-    // Prevent double-submit (disable button after first submit)
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.querySelector('#manualCampVacationBookingModal form');
-        if (!form) return;
-        form.addEventListener('submit', function () {
-            const btn = form.querySelector('button[type="submit"]');
-            if (!btn) return;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Creating…';
-        });
-    });
-</script>
+@include('admin.pages.camp-vacation-bookings.partials.index-script')
 @endsection
 

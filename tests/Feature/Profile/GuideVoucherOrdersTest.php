@@ -10,6 +10,8 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 
 class GuideVoucherOrdersTest extends TestCase
 {
@@ -19,12 +21,13 @@ class GuideVoucherOrdersTest extends TestCase
     {
         parent::setUp();
 
-        config(['app.url' => 'http://localhost', 'vouchers.pdf_disk' => 'local']);
+        // Old /profile/bookings page: Guide Area guides are redirected to /guide/bookings.
+        config(['app.url' => 'http://localhost', 'vouchers.pdf_disk' => 'local', 'guide_area.enabled' => false]);
         URL::forceRootUrl('http://localhost');
         Storage::fake('local');
         $this->withoutMiddleware([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class,
-            \Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
+            ThrottleRequests::class,
+            ThrottleRequestsWithRedis::class,
         ]);
     }
 
@@ -144,6 +147,8 @@ class GuideVoucherOrdersTest extends TestCase
     {
         $guide = $this->guide();
         $order = $this->order($guide);
+        // Old page: only reachable while the Guide Area kill switch is off.
+        config(['guide_area.enabled' => false]);
 
         $this->actingAs($guide)->get(route('profile.vouchers'))
             ->assertOk()

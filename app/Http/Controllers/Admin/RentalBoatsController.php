@@ -13,6 +13,7 @@ use App\Services\Media\ListingGalleryImageProcessor;
 use App\Services\Media\ListingMediaRelocator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class RentalBoatsController extends Controller
 {
@@ -112,8 +113,8 @@ class RentalBoatsController extends Controller
             }
 
             return redirect()->route('admin.rental-boats.index')
-                ->with('success', 'Rental boat created successfully.');
-        } catch (\Exception $e) {
+                ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.rental_boat')]));
+        } catch (Exception $e) {
             Log::error('RentalBoatsController::store - Error creating rental boat', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -128,7 +129,7 @@ class RentalBoatsController extends Controller
             
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error creating rental boat: ' . $e->getMessage());
+                ->with('error', __('admin.flash.create_failed', ['item' => __('admin.flash.items.rental_boat'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -231,8 +232,8 @@ class RentalBoatsController extends Controller
             }
 
             return redirect()->route('admin.rental-boats.index')
-                ->with('success', 'Rental boat updated successfully.');
-        } catch (\Exception $e) {
+                ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.rental_boat')]));
+        } catch (Exception $e) {
             Log::error('RentalBoatsController::update - Error updating rental boat', [
                 'rental_boat_id' => $rentalBoat->id,
                 'error' => $e->getMessage(),
@@ -248,7 +249,7 @@ class RentalBoatsController extends Controller
             
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error updating rental boat: ' . $e->getMessage());
+                ->with('error', __('admin.flash.update_failed', ['item' => __('admin.flash.items.rental_boat'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -263,7 +264,7 @@ class RentalBoatsController extends Controller
         $this->cacheService->clearRentalBoatCache($rentalBoat->id);
         
         return redirect()->route('admin.rental-boats.index')
-            ->with('success', 'Rental boat deleted successfully.');
+            ->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.rental_boat')]));
     }
 
     /**

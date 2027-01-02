@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use App\Services\HoneypotService;
 use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Support\Facades\Log;
 
 class HoneypotMiddleware
 {
@@ -24,7 +25,7 @@ class HoneypotMiddleware
             
             if (!empty($triggers)) {
                 // Log the honeypot trigger
-                \Log::channel('ddos_attacks')->warning('HONEYPOT TRIGGERED', [
+                Log::channel('ddos_attacks')->warning('HONEYPOT TRIGGERED', [
                     'ip' => $request->ip(),
                     'user_agent' => $request->userAgent(),
                     'triggers' => $triggers,

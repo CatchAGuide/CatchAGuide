@@ -5,6 +5,7 @@ namespace App\Services\Maps;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class LandmarkService
 {
@@ -94,7 +95,7 @@ OVERPASS;
             }
 
             return $this->normalizeElements($elements, $max);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::debug('LandmarkService Overpass failed', ['message' => $e->getMessage()]);
 
             return [];

@@ -7,6 +7,8 @@ use App\Models\TripAvailabilityDate;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use DateTimeInterface;
+use Throwable;
 
 /**
  * Maps trip XLSX templates to existing trips table / admin form fields only.
@@ -497,7 +499,7 @@ class TripXlsxImporter
             return '';
         }
 
-        if ($value instanceof \DateTimeInterface) {
+        if ($value instanceof DateTimeInterface) {
             return $value->format('Y-m-d');
         }
 
@@ -556,13 +558,13 @@ class TripXlsxImporter
         foreach (['d.m.Y', 'd.m.y', 'Y-m-d'] as $format) {
             try {
                 return Carbon::createFromFormat($format, trim($value))->format('Y-m-d');
-            } catch (\Throwable) {
+            } catch (Throwable) {
             }
         }
 
         try {
             return Carbon::parse($value)->format('Y-m-d');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return null;
         }
     }

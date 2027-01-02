@@ -39,7 +39,7 @@ class VoucherRequestGuestMail extends Mailable
         return new self((new VoucherOrder)->forceFill([
             'voucher_code' => 'CAG-V-7KQ3PX',
             'kind' => VoucherOrderKind::Request,
-            'status' => VoucherOrder::STATUS_OPEN,
+            'status' => VoucherOrder::STATUS_NEW,
             'request_country' => $de ? 'Deutschland' : 'Germany',
             'request_region' => 'Mecklenburg-Vorpommern',
             'request_city' => 'Rügen',

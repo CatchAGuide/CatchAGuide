@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 
 class ProductReportTest extends TestCase
 {
@@ -47,7 +48,7 @@ class ProductReportTest extends TestCase
         ProductReport::query()->delete();
 
         if ($this->name() !== 'test_store_endpoint_is_throttled') {
-            $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+            $this->withoutMiddleware(ThrottleRequests::class);
         }
     }
 

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 /**
- * An admin request whose open / in process / done status is logged by
+ * An admin request whose status is logged by
  * App\Services\Booking\BookingStatusHistory. Implemented with App\Traits\HasStatusHistory.
  *
  * @property string|null $status
@@ -19,7 +19,7 @@ interface HasStatusHistoryContract
     public function latestStatusChange(): MorphOne;
 
     /**
-     * Label of the current status, e.g. "Done · Booked".
+     * Label of the current status, e.g. "Offer sent".
      */
     public function statusLabel(): string;
 

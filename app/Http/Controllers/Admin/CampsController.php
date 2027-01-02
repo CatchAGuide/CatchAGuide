@@ -14,6 +14,7 @@ use App\Services\Media\ListingGalleryImageProcessor;
 use App\Services\Media\ListingMediaRelocator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Exception;
 
 class CampsController extends Controller
 {
@@ -113,8 +114,8 @@ class CampsController extends Controller
             }
 
             return redirect()->route('admin.camps.index')
-                ->with('success', 'Camp created successfully.');
-        } catch (\Exception $e) {
+                ->with('success', __('admin.flash.created', ['item' => __('admin.flash.items.camp')]));
+        } catch (Exception $e) {
             Log::error('CampsController::store - Error creating camp', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -129,7 +130,7 @@ class CampsController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error creating camp: ' . $e->getMessage());
+                ->with('error', __('admin.flash.create_failed', ['item' => __('admin.flash.items.camp'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -266,8 +267,8 @@ class CampsController extends Controller
             }
 
             return redirect()->route('admin.camps.index')
-                ->with('success', 'Camp updated successfully.');
-        } catch (\Exception $e) {
+                ->with('success', __('admin.flash.updated', ['item' => __('admin.flash.items.camp')]));
+        } catch (Exception $e) {
             Log::error('CampsController::update - Error updating camp', [
                 'camp_id' => $camp->id,
                 'error' => $e->getMessage(),
@@ -283,7 +284,7 @@ class CampsController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error updating camp: ' . $e->getMessage());
+                ->with('error', __('admin.flash.update_failed', ['item' => __('admin.flash.items.camp'), 'error' => $e->getMessage()]));
         }
     }
 
@@ -299,7 +300,7 @@ class CampsController extends Controller
         $this->cacheService->clearCampsListCache();
 
         return redirect()->route('admin.camps.index')
-            ->with('success', 'Camp deleted successfully.');
+            ->with('success', __('admin.flash.deleted', ['item' => __('admin.flash.items.camp')]));
     }
 
     /**

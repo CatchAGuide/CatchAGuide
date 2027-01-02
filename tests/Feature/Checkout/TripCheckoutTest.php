@@ -156,7 +156,7 @@ class TripCheckoutTest extends TestCase
         $this->assertSame('Anna Fischer', $booking->name);
         $this->assertSame('Anna', $booking->first_name);
         $this->assertSame('de', $booking->language);
-        $this->assertSame(TripBooking::STATUS_OPEN, $booking->status);
+        $this->assertSame(TripBooking::STATUS_NEW, $booking->status);
         $this->assertStringContainsString(__('checkout.trip.summary.heading'), $booking->message);
         $this->assertStringContainsString('ca. 2.580', $booking->message);
         $this->assertStringContainsString('Eigene Fliegenrute vorhanden.', $booking->message);
@@ -500,7 +500,7 @@ class TripCheckoutTest extends TestCase
             'phone' => '151 2345678',
             'message' => 'Summary',
             'language' => 'de',
-            'status' => TripBooking::STATUS_OPEN,
+            'status' => TripBooking::STATUS_NEW,
         ], $overrides));
     }
 

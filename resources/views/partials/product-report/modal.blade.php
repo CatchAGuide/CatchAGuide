@@ -1,3 +1,4 @@
+@use('App\Models\ProductReport')
 @php
     $defaultSourceType = $reportSourceType ?? '';
     $defaultSourceId = $reportSourceId ?? '';
@@ -38,7 +39,7 @@
                         <div class="form-group mb-3">
                             <select class="form-control" name="reason" required>
                                 <option value="" disabled selected>{{ __('notice-takedown.reason_placeholder') }}</option>
-                                @foreach(\App\Models\ProductReport::reasonOptions() as $value => $label)
+                                @foreach(ProductReport::reasonOptions() as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
                                 @endforeach
                             </select>

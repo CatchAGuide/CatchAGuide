@@ -1,3 +1,4 @@
+@use('Carbon\Carbon')
 @extends('admin.layouts.app')
 
 @section('title', 'Custom Camp Offers')
@@ -98,9 +99,9 @@
                                                         @if($ro['date_from'] || $ro['date_to'])
                                                             <li class="mt-1">
                                                                 <span class="text-muted">
-                                                                    {{ $ro['date_from'] ? \Carbon\Carbon::parse($ro['date_from'])->format('d.m.Y') : ($ro['date_to'] ? \Carbon\Carbon::parse($ro['date_to'])->format('d.m.Y') : '-') }}
+                                                                    {{ $ro['date_from'] ? Carbon::parse($ro['date_from'])->format('d.m.Y') : ($ro['date_to'] ? Carbon::parse($ro['date_to'])->format('d.m.Y') : '-') }}
                                                                     @if($ro['date_from'] && $ro['date_to'])
-                                                                        – {{ \Carbon\Carbon::parse($ro['date_to'])->format('d.m.Y') }}
+                                                                        – {{ Carbon::parse($ro['date_to'])->format('d.m.Y') }}
                                                                     @endif
                                                                 </span>
                                                             </li>
@@ -118,7 +119,7 @@
                                                         $df = $r['date_from'] ?? null;
                                                         $dt = $r['date_to'] ?? null;
                                                         if ($df || $dt) {
-                                                            $ranges[] = ($df ? \Carbon\Carbon::parse($df)->format('d.m.Y') : '-') . ($df && $dt ? ' – ' . \Carbon\Carbon::parse($dt)->format('d.m.Y') : '');
+                                                            $ranges[] = ($df ? Carbon::parse($df)->format('d.m.Y') : '-') . ($df && $dt ? ' – ' . Carbon::parse($dt)->format('d.m.Y') : '');
                                                         }
                                                     }
                                                 @endphp
@@ -222,7 +223,7 @@ function viewOfferDetails(offerId) {
     modal.show();
     
     // Fetch offer details
-    fetch(`/admin/offer-sendout/custom-camp-offers/${offerId}`)
+    fetch(`{{ $adminPath }}/offer-sendout/custom-camp-offers/${offerId}`)
         .then(response => response.json())
         .then(data => {
             if (data.success) {
@@ -388,7 +389,7 @@ function sendFollowUpEmail(offerId) {
 function updateOfferStatus(offerId, status) {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
     if (!csrf) return;
-    fetch(`/admin/offer-sendout/custom-camp-offers/${offerId}/status`, {
+    fetch(`{{ $adminPath }}/offer-sendout/custom-camp-offers/${offerId}/status`, {
         method: 'PATCH',
         headers: {
             'Content-Type': 'application/json',

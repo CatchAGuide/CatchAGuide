@@ -7,6 +7,7 @@ use App\Models\BlockedEvent;
 use App\Models\Guiding;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Log;
 
 class CalendarScheduleService
 {
@@ -28,7 +29,7 @@ class CalendarScheduleService
     ): void {
         // Validate that the guiding has an ID
         if (!$guiding->id) {
-            \Log::error('CalendarScheduleService: Guiding ID is null or empty', [
+            Log::error('CalendarScheduleService: Guiding ID is null or empty', [
                 'guiding' => $guiding->toArray(),
                 'availableMonths' => $availableMonths,
                 'availableWeekdays' => $availableWeekdays
@@ -93,7 +94,7 @@ class CalendarScheduleService
     {
         // Validate that the guiding has an ID
         if (!$guiding->id) {
-            \Log::error('CalendarScheduleService: Guiding ID is null for BlockedEvent creation', [
+            Log::error('CalendarScheduleService: Guiding ID is null for BlockedEvent creation', [
                 'guiding' => $guiding->toArray(),
                 'selectedMonths' => $selectedMonths
             ]);
@@ -140,7 +141,7 @@ class CalendarScheduleService
     {
         // Validate that the guiding has an ID
         if (!$guiding->id) {
-            \Log::error('CalendarScheduleService: Guiding ID is null for cleanup', [
+            Log::error('CalendarScheduleService: Guiding ID is null for cleanup', [
                 'guiding' => $guiding->toArray()
             ]);
             return;

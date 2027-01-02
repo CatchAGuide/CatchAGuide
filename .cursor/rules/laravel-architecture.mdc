@@ -20,8 +20,10 @@ This is a Laravel 13 / PHP 8.5 / Livewire 3 app. Prefer current Laravel conventi
 
 ## Imports & namespaces
 
-- Always `use` classes at the top of the file.
-- Never call classes via fully qualified inline names like `\App\Models\User::...` when an import works.
+- Always `use` classes at the top of the file, global ones too (`use Exception;`, `use Illuminate\Support\Facades\Log;`).
+- Never write inline namespaces (`\App\Models\User::...`, `new \Foo\Bar`, `catch (\Exception $e)`, `\Log::`). Blade: `@use('App\Models\X')` at the top of the view. On a short-name clash, import with an alias.
+- `env()` only inside `config/*.php`. Every setting gets a config key (new file for a new system) read with `config()`; no `env()` fallbacks in code.
+- Both are enforced by `tests/Unit/Architecture/CodeConventionsTest.php`.
 
 ```php
 // ❌ BAD

@@ -12,6 +12,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class EmployeesController extends Controller
 {
@@ -62,7 +63,7 @@ class EmployeesController extends Controller
     {
         $data = $request->validated();
 
-        $data['password'] = \Hash::make('password');
+        $data['password'] = Hash::make('password');
         Employee::create($data);
 
         return redirect()->route('admin.employees.index');
@@ -110,7 +111,7 @@ class EmployeesController extends Controller
      */
     public function resetPassword(Employee $employee): RedirectResponse
     {
-        $temporaryPassword = \Str::random(12);
+        $temporaryPassword = Str::random(12);
         $employee->password = Hash::make($temporaryPassword);
         $employee->password_reset_at = now();
         $employee->password_reset_by = auth('employees')->id();

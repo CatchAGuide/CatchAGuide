@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Str')
 @if(($testimonials ?? collect())->isNotEmpty())
 <section id="cag-home-reviews" class="cag-home-section cag-home-reviews" data-cag-reveal>
     <div class="cag-home-container">
@@ -25,7 +26,7 @@
                             >
                                 <div class="cag-home-reviews__header">
                                     <div class="cag-home-reviews__avatar" aria-hidden="true">
-                                        {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($item['author'] ?? 'A', 0, 1)) }}
+                                        {{ Str::upper(Str::substr($item['author'] ?? 'A', 0, 1)) }}
                                     </div>
                                     <div class="cag-home-reviews__meta">
                                         <cite class="cag-home-reviews__author">{{ $item['author'] }}</cite>

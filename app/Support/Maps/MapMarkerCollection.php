@@ -2,6 +2,9 @@
 
 namespace App\Support\Maps;
 
+use Illuminate\Support\Facades\Route;
+use Throwable;
+
 class MapMarkerCollection
 {
     public const MODULE_TOUR = 'tour';
@@ -204,12 +207,12 @@ class MapMarkerCollection
             $url = $vacation->url ?? '#';
             if ($slug !== '') {
                 try {
-                    if (\Illuminate\Support\Facades\Route::has('vacations.camps.show')) {
+                    if (Route::has('vacations.camps.show')) {
                         $url = route('vacations.camps.show', ['slug' => $slug]);
-                    } elseif (isset($vacation->id) && \Illuminate\Support\Facades\Route::has('vacations.show')) {
+                    } elseif (isset($vacation->id) && Route::has('vacations.show')) {
                         $url = route('vacations.show', [$vacation->id, $slug]);
                     }
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     // keep $url fallback
                 }
             }

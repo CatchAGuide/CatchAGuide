@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use DB;
+use App\Models\Facility;
 
 class FacilitySeeder extends Seeder
 {
@@ -44,7 +45,7 @@ class FacilitySeeder extends Seeder
         ];
 
         foreach ($facilities as $facility) {
-            \App\Models\Facility::create($facility);
+            Facility::create($facility);
         }
     }
 }

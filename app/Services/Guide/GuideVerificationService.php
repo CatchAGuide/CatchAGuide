@@ -10,6 +10,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use RuntimeException;
+use Throwable;
 
 class GuideVerificationService
 {
@@ -21,7 +23,7 @@ class GuideVerificationService
     {
         return DB::transaction(function () use ($guideRequest, $reviewerId, $notes) {
             if ($guideRequest->decision !== 'pending') {
-                throw new \RuntimeException('This request has already been reviewed.');
+                throw new RuntimeException('This request has already been reviewed.');
             }
 
             $guideRequest->update([
@@ -59,7 +61,7 @@ class GuideVerificationService
     {
         return DB::transaction(function () use ($guideRequest, $reviewerId, $reason, $notes) {
             if ($guideRequest->decision !== 'pending') {
-                throw new \RuntimeException('This request has already been reviewed.');
+                throw new RuntimeException('This request has already been reviewed.');
             }
 
             $guideRequest->update([
@@ -79,7 +81,7 @@ class GuideVerificationService
 
             try {
                 Mail::send(new GuideApplicationRejectedMail($user, $reason));
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 Log::error('Guide application rejected email failed', [
                     'user_id' => $user->id,
                     'error' => $e->getMessage(),
@@ -93,7 +95,7 @@ class GuideVerificationService
     public function approveUserLegacy(User $user, int $reviewerId): User
     {
         if ($user->isVerifiedGuide()) {
-            throw new \RuntimeException('This user is already a verified guide.');
+            throw new RuntimeException('This user is already a verified guide.');
         }
 
         $pendingRequest = GuideRequest::query()
@@ -122,7 +124,7 @@ class GuideVerificationService
         if ($isFirstApproval) {
             try {
                 Mail::send(new GuideApprovedMail($user));
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 Log::error('Guide approved email failed', [
                     'user_id' => $user->id,
                     'error' => $e->getMessage(),
@@ -167,7 +169,7 @@ class GuideVerificationService
                     $guiding->status = 1;
                     $guiding->saveQuietly();
                     $publishedCount++;
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     Log::warning('Auto-publish on guide approval skipped a draft', [
                         'guiding_id' => $guiding->id,
                         'user_id' => $guiding->user_id,

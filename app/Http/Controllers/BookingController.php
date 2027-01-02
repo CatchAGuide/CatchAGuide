@@ -9,6 +9,7 @@ use App\Models\BlockedEvent;
 use App\Events\BookingStatusChanged;
 use App\Presenters\Offers\TourCardPresenter;
 use App\Services\Booking\BookingRejectionService;
+use Illuminate\Support\Facades\App;
 
 class BookingController extends Controller
 {
@@ -33,7 +34,7 @@ class BookingController extends Controller
 
         if($booking->status != 'pending'){
             if($booking->guiding->user->language == 'en'){
-                \App::setLocale('en');
+                App::setLocale('en');
             }
            return view('pages.additional.mail_redirection.status',[
             'booking' => $booking,
@@ -71,7 +72,7 @@ class BookingController extends Controller
             }
 
             if ($booking->guiding->user->language == 'en') {
-                \App::setLocale('en');
+                App::setLocale('en');
             }
 
             return view('pages.additional.mail_redirection.status', [

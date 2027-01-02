@@ -3,6 +3,10 @@
 namespace App\Services\Location;
 
 use App\Services\Finance\CountryNormalizer;
+use Symfony\Component\Intl\Countries;
+use Throwable;
+use Locale;
+use ResourceBundle;
 
 class CountryResolver
 {
@@ -64,16 +68,16 @@ class CountryResolver
             return null;
         }
 
-        if (class_exists(\Symfony\Component\Intl\Countries::class)) {
+        if (class_exists(Countries::class)) {
             try {
-                return \Symfony\Component\Intl\Countries::getName($code, 'en');
-            } catch (\Throwable) {
+                return Countries::getName($code, 'en');
+            } catch (Throwable) {
                 // fall through
             }
         }
 
         if (extension_loaded('intl')) {
-            $name = \Locale::getDisplayRegion('_'.$code, 'en');
+            $name = Locale::getDisplayRegion('_'.$code, 'en');
             if ($name !== false && $name !== '') {
                 return $name;
             }
@@ -100,17 +104,17 @@ class CountryResolver
         $names = [];
         $locales = config('location_search.locales_for_country_resolve', ['en', 'de', 'es', 'fr']);
 
-        if (class_exists(\Symfony\Component\Intl\Countries::class)) {
+        if (class_exists(Countries::class)) {
             foreach ($locales as $locale) {
                 try {
-                    $names[] = \Symfony\Component\Intl\Countries::getName($code, $locale);
-                } catch (\Throwable) {
+                    $names[] = Countries::getName($code, $locale);
+                } catch (Throwable) {
                     continue;
                 }
             }
         } elseif (extension_loaded('intl')) {
             foreach ($locales as $locale) {
-                $display = \Locale::getDisplayRegion('_'.$code, $locale);
+                $display = Locale::getDisplayRegion('_'.$code, $locale);
                 if ($display !== false && $display !== '') {
                     $names[] = $display;
                 }
@@ -153,19 +157,19 @@ class CountryResolver
 
     private function resolveViaSymfonyIntl(string $needle): ?string
     {
-        if (! class_exists(\Symfony\Component\Intl\Countries::class)) {
+        if (! class_exists(Countries::class)) {
             return null;
         }
 
         $locales = config('location_search.locales_for_country_resolve', ['en', 'de', 'es', 'fr']);
 
-        foreach (\Symfony\Component\Intl\Countries::getCountryCodes() as $code) {
+        foreach (Countries::getCountryCodes() as $code) {
             foreach ($locales as $locale) {
                 try {
-                    if (mb_strtolower(\Symfony\Component\Intl\Countries::getName($code, $locale)) === $needle) {
+                    if (mb_strtolower(Countries::getName($code, $locale)) === $needle) {
                         return $code;
                     }
-                } catch (\Throwable) {
+                } catch (Throwable) {
                     continue;
                 }
             }
@@ -184,7 +188,7 @@ class CountryResolver
 
         foreach ($this->intlCountryCodes() as $code) {
             foreach ($locales as $locale) {
-                $display = \Locale::getDisplayRegion('_'.$code, $locale);
+                $display = Locale::getDisplayRegion('_'.$code, $locale);
                 if ($display !== false && mb_strtolower($display) === $needle) {
                     return $code;
                 }
@@ -206,14 +210,14 @@ class CountryResolver
 
         $codes = [];
         try {
-            $bundle = \ResourceBundle::create('en', 'ICUDATA-region');
+            $bundle = ResourceBundle::create('en', 'ICUDATA-region');
             if ($bundle) {
                 $countries = $bundle->get('Countries');
-                if ($countries instanceof \ResourceBundle) {
+                if ($countries instanceof ResourceBundle) {
                     $codes = array_keys(iterator_to_array($countries));
                 }
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
             $codes = [];
         }
 
@@ -230,16 +234,16 @@ class CountryResolver
             return false;
         }
 
-        if (class_exists(\Symfony\Component\Intl\Countries::class)) {
+        if (class_exists(Countries::class)) {
             try {
-                return \Symfony\Component\Intl\Countries::exists($code);
-            } catch (\Throwable) {
+                return Countries::exists($code);
+            } catch (Throwable) {
                 // fall through
             }
         }
 
         if (extension_loaded('intl')) {
-            $name = \Locale::getDisplayRegion('_'.$code, 'en');
+            $name = Locale::getDisplayRegion('_'.$code, 'en');
 
             return $name !== false && $name !== '';
         }

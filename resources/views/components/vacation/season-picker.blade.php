@@ -1,8 +1,9 @@
+@use('Carbon\Carbon')
 @php
     $currentMonth = (int) now()->month;
     $sentences = collect(range(1, 12))->map(fn ($m) => __('vacations.hub_season_month_'.$m))->all();
     $monthLabels = collect(range(1, 12))->map(
-        fn ($m) => \Carbon\Carbon::create(null, $m, 1)->locale(app()->getLocale())->translatedFormat('M')
+        fn ($m) => Carbon::create(null, $m, 1)->locale(app()->getLocale())->translatedFormat('M')
     )->all();
 @endphp
 

@@ -1,3 +1,5 @@
+@use('App\Models\ProductReport')
+@use('Illuminate\Support\Str')
 @extends('admin.layouts.app')
 
 @section('title', __('message.product-reports'))
@@ -51,15 +53,15 @@
             </div>
             <div class="cr-stat">
                 <div class="cr-stat__value">{{ $statsOpen }}</div>
-                <div class="cr-stat__label">{{ \App\Models\ProductReport::statusOptions()['open'] ?? 'Open' }}</div>
+                <div class="cr-stat__label">{{ ProductReport::statusOptions()['open'] ?? 'Open' }}</div>
             </div>
             <div class="cr-stat">
                 <div class="cr-stat__value">{{ $statsInProcess }}</div>
-                <div class="cr-stat__label">{{ \App\Models\ProductReport::statusOptions()['in_process'] ?? 'In Process' }}</div>
+                <div class="cr-stat__label">{{ ProductReport::statusOptions()['in_process'] ?? 'In Process' }}</div>
             </div>
             <div class="cr-stat">
                 <div class="cr-stat__value">{{ $statsDone }}</div>
-                <div class="cr-stat__label">{{ \App\Models\ProductReport::statusOptions()['done'] ?? 'Done' }}</div>
+                <div class="cr-stat__label">{{ ProductReport::statusOptions()['done'] ?? 'Done' }}</div>
             </div>
         </div>
 
@@ -96,7 +98,7 @@
                                                     $adminUrl = $report->getSourceAdminUrl();
                                                 @endphp
                                                 @if($sourceLabel)
-                                                    <div class="mb-1">{{ \Illuminate\Support\Str::limit($sourceLabel, 48) }}</div>
+                                                    <div class="mb-1">{{ Str::limit($sourceLabel, 48) }}</div>
                                                 @elseif($report->reported_url)
                                                     <span class="cr-source__none">General report</span>
                                                 @else
@@ -192,7 +194,7 @@
 @section('js_after')
 <script>
     function productReportCommentUrl(id) {
-        return `{{ url('/admin/product-reports') }}/${id}/comment`;
+        return `{{ url($adminPath.'/product-reports') }}/${id}/comment`;
     }
 
     function showProductReportCommentModal(id) {

@@ -9,6 +9,7 @@ use App\Models\FinanceItemEvent;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class FinanceAutoSendGuideInvoices extends Command
 {
@@ -107,7 +108,7 @@ class FinanceAutoSendGuideInvoices extends Command
                 ]);
 
                 $sent++;
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 $finance->reminder_step = $targetStep;
                 $finance->next_reminder_at = null;
                 $finance->save();

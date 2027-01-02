@@ -8,6 +8,7 @@ use App\Models\Target;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
+use Illuminate\Support\Facades\DB;
 
 class AuditCategoryPageTypesTest extends TestCase
 {
@@ -80,8 +81,8 @@ class AuditCategoryPageTypesTest extends TestCase
         // Force a colliding id in the separate `methods` id space so this source_id exists in
         // both tables at once — genuinely ambiguous, must not be auto-fixed either way.
         $method = Method::query()->create(['name' => 'Spinnfischen', 'name_en' => 'Spin fishing']);
-        \Illuminate\Support\Facades\DB::table('methods')->where('id', $method->id)->delete();
-        \Illuminate\Support\Facades\DB::table('methods')->insert([
+        DB::table('methods')->where('id', $method->id)->delete();
+        DB::table('methods')->insert([
             'id' => $target->id,
             'name' => 'Spinnfischen',
             'name_en' => 'Spin fishing',

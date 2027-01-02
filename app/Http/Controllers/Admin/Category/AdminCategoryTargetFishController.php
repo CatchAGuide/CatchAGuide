@@ -28,14 +28,16 @@ class AdminCategoryTargetFishController extends Controller
         private MediaWriteStorageResolver $mediaWriteStorage,
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
         $scopes = CategoryPageScope::forDimension(CategoryPageDimension::TARGETS);
 
         $rows = Target::query()
+            ->when(filled($request->query('q')), fn ($query) => $query->search((string) $request->query('q')))
             ->orderBy('name')
             ->with(['categoryPage' => fn ($query) => $query->where('type', 'Targets')])
-            ->paginate(25);
+            ->paginate(25)
+            ->withQueryString();
 
         $rows->getCollection()->transform(function ($target) use ($scopes) {
             $target->scope_completeness = $this->content->completenessForTargetFish($target->id, $scopes);
@@ -46,6 +48,16 @@ class AdminCategoryTargetFishController extends Controller
         });
 
         return view('admin.pages.category.target-fish', compact('rows', 'scopes'));
+    }
+
+    /**
+     * A page exists for every entry of the listing attribute, so a new one starts as a new
+     * attribute in Settings; its page then shows in this list.
+     */
+    public function create()
+    {
+        return redirect()->route('admin.settings.attributes.index', ['type' => 'targets'])
+            ->with('info', __('admin.create_elsewhere.target_fish'));
     }
 
     public function update(Request $request, $id)
@@ -94,7 +106,7 @@ class AdminCategoryTargetFishController extends Controller
                     'scope' => $scope,
                     'language' => $locale,
                 ])
-                ->with('success', 'Target fish category page saved.');
+                ->with('success', __('admin.flash.saved', ['item' => __('admin.flash.items.target_fish_page')]));
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Target fish category save failed', ['message' => $e->getMessage()]);

@@ -7,6 +7,7 @@ use App\Models\Guiding;
 use App\Models\Language;
 use App\Services\Translation\GuidingTranslationService;
 use Illuminate\Support\Str;
+use Exception;
 
 class GuidingTranslationCommand extends Command
 {
@@ -161,7 +162,7 @@ class GuidingTranslationCommand extends Command
                         $results['failed']++;
                     }
 
-                } catch (\Exception $e) {
+                } catch (Exception $e) {
                     $results['failed']++;
                     $this->error("\nFailed to translate guiding {$guiding->id} to {$targetLanguage}: {$e->getMessage()}");
                 }

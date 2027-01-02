@@ -23,6 +23,8 @@ return [
     'description_hint' => 'Bitte geben Sie genügend Details an, damit wir prüfen können (mind. 20 Zeichen).',
     'reported_url' => 'URL der Seite, die Sie melden',
     'reported_url_hint' => 'Fügen Sie den vollständigen Link zum Angebot oder zur Seite ein.',
+    'review_dispute_intro' => 'Sie beanstanden eine Bewertung. Tour und Bewertung haben wir für Sie eingetragen. Bitte schreiben Sie unten, warum die Bewertung geprüft oder entfernt werden soll.',
+    'review_dispute_description' => 'Ich beanstande die Bewertung von :guest vom :date zur Tour „:tour“ (Bewertung #:id). Begründung: ',
     'submit' => 'Meldung absenden',
     'success' => 'Vielen Dank. Ihre Meldung wurde übermittelt. Wir haben Ihnen eine Bestätigung per E-Mail gesendet und unser Team wird sie prüfen.',
     'error' => 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.',

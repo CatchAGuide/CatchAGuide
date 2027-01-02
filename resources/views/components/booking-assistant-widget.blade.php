@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Facades\Route')
 @props(['pageContext' => null])
 @php
     use App\Support\BookingAssistantVisibility;
@@ -13,7 +14,7 @@
         $name = $route ? $route->getName() : null;
         $ctx = $name ? (string) $name : request()->path();
     }
-    $browseGuidingsUrl = \Illuminate\Support\Facades\Route::has('guidings.index')
+    $browseGuidingsUrl = Route::has('guidings.index')
         ? route('guidings.index')
         : url('/guidings');
     $bookingAssistantWelcomeSuggestions = [

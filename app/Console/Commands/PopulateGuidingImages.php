@@ -9,6 +9,7 @@ use Intervention\Image\Facades\Image;
 
 
 use App\Models\Guiding;
+use Exception;
 
 
 class PopulateGuidingImages extends Command
@@ -77,7 +78,7 @@ class PopulateGuidingImages extends Command
                         } else {
                             $this->error('Failed to retrieve image data from URL: ' . $image);
                         }
-                    } catch (\Exception $e) {
+                    } catch (Exception $e) {
                         $this->error('Error processing image from URL: ' . $image . '. ' . $e->getMessage());
                     }
                 }

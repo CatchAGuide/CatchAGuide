@@ -6,6 +6,8 @@ use Illuminate\Console\Command;
 use App\Services\DDoSProtectionService;
 use App\Services\ThreatIntelligenceService;
 use App\Services\HoneypotService;
+use Illuminate\Support\Facades\DB;
+use Exception;
 
 class DDoSProtectionCommand extends Command
 {
@@ -208,7 +210,7 @@ class DDoSProtectionCommand extends Command
             }
             
             // Get recent threat data from database
-            $recentThreats = \DB::table('threat_intelligence')
+            $recentThreats = DB::table('threat_intelligence')
                 ->where('created_at', '>=', now()->subHours(24))
                 ->orderBy('threat_score', 'desc')
                 ->limit(10)
@@ -230,7 +232,7 @@ class DDoSProtectionCommand extends Command
                 );
             }
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error("Error retrieving threat intelligence: " . $e->getMessage());
         }
     }
@@ -258,7 +260,7 @@ class DDoSProtectionCommand extends Command
                 $this->line("No honeypot data available");
             }
             
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error("Error retrieving honeypot stats: " . $e->getMessage());
         }
     }
