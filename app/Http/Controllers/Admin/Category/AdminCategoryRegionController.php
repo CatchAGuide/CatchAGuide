@@ -31,9 +31,11 @@ class AdminCategoryRegionController extends Controller
     ) {
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $rows = CategoryEntity::regions()->with('country')->paginate(25);
+        $rows = CategoryEntity::regions()->with('country')
+            ->when(filled($request->query('q')), fn ($query) => $query->search((string) $request->query('q')))
+            ->paginate(25)->withQueryString();
         $languagesByEntity = $this->languagesByEntity($rows->pluck('id'), CategoryPageEntityType::GEO_REGION);
 
         $data = compact('rows', 'languagesByEntity');

@@ -589,6 +589,15 @@ return [
     ],
 
     'category_pages' => [
+        'search' => [
+            'label' => 'Search',
+            'placeholder_country' => 'Name, slug or country code',
+            'placeholder_geo' => 'Name, slug, country or region',
+            'placeholder_attribute' => 'Name (German or English)',
+            'submit' => 'Search',
+            'reset' => 'Reset',
+            'empty' => 'Nothing found for “:term”.',
+        ],
         'hub_title' => 'SEO Category Pages',
         'hub_intro' => 'Manage unique SEO copy per dimension and offering. Global refers to mixed catalog landings (tours + trips + camps) — not the /offers listing page itself.',
         'manage' => 'Manage',

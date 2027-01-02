@@ -5,9 +5,12 @@ namespace Tests\Feature\Backoffice;
 use App\Enums\VoucherDesign;
 use App\Models\Booking;
 use App\Models\Camp;
+use App\Models\CategoryEntity;
 use App\Models\CampVacationBooking;
 use App\Models\Employee;
 use App\Models\Guiding;
+use App\Models\Method;
+use App\Models\Target;
 use App\Models\User;
 use App\Models\VoucherOrder;
 use App\Services\Support\SupportTicketService;
@@ -146,6 +149,28 @@ class BackofficeSearchTest extends TestCase
 
         $this->assertSame([], $offenders);
         $this->get('/backoffice/page-attribute/en')->assertOk()->assertSee("$('#attributeTable').DataTable()", false);
+    }
+
+    public function test_category_lists_search_by_name_slug_and_parent(): void
+    {
+        $country = CategoryEntity::withoutEvents(fn () => CategoryEntity::query()->create(['type' => 'country', 'name' => 'Land '.$this->tag, 'slug' => 'land-'.$this->tag, 'countrycode' => 'ZZ']));
+        $region = CategoryEntity::withoutEvents(fn () => CategoryEntity::query()->create(['type' => 'region', 'name' => 'Gegend '.$this->tag, 'slug' => 'gegend-'.$this->tag, 'country_id' => $country->id]));
+        $city = CategoryEntity::withoutEvents(fn () => CategoryEntity::query()->create(['type' => 'city', 'name' => 'Stadt', 'slug' => 'stadt-'.$this->tag, 'country_id' => $country->id, 'region_id' => $region->id]));
+        $method = Method::withoutEvents(fn () => Method::query()->create(['name' => 'Methode '.$this->tag, 'name_en' => 'Method EN '.$this->tag]));
+        $target = Target::withoutEvents(fn () => Target::query()->create(['name' => 'Fisch '.$this->tag, 'name_en' => 'Fish EN '.$this->tag]));
+
+        foreach (['backoffice', 'admin'] as $shell) {
+            $this->get("/{$shell}/category/country?q=".urlencode('land '.$this->tag))->assertOk()->assertSee($country->slug);
+            $this->get("/{$shell}/category/region?q=".urlencode('Land '.$this->tag))->assertOk()->assertSee($region->name);
+            $this->get("/{$shell}/category/city?q=".urlencode('stadt-'.$this->tag))->assertOk()->assertSee('/category/city/'.$city->id.'/edit');
+            $this->get("/{$shell}/category/methods?q=".urlencode('method en '.$this->tag))->assertOk()->assertSee($method->name);
+            $this->get("/{$shell}/category/target-fish?q=".urlencode('Fish EN '.$this->tag))->assertOk()->assertSee($target->name);
+        }
+
+        $this->get('/backoffice/category/city?q='.urlencode('zzqx'.$this->tag))->assertOk()
+            ->assertDontSee('/category/city/'.$city->id.'/edit')
+            ->assertSee(__('admin.category_pages.search.empty', ['term' => 'zzqx'.$this->tag]))
+            ->assertSee('name="q"', false);
     }
 
     private function guiding(array $attributes): Guiding

@@ -231,9 +231,14 @@ and with a nonsense word. Server-side searches were checked against real local r
 
 Working as is: every DataTables search (guides, guidings, rental boats, accommodations, special offers, camps, trips,
 reviews, contact requests, product reports, email logs, blog, FAQ, settings attributes, invoices), offers, customers,
-newsletter, guide analytics, email catalogue. Pages with no search at all: Category country/region/city/target
-fish/methods, destination hub, vacation reviews/testimonials, monthly highlights, guide certificates/billing, guide
+newsletter, guide analytics, email catalogue. Pages with no search at all: destination hub, vacation reviews/testimonials, monthly highlights, guide certificates/billing, guide
 requests, finance dashboards, terms. Not checked: guide analytics' second search ("Guides needing attention", in a
 tab that wasn't open), the security IP lookup (no data), FAQ offers / gift voucher and fishing equipment (empty tables).
 The old `/admin` header's mobile search box does nothing (no handler); the backoffice header has none.
 Tests: `tests/Feature/Backoffice/BackofficeSearchTest.php`, `Crm/CrmPagesTest::test_search_finds_cases_by_listing_title_and_request_text`.
+
+**Category search (2 Jan 2027, later):** Category › Countries, Regions, Cities, Methods and Target fish have a
+server-side search (`?q=`, kept through the pager): countries/regions/cities by name, slug, country code or the
+country/region they belong to (`CategoryEntity::scopeSearch`), methods and target fish by German or English name
+(`App\Traits\SearchableByName`). Form: `admin/pages/category/partials/list-search.blade.php`, both shells.
+Test: `BackofficeSearchTest::test_category_lists_search_by_name_slug_and_parent`.

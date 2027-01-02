@@ -32,9 +32,11 @@ class AdminCategoryCountryController extends Controller
     ) {
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $rows = CategoryEntity::countries()->orderBy('name', 'ASC')->paginate(25);
+        $rows = CategoryEntity::countries()
+            ->when(filled($request->query('q')), fn ($query) => $query->search((string) $request->query('q')))
+            ->orderBy('name', 'ASC')->paginate(25)->withQueryString();
         $languagesByEntity = $this->languagesByEntity($rows->pluck('id'), CategoryPageEntityType::GEO_COUNTRY);
 
         $data = compact('rows', 'languagesByEntity');

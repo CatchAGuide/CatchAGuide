@@ -26,14 +26,16 @@ class AdminCategoryMethodsController extends Controller
         private CategoryPageContentService $content
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
         $scopes = CategoryPageScope::forDimension(CategoryPageDimension::METHODS);
 
         $rows = Method::query()
+            ->when(filled($request->query('q')), fn ($query) => $query->search((string) $request->query('q')))
             ->orderBy('name')
             ->with(['categoryPage' => fn ($query) => $query->where('type', 'Methods')])
-            ->paginate(25);
+            ->paginate(25)
+            ->withQueryString();
 
         $rows->getCollection()->transform(function ($method) use ($scopes) {
             $method->scope_completeness = $this->content->completenessForMethod($method->id, $scopes);

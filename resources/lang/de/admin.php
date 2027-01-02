@@ -589,6 +589,15 @@ return [
     ],
 
     'category_pages' => [
+        'search' => [
+            'label' => 'Suche',
+            'placeholder_country' => 'Name, Slug oder Ländercode',
+            'placeholder_geo' => 'Name, Slug, Land oder Region',
+            'placeholder_attribute' => 'Name (deutsch oder englisch)',
+            'submit' => 'Suchen',
+            'reset' => 'Zurücksetzen',
+            'empty' => 'Nichts gefunden für „:term“.',
+        ],
         'hub_title' => 'SEO-Kategorieseiten',
         'hub_intro' => 'Einzigartige SEO-Texte pro Dimension und Angebot verwalten. Global bezieht sich auf gemischte Katalog-Landings (Touren + Trips + Camps) — nicht die /offers-Listingseite selbst.',
         'manage' => 'Verwalten',

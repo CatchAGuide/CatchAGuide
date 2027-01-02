@@ -28,14 +28,16 @@ class AdminCategoryTargetFishController extends Controller
         private MediaWriteStorageResolver $mediaWriteStorage,
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
         $scopes = CategoryPageScope::forDimension(CategoryPageDimension::TARGETS);
 
         $rows = Target::query()
+            ->when(filled($request->query('q')), fn ($query) => $query->search((string) $request->query('q')))
             ->orderBy('name')
             ->with(['categoryPage' => fn ($query) => $query->where('type', 'Targets')])
-            ->paginate(25);
+            ->paginate(25)
+            ->withQueryString();
 
         $rows->getCollection()->transform(function ($target) use ($scopes) {
             $target->scope_completeness = $this->content->completenessForTargetFish($target->id, $scopes);
