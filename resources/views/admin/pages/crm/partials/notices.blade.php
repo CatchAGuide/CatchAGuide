@@ -1,9 +1,4 @@
-@if(session('crm_notice'))
-    <div class="alert alert-success" role="status">{{ session('crm_notice') }}</div>
-@endif
-@if(session('crm_error'))
-    <div class="alert alert-danger" role="alert">{{ session('crm_error') }}</div>
-@endif
+{{-- crm_notice / crm_error are shown by the backoffice layout as flash messages (the CRM lives only there). --}}
 @if($errors->any())
     <div class="alert alert-danger" role="alert">
         <ul class="mb-0 ps-3">

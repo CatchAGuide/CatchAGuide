@@ -16,11 +16,17 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
+use App\Services\Backoffice\Lists\VacationRequestList;
+use App\Support\Backoffice\AdminShell;
 
 class TripBookingsController extends Controller
 {
-    public function index(BookingStatusHistory $history)
+    public function index(BookingStatusHistory $history, Request $request, VacationRequestList $list)
     {
+        if (AdminShell::isBackoffice()) {
+            return view('backoffice.pages.bookings.requests', $list->trips($request) + ['kind' => 'trip']);
+        }
+
         $bookingRequests = TripBooking::query()
             ->where('source_type', TripBooking::SOURCE_TRIP)
             ->with(['review', 'latestStatusChange.employee'])

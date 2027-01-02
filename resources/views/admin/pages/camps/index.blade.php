@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', __('camps.title'))
+@section('title', __('admin.backoffice.menu.listings_camps'))
 
 @section('content')
     <div class="side-app">

@@ -57,6 +57,9 @@ body.bo {
   td .btn-light:not(.btn-link),
   .btn-compact-icon.btn-light { border-color: $bo-border !important; }
 
+  // Icons marked text-white were meant for the solid buttons; on the soft tint they vanish.
+  td .btn:not(.btn-link):not(:hover) .text-white { color: inherit !important; }
+
   .btn-compact-icon {
     display: inline-flex;
     align-items: center;
@@ -170,4 +173,203 @@ body.bo {
 
   .tab-pane.active { animation: bo-fade .25s ease both; }
   .modal.show .modal-dialog { animation: bo-pop .22s cubic-bezier(.2, .8, .2, 1) both; }
+}
+
+// ---------- Old pages on phones ----------
+// Their cards sit in Sash's .horizontalMenucontainer (overflow: hidden), so a table without a
+// .table-responsive wrapper or a long button group was cut off. Let them scroll or wrap instead.
+@media (max-width: 991px) {
+  body.bo {
+    .card-body:has(> table),
+    .card-body:has(> form > table) { overflow-x: auto; }
+
+    .btn-group { flex-wrap: wrap; }
+    .card-header { flex-wrap: wrap; gap: 8px; }
+  }
+}
+
+// ---------- Browser pagination for plain tables (table-tools-script) ----------
+body.bo {
+  .bo-table-pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0 2px;
+    font-size: 12.5px;
+    color: $bo-muted;
+  }
+
+  .bo-table-pager__pages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .bo-table-pager__gap { padding: 0 4px; color: $bo-faint; }
+
+  .bo-table-pager__btn {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid $bo-border-input;
+    border-radius: $bo-radius-sm;
+    background: $bo-surface;
+    color: $bo-text-2;
+    font: 500 13px $bo-font;
+    cursor: pointer;
+
+    &:hover:not(:disabled) { background: $bo-surface-hover; }
+    &:disabled { color: $bo-faint; cursor: default; }
+    &.is-on { background: $bo-primary; border-color: $bo-primary; color: #fff; }
+  }
+}
+
+// ---------- Tables as cards on phones ----------
+// table-tools-script gives every cell its column title (data-label); below 768px each row is a card
+// with "title: value" lines. Tables marked data-bo-table="plain" keep their table layout.
+@media (max-width: 767px) {
+  body.bo .bo-content table.bo-stack-table {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    border: 0;
+
+    > thead { display: none; }
+    > tbody, > tfoot { display: block; }
+
+    > tbody > tr,
+    > tfoot > tr {
+      display: block;
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      border: 1px solid $bo-border;
+      border-radius: $bo-radius-lg;
+      background: $bo-surface;
+      box-shadow: $bo-shadow;
+
+      &[hidden] { display: none; }
+    }
+
+    > tbody > tr > td,
+    > tbody > tr > th,
+    > tfoot > tr > td {
+      // Title above the value: cells often hold several blocks (name, email, phone), which a
+      // side-by-side layout squeezed into narrow columns.
+      display: block;
+      width: auto !important;
+      max-width: none !important;
+      padding: 6px 0;
+      border: 0;
+      border-bottom: 1px dashed $bo-border-row;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      background: none !important;
+
+      &:last-child { border-bottom: 0; }
+      &[style*="display: none"]:not(.dtr-hidden) { display: none; }
+      // Cells DataTables Responsive folded away are shown in the card instead.
+      &.dtr-hidden { display: block !important; }
+
+      &::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 3px;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-align: left;
+        text-transform: uppercase;
+        color: $bo-faint;
+      }
+
+      // No column title (checkbox, actions, image): the content spans the card.
+      &:not([data-label])::before,
+      &[data-label=""]::before { content: none; }
+      &.bo-stack-full { text-align: left; }
+      &.bo-stack-full::before { content: none; }
+    }
+  }
+
+  // DataTables Responsive: its "+" toggle and child rows are not needed when every cell is in the card.
+  body.bo .bo-content table.bo-stack-table > tbody > tr.child { display: none; }
+  body.bo .bo-content table.bo-stack-table > tbody > tr > .dtr-control { padding-left: 0 !important; cursor: default; }
+  body.bo .bo-content table.bo-stack-table > tbody > tr > .dtr-control::before { content: attr(data-label) !important; color: $bo-faint !important; position: static !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important; height: auto !important; width: auto !important; line-height: inherit !important; font-family: inherit !important; }
+}
+
+@media (max-width: 767px) {
+  body.bo {
+    .dataTables_wrapper .dataTables_paginate .pagination { flex-wrap: wrap; justify-content: center; }
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate { text-align: center; float: none; }
+    .dataTables_wrapper .dataTables_filter input { width: 100%; margin-left: 0; }
+  }
+}
+
+// Page attributes: the meta text needs the room; page URL and URI may break anywhere.
+body.bo #attributeTable {
+  table-layout: auto;
+
+  th, td { width: auto !important; }
+  td:nth-child(1), td:nth-child(3) { max-width: 240px; word-break: break-all; }
+  td:nth-child(5) { min-width: 320px; max-width: 560px; }
+  td:nth-child(6) { white-space: nowrap; }
+  td:last-child .btn-group { flex-wrap: nowrap; }
+}
+
+// Camp & trip reviews › Open for review: the send and enter buttons stack instead of running off the card.
+body.bo td.text-end.text-nowrap:has(> form + .btn) {
+  white-space: normal !important;
+  width: 1%;
+  min-width: 190px;
+
+  > form, > form .btn, > .btn { display: block !important; width: 100%; text-align: left; white-space: normal; }
+  > .btn { margin-top: 6px; }
+}
+
+// Contact requests: the source title and contacts are ellipsed, so their cells need a width cap or the
+// table grows to the longest title and pushes Created/Status/Actions off the card.
+body.bo #contact-requests-datatable {
+  > thead > tr > th { width: auto !important; }
+
+  .cr-source-cell { max-width: 240px; }
+  .cr-row-contact { max-width: 190px; white-space: normal; overflow-wrap: anywhere; }
+  .cr-created { white-space: normal; min-width: 90px; }
+  > tbody > tr > td { padding-left: 10px; padding-right: 10px; }
+}
+
+// Any other DataTable that still ends up wider than its card scrolls instead of being clipped.
+body.bo .dataTables_wrapper > .row > .col-sm-12:has(> table.dataTable) { overflow-x: auto; }
+
+// Finance › Invoices: twelve columns; the source badge may wrap, the rest scrolls inside the card.
+body.bo #finance-invoices-datatable {
+  .badge { white-space: normal; text-align: left; }
+}
+
+// Email templates: the catalogue banner is dark; the backoffice heading colour made its title unreadable.
+body.bo .email-catalogue-header :is(h1, h2, h3, h4) { color: #fff; }
+
+// Settings › attribute lists: the row actions are bare icons; give them the soft action-square look.
+body.bo td > i.side-menu__icon.fe {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  margin: 0 2px;
+  border-radius: $bo-radius-sm;
+  background: $bo-surface-hover;
+  color: $bo-primary-ink !important;
+  font-size: 14px;
+  cursor: pointer;
+
+  &.fe-trash { background: #fdeaea; color: #a52222 !important; }
+  &:hover { filter: brightness(0.95); }
+}
+
+// bg-opacity-* isn't in the loaded Bootstrap 5.0.2, so "tinted" icon squares (threat monitor, guide
+// analytics) rendered solid and hid their same-coloured icon. A white overlay gives the intended tint.
+body.bo {
+  .bg-opacity-10 { background-image: linear-gradient(rgba(255, 255, 255, .9), rgba(255, 255, 255, .9)) !important; }
+  .bg-opacity-15 { background-image: linear-gradient(rgba(255, 255, 255, .85), rgba(255, 255, 255, .85)) !important; }
+  .bg-opacity-25 { background-image: linear-gradient(rgba(255, 255, 255, .75), rgba(255, 255, 255, .75)) !important; }
 }

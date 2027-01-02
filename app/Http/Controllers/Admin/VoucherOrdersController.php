@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
+use App\Support\Backoffice\AdminShell;
 
 /**
  * Admin › Bookings › Vouchers: gift voucher orders (a tour bought as a voucher; the guide handles
@@ -47,7 +48,7 @@ class VoucherOrdersController extends Controller
 
         $statusOptions = VoucherOrder::statusOptions();
 
-        return view('admin.pages.voucher-orders.index', compact('orders', 'search', 'kind', 'status', 'statusOptions', 'statusHistory', 'totals'));
+        return view(AdminShell::isBackoffice() ? 'backoffice.pages.bookings.vouchers' : 'admin.pages.voucher-orders.index', compact('orders', 'search', 'kind', 'status', 'statusOptions', 'statusHistory', 'totals'));
     }
 
     /** Status of an order or a landing page request. */

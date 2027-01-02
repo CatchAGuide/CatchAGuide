@@ -146,8 +146,9 @@ final class BackofficeMenu
         $children = [];
         if (config('crm.enabled')) {
             $children[] = $this->item('sales_today', null, 'sales.today', ['sales.today'], [], null, $this->todayCount($employee));
-            $children[] = $this->item('sales_cases', null, 'sales.cases.index', ['sales.cases.index', 'sales.cases.show']);
-            $children[] = $this->item('sales_add', null, 'sales.cases.create', ['sales.cases.create']);
+            // Add case has no menu entry (not in the mockup's nav): its button sits on Today and All requests.
+            $children[] = $this->item('sales_cases', null, 'sales.cases.index', ['sales.cases.index', 'sales.cases.show', 'sales.cases.create']);
+            $children[] = $this->item('sales_rules', null, 'sales.rules', ['sales.rules']);
         }
         $children[] = $this->item('sales_offers', null, 'sales.offers.index', ['sales.offers.*', 'offer-sendout.*']);
         $children[] = $this->item('sales_texts', null, 'sales.texts.index', ['sales.texts.*']);

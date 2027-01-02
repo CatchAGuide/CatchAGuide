@@ -11,11 +11,17 @@ use App\Services\Admin\CustomerCreator;
 use App\Services\Admin\ListingOwnerSearch;
 use App\Services\Media\GuideProfilePhotoUploadService;
 use Illuminate\Http\Request;
+use App\Services\Backoffice\Lists\CustomerList;
+use App\Support\Backoffice\AdminShell;
 
 class CustomersController extends Controller
 {
-    public function index()
+    public function index(Request $request, CustomerList $list)
     {
+        if (AdminShell::isBackoffice()) {
+            return view('backoffice.pages.customers.index', $list->build($request));
+        }
+
         return view('admin.pages.customers.index', [
             'customers' => User::all()
         ]);

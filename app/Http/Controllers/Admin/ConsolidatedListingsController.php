@@ -10,6 +10,9 @@ use App\Models\Guiding;
 use App\Models\Trip;
 use App\Models\TripBooking;
 use App\Models\User;
+use App\Services\Backoffice\Lists\CollectionPage;
+use App\Services\Backoffice\Lists\ListRequest;
+use App\Support\Backoffice\AdminShell;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -24,6 +27,10 @@ class ConsolidatedListingsController extends Controller
 
     public function index(Request $request)
     {
+        if (AdminShell::isBackoffice()) {
+            return $this->backofficeIndex($request);
+        }
+
         $filters = $this->normalizeFilters($request);
 
         $rows = $this->buildRows($filters);
@@ -39,6 +46,42 @@ class ConsolidatedListingsController extends Controller
             'filters' => $filters,
             'typeOptions' => $this->typeOptions(),
             'statusOptions' => $this->statusOptions(),
+        ]);
+    }
+
+    /**
+     * Backoffice › Listings › All listings: one type at a time (pills with counts), search, status
+     * and bookings filters, paged on the server (the old page hands every row to DataTables).
+     */
+    private function backofficeIndex(Request $request)
+    {
+        $types = array_keys($this->typeOptions());
+        $statuses = array_filter($this->statusOptions(), fn (string $key) => $key !== '', ARRAY_FILTER_USE_KEY);
+        $filters = ListRequest::from($request, array_keys($statuses), ['bookings' => ['1', '0'], 'type' => $types]);
+        $type = $filters->get('type');
+
+        $rows = $this->buildRows([
+            'types' => $types,
+            'status' => $filters->status,
+            'has_bookings' => $filters->get('bookings') === null ? null : $filters->get('bookings') === '1',
+            'price_min' => null,
+            'price_max' => null,
+            'q' => mb_strtolower($filters->q),
+            'owner_q' => '',
+        ])->sortByDesc(fn (array $r) => (int) ($r['created_at_ts'] ?? 0))->values();
+
+        $typeCounts = $rows->countBy('type')->all();
+        if ($type !== null) {
+            $rows = $rows->where('type', $type)->values();
+        }
+
+        return view('backoffice.pages.listings.index', [
+            'rows' => CollectionPage::make($rows, $filters->perPage, $request),
+            'filters' => $filters,
+            'type' => $type,
+            'typeOptions' => $this->typeOptions(),
+            'typeCounts' => $typeCounts,
+            'statusOptions' => $statuses,
         ]);
     }
 

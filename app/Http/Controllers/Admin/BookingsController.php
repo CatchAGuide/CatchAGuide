@@ -28,11 +28,18 @@ use InvalidArgumentException;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use stdClass;
+use App\Services\Backoffice\Lists\TourBookingList;
+use App\Support\Backoffice\AdminShell;
 
 class BookingsController extends Controller
 {
-    public function index(BookingStatusHistory $history)
+    public function index(BookingStatusHistory $history, Request $request, TourBookingList $list)
     {
+        // The backoffice pages and filters on the server (the old page loads every booking).
+        if (AdminShell::isBackoffice()) {
+            return view('backoffice.pages.bookings.tours', $list->build($request));
+        }
+
         $booking = Booking::with('employee', 'guiding.user', 'blocked_event', 'calendar_schedule', 'latestStatusChange.employee')
             ->orderBy('created_at', 'DESC')
             ->get();

@@ -16,11 +16,17 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
+use App\Services\Backoffice\Lists\VacationRequestList;
+use App\Support\Backoffice\AdminShell;
 
 class CampVacationBookingsController extends Controller
 {
-    public function index(BookingStatusHistory $history)
+    public function index(BookingStatusHistory $history, Request $request, VacationRequestList $list)
     {
+        if (AdminShell::isBackoffice()) {
+            return view('backoffice.pages.bookings.requests', $list->camps($request) + ['kind' => 'camp']);
+        }
+
         $bookingRequests = CampVacationBooking::query()
             ->whereIn('source_type', [CampVacationBooking::SOURCE_CAMP, CampVacationBooking::SOURCE_VACATION])
             ->with(['review', 'latestStatusChange.employee'])

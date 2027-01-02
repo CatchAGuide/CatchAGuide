@@ -37,7 +37,9 @@ body.bo {
     color: $bo-faint;
   }
 
-  .bo-grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
+  .bo-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  // A wide table inside a card scrolls in its own wrapper instead of stretching the column.
+  .bo-grid > * { min-width: 0; }
 
   @media (min-width: 1100px) {
     .bo-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -356,11 +358,19 @@ body.bo {
   @media (max-width: 1000px) {
     .bo-worklist__head { display: none; }
 
+    // A card per case: number + status, name + owner, product, then the to-do.
     .bo-worklist__row {
-      grid-template-columns: 1fr auto;
-      gap: 6px 12px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "no status" "name owner" "product product" "todo todo";
+      gap: 4px 12px;
+      padding: 12px 16px;
 
-      > :nth-child(n + 3) { grid-column: 1 / -1; }
+      > :nth-child(1) { grid-area: no; }
+      > :nth-child(2) { grid-area: name; }
+      > :nth-child(3) { grid-area: product; min-width: 0; }
+      > :nth-child(4) { grid-area: todo; }
+      > :nth-child(5) { grid-area: status; justify-self: end; }
+      > :nth-child(6) { grid-area: owner; justify-self: end; }
       .bo-worklist__go { display: none; }
     }
   }
@@ -598,7 +608,12 @@ body.bo {
 
   .bo-process__step { display: flex; flex-direction: column; gap: 6px; }
   .bo-process__bar { height: 6px; border-radius: 3px; background: $bo-border; }
-  .bo-process__name { font-size: 12px; color: $bo-faint; }
+  .bo-process__name { font-size: 12px; line-height: 1.25; color: $bo-faint; overflow-wrap: anywhere; hyphens: auto; }
+
+  @media (max-width: 575px) {
+    .bo-process__steps { gap: 4px; }
+    .bo-process__name { font-size: 10.5px; }
+  }
   .bo-process__step.is-done .bo-process__bar { background: $bo-primary-2; }
   .bo-process__step.is-done .bo-process__name { color: $bo-muted; }
   .bo-process__step.is-current .bo-process__bar { background: $bo-primary; }
@@ -799,6 +814,13 @@ body.bo {
     .bo-field--wide { flex: 1 1 220px; }
     // Mockup: the wrap-up select is teal, it only shows with the Completed status.
     .bo-field--wrap-up { min-width: 230px; color: $bo-teal; font-weight: 600; .form-select { border-color: #8fcfd6; } }
+
+    // Phones: two filters per row, search full width.
+    @media (max-width: 575px) {
+      .bo-field { flex: 1 1 calc(50% - 5px); min-width: 0; }
+      .bo-field--wide,
+      .bo-field--wrap-up { flex-basis: 100%; min-width: 0; }
+    }
   }
 
   .bo-filter-pill {
@@ -892,6 +914,32 @@ body.bo {
   .bo-caselist__follow.is-overdue { font-weight: 600; color: $bo-danger; }
   .bo-caselist__follow.is-today { font-weight: 600; color: #8a4600; }
   .bo-caselist__go { font-size: 18px; color: $bo-faint; }
+
+  // Phones and small tablets: each case becomes a card instead of a sideways-scrolling table
+  // (number + status, name + owner, product, travel date + follow-up). Sorting stays on desktop.
+  @media (max-width: 760px) {
+    .bo-caselist-wrap { overflow-x: visible; }
+    .bo-caselist { min-width: 0; }
+    .bo-caselist__head { display: none; }
+
+    .bo-caselist__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "no status" "name owner" "product product" "date follow";
+      gap: 4px 12px;
+      padding: 12px 16px;
+
+      > :nth-child(1) { grid-area: no; }
+      > :nth-child(2) { grid-area: name; }
+      > :nth-child(3) { grid-area: product; }
+      > :nth-child(4) { grid-area: date; }
+      > :nth-child(5) { grid-area: status; justify-self: end; }
+      > :nth-child(6) { grid-area: follow; justify-self: end; }
+      > :nth-child(7) { grid-area: owner; justify-self: end; }
+      .bo-caselist__go { display: none; }
+    }
+
+    .bo-caselist__row:first-of-type { border-top: 0; }
+  }
 
   .bo-caselist__foot {
     display: flex;

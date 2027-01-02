@@ -63,6 +63,26 @@ class BackofficeFlashMessagesTest extends TestCase
             ->assertSee('Flashed as message.');
     }
 
+    public function test_crm_and_sales_flashes_are_shown_by_the_layout(): void
+    {
+        config(['crm.enabled' => true]);
+
+        $this->withSession(['crm_notice' => 'Crm notice for this test.', 'sales_error' => 'Sales error for this test.'])
+            ->get('/backoffice/sales/cases')
+            ->assertOk()
+            ->assertSee('<div class="bo-flash bo-flash--success" role="status">Crm notice for this test.</div>', false)
+            ->assertSee('<div class="bo-flash bo-flash--error" role="alert">Sales error for this test.</div>', false);
+    }
+
+    public function test_a_sales_notice_the_page_prints_itself_is_not_repeated(): void
+    {
+        $response = $this->withSession(['sales_notice' => 'Sales notice for this test.'])
+            ->get('/backoffice/sales/offers')
+            ->assertOk();
+
+        $this->assertSame(1, substr_count($response->getContent(), 'Sales notice for this test.'));
+    }
+
     public function test_a_customer_update_flashes_in_the_admins_language(): void
     {
         $customer = User::factory()->create();

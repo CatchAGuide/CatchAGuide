@@ -738,5 +738,5 @@ window.financeAnalyticsDashboard = function (raw) {
     };
 };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+{{-- Alpine comes with Livewire 3 (@livewireScripts); a second copy rendered every x-for twice. --}}
 @endsection

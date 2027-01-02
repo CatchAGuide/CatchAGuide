@@ -52,6 +52,12 @@
             @if (session('error'))
                 <div class="bo-flash bo-flash--error" role="alert">{!! session('error') !!}</div>
             @endif
+            {{-- CRM and sales messages: shown here unless the page prints them itself (the sales list and texts do, in both shells). --}}
+            @foreach (['crm_notice' => 'success', 'sales_notice' => 'success', 'crm_error' => 'error', 'sales_error' => 'error'] as $flashKey => $flashType)
+                @if (is_string(session($flashKey)) && ! str_contains($__env->yieldContent('content'), e(session($flashKey))))
+                    <div class="bo-flash bo-flash--{{ $flashType }}" role="{{ $flashType === 'error' ? 'alert' : 'status' }}">{{ session($flashKey) }}</div>
+                @endif
+            @endforeach
             {{-- Many old pages don't print validation errors: list the ones the page itself doesn't show, so a form never fails silently. --}}
             @php($unshownErrors = $errors->any() ? array_values(array_filter(array_unique($errors->all()), fn (string $message) => ! str_contains($__env->yieldContent('content'), e($message)))) : [])
             @if ($unshownErrors !== [])
@@ -75,6 +81,7 @@
     @include('backoffice.layouts.partials.form-modal')
 @endunless
 @include('backoffice.layouts.partials.form-modal-script')
+@include('backoffice.layouts.partials.table-tools-script')
 <script>
     (function () {
         var body = document.body;

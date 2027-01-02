@@ -101,16 +101,28 @@ class TripBooking extends Model implements HasStatusHistoryContract
         return $label !== $key ? $label : ($type ?: '—');
     }
 
+    /** @var array{0: string, 1: ?Model}|null  source loaded once per instance, keyed by type:id */
+    private ?array $sourceModelCache = null;
+
     public function getSourceModel(): ?Model
     {
         if (empty($this->source_type) || empty($this->source_id)) {
             return null;
         }
 
-        return match (strtolower($this->source_type)) {
+        // The list pages call several getSource*() helpers per row: load the listing once.
+        $key = strtolower($this->source_type).':'.$this->source_id;
+        if ($this->sourceModelCache !== null && $this->sourceModelCache[0] === $key) {
+            return $this->sourceModelCache[1];
+        }
+
+        $model = match (strtolower($this->source_type)) {
             self::SOURCE_TRIP => Trip::find($this->source_id),
             default => null,
         };
+        $this->sourceModelCache = [$key, $model];
+
+        return $model;
     }
 
     public function getSourceLabel(): ?string

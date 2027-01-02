@@ -252,7 +252,7 @@
 
 @push('js_after')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+{{-- Alpine comes with Livewire 3 (@livewireScripts); a second copy rendered every x-for twice. --}}
 <script>
 function financialTrackingDashboard(cfg) {
     let trendChart = null;

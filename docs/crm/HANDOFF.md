@@ -1,6 +1,6 @@
-# Sales CRM and the new backoffice: handover (state on 1 Jan 2027)
+# Sales CRM and the new backoffice: handover (state on 2 Jan 2027)
 
-Branch `feature/crm` (from `origin/feature/guide-area-profile`; upstream unset on purpose, nothing pushed).
+Branch `feature/guide-area-crm` (`feature/crm` + `feature/guide-area-profile`, dev merged in), pushed. Release PRs, not to be merged yet: #562 (→ dev) and #563 (dev → main).
 Read this first when picking the work up in a new session. The durable rules are in `CLAUDE.md`
 ("Two admin shells" and "Sales CRM"); this file is the state, the decisions and what is still open.
 
@@ -70,6 +70,23 @@ Not checked: the modal at < 992px (Chrome wouldn't resize the window; the script
 when `innerWidth < 992`). Seen and left as is: an overdue New case shows "No open step" in Today (New has no
 task, D10); the old customer edit form doesn't refill `old()` input after an error.
 
+### Mobile pass and flash messages (1 Jan 2027, third session)
+
+- Every backoffice menu page plus five case pages was loaded in a 390px frame and checked for cut-off
+  content. Fixed: All requests and the To do today list become cards below 760px / 1000px (no sideways
+  table), the header keeps its icons (crumbs give way, brand hidden below 576px), two filters per row on
+  phones, process labels wrap, `.bo-grid` columns no longer stretch to a wide table (dashboard), old
+  pages' tables without `.table-responsive` scroll inside their card, button groups wrap.
+  Still seen, left: the voucher orders search button sits at the right edge at 390px.
+- `crm_notice`, `crm_error`, `sales_notice` and `sales_error` are now printed by the backoffice layout as
+  `bo-flash` (skipped when the page prints them itself, like the sales list). Before, "offer duplicated"
+  was never shown and the D31 note after Sales › Offers › New offer was used up inside the modal's iframe,
+  so the user landed on All requests without an explanation. Test: `BackofficeFlashMessagesTest`.
+- Mockup gaps found and **not built yet** (waiting for a decision): Waiting on others on Today, a Rules &
+  logic page (read-only, D12 rules no editor), the product/listing title in the All requests product
+  column, counts in the filter selects, removing "Add case" from the sidebar and "New offer" from the
+  offers list while the CRM is on.
+
 ### Desktop form modal (how it works)
 
 - `backoffice/layouts/partials/form-modal.blade.php` (dialog) and `form-modal-script.blade.php` (logic),
@@ -112,3 +129,70 @@ Key tests: `Crm/*` (workflow, panels, Today, wrap-up, duplicate), `Backoffice/Ba
 `Backoffice/AdminShellsSmokeTest` + `AdminRecordPagesSmokeTest` (every admin page in both shells),
 `Backoffice/AdminLegacyPagesLanguageTest`, `Smoke/PublicSiteSmokeTest`, `CrmOn/*` (booking/checkout tests
 rerun with the CRM on). The test DB is the real local MySQL: use `DatabaseTransactions`.
+
+## Pagination, phone tables, Rules & logic, sidebar (1 Jan 2027, fourth session)
+
+- **Pagination:** `backoffice/layouts/partials/table-tools-script.blade.php` (backoffice layout only) pages every
+  plain table longer than 25 rows in the browser: camp/trip/voucher requests, supply gaps, category countries/
+  cities/methods, page attributes, open vacation reviews, guide analytics, etc. Tables with DataTables (it steps
+  aside on `preInit.dt`) or a server pager in the same card are left alone. Opt out: `data-bo-paginate="off"`.
+  Server-side pagination for the big ones (camp requests 147 rows, all loaded) is still a possible improvement.
+- **Phone tables:** the same script labels every cell with its column title; under 768px `body.bo table.bo-stack-table`
+  renders each row as a card (title above value). Works for the old pages and DataTables pages without changing
+  their views, so `/admin` is untouched. Opt out: `data-bo-table="plain"`. No page got its own backoffice view in
+  this pass. Candidates if a page needs more than cards: the booking lists (tours/camps/trips/vouchers),
+  customers, guides, contact requests (the dashboard pattern: `AdminShell::isBackoffice()` picks a `backoffice.pages.*` view).
+- **Rules & logic** (`/backoffice/sales/rules`, mockup EnRules): 7 product flows × 7 steps, with use/skip, entry text,
+  start step, follow-up (n, unit, reference, note), prioritised tasks (marker, condition, keyword, text; add/
+  move/delete), the 2 general switches and the change log. Save stores a version in `crm_rule_sets` (migration
+  `2027_01_01_100000`); defaults (`RuleSetDefaults`) write out the coded rules. **Not connected**: CaseWorkflow,
+  TodayQuery and the rule classes don't read it (`RulesEditorTest::test_saved_rules_do_not_change_the_case_flow_yet`).
+  The condition texts are descriptions only; connecting them needs a fixed list of condition keys per product.
+- **Sidebar:** Sales = To do today, All requests, Rules & logic (mockup order), then Offers and Offer texts (in the
+  plan: offer builder, D31; texts for case emails). "Add case" is no longer a menu entry (not in the mockup nav);
+  its buttons on Today/All requests remain, and the page highlights All requests. Kept although not in the mockup,
+  because they're still used: Support tickets, Contact requests, Product reports, Newsletter, Content, Settings,
+  Security, the category/page-attribute SEO pages. The old `/admin` sidebar is unchanged.
+
+## Rebuilt lists and UI audit of every backoffice page (1 Jan 2027, fifth session)
+
+- **Own backoffice views** (controller `index()` picks them with `AdminShell::isBackoffice()`; `/admin` renders its
+  old view, byte-identical apart from the CSRF token, checked by rendering both before and after):
+  `backoffice.pages.bookings.tours` (Bookings › Tours), `…bookings.requests` (camps and trips, `$kind`),
+  `…bookings.vouchers`, `backoffice.pages.customers.index`, `backoffice.pages.listings.index` (All listings).
+  Server-side paging (25/50/100), status pills with counts, search and selects: `App\Services\Backoffice\Lists\*`
+  (`ListRequest` validates the query, `TourBookingList`, `VacationRequestList`, `CustomerList`; `CollectionPage`
+  pages All listings, which is built in PHP from four tables). Shared partials in `backoffice/partials/list/`
+  (filters, foot, autosubmit). Tables are `.bo-dtable` (`_lists.scss`): a table from 1100px, a card per row below.
+- **Shared with /admin through partials** (so both shells keep the same buttons, modals and scripts):
+  `admin/pages/bookings/partials/{row-actions,index-tools}`, `camp-vacation-bookings|trip-bookings/partials/
+  {row-actions,index-modals,index-script}`, `voucher-orders/partials/{row-actions,index-modals,index-script}`.
+  The scripts bind status dropdowns by wrapper id, so the backoffice views keep `camp-vacation-bookings-datatable`,
+  `trip-bookings-datatable` and `voucher-orders-table`. `CampVacationBooking`/`TripBooking::getSourceModel()` now
+  caches per instance (it ran one query per helper call).
+- **Bugs fixed in both shells:** finance dashboard and analytics loaded a second Alpine from a CDN next to
+  Livewire's, so every `x-for` rendered twice (doubled KPI cards, price tiers, country pills) and the CDN script
+  threw "Script error."; FAQ list had `</tbody>` inside the loop (DataTables counted 1 of 1) and showed raw HTML
+  answers cut mid-umlaut (`Faq::limitanswer()`); Camps and Trips pages were titled "Title" (`camps.title` is a form label).
+- **Backoffice-only CSS fixes:** reviews panel styles (were under `.admin-shell` only; now the mixin
+  `admin/_reviews-panel.scss`, included by both), page attribute column widths, contact requests and open-for-review
+  overflow, DataTables that are still too wide scroll inside their card, `bg-opacity-*` tints (not in Bootstrap 5.0.2:
+  the icon squares were solid and hid their icon), icons marked `text-white` on soft buttons, the email catalogue title,
+  bare icon actions on the attribute lists, the pager running off the screen on phones (it now wraps and drops the
+  "x–y of z" text under 576px).
+- **Bugs found in the rebuilt lists themselves (fixed):** phone numbers showed the country code twice ("+49 +49 …")
+  when the stored number already started with `+`; All listings' status select showed a raw key (an `array_filter`
+  kept the empty `''` key); the action buttons stacked one per row and pushed the tables past the card at 1280–1440px
+  (fixed with a min-width on the actions cell, the guide/CaG share split over two lines, tighter padding under 1440px
+  and the card layout from 1100px instead of 860px).
+- **Cosmetic, left as is:** Guide requests rows use Bootstrap's `table-danger` pink; Country / Region / City pages
+  have singular titles.
+- **Test changed:** `AdminCreateLinksAndTitlesTest` expected "All bookings" on `/backoffice/bookings`, which is now
+  titled "Tour bookings"; it checks the old title on `/admin/bookings` and the new one on the backoffice.
+- **Not fixed, needs a decision or data work:** CKEditor 4.17.1 comes from the public CDN, which shows a "not secure"
+  banner in every editor (4.x LTS needs a licence; CKEditor 5 is a migration). Stored data: guide billing
+  address "StraÃŸe" (double-encoded), Strategy supply gaps lists the same country under several spellings
+  (Germany/Deutschland/deutschland). Finance › Invoices has 12 columns and scrolls sideways inside its card.
+- **Blade gotcha:** an inline `@php($x = …)` followed later in the same view by a `@php … @endphp` block swallows
+  everything in between (the vouchers view crashed with "Undefined variable $order"). Use block `@php` in new views.
+- Tests: `tests/Feature/Backoffice/BackofficeListPagesTest.php`.

@@ -312,7 +312,13 @@ all under `body.bo`); don't change its Livewire markup for one shell. The old pa
 `_legacy-pages.scss`, again CSS only. On desktop (≥ 992px) backoffice links to `…/create` and `…/edit` open in a
 modal (`backoffice/layouts/partials/form-modal*.blade.php`): an iframe loads the page with `?bo_modal=1`, which the
 layout renders without sidebar/header; a success flash reloads the parent page. Links that must not open there get
-`data-bo-no-modal`. Pages use the full content width: don't add a max-width to `.bo-page` again. State and open
+`data-bo-no-modal`. Pages use the full content width: don't add a max-width to `.bo-page` again. Plain tables in the backoffice get a browser pager (25 rows) and,
+under 768px, a card layout from `backoffice/layouts/partials/table-tools-script.blade.php` (CSS in `_legacy-pages.scss`); DataTables
+and tables with their own pager are left alone. Opt out with `data-bo-paginate="off"` / `data-bo-table="plain"`.
+The booking lists (tours, camps, trips, vouchers), customers and All listings have their own backoffice views
+(`backoffice.pages.{bookings,customers,listings}.*`, server-side paging through `App\Services\Backoffice\Lists\*`);
+their row buttons, modals and scripts are partials shared with the old views, so change those once for both shells.
+Don't write an inline `@php($x = …)` in a view that later has a `@php … @endphp` block: Blade swallows everything between. State and open
 items: `docs/crm/HANDOFF.md`. Smoke tests: `AdminShellsSmokeTest` opens every plain admin page in both shells,
 `AdminRecordPagesSmokeTest` every record page (newest record, ids from type hints or its explicit list; GET routes
 that change data, like `change-status/{id}`, stay out), `Smoke\PublicSiteSmokeTest` the public site in both
@@ -328,8 +334,9 @@ analysis is in `docs/crm/` (PDF 2 = data mapping, PDF 3 = tables and migrations)
 (D1): `crm_cases` points to a legacy record via `source_type`/`source_id`, and a status set in the CRM writes back
 to it (D30). Each product phase (3–7) plugs in two classes and touches nothing shared: an adapter implementing
 `App\Contracts\Crm\CaseSourceAdapter` (listed in `config('crm.sources')`) and rules implementing
-`App\Contracts\Crm\CaseRules` (`config('crm.rules')`, usually extending `SharedCaseRules`). Rules are hard-coded,
-no rule editor (D12); the Next step box has no action buttons (D11). All case changes go through
+`App\Contracts\Crm\CaseRules` (`config('crm.rules')`, usually extending `SharedCaseRules`). Rules are hard-coded (D12); the Next step box has no action buttons (D11). Sales › Rules & logic
+(`backoffice.sales.rules`, Livewire `Admin\Crm\RulesEditor`) edits versions in `crm_rule_sets` (`RuleSetStore`; defaults in
+`RuleSetDefaults` = today's coded rules), but nothing in the case flow reads them yet, on purpose (1 Jan 2027). All case changes go through
 `App\Services\Crm\CaseWorkflow` so they land in the activity log; legacy → case goes through `CaseSync`, which runs
 after the legacy save so a CRM error never blocks a booking. Case numbers: `CaseNumberGenerator` (`CAG-YYMM-XXXX`,
 shared with `bookings.booking_number`). Since step 1.6 (27 Dec 2026) camp/trip requests, voucher orders and contact

@@ -54,12 +54,18 @@ class AdminCreateLinksAndTitlesTest extends TestCase
     public function test_old_page_titles_follow_the_admin_language(): void
     {
         app()->setLocale('en');
-        $this->withSession(['locale' => 'en'])->get('/backoffice/bookings')
+        $this->withSession(['locale' => 'en'])->get('/admin/bookings')
             ->assertOk()->assertSee('All bookings')->assertDontSee('Alle Buchungen');
-        $this->withSession(['locale' => 'en'])->get('/admin/guides')
+        $this->withSession(['locale' => 'en'])->get('/backoffice/guides')
             ->assertOk()->assertSee('All guides');
 
-        $this->withSession(['locale' => 'de'])->get('/backoffice/bookings')
+        $this->withSession(['locale' => 'de'])->get('/admin/bookings')
             ->assertOk()->assertSee('Alle Buchungen');
+
+        // The backoffice has its own tours list; its title follows the language too.
+        $this->withSession(['locale' => 'en'])->get('/backoffice/bookings')
+            ->assertOk()->assertSee('Tour bookings')->assertDontSee('Tourbuchungen');
+        $this->withSession(['locale' => 'de'])->get('/backoffice/bookings')
+            ->assertOk()->assertSee('Tourbuchungen');
     }
 }
