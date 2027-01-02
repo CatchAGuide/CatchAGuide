@@ -74,6 +74,7 @@
 <script src="{{ asset('assets/admin/js/rich-editor.js') }}"
         data-jodit-js="{{ asset('vendor/jodit/jodit.fat.min.js') }}"
         data-jodit-css="{{ asset('vendor/jodit/jodit.fat.min.css') }}"
+        data-upload-url="{{ route('admin.editor.images.store') }}"
         data-i18n="{{ json_encode(__('admin.rich_editor')) }}"></script>
 <!-- CUSTOM JS -->
 <script src="{{ asset('assets/admin/js/custom.js') }}"></script>

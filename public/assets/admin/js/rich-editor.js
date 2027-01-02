@@ -15,7 +15,7 @@
  * below (Jodit would otherwise fetch js-beautify from a public CDN) and the source editor is a plain textarea
  * (instead of Ace from a public CDN), as in CKEditor 4.
  *
- * Beyond CKEditor: ContentCheck (SEO/accessibility hints in the status bar), DraftStore (unsent text survives a crash),
+ * Beyond CKEditor: ImageUpload (upload, drag & drop and paste of images, stored on DO Spaces), ContentCheck (SEO/accessibility hints in the status bar), DraftStore (unsent text survives a crash),
  * TypingShortcuts ("## " → heading, "- " → list), editors start only when visible, web/Google Docs paste cleanup.
  *
  * Asset URLs and the UI copy (admin.rich_editor.*) come from this script tag's data-* attributes, rendered by
@@ -224,6 +224,67 @@
         }
     }
 
+    /**
+     * Image upload (CKEditor 4 standard had images by URL only). Files chosen in the image dialog, dropped on
+     * the text or pasted from the clipboard go to the admin endpoint (EditorImageController: WebP, scaled to
+     * 1600px, stored on DO Spaces). Each image is inserted with width/height (no layout jump), lazy loading,
+     * responsive sizing and an empty alt, and the image properties open so the editor describes the picture.
+     */
+    class ImageUpload {
+        static config(url, messages) {
+            if (!url) return { insertImageAsBase64URI: false };
+            var meta = document.querySelector('meta[name="csrf-token"]');
+
+            return {
+                url: url,
+                insertImageAsBase64URI: false,
+                imagesExtensions: ['jpg', 'jpeg', 'png', 'webp'],
+                headers: {
+                    'X-CSRF-TOKEN': meta ? meta.getAttribute('content') : '',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    Accept: 'application/json'
+                },
+                filesVariableName: function (index) { return 'files[' + index + ']'; },
+                format: 'json',
+                isSuccess: function (answer) { return Boolean(answer && answer.success); },
+                getMessage: function (answer) {
+                    var list = answer && answer.data && answer.data.messages;
+                    var text = Array.isArray(list) ? list.filter(function (item) { return typeof item === 'string'; }).join(' ') : '';
+                    return text || messages.get('upload_session');
+                },
+                process: function (answer) { return (answer && answer.data) || {}; },
+                defaultHandlerSuccess: function (data) { ImageUpload.insert(this.j || this, (data && data.files) || []); },
+                error: function (error) {
+                    var jodit = this.j || this;
+                    var text = error && typeof error.message === 'string' && error.message.length < 300 ? error.message : '';
+                    jodit.message.error(text && !/^\d{3}\b|Unauthorized|Unknown|expired/i.test(text) ? text : messages.get('upload_session'), 8000);
+                }
+            };
+        }
+
+        static insert(jodit, files) {
+            var first = null;
+            files.forEach(function (file) {
+                if (!file || !file.url) return;
+                var image = jodit.createInside.element('img');
+                image.setAttribute('src', file.url);
+                image.setAttribute('alt', '');
+                if (file.width && file.height) {
+                    image.setAttribute('width', String(file.width));
+                    image.setAttribute('height', String(file.height));
+                }
+                image.setAttribute('loading', 'lazy');
+                image.style.maxWidth = '100%';
+                image.style.height = 'auto';
+                jodit.s.insertImage(image, null, null);
+                first = first || image;
+            });
+            jodit.synchronizeValues();
+            // Ask for the alt text right away (Google and screen readers); the content check keeps reminding.
+            if (first) setTimeout(function () { jodit.e.fire('openImageProperties', first); }, 60);
+        }
+    }
+
     /** Jodit options that make it look and behave like the old CKEditor 4 "standard" editor. */
     class EditorConfig {
         // Two toolbar rows + status bar; corrected by measuring once the editor is visible.
@@ -292,7 +353,7 @@
             return Number(options && options.height) || 200;
         }
 
-        static build(options, messages, language) {
+        static build(options, messages, language, uploadUrl) {
             var buttons = EditorConfig.buttons(options.removeButtons);
             return {
                 language: language,
@@ -332,8 +393,9 @@
                 defaultActionOnPaste: 'insert_clear_html',
                 askBeforePasteFromWord: false,
                 defaultActionOnPasteFromWord: 'insert_as_text',
-                // Images by URL only, as before: never store pasted or dropped files as base64 in the content.
-                uploader: { insertImageAsBase64URI: false },
+                // Uploads go to our endpoint; never base64 inside the content. Images by URL keep their own size.
+                uploader: ImageUpload.config(uploadUrl, messages),
+                imageDefaultWidth: null,
                 link: { noFollowCheckbox: true, openInNewTabCheckbox: true, modeClassName: false },
                 disablePlugins: ['ai-assistant', 'speech-recognize', 'powered-by-jodit', 'about', 'print', 'preview']
             };
@@ -667,7 +729,8 @@
 
             this.element.style.visibility = '';
             this.element.style.minHeight = '';
-            this.jodit = Jodit.make(this.element, EditorConfig.build(this.options, messages, this.registry.language));
+            var uploadUrl = this.options.upload === false ? null : this.registry.uploadUrl;
+            this.jodit = Jodit.make(this.element, EditorConfig.build(this.options, messages, this.registry.language, uploadUrl));
             // Jodit's own value (and so the textarea it keeps in sync) is the cleaned, formatted HTML. Registered
             // after Jodit's plugins, so it sees their output.
             this.jodit.events.on('afterGetValueFromEditor', function (data) { data.value = HtmlFormatter.clean(data.value); });
@@ -817,8 +880,9 @@
 
     /** The global RichEditor: the registry of instances, with CKEditor 4's replace()/instances/on(). */
     class RichEditorRegistry {
-        constructor(loader, messages, language) {
+        constructor(loader, messages, language, uploadUrl) {
             this.loader = loader;
+            this.uploadUrl = uploadUrl || null;
             this.messages = messages;
             this.language = language;
             this.instances = {};
@@ -925,7 +989,8 @@
     window.RichEditor = new RichEditorRegistry(
         new AssetLoader(dataset.joditJs || '/vendor/jodit/jodit.fat.min.js', dataset.joditCss || '/vendor/jodit/jodit.fat.min.css'),
         new Messages(readJson(dataset.i18n)),
-        language
+        language,
+        dataset.uploadUrl
     );
     window.RichEditor.HtmlFormatter = HtmlFormatter;
 })(window, document);

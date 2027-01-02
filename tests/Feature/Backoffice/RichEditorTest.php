@@ -54,6 +54,7 @@ class RichEditorTest extends TestCase
         foreach ([
             'class AssetLoader', 'class RichEditorRegistry', 'class RichEditorInstance', 'class HtmlFormatter',
             'class StylesControl', 'class ContentCheck', 'class DraftStore', 'class TypingShortcuts',
+            'class ImageUpload', "'openImageProperties'", "setAttribute('loading', 'lazy')", 'X-CSRF-TOKEN',
             'IntersectionObserver', "'instanceReady'", 'getData()', 'setData(html)',
             'updateElement()', 'destroy()',
             // No CDN at run time: Jodit would load Ace and js-beautify from cdnjs otherwise.

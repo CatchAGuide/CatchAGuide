@@ -13,6 +13,31 @@ class WebpMediaProcessor implements MediaProcessorInterface
 {
     private const MAX_FILE_SIZE_BYTES = 2048 * 1024;
 
+    private ?int $maxWidth = null;
+
+    private bool $keepFilename = false;
+
+    /** Copy that scales images wider than $maxWidth down (aspect ratio kept, never upscaled). */
+    public function withMaxWidth(?int $maxWidth): static
+    {
+        $copy = clone $this;
+        $copy->maxWidth = $maxWidth && $maxWidth > 0 ? $maxWidth : null;
+
+        return $copy;
+    }
+
+    /**
+     * Copy that stores the file under the given name (made safe, plus ".webp") instead of an md5 hash,
+     * for images whose file name is part of the page (image SEO). The caller keeps the name unique.
+     */
+    public function keepingFilename(): static
+    {
+        $copy = clone $this;
+        $copy->keepFilename = true;
+
+        return $copy;
+    }
+
     public function process(
         mixed $source,
         string $directory,
@@ -24,6 +49,13 @@ class WebpMediaProcessor implements MediaProcessorInterface
         $image = $this->loadImage($source, $filename);
         $filename = $filename ?: $this->defaultFilename($source);
 
+        if ($this->maxWidth !== null && $image->width() > $this->maxWidth) {
+            $image->resize($this->maxWidth, null, function ($constraint) {
+                $constraint->aspectRatio();
+                $constraint->upsize();
+            });
+        }
+
         $encoded = $image->encode('webp', $quality)->encoded;
         if (strlen($encoded) > self::MAX_FILE_SIZE_BYTES) {
             $ratio = sqrt(self::MAX_FILE_SIZE_BYTES / strlen($encoded));
@@ -34,8 +66,10 @@ class WebpMediaProcessor implements MediaProcessorInterface
             $encoded = $image->encode('webp', $quality)->encoded;
         }
 
-        $hashedName = md5(pathinfo($filename, PATHINFO_FILENAME) . time());
-        $webpImageName = $hashedName . ($id ? '_' . $id : '') . '.webp';
+        $baseName = $this->keepFilename
+            ? (preg_replace('/[^a-z0-9_-]+/i', '-', pathinfo($filename, PATHINFO_FILENAME)) ?: 'image')
+            : md5(pathinfo($filename, PATHINFO_FILENAME) . time());
+        $webpImageName = $baseName . ($id ? '_' . $id : '') . '.webp';
         $relativePath = trim($directory, '/') . '/' . $webpImageName;
 
         $storage->makeDirectory($directory);

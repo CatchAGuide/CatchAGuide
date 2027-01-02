@@ -37,6 +37,20 @@ return [
     'object_visibility' => env('MEDIA_OBJECT_VISIBILITY', 'public'),
 
     /*
+    | Images uploaded from the admin WYSIWYG editor (RichEditor / Jodit): WebP, scaled down to max_width,
+    | stored under {folder}/{Y}/{m}/{readable-name}-{random}.webp on the upload storage above. Deliberately
+    | not a sitewide_folders entry: the orphan image scan doesn't look inside HTML content and would treat
+    | these files as unreferenced.
+    */
+    'editor_images' => [
+        'folder' => env('MEDIA_EDITOR_IMAGES_FOLDER', 'editor-images'),
+        'max_width' => (int) env('MEDIA_EDITOR_IMAGES_MAX_WIDTH', 1600),
+        'quality' => (int) env('MEDIA_EDITOR_IMAGES_QUALITY', 82),
+        'max_upload_kb' => (int) env('MEDIA_EDITOR_IMAGES_MAX_UPLOAD_KB', 10240),
+        'max_files' => (int) env('MEDIA_EDITOR_IMAGES_MAX_FILES', 10),
+    ],
+
+    /*
     | Recycle bin / backup for listing images. Live removals always copy into
     | `_trash/{folder}/{id}/{Y-m-d}/` before the live object is deleted.
     | Unchanged gallery saves do not snapshot every live file (that would stall

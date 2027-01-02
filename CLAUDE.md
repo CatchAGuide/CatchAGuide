@@ -320,7 +320,7 @@ The booking lists (tours, camps, trips, vouchers), customers and All listings ha
 their row buttons, modals and scripts are partials shared with the old views, so change those once for both shells.
 The admin WYSIWYG is Jodit (MIT, self-hosted in `public/vendor/jodit/`, loaded only on pages that call
 `RichEditor.replace()`) behind `window.RichEditor` (`public/assets/admin/js/rich-editor.js`, CKEditor 4's API:
-`RichEditor.replace('id', {height})`, `RichEditor.instances.id.getData()`; copy in `admin.rich_editor.*`). Never load
+`RichEditor.replace('id', {height})`, `RichEditor.instances.id.getData()`; copy in `admin.rich_editor.*`). Editor image uploads go through `EditorImageUploadService` to `editor-images/{Y}/{m}/` on the media disk. Never load
 CKEditor or any editor asset from a CDN again (`RichEditorTest`). Don't write an inline `@php($x = …)` in a view that later has a `@php … @endphp` block: Blade swallows everything between. State and open
 items: `docs/crm/HANDOFF.md`. Smoke tests: `AdminShellsSmokeTest` opens every plain admin page in both shells,
 `AdminRecordPagesSmokeTest` every record page (newest record, ids from type hints or its explicit list; GET routes

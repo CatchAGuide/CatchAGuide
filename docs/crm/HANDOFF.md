@@ -294,6 +294,20 @@ Test: `BackofficeSearchTest::test_category_lists_search_by_name_slug_and_parent`
     view (IntersectionObserver, 600px margin); before that the textarea answers. Checked: the contact reply editor
     mounts on opening the modal, with the exact 260px height.
   - Jodit's own find box also replaces (CKEditor standard had no find at all).
+  - **Image upload** (`ImageUpload` in the adapter → `POST {admin|backoffice}/editor/images`,
+    `EditorImageController` → `EditorImageUploadService`): the image dialog's Upload tab, drag & drop and pasting
+    an image file. JPEG/PNG/WebP only (GIF would lose its animation, SVG can carry scripts), max 10 MB and 10 files,
+    60 requests a minute. Stored as WebP (quality 82, scaled down to 1600px wide, never up) on the upload storage
+    (DO Spaces in production) at `editor-images/{Y}/{m}/{readable-name}-{random}.webp`; the readable name comes
+    from the file name ("Äsche Schweden.JPG" → `aesche-schweden-…`), for image search. Inserted with
+    `width`/`height` (no layout jump), `loading="lazy"`, `max-width:100%; height:auto` and `alt=""`; the image
+    properties open at once for the alt text, and the content check keeps counting images without it. Errors
+    (wrong type, too big, expired session/CSRF) show in the editor and nothing is inserted; never base64 in the
+    content. Settings in `config('media_storage.editor_images')`. Not a `sitewide_folders` entry on purpose: the
+    orphan image scan doesn't read HTML content and would delete them. Deleting an image from the text leaves the
+    file on Spaces (no cleanup yet). Checked in a bench with a stub endpoint (paste, drop, Upload tab, GIF refused,
+    419); PHPUnit `EditorImageUploadTest` covers the server with fake storage. **Not checked: a real upload from
+    cag.local**, because the local `.env` writes into the production bucket prefix.
 - **SEO hint:** the status bar lists the headings (`Headings: H2 × 3, H3 × 5`) and warns in plain words when the
   content has an H1 (the page title is already the H1, see the design system) or skips a level (H2 → H4). H1 stays
   available in Format, as in CKEditor; the hint never blocks saving.

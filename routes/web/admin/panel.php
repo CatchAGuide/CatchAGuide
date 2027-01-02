@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\Category\AdminCategoryTargetFishController;
 use App\Http\Controllers\Admin\ConsolidatedListingsController;
 use App\Http\Controllers\Admin\ContactRequestsController;
 use App\Http\Controllers\Admin\CustomersController;
+use App\Http\Controllers\Admin\EditorImageController;
 use App\Http\Controllers\Admin\EmailLogsController;
 use App\Http\Controllers\Admin\EmployeesController;
 use App\Http\Controllers\Admin\FAQController as AdminFaqController;
@@ -380,6 +381,11 @@ use Illuminate\Support\Facades\Route;
     Route::get('contact-requests/{contactSubmission}/comment', [ContactRequestsController::class, 'showComment'])->name('contact-requests.comment.show');
     Route::post('contact-requests/{contactSubmission}/comment', [ContactRequestsController::class, 'updateComment'])->name('contact-requests.comment.update');
     Route::post('contact-requests/reply', [ContactRequestsController::class, 'sendReply'])->name('contact-requests.reply');
+
+    // Image upload from the WYSIWYG editor (RichEditor / Jodit), every editor in both shells.
+    Route::post('editor/images', [EditorImageController::class, 'store'])
+        ->middleware('throttle:60,1')
+        ->name('editor.images.store');
     Route::patch('contact-requests/{contactSubmission}/status', [ContactRequestsController::class, 'updateStatus'])->name('contact-requests.update-status');
     Route::get('contact-requests/{contactSubmission}/status-history', [ContactRequestsController::class, 'statusHistory'])->name('contact-requests.status-history');
 
