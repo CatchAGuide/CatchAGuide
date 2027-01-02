@@ -82,10 +82,9 @@ task, D10); the old customer edit form doesn't refill `old()` input after an err
   `bo-flash` (skipped when the page prints them itself, like the sales list). Before, "offer duplicated"
   was never shown and the D31 note after Sales › Offers › New offer was used up inside the modal's iframe,
   so the user landed on All requests without an explanation. Test: `BackofficeFlashMessagesTest`.
-- Mockup gaps found and **not built yet** (waiting for a decision): Waiting on others on Today, a Rules &
-  logic page (read-only, D12 rules no editor), the product/listing title in the All requests product
-  column, counts in the filter selects, removing "Add case" from the sidebar and "New offer" from the
-  offers list while the CRM is on.
+- Mockup gaps found then: Waiting on others on Today (left out, user decision), Rules & logic, the listing
+  title in the All requests product column, counts in the filter selects, "Add case" in the sidebar and
+  "New offer" on the offers list. All but Waiting on others are built now (see 2 Jan below).
 
 ### Desktop form modal (how it works)
 
@@ -196,3 +195,17 @@ rerun with the CRM on). The test DB is the real local MySQL: use `DatabaseTransa
 - **Blade gotcha:** an inline `@php($x = …)` followed later in the same view by a `@php … @endphp` block swallows
   everything in between (the vouchers view crashed with "Undefined variable $order"). Use block `@php` in new views.
 - Tests: `tests/Feature/Backoffice/BackofficeListPagesTest.php`.
+
+## All requests: listing titles and option counts; no New offer with the CRM on (2 Jan 2027)
+
+- **Product column:** the product chip is followed by the listing title (tour, camp or trip, as in the mockup's
+  "Product / offer"); the request text stays as the hover text, and cases without a listing show it as before.
+  `App\Services\Crm\CaseListingTitles` loads the titles with one query per listing type for the page.
+- **Counts in the selects** (product, travel period, source, owner, follow-up): `CaseListQuery::optionCounts()`, each
+  under every other filter and the status pills, but not its own select (mockup rule). Wrap-up already had counts.
+  Travel and follow-up are one count query per option (5 + 4), product/source/owner one grouped query each.
+- **Sales › Offers:** the "New offer" button is hidden while `CRM_ENABLED` is on (D31: offers start from a case; the
+  create route still redirects). Shown as before with the CRM off.
+- Tests: `Crm/CrmPagesTest::test_list_shows_the_listing_title_and_counts_per_filter_option`,
+  `::test_offers_list_has_no_new_offer_button_while_the_crm_is_on`. Not checked in the browser.
+- Still open from the mockup: the search doesn't look at listing titles (the mockup's "Name, no., request, guide").

@@ -54,7 +54,7 @@
                 <select id="crm-product" name="product" class="form-select" data-bo-autosubmit>
                     <option value="">{{ __('crm.list.all_products') }}</option>
                     @foreach($products as $product)
-                        <option value="{{ $product->value }}" @selected(($filters['product'] ?? '') === $product->value)>{{ $product->label() }}</option>
+                        <option value="{{ $product->value }}" @selected(($filters['product'] ?? '') === $product->value)>{{ $product->label() }} ({{ $optionCounts['product'][$product->value] ?? 0 }})</option>
                     @endforeach
                 </select>
             </label>
@@ -63,7 +63,7 @@
                 <select id="crm-travel" name="travel" class="form-select" data-bo-autosubmit>
                     <option value="">{{ __('crm.list.all_periods') }}</option>
                     @foreach($travelFilters as $key)
-                        <option value="{{ $key }}" @selected(($filters['travel'] ?? '') === $key)>{{ __('crm.list.travel_filter.'.$key) }}</option>
+                        <option value="{{ $key }}" @selected(($filters['travel'] ?? '') === $key)>{{ __('crm.list.travel_filter.'.$key) }} ({{ $optionCounts['travel'][$key] ?? 0 }})</option>
                     @endforeach
                 </select>
             </label>
@@ -72,7 +72,7 @@
                 <select id="crm-channel" name="channel" class="form-select" data-bo-autosubmit>
                     <option value="">{{ __('crm.list.all_sources') }}</option>
                     @foreach($channels as $channel)
-                        <option value="{{ $channel->value }}" @selected(($filters['channel'] ?? '') === $channel->value)>{{ $channel->label() }}</option>
+                        <option value="{{ $channel->value }}" @selected(($filters['channel'] ?? '') === $channel->value)>{{ $channel->label() }} ({{ $optionCounts['channel'][$channel->value] ?? 0 }})</option>
                     @endforeach
                 </select>
             </label>
@@ -80,10 +80,10 @@
                 <span>{{ __('crm.list.owner') }}</span>
                 <select id="crm-owner" name="owner" class="form-select" data-bo-autosubmit>
                     <option value="">{{ __('crm.list.all_owners') }}</option>
-                    <option value="me" @selected(($filters['owner'] ?? '') === 'me')>{{ __('crm.list.owner_me') }}</option>
-                    <option value="none" @selected(($filters['owner'] ?? '') === 'none')>{{ __('crm.list.owner_none') }}</option>
+                    <option value="me" @selected(($filters['owner'] ?? '') === 'me')>{{ __('crm.list.owner_me') }} ({{ $optionCounts['owner']['me'] ?? 0 }})</option>
+                    <option value="none" @selected(($filters['owner'] ?? '') === 'none')>{{ __('crm.list.owner_none') }} ({{ $optionCounts['owner']['none'] ?? 0 }})</option>
                     @foreach($employees as $employee)
-                        <option value="{{ $employee->id }}" @selected((string) ($filters['owner'] ?? '') === (string) $employee->id)>{{ $employee->name }}</option>
+                        <option value="{{ $employee->id }}" @selected((string) ($filters['owner'] ?? '') === (string) $employee->id)>{{ $employee->name }} ({{ $optionCounts['owner'][$employee->id] ?? 0 }})</option>
                     @endforeach
                 </select>
             </label>
@@ -92,7 +92,7 @@
                 <select id="crm-follow-up" name="follow_up" class="form-select" data-bo-autosubmit>
                     <option value="">{{ __('crm.list.all_follow_ups') }}</option>
                     @foreach($followUpFilters as $key)
-                        <option value="{{ $key }}" @selected(($filters['follow_up'] ?? '') === $key)>{{ __('crm.list.follow_up_filter.'.$key) }}</option>
+                        <option value="{{ $key }}" @selected(($filters['follow_up'] ?? '') === $key)>{{ __('crm.list.follow_up_filter.'.$key) }} ({{ $optionCounts['follow_up'][$key] ?? 0 }})</option>
                     @endforeach
                 </select>
             </label>
@@ -146,7 +146,11 @@
                         <span class="bo-caselist__name">{{ $case->customer_name ?? '–' }}</span>
                         <span class="bo-caselist__product">
                             @include('backoffice.partials.product-chip', ['product' => $case->product_type])
-                            <span class="bo-caselist__text">{{ $case->request_details['request'] ?? $case->customer_email ?? $case->customer_phone }}</span>
+                            @php
+                                $requestText = $case->request_details['request'] ?? $case->customer_email ?? $case->customer_phone;
+                                $listingTitle = $listingTitles[$case->id] ?? null;
+                            @endphp
+                            <span class="bo-caselist__text" @if($listingTitle && filled($requestText)) title="{{ $requestText }}" @endif>{{ $listingTitle ?? $requestText }}</span>
                         </span>
                         <span class="bo-caselist__date">{{ $case->travel_from?->format('d.m.Y') ?? '–' }}@if($case->travel_from && $case->travel_to && ! $case->travel_to->isSameDay($case->travel_from)) – {{ $case->travel_to->format('d.m.Y') }}@endif</span>
                         <span>@include('backoffice.partials.status-chip', ['case' => $case])</span>

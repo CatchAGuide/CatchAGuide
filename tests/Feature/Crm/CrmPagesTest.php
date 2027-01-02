@@ -6,7 +6,9 @@ use App\Enums\Crm\ActivityType;
 use App\Enums\Crm\CaseStatus;
 use App\Enums\Crm\ProcessType;
 use App\Enums\Crm\ProductType;
+use App\Models\Camp;
 use App\Models\Crm\CrmCase;
+use App\Models\User;
 use App\Services\Crm\CaseWorkflow;
 use App\Services\Crm\Rules\SharedCaseRules;
 use App\Services\Crm\CaseNumberGenerator;
@@ -163,5 +165,50 @@ class CrmPagesTest extends CrmTestCase
 
         $this->get(route('backoffice.sales.cases.index', ['status' => 'completed', 'wrap_up' => 'invoice_sent']))
             ->assertOk()->assertSee($sent->case_number)->assertDontSee($open->case_number);
+    }
+
+    public function test_list_shows_the_listing_title_and_counts_per_filter_option(): void
+    {
+        $me = $this->employee();
+        $this->actingAs($me, 'employees');
+        $camp = Camp::withoutEvents(fn () => Camp::query()->create([
+            'title' => 'Lakeside Pike Camp '.uniqid(),
+            'slug' => 'lakeside-pike-camp-'.uniqid(),
+            'description_camp' => 'Camp',
+            'description_area' => 'Area',
+            'description_fishing' => 'Fishing',
+            'location' => 'Sweden',
+            'status' => 'active',
+            'user_id' => User::factory()->create()->id,
+        ]));
+        $name = 'Counted Customer '.uniqid();
+        $this->makeCase(['customer_name' => $name.' A', 'listing_type' => ProductType::Camp->value, 'listing_id' => $camp->id, 'request_details' => ['request' => 'Cabin with boat']]);
+        $this->makeCase(['customer_name' => $name.' B', 'owner_id' => $me->id, 'travel_from' => now()->addMonth()]);
+        $this->makeCase(['customer_name' => $name.' C', 'product_type' => ProductType::Trip, 'status' => CaseStatus::Lost]);
+
+        $response = $this->get(route('backoffice.sales.cases.index', ['q' => $name]))->assertOk();
+
+        // The listing title replaces the request text, which stays as the hover text.
+        $response->assertSee($camp->title)->assertSee('title="Cabin with boat"', false);
+        // Open cases only (the status filter counts too): 2 camps, no trip.
+        $response->assertSee(ProductType::Camp->label().' (2)')->assertSee(ProductType::Trip->label().' (0)');
+        $response->assertSee(__('crm.list.owner_me').' (1)')->assertSee(__('crm.list.owner_none').' (1)');
+        $response->assertSee(__('crm.list.travel_filter.none').' (1)');
+
+        // A select's own filter doesn't narrow its counts, the others do.
+        $this->get(route('backoffice.sales.cases.index', ['q' => $name, 'product' => ProductType::Trip->value, 'status' => 'all']))
+            ->assertOk()->assertSee(ProductType::Camp->label().' (2)')->assertSee(ProductType::Trip->label().' (1)')
+            ->assertSee(__('crm.list.owner_none').' (1)');
+    }
+
+    public function test_offers_list_has_no_new_offer_button_while_the_crm_is_on(): void
+    {
+        $this->actingAs($this->employee(), 'employees');
+        $create = route('admin.sales.offers.create');
+
+        $this->get(route('admin.sales.offers.index'))->assertOk()->assertDontSee('href="'.$create.'"', false);
+
+        config(['crm.enabled' => false]);
+        $this->get(route('admin.sales.offers.index'))->assertOk()->assertSee('href="'.$create.'"', false);
     }
 }

@@ -14,7 +14,10 @@
                 <h1 class="page-title mb-1">{{ __('sales.list.heading') }}</h1>
                 <p class="text-muted small mb-0">{{ __('sales.list.subheading') }}</p>
             </div>
-            <a href="{{ route('admin.sales.offers.create') }}" class="btn btn-primary btn-sm"><i class="fe fe-plus me-1"></i>{{ __('sales.list.new') }}</a>
+            {{-- With the CRM on, offers are made from a case (D31): no "New offer" here. --}}
+            @unless(config('crm.enabled'))
+                <a href="{{ route('admin.sales.offers.create') }}" class="btn btn-primary btn-sm"><i class="fe fe-plus me-1"></i>{{ __('sales.list.new') }}</a>
+            @endunless
         </div>
 
         @if(session('sales_notice'))
